@@ -57,7 +57,7 @@ function showResults() {
     <header class="perf-hero">
       <div class="perf-intro">
         <h1>{{ t('交互测试', 'Interaction tests') }}</h1>
-        <p>{{ t('拖动滑杆、打开菜单、滑动轮播，看看 LiquidGlass-Vue 在这些操作中的画面表现。', 'See how LiquidGlass-Vue responds as you drag a slider, open a menu, or swipe a carousel.') }}</p>
+        <p>{{ t('拖动滑杆、打开菜单、滑动轮播，看看 SUASM 在这些操作中的画面表现。', 'See how SUASM responds as you drag a slider, open a menu, or swipe a carousel.') }}</p>
         <button v-if="measured.length" type="button" class="perf-jump" @click="showResults">
           {{ t('查看测试结果', 'See the results') }} <ArrowDown :size="17" aria-hidden="true" />
         </button>

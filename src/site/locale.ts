@@ -1,7 +1,7 @@
 import { ref, watch } from 'vue'
 
 type SiteLocale = 'zh-CN' | 'en'
-const storageKey = 'liquidglass-vue-language'
+const storageKey = 'liquidglass-suasm-language'
 
 function savedLocale(): SiteLocale {
   try {

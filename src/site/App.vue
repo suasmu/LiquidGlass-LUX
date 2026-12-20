@@ -34,7 +34,7 @@ const languageOptions = [
   { value: 'zh-CN', label: '简体中文' },
   { value: 'en', label: 'English' },
 ]
-const themeKey = 'liquidglass-vue-theme'
+const themeKey = 'liquidglass-suasm-theme'
 const systemTheme = window.matchMedia('(prefers-color-scheme: dark)')
 let savedTheme: string | null = null
 try { savedTheme = localStorage.getItem(themeKey) ?? localStorage.getItem('liuli-theme') } catch {}

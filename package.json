@@ -1,12 +1,12 @@
 {
-  "name": "@thegw/liquidglass-vue",
+  "name": "liquidglass-suasm",
   "version": "0.7.1",
-  "description": "为 Vue 3 打造的液态玻璃组件库",
+  "description": "SUASM — 为 Vue 3 打造的液态玻璃组件库",
   "type": "module",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/TuDouPn/LiquidGlass-Vue.git"
+    "url": "git+https://github.com/suasmu/LiquidGlass-SUASM.git"
   },
   "publishConfig": {
     "access": "public",
@@ -20,9 +20,9 @@
   "exports": {
     ".": {
       "types": "./dist-lib/index.d.ts",
-      "import": "./dist-lib/liquidglass-vue.js"
+      "import": "./dist-lib/liquidglass-suasm.js"
     },
-    "./style.css": "./dist-lib/liquidglass-vue.css"
+    "./style.css": "./dist-lib/liquidglass-suasm.css"
   },
   "sideEffects": [
     "**/*.css"
@@ -65,5 +65,10 @@
   "dependencies": {
     "@ui-sdk/core": "0.1.0-beta.13",
     "@ui-sdk/vue": "0.1.0-beta.13"
+  },
+  "author": "suasmu",
+  "homepage": "https://suasm.com",
+  "bugs": {
+    "url": "https://github.com/suasmu/LiquidGlass-SUASM/issues"
   }
 }

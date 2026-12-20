@@ -19,6 +19,7 @@ const id = useId()
     </defs>
     <use :href="`#${id}-drop`" :fill="`url(#${id}-gel)`"/>
     <use :href="`#${id}-drop`" :fill="`url(#${id}-shine)`" :stroke="`url(#${id}-rim)`" stroke-width="6"/>
+    <text x="118" y="140" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="92" font-weight="800" fill="rgba(255,255,255,.92)" text-anchor="middle">S</text>
     <path d="M33 107Q42 73 85 73C135 76 155 23 190 40" stroke="white" stroke-width="4" opacity=".78" fill="none" stroke-linecap="round"/>
   </svg>
 </template>

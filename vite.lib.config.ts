@@ -7,7 +7,7 @@ export default defineConfig({
   publicDir: false,
   build: {
     outDir: 'dist-lib',
-    lib: { entry: 'src/components/index.ts', formats: ['es'] },
+    lib: { entry: 'src/components/index.ts', formats: ['es'], fileName: 'liquidglass-suasm' },
     rollupOptions: { external: [/^vue$/, /^@ui-sdk\//] },
   },
 })

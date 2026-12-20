@@ -1,12 +1,12 @@
-# LiquidGlass-Vue
+# SUASM
 
 **简体中文** · [English](README.en.md)
 
-[![观看 LiquidGlass-Vue 演示视频](docs/assets/readme-preview.png)](docs/assets/LiquidGlass-Vue-Macro-Square-SFX.mp4)
+[![观看 SUASM 演示视频](docs/assets/readme-preview.png)](docs/assets/SUASM-Macro-Square-SFX.mp4)
 
 为 Vue 3 打造的液态玻璃组件库。玻璃表面会实时折射背后的颜色和图案，边缘带有高光和轻微色散。项目包含 25 个组件、扫幕转场，以及带交互演示、源码和 API 说明的中英文文档站。
 
-[观看视频](docs/assets/LiquidGlass-Vue-Macro-Square-SFX.mp4) · [在线体验](https://www.shenduzhiyou.com/) · [本地预览](#本地预览) · [安装到项目](#安装到项目) · [组件一览](#组件一览) · [参与贡献](#参与贡献)
+[观看视频](docs/assets/SUASM-Macro-Square-SFX.mp4) · [在线体验](https://suasm.com/) · [本地预览](#本地预览) · [安装到项目](#安装到项目) · [组件一览](#组件一览) · [参与贡献](#参与贡献)
 
 ## 本地预览
 
@@ -24,13 +24,13 @@ npm run dev
 组件库适用于 Vue 3.5 项目，内置样式和 TypeScript 类型声明。在 Vue 项目目录安装 npm 包。
 
 ```sh
-npm install @thegw/liquidglass-vue
+npm install github:suasmu/LiquidGlass-SUASM
 ```
 
 在应用入口（例如 `src/main.ts`）引入一次组件样式。
 
 ```ts
-import '@thegw/liquidglass-vue/style.css'
+import 'liquidglass-suasm/style.css'
 ```
 
 在 Vue 单文件组件中按需导入。下面的示例把卡片和按钮放在彩色背景上，点击按钮可以观察按压反馈。
@@ -38,7 +38,7 @@ import '@thegw/liquidglass-vue/style.css'
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue'
-import { GlassButton, GlassCard } from '@thegw/liquidglass-vue'
+import { GlassButton, GlassCard } from 'liquidglass-suasm'
 
 const count = ref(0)
 </script>
@@ -90,7 +90,7 @@ const count = ref(0)
 
 在[音乐通知示例](src/site/examples/sheet-variants.vue)中，先在抽屉外调节开合速度和玻璃透明度，再点「查看通知」。抽屉内使用 `GlassSwipeList`，左滑一条通知可切换已读状态或删除。删除时，整行化成光点，后面的通知平滑补位。用 `:tint="(100 - transparency) / 100"` 把百分比换算为色罩强度，内容和模糊半径保持不变。抽屉默认在移动时复用背景，视频等动态背景可开启 `live`。
 
-在[玻璃实验室](https://www.shenduzhiyou.com/playground)选择材质预设，调整折射、色散和磨砂等参数，拖动玻璃观察效果。也可以用本地图片作为背景，图片仅在浏览器内处理。
+在[玻璃实验室](https://suasm.com/playground)选择材质预设，调整折射、色散和磨砂等参数，拖动玻璃观察效果。也可以用本地图片作为背景，图片仅在浏览器内处理。
 
 ## 渲染与兼容性
 
@@ -103,7 +103,7 @@ const count = ref(0)
 从包入口导入 `getGlassEngine`、`GlassEngine` 和 `GlassView`，让自定义玻璃体与同一份库中的组件共享渲染引擎。此接口可能在后续版本中调整。
 
 ```ts
-import { getGlassEngine, type GlassEngine, type GlassView } from '@thegw/liquidglass-vue'
+import { getGlassEngine, type GlassEngine, type GlassView } from 'liquidglass-suasm'
 
 // 在 onMounted 中调用，在 onUnmounted 中调用返回的清理函数。
 function attachGlass(view: GlassView) {
@@ -128,7 +128,7 @@ function attachGlass(view: GlassView) {
 
 组件源码在 [`src/components/`](src/components/)，玻璃渲染和动效代码在 [`src/components/upstream/`](src/components/upstream/)，文档站和示例在 [`src/site/`](src/site/)。文档站产物输出到 `dist/`，组件库产物输出到 `dist-lib/`。
 
-需要测试源码中的改动时，在仓库根目录运行 `npm run build:lib` 和 `npm pack`，再用 `npm install ./thegw-liquidglass-vue-0.7.1.tgz` 安装到 Vue 项目。文件名以 `npm pack` 的实际输出为准。[发版手册](https://github.com/TuDouPn/LiquidGlass-Vue/blob/main/RELEASE.md)
+需要测试源码中的改动时，在仓库根目录运行 `npm run build:lib` 和 `npm pack`，再用 `npm install ./liquidglass-suasm-0.7.1.tgz` 安装到 Vue 项目。文件名以 `npm pack` 的实际输出为准。[发版手册](https://github.com/suasmu/LiquidGlass-SUASM/blob/main/RELEASE.md)
 
 ## 参与贡献
 
@@ -136,6 +136,6 @@ function attachGlass(view: GlassView) {
 
 ## 上游与许可
 
-LiquidGlass-Vue 是 Bilal Abdullah Gürşen 的 Liquid Glass UI 的 Vue 3 移植版，基于上游提交 `476bd84`。[上游仓库](https://github.com/bilalgursen/liquid-glass) · [移植基线](https://github.com/bilalgursen/liquid-glass/commit/476bd84cf60d344ce76c76625bfde2ece43bfe4b)
+SUASM 是 Bilal Abdullah Gürşen 的 Liquid Glass UI 的 Vue 3 移植版，基于上游提交 `476bd84`。[上游仓库](https://github.com/suasmu/LiquidGlass-SUASM) · [移植基线](https://github.com/suasmu/LiquidGlass-SUASM)
 
 本项目采用 MIT 许可，并随源码和安装包保留上游的版权声明与许可。[项目许可](LICENSE) · [上游许可](LICENSE.upstream)
