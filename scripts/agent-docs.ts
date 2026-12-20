@@ -8,9 +8,9 @@ import { formatExample } from '../src/site/example-code'
 type Entry = (typeof catalog)[number]
 
 const indexPath = 'llms.txt'
-const skillPath = 'skills/liquidglass-suasm/SKILL.md'
+const skillPath = 'skills/liquidglass-vue/SKILL.md'
 const skillFile = new URL('../public/' + skillPath, import.meta.url)
-const skillPreviewPath = 'skills/liquidglass-suasm/SKILL.txt'
+const skillPreviewPath = 'skills/liquidglass-vue/SKILL.txt'
 const exampleDirectory = new URL('../src/site/examples/', import.meta.url)
 const languages = [
   {
@@ -29,7 +29,7 @@ const languages = [
 
 function indexMarkdown() {
   const lines = [
-    '# SUASM',
+    '# LiquidGlass-Vue',
     '',
     `> A Vue 3 liquid glass component library with WebGL2 refraction and CSS fallbacks. The npm package is \`${packageName}\` and requires Vue \`${peerDependencies.vue}\`.`,
     '',
@@ -37,7 +37,7 @@ function indexMarkdown() {
     '',
     '## Coding agents',
     '',
-    `- [SUASM SKILL.md](${skillPath}): Instructions for installing the library, choosing components, and checking APIs against the installed version.`,
+    `- [LiquidGlass-Vue SKILL.md](${skillPath}): Instructions for installing the library, choosing components, and checking APIs against the installed version.`,
   ]
   for (const language of languages) {
     lines.push('', `## ${language.heading}`, '')

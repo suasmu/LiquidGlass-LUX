@@ -6,10 +6,10 @@ export { packageName }
 export const archiveName = `${packageName.replace(/^@/, '').replace('/', '-')}-${version}.tgz`
 
 export const installCommands = {
-  pnpm: 'pnpm add github:suasmu/LiquidGlass-SUASM',
-  npm: 'npm install github:suasmu/LiquidGlass-SUASM',
-  yarn: 'yarn add github:suasmu/LiquidGlass-SUASM',
-  bun: 'bun add github:suasmu/LiquidGlass-SUASM',
+  pnpm: `pnpm add ${packageName}`,
+  npm: `npm install ${packageName}`,
+  yarn: `yarn add ${packageName}`,
+  bun: `bun add ${packageName}`,
 }
 
 export const toolbarExample = computed(() => `<script setup lang="ts">

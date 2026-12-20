@@ -1,12 +1,12 @@
-# SUASM
+# LiquidGlass-Vue
 
 [简体中文](README.md) · **English**
 
-[![Watch the SUASM demo video](docs/assets/readme-preview.png)](docs/assets/SUASM-Macro-Square-SFX.mp4)
+[![Watch the LiquidGlass-Vue demo video](docs/assets/readme-preview.png)](docs/assets/LiquidGlass-Vue-Macro-Square-SFX.mp4)
 
 An open-source Liquid Glass component library for Vue 3. Glass surfaces refract the colors and patterns behind them in real time, with highlights and subtle color dispersion around the edges. The project includes 25 components, a sweep transition, and bilingual Chinese and English documentation with interactive demos, source examples, and API references.
 
-[Watch the video](docs/assets/SUASM-Macro-Square-SFX.mp4) · [Live demo](https://suasm.com/) · [Local preview](#local-preview) · [Installation](#installation) · [Components](#components) · [Contributing](#contributing)
+[Watch the video](docs/assets/LiquidGlass-Vue-Macro-Square-SFX.mp4) · [Live demo](https://www.shenduzhiyou.com/) · [Local preview](#local-preview) · [Installation](#installation) · [Components](#components) · [Contributing](#contributing)
 
 ## Local preview
 
@@ -24,13 +24,13 @@ Open the URL printed in your terminal and select 组件 (Components). Each compo
 The library supports Vue 3.5 projects and ships with styles and TypeScript declarations. Install it from your Vue project directory.
 
 ```sh
-npm install github:suasmu/LiquidGlass-SUASM
+npm install @thegw/liquidglass-vue
 ```
 
 Import the stylesheet once in your application entry point, such as `src/main.ts`.
 
 ```ts
-import 'liquidglass-suasm/style.css'
+import '@thegw/liquidglass-vue/style.css'
 ```
 
 Import the components you need in a Vue single-file component. This example places a card and button over a colored backdrop so you can see the refraction and the button's press feedback.
@@ -38,7 +38,7 @@ Import the components you need in a Vue single-file component. This example plac
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue'
-import { GlassButton, GlassCard } from 'liquidglass-suasm'
+import { GlassButton, GlassCard } from '@thegw/liquidglass-vue'
 
 const count = ref(0)
 </script>
@@ -90,7 +90,7 @@ Set `exitAnimation` on [GlassSwipeList](src/site/examples/swipe-list-variants.vu
 
 In the [music notifications example](src/site/examples/sheet-variants.vue), adjust the speed and glass transparency outside the sheet, then select “View notifications”. Swipe left on a `GlassSwipeList` row to mark it as read or unread, or delete it. On deletion, the row dissolves into light particles as the next notifications slide up. Use `:tint="(100 - transparency) / 100"` to convert a percentage to tint strength while keeping the content and blur radius unchanged. The sheet reuses its backdrop during motion by default. Enable `live` for moving backgrounds such as video.
 
-Choose a material preset in the [Glass Playground](https://suasm.com/playground), adjust refraction, dispersion and blur, and drag the glass to see the effect. You can also use a local photo as the background. Images stay in your browser.
+Choose a material preset in the [Glass Playground](https://www.shenduzhiyou.com/playground), adjust refraction, dispersion and blur, and drag the glass to see the effect. You can also use a local photo as the background. Images stay in your browser.
 
 ## Rendering and compatibility
 
@@ -103,7 +103,7 @@ Choose a material preset in the [Glass Playground](https://suasm.com/playground)
 Import `getGlassEngine`, `GlassEngine`, and `GlassView` from the package root to share the renderer with components using the same copy of the library. This API may change in future releases.
 
 ```ts
-import { getGlassEngine, type GlassEngine, type GlassView } from 'liquidglass-suasm'
+import { getGlassEngine, type GlassEngine, type GlassView } from '@thegw/liquidglass-vue'
 
 // Call in onMounted and run the returned cleanup in onUnmounted.
 function attachGlass(view: GlassView) {
@@ -128,7 +128,7 @@ function attachGlass(view: GlassView) {
 
 Component source lives in [`src/components/`](src/components/). Rendering and motion code lives in [`src/components/upstream/`](src/components/upstream/), and the documentation site and examples are in [`src/site/`](src/site/). The site builds to `dist/` and the library builds to `dist-lib/`.
 
-To test changes from source, run `npm run build:lib` and `npm pack` in this repository, then install the tarball in your Vue project with `npm install ./liquidglass-suasm-0.7.1.tgz`. Use the actual filename printed by `npm pack`. [Release runbook (Chinese)](RELEASE.md)
+To test changes from source, run `npm run build:lib` and `npm pack` in this repository, then install the tarball in your Vue project with `npm install ./thegw-liquidglass-vue-0.7.1.tgz`. Use the actual filename printed by `npm pack`. [Release runbook (Chinese)](RELEASE.md)
 
 ## Contributing
 
@@ -136,6 +136,6 @@ Use GitHub Issues to report bugs or discuss features. Pull requests are welcome.
 
 ## Upstream and license
 
-SUASM is a Vue 3 port of Bilal Abdullah Gürşen's Liquid Glass UI, based on upstream commit `476bd84`. [Upstream repository](https://github.com/suasmu/LiquidGlass-SUASM) · [Base commit](https://github.com/suasmu/LiquidGlass-SUASM)
+LiquidGlass-Vue is a Vue 3 port of Bilal Abdullah Gürşen's Liquid Glass UI, based on upstream commit `476bd84`. [Upstream repository](https://github.com/bilalgursen/liquid-glass) · [Base commit](https://github.com/bilalgursen/liquid-glass/commit/476bd84cf60d344ce76c76625bfde2ece43bfe4b)
 
 The project is MIT-licensed. The source and npm package include the upstream copyright and license notice. [Project license](LICENSE) · [Upstream license](LICENSE.upstream)

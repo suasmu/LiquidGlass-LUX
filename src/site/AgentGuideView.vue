@@ -6,7 +6,7 @@ import { packageName } from './install'
 import { t } from './locale'
 
 const base = import.meta.env.BASE_URL
-const indexUrl = 'https://suasm.com/llms.txt'
+const indexUrl = 'https://www.shenduzhiyou.com/llms.txt'
 const prompt = computed(() => t(
   `请在这个 Vue 项目中使用 ${packageName} 完成我描述的界面。先读取 ${indexUrl}，再打开所需组件的 Markdown 文档。按文档安装组件、导入样式，并根据项目已安装版本核对组件属性、事件和插槽。`,
   `Use ${packageName} to build the interface I describe in this Vue project. Read ${indexUrl} first and follow the Markdown links for the components you need. Follow the installation and styling instructions, then check props, events, and slots against the installed version.`,
@@ -19,8 +19,8 @@ const prompt = computed(() => t(
       <div class="breadcrumb">{{ t('开始使用', 'Getting started') }}</div>
       <h1>{{ t('AI 接入', 'For AI') }}</h1>
       <p>{{ t(
-        '把文档索引或技能文件交给 Coding Agent，让它按实际 API 把 SUASM 用到你的项目里。',
-        'Give your coding agent the documentation index or skill so it can use SUASM with the right APIs.',
+        '把文档索引或技能文件交给 Coding Agent，让它按实际 API 把 LiquidGlass-Vue 用到你的项目里。',
+        'Give your coding agent the documentation index or skill so it can use LiquidGlass-Vue with the right APIs.',
       ) }}</p>
     </header>
 
@@ -35,7 +35,7 @@ const prompt = computed(() => t(
           </a>
         </li>
         <li>
-          <a :href="base + 'skills/liquidglass-suasm/SKILL.txt'">
+          <a :href="base + 'skills/liquidglass-vue/SKILL.txt'">
             <h3><code>SKILL.md</code></h3>
             <ArrowUpRight :size="16" aria-hidden="true" />
             <p>{{ t('预览技能文件，了解如何选组件、核对 API 并使用示例。', 'Preview the skill for component selection, API checks, and examples.') }}</p>
