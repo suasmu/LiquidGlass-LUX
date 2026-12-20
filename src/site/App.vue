@@ -28,6 +28,15 @@ const activeNav = computed(() => navItems.find(item => item.section === (route.p
 const searchDialog = ref<HTMLDialogElement>()
 const searchInput = ref<HTMLInputElement>()
 const mobileOpen = ref(false)
+const navEl = ref<HTMLElement>()
+const hoverPill = ref({ opacity: 0, x: 0, w: 0 })
+function navHover(event: MouseEvent) {
+  const nav = navEl.value, a = (event.target as HTMLElement).closest('a')
+  if (!nav || !a || !nav.contains(a)) return
+  const nb = nav.getBoundingClientRect(), ab = a.getBoundingClientRect()
+  hoverPill.value = { opacity: 1, x: ab.left - nb.left, w: ab.width }
+}
+function navLeave() { hoverPill.value = { ...hoverPill.value, opacity: 0 } }
 const query = ref('')
 const highlighted = ref(0)
 const languageOptions = [
@@ -150,7 +159,8 @@ onUnmounted(() => {
           </span>
         </span>
       </RouterLink>
-      <nav class="site-nav" :aria-label="t('主导航', 'Main navigation')" :data-open="mobileOpen">
+      <nav ref="navEl" class="site-nav" :aria-label="t('主导航', 'Main navigation')" :data-open="mobileOpen" @mouseover="navHover" @mouseleave="navLeave">
+        <span class="site-nav-hover-pill" aria-hidden="true" :style="{ opacity: hoverPill.opacity, transform: `translateX(${hoverPill.x}px)`, width: hoverPill.w + 'px' }" />
         <GlassLens :value="activeNav" orientation="horizontal" :disabled="mobileOpen" />
         <RouterLink v-for="item in navItems" :key="item.section" :to="item.to" custom v-slot="{ href, navigate, isExactActive }">
           <a :href="href" :aria-current="activeNav === item.section ? (isExactActive ? 'page' : 'location') : undefined"
