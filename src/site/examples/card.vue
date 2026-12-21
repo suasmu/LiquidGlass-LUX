@@ -133,8 +133,8 @@ const colorRows = [
       </div>
     </div>
     <div class="sample-cards">
-      <GlassCard class="sample-card weather" role="group" :aria-label="t('洛阳天气', 'Luoyang weather')" live>
-        <strong>{{ t('洛阳', 'Luoyang') }}</strong>
+      <GlassCard class="sample-card weather" role="group" :aria-label="t('香港天气', 'Luoyang weather')" live>
+        <strong>{{ t('香港', 'Hong Kong') }}</strong>
         <div v-if="weather" class="weather-reading" role="status">
           <span class="temperature">{{ Math.round(weather.temperature) }}°</span>
           <p>{{ conditions }} · {{ t('最高', 'High') }} {{ Math.round(weather.high) }}°</p>

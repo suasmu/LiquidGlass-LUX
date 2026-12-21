@@ -79,7 +79,7 @@ function triggerLabel(slug: ComponentSlug) {
     </div>
   </div>
   <div v-else-if="slug === 'card'" class="catalog-demo-preview preview-surface preview-weather" aria-hidden="true">
-    <strong>{{ t('洛阳', 'Luoyang') }}</strong>
+    <strong>{{ t('香港', 'Hong Kong') }}</strong>
     <p>{{ t('正在更新天气…', 'Loading weather…') }}</p>
     <span class="underline">Open-Meteo</span>
   </div>
