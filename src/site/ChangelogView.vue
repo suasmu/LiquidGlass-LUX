@@ -23,6 +23,15 @@ function accordionItems(changes: typeof componentUpdates) {
 
 const updates = [
   {
+    date: '2026-12-21',
+    title: ['本周更新 · 数字滚动新用法', 'This week · A new Counter idea'],
+    description: [
+      '给数字滚动补了一个一周进度示例：专注分钟、今日步数和本周完成率并排滚动，点「推进一天」一起更新。',
+      'Counter gets a weekly progress example: focus minutes, steps today and week completion roll together when you advance a day.',
+    ],
+    links: [{ path: '/components/counter#examples', label: ['去试一试', 'Try it'] }],
+  },
+  {
     date: '2026-12-20',
     title: ['SUASM 上线 · 每周更新开始', 'SUASM launches · weekly updates begin'],
     description: [

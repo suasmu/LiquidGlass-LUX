@@ -365,7 +365,7 @@ export const getComponentDocs = (t: (chinese: string, english: string) => string
   },
   counter: {
     use: t('展示会变化的数字，例如距离、计数或金额。数值变化时，每一位数字像滚轮一样滚动到新值。', 'Show changing numbers such as distance, counts, or amounts. Each digit rolls to its new value.'),
-    example: t('距离读数', 'Distance readout'),
+    example: t('一周进度三连读数', 'Weekly progress trio'),
     accessibility: [t('把数字放在 aria-live 区域里，变化时辅助技术会读出新值。', 'Place the number in an aria-live region so assistive technology announces changes.')],
     api: [
       ['value', 'number', t('当前数值。', 'Current value.')],

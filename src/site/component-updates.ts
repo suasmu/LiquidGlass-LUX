@@ -11,6 +11,16 @@ interface ComponentUpdate {
 // One record per affected component, shared by the component docs and the site changelog.
 export const componentUpdates: readonly ComponentUpdate[] = [
   {
+    component: 'counter',
+    version: 'unreleased',
+    date: '2026-12-21',
+    title: ['新增一周进度示例', 'New weekly progress example'],
+    description: [
+      '数字滚动新增一周进度示例：专注分钟、今日步数和本周完成率并排滚动，点击「推进一天」三组数字一起更新，也可以一键重置。',
+      'Counter gains a weekly progress example: focus minutes, steps today and week completion roll side by side. Advance a day to update all three, or reset the week in one tap.',
+    ],
+  },
+  {
     component: 'sheet',
     version: '0.7.1',
     date: '2026-12-19',
