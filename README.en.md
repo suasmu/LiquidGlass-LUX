@@ -1,5 +1,7 @@
 # SUASM — Liquid Glass
 
+[![CI](https://github.com/suasmu/LiquidGlass-SUASM/actions/workflows/ci.yml/badge.svg)](https://github.com/suasmu/LiquidGlass-SUASM/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![Vue 3](https://img.shields.io/badge/Vue-3-42b883.svg)](https://vuejs.org/)
+
 [简体中文](README.md) · **English**
 
 [![Watch the LiquidGlass-Vue demo video](docs/assets/readme-preview.png)](docs/assets/preview.mp4)
