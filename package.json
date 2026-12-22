@@ -8,9 +8,9 @@
     "type": "git",
     "url": "git+https://github.com/suasmu/LiquidGlass-SUASM.git"
   },
-  "publishConfig": {
-    "access": "public",
-    "registry": "https://registry.npmjs.org/"
+  "homepage": "https://suasm.com",
+  "bugs": {
+    "url": "https://github.com/suasmu/LiquidGlass-SUASM/issues"
   },
   "files": [
     "dist-lib",
