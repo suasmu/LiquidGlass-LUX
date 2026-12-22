@@ -2,11 +2,11 @@
 
 [简体中文](README.md) · **English**
 
-[![Watch the LiquidGlass-Vue demo video](docs/assets/readme-preview.png)](docs/assets/LiquidGlass-Vue-Macro-Square-SFX.mp4)
+[![Watch the LiquidGlass-Vue demo video](docs/assets/readme-preview.png)](docs/assets/preview.mp4)
 
 An open-source Liquid Glass component library for Vue 3. Glass surfaces refract the colors and patterns behind them in real time, with highlights and subtle color dispersion around the edges. The project includes 26 components, a sweep transition, and bilingual Chinese and English documentation with interactive demos, source examples, and API references.
 
-[Watch the video](docs/assets/LiquidGlass-Vue-Macro-Square-SFX.mp4) · [Live demo](https://suasm.com/) · [Local preview](#local-preview) · [Installation](#installation) · [Components](#components) · [Contributing](#contributing)
+[Watch the video](docs/assets/preview.mp4) · [Live demo](https://suasm.com/) · [Local preview](#local-preview) · [Installation](#installation) · [Components](#components) · [Contributing](#contributing)
 
 ## Local preview
 

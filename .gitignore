@@ -3,3 +3,5 @@ dist
 dist-lib
 *.tgz
 .DS_Store
+perf/results
+perf/out
