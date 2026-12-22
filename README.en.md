@@ -1,4 +1,4 @@
-# LiquidGlass-Vue
+# SUASM — Liquid Glass
 
 [简体中文](README.md) · **English**
 
@@ -6,7 +6,7 @@
 
 An open-source Liquid Glass component library for Vue 3. Glass surfaces refract the colors and patterns behind them in real time, with highlights and subtle color dispersion around the edges. The project includes 26 components, a sweep transition, and bilingual Chinese and English documentation with interactive demos, source examples, and API references.
 
-[Watch the video](docs/assets/LiquidGlass-Vue-Macro-Square-SFX.mp4) · [Live demo](https://www.shenduzhiyou.com/) · [Local preview](#local-preview) · [Installation](#installation) · [Components](#components) · [Contributing](#contributing)
+[Watch the video](docs/assets/LiquidGlass-Vue-Macro-Square-SFX.mp4) · [Live demo](https://suasm.com/) · [Local preview](#local-preview) · [Installation](#installation) · [Components](#components) · [Contributing](#contributing)
 
 ## Local preview
 
@@ -92,7 +92,7 @@ Set `exitAnimation` on [GlassSwipeList](src/site/examples/swipe-list-variants.vu
 
 In the [music notifications example](src/site/examples/sheet-variants.vue), adjust the speed and glass transparency outside the sheet, then select “View notifications”. Swipe left on a `GlassSwipeList` row to mark it as read or unread, or delete it. On deletion, the row dissolves into light particles as the next notifications slide up. Use `:tint="(100 - transparency) / 100"` to convert a percentage to tint strength while keeping the content and blur radius unchanged. The sheet reuses its backdrop during motion by default. Enable `live` for moving backgrounds such as video.
 
-Choose a material preset in the [Glass Playground](https://www.shenduzhiyou.com/playground), adjust refraction, dispersion and blur, and drag the glass to see the effect. You can also use a local photo as the background. Images stay in your browser.
+Choose a material preset in the [Glass Playground](https://suasm.com/playground), adjust refraction, dispersion and blur, and drag the glass to see the effect. You can also use a local photo as the background. Images stay in your browser.
 
 ## Rendering and compatibility
 
