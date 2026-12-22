@@ -35,8 +35,8 @@ const updates = [
     date: '2026-12-20',
     title: ['SUASM 上线 · 每周更新开始', 'SUASM launches · weekly updates begin'],
     description: [
-      'SUASM 个人网站正式上线，基于开源 Liquid Glass 二创。以后每周固定更新一次新想法内容，更新记录都会写在这里。',
-      'The SUASM personal site is live, remixed from the open-source Liquid Glass. New ideas ship weekly, and every update will be logged here.',
+      'SUASM 个人网站正式上线。以后每周固定更新一次新想法内容，更新记录都会写在这里。',
+      'The SUASM personal site is live. New ideas ship weekly, and every update will be logged here.',
     ],
     links: [{ path: '/', label: ['回到首页', 'Back home'] }],
   },
