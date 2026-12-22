@@ -36,7 +36,7 @@ const query = ref('')
 const email = ref('')
 const dialog = ref(false)
 const sheet = ref(false)
-const sheetSnap = ref(0.32)
+const sheetSnap = ref(0.28)
 const open = ref<string[]>([])
 const date = ref('2026-12-10')
 const count = ref(52.1)
@@ -138,12 +138,12 @@ function sweep(event: MouseEvent) {
     <template v-else-if="slug === 'sheet'">
       <GlassButton @click="sheet = true">{{ t('打开抽屉', 'Open sheet') }}</GlassButton>
       <GlassSheet v-model="sheet" v-model:snap="sheetSnap" :title="t('底部抽屉', 'Sheet')" :close-label="t('关闭', 'Close')" :handle-label="t('调整高度', 'Resize sheet')"
-        :snap-points="[0.32, 0.6, 0.9]">
+        :snap-points="[0.28, 0.6, 0.9]">
         <div style="display:grid;gap:16px;padding-top:4px">
           <p style="margin:0;color:var(--quiet);line-height:1.6">{{ t('向上拖动把手展开，向下快速滑动关闭。', 'Drag the handle up to expand or flick down to close.') }}</p>
           <RouterLink to="/components/sheet" @click="sheet = false"
-            style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:16px;background:var(--panel);color:var(--ink);font-weight:640;text-decoration:none">
-            {{ t('体验音乐播放器', 'Try the music player') }}<ArrowRight :size="18" aria-hidden="true" />
+            style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-radius:16px;background:color-mix(in srgb,var(--ink) 8%,transparent);border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);color:var(--ink);font-weight:640;text-decoration:none">
+            <span style="display:grid;gap:2px">{{ t('体验音乐播放器', 'Try the music player') }}<small style="color:var(--quiet);font-weight:400">{{ t('打开完整的播放器演示', 'Open the full player demo') }}</small></span><span style="display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--panel)"><ArrowRight :size="18" aria-hidden="true" /></span>
           </RouterLink>
         </div>
       </GlassSheet>
