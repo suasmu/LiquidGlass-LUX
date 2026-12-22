@@ -142,8 +142,8 @@ function sweep(event: MouseEvent) {
         <div style="display:grid;gap:16px;padding-top:4px">
           <p style="margin:0;color:var(--quiet);line-height:1.6">{{ t('向上拖动把手展开，向下快速滑动关闭。', 'Drag the handle up to expand or flick down to close.') }}</p>
           <RouterLink to="/components/sheet" @click="sheet = false"
-            style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-radius:16px;background:color-mix(in srgb,var(--ink) 8%,transparent);border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);color:var(--ink);font-weight:640;text-decoration:none">
-            <span style="display:grid;gap:2px">{{ t('体验音乐播放器', 'Try the music player') }}<small style="color:var(--quiet);font-weight:400">{{ t('打开完整的播放器演示', 'Open the full player demo') }}</small></span><span style="display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--panel)"><ArrowRight :size="18" aria-hidden="true" /></span>
+            style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-radius:18px;background:color-mix(in srgb,var(--panel) 55%,transparent);backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);border:1px solid color-mix(in srgb,var(--ink) 10%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 65%,transparent),0 8px 24px color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink);font-weight:640;text-decoration:none">
+            <span style="display:grid;gap:2px">{{ t('体验音乐播放器', 'Try the music player') }}<small style="color:var(--quiet);font-weight:400">{{ t('打开完整的播放器演示', 'Open the full player demo') }}</small></span><ArrowRight :size="18" aria-hidden="true" style="color:var(--quiet);flex-shrink:0" />
           </RouterLink>
         </div>
       </GlassSheet>
