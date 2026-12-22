@@ -1637,6 +1637,12 @@ export declare const GlassMenuSub: import("vue").DefineComponent<import("vue").E
         cancel: () => void;
         readonly canceled: boolean;
     } | {
+        reason: "item-press";
+        event?: MouseEvent | KeyboardEvent | undefined;
+        source: import("@ui-sdk/core").ChangeSource;
+        cancel: () => void;
+        readonly canceled: boolean;
+    } | {
         reason: "close-press";
         event?: MouseEvent | KeyboardEvent | SubmitEvent | undefined;
         source: import("@ui-sdk/core").ChangeSource;
@@ -1675,12 +1681,6 @@ export declare const GlassMenuSub: import("vue").DefineComponent<import("vue").E
     } | {
         reason: "swipe";
         event?: PointerEvent | TouchEvent | undefined;
-        source: import("@ui-sdk/core").ChangeSource;
-        cancel: () => void;
-        readonly canceled: boolean;
-    } | {
-        reason: "item-press";
-        event?: MouseEvent | KeyboardEvent | undefined;
         source: import("@ui-sdk/core").ChangeSource;
         cancel: () => void;
         readonly canceled: boolean;
@@ -1755,6 +1755,12 @@ export declare const GlassMenuSub: import("vue").DefineComponent<import("vue").E
         cancel: () => void;
         readonly canceled: boolean;
     } | {
+        reason: "item-press";
+        event?: MouseEvent | KeyboardEvent | undefined;
+        source: import("@ui-sdk/core").ChangeSource;
+        cancel: () => void;
+        readonly canceled: boolean;
+    } | {
         reason: "close-press";
         event?: MouseEvent | KeyboardEvent | SubmitEvent | undefined;
         source: import("@ui-sdk/core").ChangeSource;
@@ -1793,12 +1799,6 @@ export declare const GlassMenuSub: import("vue").DefineComponent<import("vue").E
     } | {
         reason: "swipe";
         event?: PointerEvent | TouchEvent | undefined;
-        source: import("@ui-sdk/core").ChangeSource;
-        cancel: () => void;
-        readonly canceled: boolean;
-    } | {
-        reason: "item-press";
-        event?: MouseEvent | KeyboardEvent | undefined;
         source: import("@ui-sdk/core").ChangeSource;
         cancel: () => void;
         readonly canceled: boolean;

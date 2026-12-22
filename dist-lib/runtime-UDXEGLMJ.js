@@ -1,32 +1,4 @@
-import { H as Q, L as w, s as Z } from "./index-DlzUthSs.js";
-const J = {
-  light: {
-    surface: "#dedfe2",
-    track: "#c6c5c9",
-    accent: "#3291FF",
-    accentDeep: "#02458f",
-    frostCenter: "#f9fafc",
-    frostEdge: "#e2e4e9",
-    text: "#1d1d1f",
-    textMuted: "#6e6e75",
-    well: "rgba(0, 0, 0, 0.055)"
-  },
-  dark: {
-    surface: "#17181c",
-    track: "#34353b",
-    accent: "#3291FF",
-    accentDeep: "#02458f",
-    frostCenter: "#2a2c31",
-    frostEdge: "#1c1d21",
-    text: "#f5f5f7",
-    textMuted: "#8d8d95",
-    well: "rgba(255, 255, 255, 0.06)"
-  }
-};
-function ee(h) {
-  const x = h.replace("#", ""), t = parseInt(x.length === 3 ? x.replace(/./g, "$&$&") : x.slice(0, 6), 16);
-  return [(t >> 16 & 255) / 255, (t >> 8 & 255) / 255, (t & 255) / 255];
-}
+import { H as Z, L as p, s as J, g as $, h as ee } from "./index-BvoXZZ91.js";
 const te = 2.27;
 function ae() {
   return {
@@ -290,39 +262,39 @@ function X() {
   return h.width = 2, h.height = 2, h;
 }
 function Y(h) {
-  const x = h.closest("[data-theme]")?.getAttribute("data-theme");
-  return x ? x === "dark" ? "dark" : "light" : document.documentElement.classList.contains("dark") ? "dark" : "light";
+  const E = h.closest("[data-theme]")?.getAttribute("data-theme");
+  return E ? E === "dark" ? "dark" : "light" : document.documentElement.classList.contains("dark") ? "dark" : "light";
 }
-function F(h, x) {
-  const [t, b, y] = ee(x);
+function H(h, E) {
+  const [t, b, y] = ee(E);
   h[0] = t, h[1] = b, h[2] = y;
 }
 async function ne() {
-  const h = document.createElement("canvas"), x = h.getContext("webgl2", { alpha: !0, premultipliedAlpha: !0, antialias: !1, depth: !1, stencil: !1 });
-  if (!x) throw new Error("WebGL2 is not available");
-  const t = x;
-  let b = 0, y = 0, c, o = new Float32Array(0), T = !1;
-  function H() {
-    const e = (u, m) => {
-      const s = t.createShader(u);
+  const h = document.createElement("canvas"), E = h.getContext("webgl2", { alpha: !0, premultipliedAlpha: !0, antialias: !1, depth: !1, stencil: !1 });
+  if (!E) throw new Error("WebGL2 is not available");
+  const t = E;
+  let b = 0, y = 0, l, o = new Float32Array(0), T = !1;
+  function F() {
+    const e = (c, m) => {
+      const s = t.createShader(c);
       return t.shaderSource(s, m), t.compileShader(s), s;
     }, a = e(t.VERTEX_SHADER, ie), r = e(t.FRAGMENT_SHADER, re), i = t.createProgram();
     if (t.attachShader(i, a), t.attachShader(i, r), t.bindAttribLocation(i, 0, "aPos"), t.bindAttribLocation(i, 1, "aUv"), t.linkProgram(i), !t.getProgramParameter(i, t.LINK_STATUS)) {
       if (t.isContextLost()) return !1;
-      for (const u of [a, r]) t.getShaderParameter(u, t.COMPILE_STATUS) || console.warn("[liquid-glass] control shader failed to compile", t.getShaderInfoLog(u));
+      for (const c of [a, r]) t.getShaderParameter(c, t.COMPILE_STATUS) || console.warn("[liquid-glass] control shader failed to compile", t.getShaderInfoLog(c));
       throw new Error("The glass shader did not link");
     }
     t.useProgram(i), t.bindBuffer(t.ARRAY_BUFFER, t.createBuffer()), t.bufferData(t.ARRAY_BUFFER, se, t.STATIC_DRAW), t.enableVertexAttribArray(0), t.vertexAttribPointer(0, 2, t.FLOAT, !1, 16, 0), t.enableVertexAttribArray(1), t.vertexAttribPointer(1, 2, t.FLOAT, !1, 16, 8);
-    const l = t.getUniformBlockIndex(i, "Lens");
-    t.uniformBlockBinding(i, l, 0);
+    const u = t.getUniformBlockIndex(i, "Lens");
+    t.uniformBlockBinding(i, u, 0);
     const f = t.getActiveUniforms(i, t.getUniformIndices(i, [...W]), t.UNIFORM_OFFSET);
-    return c = Object.fromEntries(W.map((u, m) => [u, f[m] / 4])), o = new Float32Array(t.getActiveUniformBlockParameter(i, l, t.UNIFORM_BLOCK_DATA_SIZE) / 4), t.bindBufferBase(t.UNIFORM_BUFFER, 0, t.createBuffer()), t.bufferData(t.UNIFORM_BUFFER, o.byteLength, t.DYNAMIC_DRAW), t.uniform1i(t.getUniformLocation(i, "uBack"), 0), t.uniform1i(t.getUniformLocation(i, "uFront"), 1), t.disable(t.BLEND), t.disable(t.DEPTH_TEST), t.pixelStorei(t.UNPACK_FLIP_Y_WEBGL, !0), t.pixelStorei(t.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !0), t.pixelStorei(t.UNPACK_COLORSPACE_CONVERSION_WEBGL, t.NONE), !0;
+    return l = Object.fromEntries(W.map((c, m) => [c, f[m] / 4])), o = new Float32Array(t.getActiveUniformBlockParameter(i, u, t.UNIFORM_BLOCK_DATA_SIZE) / 4), t.bindBufferBase(t.UNIFORM_BUFFER, 0, t.createBuffer()), t.bufferData(t.UNIFORM_BUFFER, o.byteLength, t.DYNAMIC_DRAW), t.uniform1i(t.getUniformLocation(i, "uBack"), 0), t.uniform1i(t.getUniformLocation(i, "uFront"), 1), t.disable(t.BLEND), t.disable(t.DEPTH_TEST), t.pixelStorei(t.UNPACK_FLIP_Y_WEBGL, !0), t.pixelStorei(t.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !0), t.pixelStorei(t.UNPACK_COLORSPACE_CONVERSION_WEBGL, t.NONE), !0;
   }
-  T = H();
+  T = F();
   function U(e, a, r, i) {
     return t.activeTexture(t.TEXTURE0 + a), e ? t.bindTexture(t.TEXTURE_2D, e) : (e = t.createTexture(), t.bindTexture(t.TEXTURE_2D, e), t.texParameteri(t.TEXTURE_2D, t.TEXTURE_WRAP_S, t.CLAMP_TO_EDGE), t.texParameteri(t.TEXTURE_2D, t.TEXTURE_WRAP_T, t.CLAMP_TO_EDGE), t.texParameteri(t.TEXTURE_2D, t.TEXTURE_MAG_FILTER, t.LINEAR), t.texParameteri(t.TEXTURE_2D, t.TEXTURE_MIN_FILTER, i ? t.LINEAR_MIPMAP_LINEAR : t.LINEAR)), t.texImage2D(t.TEXTURE_2D, 0, t.RGBA8, t.RGBA, t.UNSIGNED_BYTE, r), i && t.generateMipmap(t.TEXTURE_2D), e;
   }
-  const E = /* @__PURE__ */ new Set(), B = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const w = /* @__PURE__ */ new Set(), B = window.matchMedia("(prefers-reduced-motion: reduce)");
   let M = 0;
   const v = () => {
     M || (M = requestAnimationFrame(q));
@@ -330,17 +302,17 @@ async function ne() {
   h.addEventListener("webglcontextlost", (e) => {
     e.preventDefault(), T = !1;
   }), h.addEventListener("webglcontextrestored", () => {
-    for (const e of E)
+    for (const e of w)
       e.bgTex = e.fgTex = null, e.dirty = !0;
-    b = h.width, y = h.height, T = H(), v();
+    b = h.width, y = h.height, T = F(), v();
   });
   const A = new IntersectionObserver((e) => {
     for (const a of e)
-      for (const r of E)
+      for (const r of w)
         r.canvas === a.target && (r.visible = a.isIntersecting, r.visible && (r.dirty = !0));
     v();
   }), _ = () => {
-    E.forEach((e) => e.dirty = !0), v();
+    w.forEach((e) => e.dirty = !0), v();
   };
   new MutationObserver(_).observe(document.documentElement, {
     attributes: !0,
@@ -348,11 +320,11 @@ async function ne() {
     subtree: !0
   }), new MutationObserver(_).observe(document.documentElement, { attributes: !0, attributeFilter: ["class"] });
   function O(e, a) {
-    const r = Math.min(window.devicePixelRatio || 1, 2), i = Math.max(2, Math.round(a.width * r)), l = Math.max(2, Math.round(a.height * r));
-    if (!(i === e.devW && l === e.devH && r === e.dpr)) {
-      e.devW = i, e.devH = l, e.dpr = r, e.canvas.width = i, e.canvas.height = l;
+    const r = Math.min(window.devicePixelRatio || 1, 2), i = Math.max(2, Math.round(a.width * r)), u = Math.max(2, Math.round(a.height * r));
+    if (!(i === e.devW && u === e.devH && r === e.dpr)) {
+      e.devW = i, e.devH = u, e.dpr = r, e.canvas.width = i, e.canvas.height = u;
       for (const f of [e.bgCanvas, e.fgCanvas])
-        f.width = i, f.height = l;
+        f.width = i, f.height = u;
     }
   }
   const d = { x: 0, y: 0, active: !1, moved: !1, mix: 0 };
@@ -383,69 +355,69 @@ async function ne() {
   ), window.addEventListener(
     "pointerdown",
     (e) => {
-      e.button !== 0 || Q.has(e) || (g.x = e.clientX, g.y = e.clientY, g.over = e.target, g.id = e.pointerId);
+      e.button !== 0 || Z.has(e) || (g.x = e.clientX, g.y = e.clientY, g.over = e.target, g.id = e.pointerId);
     },
     { passive: !0, capture: !0 }
   );
-  const k = (e) => {
+  const P = (e) => {
     if (e.pointerId === g.id) {
       g.id = -1;
-      for (const a of E) a.light.press = !1;
+      for (const a of w) a.light.press = !1;
     }
   };
-  window.addEventListener("pointerup", k, { passive: !0, capture: !0 }), window.addEventListener("pointercancel", k, { passive: !0, capture: !0 });
-  const P = (e) => {
+  window.addEventListener("pointerup", P, { passive: !0, capture: !0 }), window.addEventListener("pointercancel", P, { passive: !0, capture: !0 });
+  const k = (e) => {
     if (e.key !== " " && e.key !== "Enter") return;
     const a = e.type === "keydown";
     if (a && e.repeat) return;
     const r = document.activeElement;
-    for (const i of E) {
-      const l = i.canvas.parentElement, f = a && !!r && !!l && (l.contains(r) || r.contains(l));
+    for (const i of w) {
+      const u = i.canvas.parentElement, f = a && !!r && !!u && (u.contains(r) || r.contains(u));
       f && !i.light.key && !i.light.press && (i.light.x = i.light.y = 0), i.light.key = f;
     }
     v();
   };
-  window.addEventListener("keydown", P, !0), window.addEventListener("keyup", P, !0), window.addEventListener(
+  window.addEventListener("keydown", k, !0), window.addEventListener("keyup", k, !0), window.addEventListener(
     "focusout",
     () => {
-      for (const e of E) e.light.key = !1;
+      for (const e of w) e.light.key = !1;
       v();
     },
     !0
   );
   function K(e, a, r, i) {
-    const l = e.light, f = e.u.light;
-    if (e.lensHx > 0 && g.id !== -1 && !l.press) {
+    const u = e.light, f = e.u.light;
+    if (e.lensHx > 0 && g.id !== -1 && !u.press) {
       const R = e.canvas.getBoundingClientRect(), z = R.left + e.lensX * a.unit, N = R.top + e.lensY * a.unit, D = e.canvas.parentElement;
-      Math.abs(g.x - z) <= e.lensHx * a.unit && Math.abs(g.y - N) <= e.lensHy * a.unit && D && g.over instanceof Node && D.contains(g.over) && !D.matches(':disabled, [data-disabled], [aria-disabled="true"]') && (l.press = !0, l.x = g.x - z, l.y = g.y - N);
+      Math.abs(g.x - z) <= e.lensHx * a.unit && Math.abs(g.y - N) <= e.lensHy * a.unit && D && g.over instanceof Node && D.contains(g.over) && !D.matches(':disabled, [data-disabled], [aria-disabled="true"]') && (u.press = !0, u.x = g.x - z, u.y = g.y - N);
     }
-    const u = l.press || l.key, m = u ? w.press : 0;
+    const c = u.press || u.key, m = c ? p.press : 0;
     let s = !1;
-    i ? (l.glow.x = m, l.glow.v = 0) : s = Z(l.glow, m, u ? { omega: 2 * Math.PI / Math.max(w.rise, 0.01), zeta: Math.min(1, Math.max(0.05, 1 - w.riseBounce)) } : { omega: 2 * Math.PI / Math.max(w.fade, 0.01), zeta: 1 }, r);
-    const n = Math.min(1, Math.max(0, l.glow.x)), p = Y(e.canvas) === "dark" ? w.strengthDark : w.strength, j = Math.min(Math.max(w.sizeMin, w.sizeMax), Math.max(w.sizeMin, w.size * 2 * Math.max(e.lensHx, e.lensHy) * a.unit)), S = n > 0 ? [l.x / a.unit, l.y / a.unit, j / a.unit, n * Math.min(1, Math.max(0, p))] : [0, 0, 1, 0], G = S[0] !== f[0] || S[1] !== f[1] || S[2] !== f[2] || S[3] !== f[3];
+    i ? (u.glow.x = m, u.glow.v = 0) : s = J(u.glow, m, c ? { omega: 2 * Math.PI / Math.max(p.rise, 0.01), zeta: Math.min(1, Math.max(0.05, 1 - p.riseBounce)) } : { omega: 2 * Math.PI / Math.max(p.fade, 0.01), zeta: 1 }, r);
+    const n = Math.min(1, Math.max(0, u.glow.x)), x = Y(e.canvas) === "dark" ? p.strengthDark : p.strength, Q = Math.min(Math.max(p.sizeMin, p.sizeMax), Math.max(p.sizeMin, p.size * 2 * Math.max(e.lensHx, e.lensHy) * a.unit)), S = n > 0 ? [u.x / a.unit, u.y / a.unit, Q / a.unit, n * Math.min(1, Math.max(0, x))] : [0, 0, 1, 0], G = S[0] !== f[0] || S[1] !== f[1] || S[2] !== f[2] || S[3] !== f[3];
     if (G) for (let R = 0; R < 4; R++) f[R] = S[R];
     return { changed: G, moving: s };
   }
   function I(e, a) {
-    const r = e.canvas.getBoundingClientRect(), i = d.x - (r.left + e.lensX * a.unit), l = d.y - (r.top + e.lensY * a.unit), u = Math.hypot(i, l) > 0.5 ? Math.round(Math.atan2(l, i) * (360 / Math.PI)) : e.aim, m = a.cursorLight ? d.mix : 0, s = m === e.u.lightMix && (m === 0 || u === e.aim);
-    return u !== e.aim && (e.aim = u, e.u.lightDir[0] = Math.cos(u * Math.PI / 360), e.u.lightDir[1] = Math.sin(u * Math.PI / 360)), e.u.lightMix = m, !s;
+    const r = e.canvas.getBoundingClientRect(), i = d.x - (r.left + e.lensX * a.unit), u = d.y - (r.top + e.lensY * a.unit), c = Math.hypot(i, u) > 0.5 ? Math.round(Math.atan2(u, i) * (360 / Math.PI)) : e.aim, m = a.cursorLight ? d.mix : 0, s = m === e.u.lightMix && (m === 0 || c === e.aim);
+    return c !== e.aim && (e.aim = c, e.u.lightDir[0] = Math.cos(c * Math.PI / 360), e.u.lightDir[1] = Math.sin(c * Math.PI / 360)), e.u.lightMix = m, !s;
   }
   function C(e) {
     if (!T || !e.bgTex || !e.fgTex) return;
     (b < e.devW || y < e.devH) && (b = h.width = Math.max(b, e.devW), y = h.height = Math.max(y, e.devH)), t.viewport(0, y - e.devH, e.devW, e.devH), t.activeTexture(t.TEXTURE0), t.bindTexture(t.TEXTURE_2D, e.bgTex), t.activeTexture(t.TEXTURE1), t.bindTexture(t.TEXTURE_2D, e.fgTex);
     const a = e.u;
-    o.set(a.size, c.uSize), o[c.uUnit] = a.unit, o[c.uDevicePx] = a.devicePx, o[c.uBlurShift] = a.blurShift, o.set(a.center, c.uCenter), o.set(a.half, c.uHalf), o[c.uRadius] = a.radius, o[c.uBevel] = a.bevel, o[c.uRefract] = a.refract, o[c.uMag] = a.mag, o[c.uDisp] = a.disp, o[c.uBlurC] = a.blurC, o[c.uBlurE] = a.blurE, o[c.uFrost] = a.frost, o[c.uRim] = a.rim, o[c.uCaustic] = a.caustic, o[c.uInner] = a.inner, o[c.uTopRefl] = a.topRefl, o[c.uShOp] = a.shOp, o[c.uShSoft] = a.shSoft, o[c.uShOff] = a.shOff, o.set(a.stretch, c.uStretch), o.set(a.shift, c.uShift), o.set(a.frostCenter, c.uFrostCenter), o.set(a.frostEdge, c.uFrostEdge), o.set(a.surface, c.uSurface), o[c.uLensOn] = a.lensOn, o.set(a.lightDir, c.uLightDir), o[c.uLightMix] = a.lightMix, o.set(a.light, c.uLight), o[c.uFgHide] = a.fgHide, t.bufferSubData(t.UNIFORM_BUFFER, 0, o), t.drawArrays(t.TRIANGLES, 0, 6), e.ctx.clearRect(0, 0, e.devW, e.devH), e.ctx.drawImage(h, 0, 0, e.devW, e.devH, 0, 0, e.devW, e.devH);
+    o.set(a.size, l.uSize), o[l.uUnit] = a.unit, o[l.uDevicePx] = a.devicePx, o[l.uBlurShift] = a.blurShift, o.set(a.center, l.uCenter), o.set(a.half, l.uHalf), o[l.uRadius] = a.radius, o[l.uBevel] = a.bevel, o[l.uRefract] = a.refract, o[l.uMag] = a.mag, o[l.uDisp] = a.disp, o[l.uBlurC] = a.blurC, o[l.uBlurE] = a.blurE, o[l.uFrost] = a.frost, o[l.uRim] = a.rim, o[l.uCaustic] = a.caustic, o[l.uInner] = a.inner, o[l.uTopRefl] = a.topRefl, o[l.uShOp] = a.shOp, o[l.uShSoft] = a.shSoft, o[l.uShOff] = a.shOff, o.set(a.stretch, l.uStretch), o.set(a.shift, l.uShift), o.set(a.frostCenter, l.uFrostCenter), o.set(a.frostEdge, l.uFrostEdge), o.set(a.surface, l.uSurface), o[l.uLensOn] = a.lensOn, o.set(a.lightDir, l.uLightDir), o[l.uLightMix] = a.lightMix, o.set(a.light, l.uLight), o[l.uFgHide] = a.fgHide, t.bufferSubData(t.UNIFORM_BUFFER, 0, o), t.drawArrays(t.TRIANGLES, 0, 6), e.ctx.clearRect(0, 0, e.devW, e.devH), e.ctx.drawImage(h, 0, 0, e.devW, e.devH, 0, 0, e.devW, e.devH);
   }
-  function $(e, a) {
+  function j(e, a) {
     const r = performance.now(), i = e.spec();
     O(e, i);
-    const l = Y(e.canvas), f = J[l], u = e.bgCanvas.getContext("2d"), m = e.fgCanvas.getContext("2d");
-    for (const p of [u, m])
-      p.setTransform(1, 0, 0, 1, 0, 0), p.clearRect(0, 0, e.devW, e.devH), p.setTransform(e.dpr, 0, 0, e.dpr, 0, 0);
-    const s = i.draw(u, m, f, l);
+    const u = Y(e.canvas), f = $[u], c = e.bgCanvas.getContext("2d"), m = e.fgCanvas.getContext("2d");
+    for (const x of [c, m])
+      x.setTransform(1, 0, 0, 1, 0, 0), x.clearRect(0, 0, e.devW, e.devH), x.setTransform(e.dpr, 0, 0, e.dpr, 0, 0);
+    const s = i.draw(c, m, f, u);
     T && (e.bgTex = U(e.bgTex, 0, e.bgCanvas, !0), e.fgTex = U(e.fgTex, 1, e.fgCanvas, !1));
     const n = e.u;
-    n.size[0] = e.devW, n.size[1] = e.devH, n.unit = i.unit * e.dpr, n.devicePx = 1 / (i.unit * e.dpr), n.blurShift = Math.log2(Math.max(i.unit * e.dpr / te, 1e-3)), n.center[0] = s.x, n.center[1] = s.y, n.half[0] = Math.max(s.hx, 0.5), n.half[1] = Math.max(s.hy, 0.5), n.radius = Math.max(0, Math.min(s.radius, Math.min(s.hx, s.hy) - 0.5)), n.bevel = Math.max(s.bevel, 1), n.refract = s.refract, n.mag = s.mag, n.disp = s.disp, n.blurC = s.blurCenter, n.blurE = s.blurEdge, n.frost = s.frost, n.rim = s.rim, n.caustic = s.caustic, n.inner = s.inner, n.topRefl = s.topRefl, n.shOp = s.shadowOpacity, n.shSoft = s.shadowSoftness, n.shOff = s.shadowOffset, n.stretch[0] = s.stretchX, n.stretch[1] = s.stretchY, n.shift[0] = s.shiftX, n.shift[1] = 0, F(n.frostCenter, s.frostCenter ?? f.frostCenter), F(n.frostEdge, s.frostEdge ?? f.frostEdge), (a || !e.surface) && (e.surface = getComputedStyle(e.canvas).getPropertyValue("--glass-surface").trim() || f.surface), F(n.surface, e.surface.startsWith("#") ? e.surface : f.surface), n.lensOn = s.visible === !1 ? 0 : 1, n.fgHide = i.fgUnderLens ?? 0, e.lensX = s.x, e.lensY = s.y, e.lensHx = s.visible === !1 ? 0 : s.hx * s.stretchX, e.lensHy = s.visible === !1 ? 0 : s.hy * s.stretchY, I(e, i), C(e), e.renders++, e.renderMs += performance.now() - r;
+    n.size[0] = e.devW, n.size[1] = e.devH, n.unit = i.unit * e.dpr, n.devicePx = 1 / (i.unit * e.dpr), n.blurShift = Math.log2(Math.max(i.unit * e.dpr / te, 1e-3)), n.center[0] = s.x, n.center[1] = s.y, n.half[0] = Math.max(s.hx, 0.5), n.half[1] = Math.max(s.hy, 0.5), n.radius = Math.max(0, Math.min(s.radius, Math.min(s.hx, s.hy) - 0.5)), n.bevel = Math.max(s.bevel, 1), n.refract = s.refract, n.mag = s.mag, n.disp = s.disp, n.blurC = s.blurCenter, n.blurE = s.blurEdge, n.frost = s.frost, n.rim = s.rim, n.caustic = s.caustic, n.inner = s.inner, n.topRefl = s.topRefl, n.shOp = s.shadowOpacity, n.shSoft = s.shadowSoftness, n.shOff = s.shadowOffset, n.stretch[0] = s.stretchX, n.stretch[1] = s.stretchY, n.shift[0] = s.shiftX, n.shift[1] = 0, H(n.frostCenter, s.frostCenter ?? f.frostCenter), H(n.frostEdge, s.frostEdge ?? f.frostEdge), (a || !e.surface) && (e.surface = getComputedStyle(e.canvas).getPropertyValue("--glass-surface").trim() || f.surface), H(n.surface, e.surface.startsWith("#") ? e.surface : f.surface), n.lensOn = s.visible === !1 ? 0 : 1, n.fgHide = i.fgUnderLens ?? 0, e.lensX = s.x, e.lensY = s.y, e.lensHx = s.visible === !1 ? 0 : s.hx * s.stretchX, e.lensHy = s.visible === !1 ? 0 : s.hy * s.stretchY, I(e, i), C(e), e.renders++, e.renderMs += performance.now() - r;
   }
   let L = 0;
   function q(e) {
@@ -454,20 +426,20 @@ async function ne() {
     L = e;
     const r = d.active ? 1 : 0, i = d.mix;
     d.mix = B.matches ? r : d.mix + (r - d.mix) * Math.min(1, a * 6), Math.abs(d.mix - r) < 2e-3 && (d.mix = r);
-    const l = d.moved || d.mix !== i;
+    const u = d.moved || d.mix !== i;
     d.moved = !1;
     let f = d.mix !== r;
-    for (const u of E) {
-      const m = u.spec(), s = m.step?.(a, B.matches) ?? !1;
-      if (s && (f = !0), !u.visible) continue;
-      const n = K(u, m, a, B.matches);
-      if (n.moving && (f = !0), s || u.dirty || m.alwaysRender) {
-        const p = u.dirty;
-        u.dirty = !1, $(u, p), m.alwaysRender && (f = !0);
-      } else if (l && u.devW > 0) {
-        const p = u.spec();
-        (p.cursorLight && I(u, p) || n.changed) && C(u);
-      } else n.changed && u.devW > 0 && C(u);
+    for (const c of w) {
+      const m = c.spec(), s = m.step?.(a, B.matches) ?? !1;
+      if (s && (f = !0), !c.visible) continue;
+      const n = K(c, m, a, B.matches);
+      if (n.moving && (f = !0), s || c.dirty || m.alwaysRender) {
+        const x = c.dirty;
+        c.dirty = !1, j(c, x), m.alwaysRender && (f = !0);
+      } else if (u && c.devW > 0) {
+        const x = c.spec();
+        (x.cursorLight && I(c, x) || n.changed) && C(c);
+      } else n.changed && c.devW > 0 && C(c);
     }
     f ? M = requestAnimationFrame(q) : L = 0;
   }
@@ -497,22 +469,22 @@ async function ne() {
         renders: 0,
         renderMs: 0
       };
-      return E.add(r), A.observe(e), O(r, a()), v(), {
+      return w.add(r), A.observe(e), O(r, a()), v(), {
         invalidate: () => {
           r.dirty = !0, v();
         },
         stats: () => ({ renders: r.renders, ms: r.renderMs }),
         dispose: () => {
-          E.delete(r), A.unobserve(e), t.deleteTexture(r.bgTex), t.deleteTexture(r.fgTex);
+          w.delete(r), A.unobserve(e), t.deleteTexture(r.bgTex), t.deleteTexture(r.fgTex);
         }
       };
     }
   };
 }
 let V = null;
-function le() {
+function ue() {
   return V ??= ne(), V;
 }
 export {
-  le as getGlassRuntime
+  ue as getGlassRuntime
 };

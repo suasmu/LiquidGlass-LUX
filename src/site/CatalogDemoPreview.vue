@@ -46,7 +46,7 @@ function triggerLabel(slug: ComponentSlug) {
     <span class="preview-pill px-5">{{ t('提交更改', 'Submit changes') }}</span>
     <span class="preview-pill"><ArrowRight :size="16" /></span>
   </div>
-  <div v-else-if="slug === 'tab-bar'" class="catalog-demo-preview preview-pill w-full max-w-sm justify-around" aria-hidden="true">
+  <div v-else-if="slug === 'tab-bar'" class="catalog-demo-preview catalog-tab-preview w-full max-w-sm justify-around items-center h-16" aria-hidden="true">
     <House :size="22" /><Compass :size="22" /><Bookmark :size="22" /><UserRound :size="22" />
   </div>
   <div v-else-if="slug === 'tabs'" class="catalog-demo-preview demo-stack" aria-hidden="true">
@@ -90,6 +90,9 @@ function triggerLabel(slug: ComponentSlug) {
   <div v-else-if="slug === 'switch'" class="catalog-demo-preview demo-switch text-sm" aria-hidden="true">
     <AudioLines :size="20" class="switch-lit" />
     <span class="preview-switch" />{{ t('环境光', 'Ambient light') }}
+  </div>
+  <div v-else-if="slug === 'radio'" class="catalog-demo-preview preview-radio" aria-hidden="true">
+    <span class="preview-surface" />{{ t('关闭', 'Off') }}<span class="preview-surface" />{{ t('列表', 'All') }}
   </div>
   <div v-else-if="slug === 'checkbox'" class="catalog-demo-preview preview-checkbox" aria-hidden="true">
     <span class="preview-surface" />{{ t('记住此设备', 'Remember this device') }}
@@ -201,7 +204,9 @@ function triggerLabel(slug: ComponentSlug) {
   border-radius: 50%;
   background: white;
 }
-.preview-checkbox { display: flex; align-items: center; gap: 9px; font-size: 14px; }
+.preview-radio > span { width: 24px; height: 24px; border-radius: 50%; }
+.preview-radio > span:last-child { margin-left: 15px; background: radial-gradient(circle, white 28%, #328aff 32%, #1666b7); }
+.preview-radio, .preview-checkbox { display: flex; align-items: center; gap: 9px; font-size: 14px; }
 .preview-checkbox > span { width: 24px; height: 24px; border-radius: 8px; }
 .preview-field { display: grid; gap: 5px; width: min(100%, 260px); font-size: 13px; }
 .preview-field .preview-pill { justify-content: flex-start; color: var(--quiet); font-weight: 400; }
