@@ -138,6 +138,12 @@ To test changes from source, run `npm run build:lib` and `npm pack` in this repo
 
 Use GitHub Issues to report bugs or discuss features. Pull requests are welcome. For a rendering or interaction issue, include the component name, browser version, and steps to reproduce it. When changing a component, use its documentation example to check the behavior and run `npm run check` before submitting.
 
+## Related projects
+
+- [suasm-ui](https://github.com/suasmu/suasm-ui) - shadcn-style single-file Liquid Glass components, copy and own.
+- [awesome-liquid-glass](https://github.com/suasmu/awesome-liquid-glass) - Curated Liquid Glass resources.
+- [suasm.com](https://suasm.com) - Live playground.
+
 ## Upstream and license
 
 LiquidGlass-Vue is a Vue 3 port of Bilal Abdullah Gürşen's Liquid Glass UI, based on upstream commit `476bd84`. [Upstream repository](https://github.com/bilalgursen/liquid-glass) · [Base commit](https://github.com/bilalgursen/liquid-glass/commit/476bd84cf60d344ce76c76625bfde2ece43bfe4b)

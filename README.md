@@ -138,6 +138,12 @@ function attachGlass(view: GlassView) {
 
 欢迎通过 GitHub Issues 报告问题或讨论功能，也欢迎提交 Pull Request。报告渲染或交互问题时，请附上组件名称、浏览器版本和复现步骤。修改组件后可以在文档站对应的示例中验证，并在提交前运行 `npm run check`。
 
+## 相关项目
+
+- [suasm-ui](https://github.com/suasmu/suasm-ui) — shadcn 风格单文件液态玻璃组件，复制即用。
+- [awesome-liquid-glass](https://github.com/suasmu/awesome-liquid-glass) — 液态玻璃资源清单。
+- [suasm.com](https://suasm.com) — 在线演示。
+
 ## 上游与许可
 
 LiquidGlass-Vue 是 Bilal Abdullah Gürşen 的 Liquid Glass UI 的 Vue 3 移植版，基于上游提交 `476bd84`。[上游仓库](https://github.com/bilalgursen/liquid-glass) · [移植基线](https://github.com/bilalgursen/liquid-glass/commit/476bd84cf60d344ce76c76625bfde2ece43bfe4b)
