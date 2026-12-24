@@ -12,6 +12,7 @@ const props = withDefaults(defineProps<{
   material?: GlassMaterial; variant?: GlassMaterial; size?: GlassButtonSize; iconPosition?: 'start' | 'end';
   tint?: number; pull?: boolean; swell?: boolean; live?: boolean; tempo?: GlassTempo; type?: 'button' | 'submit' | 'reset'; disabled?: boolean;
 }>(), { size: 'md', iconPosition: 'end', pull: true, swell: true, type: 'button' })
+defineOptions({ inheritAttrs: false })
 const attrs = useAttrs()
 const material = computed(() => props.material ?? props.variant ?? 'clear')
 
@@ -37,7 +38,7 @@ const classes = () => {
 </script>
 
 <template>
-  <Button data-glass-host="" class="glass-native" :class="classes()" :data-glass-tempo="tempo" :type="type" :disabled="disabled">
+  <Button v-bind="attrs" data-glass-host="" class="glass-native" :class="classes()" :data-glass-tempo="tempo" :type="type" :disabled="disabled">
     <template v-if="$slots.render" #render="scope"><slot name="render" v-bind="scope" /></template>
     <GlassLayer :material="material" :tint="tint" :pull="pull" :swell="swell" :live="live" />
     <GlassSwap v-if="$slots.icon && iconPosition === 'start'"><slot name="icon" /></GlassSwap>

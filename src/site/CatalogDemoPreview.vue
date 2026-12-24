@@ -3,6 +3,10 @@ import { Bookmark, Compass, House, UserRound, ArrowRight, ArrowUpRight, AudioLin
 import { t } from './locale'
 import type { ComponentSlug } from './catalog'
 import { GlassActionButton, GlassCard, GlassThinkingOrbs } from '../components'
+import LiquidCanvasImage from './LiquidCanvasImage.vue'
+import { ref } from 'vue'
+import { Pause } from 'lucide-vue-next'
+const carouselPlaying = ref(true)
 
 defineProps<{ slug: ComponentSlug }>()
 
@@ -33,18 +37,18 @@ function triggerLabel(slug: ComponentSlug) {
   <div v-if="slug === 'thinking-orbs'" class="catalog-demo-preview" aria-hidden="true">
     <GlassThinkingOrbs paused :size="44" :label="t('正在思考…', 'Thinking…')" />
   </div>
-  <div v-else-if="slug === 'carousel'" class="catalog-demo-preview carousel-preview" aria-hidden="true">
+  <div v-else-if="slug === 'carousel'" class="catalog-demo-preview carousel-preview">
     <div class="carousel-preview-frame">
       <div class="carousel-preview-slides">
         <span class="carousel-preview-side"><img :src="`${base}carousel/wave.jpg`" alt=""></span>
-        <strong><img :src="`${base}carousel/starry.jpg`" alt=""><em>{{ t('星夜', 'The Starry Night') }}</em></strong>
+        <strong><LiquidCanvasImage :src="`${base}carousel/starry.jpg`" /><em>{{ t('星夜', 'The Starry Night') }}</em></strong>
         <span class="carousel-preview-side"><img :src="`${base}carousel/storm.jpg`" alt=""></span>
       </div>
       <span class="preview-pill carousel-preview-arrow"><ChevronLeft :size="20" /></span>
       <span class="preview-pill carousel-preview-arrow"><ChevronRight :size="20" /></span>
     </div>
     <div class="carousel-preview-controls">
-      <span class="preview-pill"><Play :size="17" /></span>
+      <button type="button" class="preview-pill carousel-preview-play" :aria-label="carouselPlaying ? t('暂停轮播', 'Pause slideshow') : t('播放轮播', 'Play slideshow')" @click.stop="carouselPlaying = !carouselPlaying"><Pause v-if="carouselPlaying" :size="17" /><Play v-else :size="17" /></button>
       <span class="preview-pill carousel-preview-dots"><i v-for="dot in 4" :key="dot" /></span>
     </div>
   </div>
@@ -282,20 +286,18 @@ function triggerLabel(slug: ComponentSlug) {
   line-height: 1.1;
   font-weight: 650;
 }
-.carousel-preview-slides > strong img {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-}
+
 .carousel-preview-slides > strong::before {
   content: '';
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
+  pointer-events: none;
   background: linear-gradient(0deg, rgb(0 0 0 / 58%), transparent 48%);
 }
-.carousel-preview-slides > strong em { font-style: normal; text-shadow: 0 2px 14px rgb(0 0 0 / 45%); }
+.carousel-preview-slides > strong em { position: relative; z-index: 1; font-style: normal; text-shadow: 0 2px 14px rgb(0 0 0 / 45%); }
 .carousel-preview .preview-pill { min-width: 44px; height: 44px; }
+.carousel-preview-play { cursor: pointer; border: 0; color: inherit; }
 .carousel-preview-arrow { position: absolute; top: 50%; translate: 0 -50%; }
 .carousel-preview-arrow:last-child { inset-inline-end: 0; }
 .carousel-preview-controls { display: flex; justify-content: center; gap: 8px; padding-top: 14px; }

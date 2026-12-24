@@ -27,7 +27,7 @@ const props = withDefaults(defineProps<{
   fade: true,
 })
 const page = defineModel<number>()
-const playing = ref(props.autoplay)
+const playing = ref(props.autoplay ?? props.interval !== undefined)
 const controls = ref<HTMLElement>()
 const arrived = ref(false)
 let observer: IntersectionObserver | undefined
