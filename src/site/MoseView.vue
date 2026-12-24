@@ -165,46 +165,9 @@ async function downloadItems(list: MoseItem[], filename: string) {
     showToast('已生成 ' + filename)
   } catch { showToast('打包失败，请重新下载') } finally { downloading.value = false }
 }
-// 卡片悬停实时预览（原站 frame：800x500 画布缩放进封面）
-const miniCleanups = new Map<string, () => void>()
-async function showMini(item: MoseItem, cover: HTMLElement) {
-  if (miniCleanups.has(item.slug) || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  miniCleanups.set(item.slug, () => {})
-  try { await loadComponent(item.slug) } catch { miniCleanups.delete(item.slug); return }
-  if (!cover.isConnected || !miniCleanups.has(item.slug)) return
-  const colors: Record<string, string> = { 'drift-voice': '#f3f4f6', 'sound-island': '#f3f4f6', 'photo-deck': '#fff', 'glass-star': '#fff', 'drop-zone': '#f3f4f6', 'orbit-cards': '#202124', 'progress-card': '#f3f4f6', 'studio-index': '#f3f4f6', 'issue-reader': '#f3f4f6', 'sky-forecast': '#eff0f2', 'status-badges': '#fff', 'pulse-area': '#f0f1f3', 'gate-pass': '#eef0f3', 'ink-stream': '#fff', 'action-cluster': '#f3f4f6' }
-  const palette = ['#f4f5f7', '#f2f3f5', '#f4f4f5', '#f3f4f6', '#eff0f2']
-  const full = isArtwork(item)
-  const mini = document.createElement('div'); mini.className = 'mose-mini'; mini.inert = true
-  mini.style.background = colors[item.slug] || (full ? '#1a1a1d' : palette[[...item.slug].reduce((s, k) => s + k.charCodeAt(0), 0) % palette.length])
-  mini.innerHTML = '<div class="mose-centerpiece"><div class="mose-piece">' + exampleOf(item) + '</div></div>'
-  cover.prepend(mini)
-  const inner = mini.firstElementChild as HTMLElement, widget = inner.firstElementChild as HTMLElement, leaf = widget.firstElementChild as HTMLElement
-  const resize = () => {
-    if (!leaf?.offsetWidth || !leaf?.offsetHeight) return
-    const small = ['ai-button', 'align-switch', 'like-counter', 'filter-chip', 'avatar-chip', 'live-status', 'search-field', 'upload-button', 'neon-launch'].includes(item.slug)
-    const focus: Record<string, number> = { 'search-field': .82, 'neon-launch': .56, 'sky-forecast': .81, 'split-bill': .764, 'cart-burst': .82, 'magnetic-point': .85, 'drift-voice': .795, 'photo-deck': .81, 'sound-island': .8, 'file-pocket': .86, 'market-candles': .82, 'city-ride': .83, 'season-split': .93, 'scene-lens': .88, 'like-counter': .34, 'venue-map': .84, 'toast-stack': .69, 'action-cluster': .76, 'orbit-cards': .83 }
-    const ratio = focus[item.slug] || (small ? .425 : .795)
-    const zoom = full ? Math.max(802 / leaf.offsetWidth, 502 / leaf.offsetHeight) : Math.min(800 * ratio / leaf.offsetWidth, 500 * ratio / leaf.offsetHeight, small ? 2.6 : 1.38)
-    widget.style.transform = 'scale(' + zoom + ')'
-    inner.style.transform = 'translate(-50%,-50%) scale(' + cover.clientWidth / 800 + ')'
-  }
-  resize(); const ro = new ResizeObserver(resize); ro.observe(cover); if (leaf) ro.observe(leaf)
-  miniCleanups.set(item.slug, () => { ro.disconnect(); mini.remove() })
-}
-function hideMini(item: MoseItem) { miniCleanups.get(item.slug)?.(); miniCleanups.delete(item.slug) }
-const autoSlugs = ['drift-voice', 'orbit-cards', 'progress-card', 'ink-stream']
-let autoObserver: IntersectionObserver | undefined
-function watchAuto() {
-  autoObserver?.disconnect()
-  autoObserver = new IntersectionObserver(entries => entries.forEach(e => {
-    const slug = (e.target as HTMLElement).dataset.slug || ''; const item = items.value.find(i => i.slug === slug); if (!item) return
-    if (e.isIntersecting) void showMini(item, e.target as HTMLElement); else hideMini(item)
-  }), { threshold: .12 })
-  document.querySelectorAll('.mose-thumb[data-auto]').forEach(el => autoObserver?.observe(el))
-}
 function toTop() { window.scrollTo({ top: 0, behavior: 'smooth' }) }
 function rememberCard(item: MoseItem) { sessionStorage.setItem('suasm:mose-return', JSON.stringify({ slug: item.slug, y: scrollY })) }
+function openCard(item: MoseItem, e: MouseEvent) { if ((e.target as HTMLElement).closest('button,a')) return; rememberCard(item); void router.push('/interaction/' + item.slug) }
 function onKeydown(e: KeyboardEvent) {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && !current.value) { e.preventDefault(); document.querySelector<HTMLInputElement>('.mose-tools .mose-search input')?.focus() }
   if (e.key === 'Escape') { if (randomOpen.value) closeRandom(); else if (stageFull.value) fullscreen(); else if (paramsOpen.value) paramsOpen.value = false }
@@ -270,7 +233,6 @@ function followEyes(e: PointerEvent) {
   pupils.value.style.transform = `translate(${x * 2.4 / dist}px,${y * 2.6 / dist}px)`
 }
 watch(current, i => { tab.value = 'prompt'; mode.value = 'html'; stageFull.value = false; stageSwap.value = false; if (i) document.title = i.zh + ' · 交互组件 · SUASM'; void mount(); if (i) void loadSource() })
-watch(visible, () => void nextTick(watchAuto))
 watch([query, group], () => { visibleCount.value = 24 })
 watch(sentinel, el => {
   sentinelObserver?.disconnect()
@@ -280,11 +242,11 @@ watch(sentinel, el => {
   }, { rootMargin: '600px' })
   sentinelObserver.observe(el)
 })
-onBeforeUnmount(() => { sentinelObserver?.disconnect(); autoObserver?.disconnect(); miniCleanups.forEach(f => f()); clearTimeout(toastTimer); document.body.style.overflow = ''; window.removeEventListener('keydown', onKeydown) })
+onBeforeUnmount(() => { sentinelObserver?.disconnect(); clearTimeout(toastTimer); document.body.style.overflow = ''; window.removeEventListener('keydown', onKeydown) })
 onMounted(async () => {
   try {
     const res = await fetch('/mose/catalog.json'); if (!res.ok) throw new Error(String(res.status))
-    items.value = await res.json(); void mount(); void nextTick(watchAuto)
+    items.value = await res.json(); void mount()
     window.addEventListener('keydown', onKeydown)
     if (!current.value) { try { const back = JSON.parse(sessionStorage.getItem('suasm:mose-return') || 'null'); if (back) requestAnimationFrame(() => scrollTo(0, back.y || 0)) } catch {} }
   } catch { loadError.value = '组件目录加载失败，请刷新重试。' }
@@ -338,8 +300,8 @@ onMounted(async () => {
       </div>
       <p v-if="loadError" role="status">{{ loadError }}</p>
       <div class="mose-grid">
-        <article v-for="i in visible" :key="i.slug" class="mose-card" @pointerenter="preload(i)" @touchstart.passive="preload(i)" @focusin="preload(i)">
-          <div class="mose-thumb" :data-slug="i.slug" :data-auto="autoSlugs.includes(i.slug) || isArtwork(i) ? '' : undefined" @pointerenter="$event.pointerType === 'mouse' && showMini(i, $event.currentTarget as HTMLElement)" @pointerleave="hideMini(i)">
+        <article v-for="i in visible" :key="i.slug" class="mose-card" @pointerenter="preload(i)" @touchstart.passive="preload(i)" @focusin="preload(i)" @click="openCard(i, $event)">
+          <div class="mose-thumb" :data-slug="i.slug">
             <RouterLink :to="'/interaction/' + i.slug" :aria-label="i.zh + ' · ' + i.title" @click="rememberCard(i)">
               <img :src="'/mose/thumbs/' + i.slug + '.webp'" :alt="i.zh" loading="lazy" decoding="async" fetchpriority="low" />
               <span v-if="i.slug === 'drift-voice'" class="mose-fresh">新</span>
@@ -517,8 +479,7 @@ onMounted(async () => {
 .mose-chips button span{opacity:.55;margin-left:6px;font-size:12px}
 .mose-chips button.on,.mose-tabs button.on{background:var(--ink);color:var(--page)}
 .mose-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.mose-card{position:relative;border:1px solid var(--glass-line);border-radius:28px;padding:12px;background:linear-gradient(145deg,color-mix(in srgb,#fff 34%,transparent),transparent 42%),color-mix(in srgb,var(--panel) 86%,transparent);box-shadow:inset 0 1px 0 rgb(255 255 255/.55),0 8px 24px rgb(30 50 90/.08);transition:transform .3s;content-visibility:auto;contain-intrinsic-size:auto 355px}
-.mose-card:hover{transform:translateY(-3px)}
+.mose-card{position:relative;border:1px solid var(--glass-line);border-radius:28px;padding:12px;background:linear-gradient(145deg,color-mix(in srgb,#fff 34%,transparent),transparent 42%),color-mix(in srgb,var(--panel) 86%,transparent);box-shadow:inset 0 1px 0 rgb(255 255 255/.55),0 8px 24px rgb(30 50 90/.08);cursor:pointer;content-visibility:auto;contain-intrinsic-size:auto 355px}
 .mose-thumb{position:relative;display:block;aspect-ratio:8/5;border-radius:17px;overflow:hidden;background:#eef0f3;box-shadow:inset 0 0 0 1px rgb(255 255 255/.5),inset 0 1px 0 rgb(255 255 255/.7)}
 .mose-thumb::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,rgb(255 255 255/.28),transparent 38%)}
 .mose-thumb a{display:block;height:100%}
