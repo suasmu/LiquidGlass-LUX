@@ -5,7 +5,7 @@ import { onMounted, onUnmounted, ref } from 'vue'
 // a fragment shader refracts it around the pointer (lens displacement +
 // chromatic aberration + specular rim), while colour fades in from grayscale
 // on hover. Falls back to the plain <img> when WebGL is unavailable.
-const props = defineProps<{ src: string, alt?: string }>()
+const props = defineProps<{ src: string, alt?: string, effect?: 'bend' | 'bubble' | 'glyph' | 'frost' }>()
 
 const root = ref<HTMLElement>()
 const canvas = ref<HTMLCanvasElement>()
@@ -29,6 +29,8 @@ uniform vec2 u_mouse;
 uniform float u_hover;
 uniform float u_time;
 uniform float u_motion;
+uniform float u_effect;
+uniform float u_strength;
 
 vec2 coverUv(vec2 uv) {
   float canvasAspect = u_res.x / u_res.y;
@@ -53,13 +55,47 @@ void main() {
   float radius = 0.42;
   float lens = exp(-dist * dist / (radius * radius));
   float ripple = sin(dist * 34.0 - u_time * 4.2) * exp(-dist * 3.4);
-  float strength = u_hover * u_motion;
+  float strength = u_strength * u_motion;
   vec2 offset = dir * (lens * 0.055 + ripple * 0.006) * strength;
   offset.x /= aspect;
+  float caAmt = lens * 0.012;
+  float extraLight = 0.0;
+  if (u_effect > 0.5 && u_effect < 1.5) {
+    // Bend: the whole picture bows in horizontal waves around the pointer.
+    float wave = sin(uv.y * 22.0 - u_time * 3.0 + sin(uv.x * 6.0) * 1.4);
+    float fall = exp(-abs(uv.y - u_mouse.y) * 3.2);
+    offset = vec2(wave * 0.028 * fall, sin(uv.x * 14.0 + u_time * 2.2) * 0.006 * fall) * strength;
+    offset.x /= aspect;
+    caAmt = fall * 0.010;
+  } else if (u_effect > 1.5 && u_effect < 2.5) {
+    // Bubble: a glassy droplet trails the pointer, zooming and refracting.
+    float drop = smoothstep(0.34, 0.10, dist);
+    offset = (uv - u_mouse) * drop * 0.42 * strength;
+    offset += dir * ripple * 0.004 * strength;
+    caAmt = drop * 0.020;
+    extraLight = smoothstep(0.34, 0.30, dist) * (1.0 - smoothstep(0.30, 0.16, dist)) * 0.22;
+  } else if (u_effect > 2.5 && u_effect < 3.5) {
+    // Glyph rain: vertical streams smear and light the picture as they fall.
+    float colId = floor(uv.x * 90.0);
+    float speed = 0.55 + fract(sin(colId * 12.9898) * 43758.5453) * 0.9;
+    float fallPos = fract(uv.y + u_time * speed * 0.22 + fract(sin(colId * 78.233) * 12543.2));
+    float stream = smoothstep(0.92, 1.0, fallPos) * exp(-dist * 1.6);
+    offset = vec2(sin(uv.y * 60.0 + colId) * 0.002, stream * 0.05) * strength;
+    caAmt = stream * 0.014;
+    extraLight = stream * 0.35;
+  } else if (u_effect > 3.5) {
+    // Frost: crystals quantise the picture near the pointer and sparkle.
+    vec2 cell = floor(uv * vec2(90.0 * aspect, 90.0)) / vec2(90.0 * aspect, 90.0);
+    float frostAmt = lens * strength;
+    offset += (cell - uv) * frostAmt * 0.85;
+    float sparkle = step(0.992, fract(sin(dot(floor(uv * vec2(180.0 * aspect, 180.0)), vec2(12.9898, 78.233))) * 43758.5453 + u_time * 0.7));
+    extraLight = sparkle * lens * 0.5 + lens * 0.08;
+    caAmt = lens * 0.006;
+  }
 
   vec2 base = coverUv(uv - offset);
   // Chromatic aberration along the refraction direction.
-  vec2 ca = dir * lens * 0.012 * strength;
+  vec2 ca = dir * caAmt * strength;
   ca.x /= aspect;
   vec3 col;
   col.r = texture2D(u_tex, base + ca).r;
@@ -77,6 +113,7 @@ void main() {
   col += rim * lens * 0.16 * strength;
   // Soft light following the pointer.
   col += exp(-dist * dist / 0.08) * 0.10 * u_hover;
+  col += extraLight * strength;
 
   gl_FragColor = vec4(col, 1.0);
 }`
@@ -124,18 +161,26 @@ function draw() {
   gl.uniform1f(u('u_hover'), hover)
   gl.uniform1f(u('u_time'), (performance.now() - start) / 1000)
   gl.uniform1f(u('u_motion'), reduced ? 0 : 1)
+  const effectId = { bend: 1, bubble: 2, glyph: 3, frost: 4 }[props.effect ?? 'bubble'] ?? 2
+  gl.uniform1f(u('u_effect'), props.effect ? effectId : 0)
+  gl.uniform1f(u('u_strength'), props.effect ? Math.max(hover, 0.5) : hover)
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
 }
 
+let visible = true
 function tick() {
   raf = 0
+  if (props.effect && hoverTarget === 0 && !reduced) {
+    const t = (performance.now() - start) / 1000
+    targetMouse = { x: 0.5 + Math.sin(t * 0.45) * 0.28, y: 0.55 + Math.cos(t * 0.6) * 0.22 }
+  }
   const ease = reduced ? 1 : 0.12
   hover += (hoverTarget - hover) * ease
   mouse.x += (targetMouse.x - mouse.x) * 0.18
   mouse.y += (targetMouse.y - mouse.y) * 0.18
   if (Math.abs(hoverTarget - hover) < 0.002) hover = hoverTarget
   draw()
-  if (hover > 0.001 || hoverTarget > 0)
+  if (hover > 0.001 || hoverTarget > 0 || (props.effect && visible && !reduced))
     raf = requestAnimationFrame(tick)
 }
 
@@ -198,6 +243,15 @@ onMounted(() => {
 
   observer = new ResizeObserver(resize)
   observer.observe(root.value!)
+  if (props.effect) {
+    const io = new IntersectionObserver((entries) => {
+      visible = entries[0]?.isIntersecting ?? true
+      if (visible) kick()
+    }, { rootMargin: '200px' })
+    io.observe(root.value!)
+    onUnmounted(() => io.disconnect())
+    kick()
+  }
 })
 
 onUnmounted(() => {
