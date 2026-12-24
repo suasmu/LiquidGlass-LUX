@@ -92,7 +92,7 @@ const loaded = new Map<string, Promise<void>>()
 function loadComponent(slug: string) {
   if (customElements.get('motion-' + slug)) return Promise.resolve()
   if (!loaded.has(slug)) loaded.set(slug, new Promise((resolve, reject) => {
-    const s = document.createElement('script'); s.src = `/mose/components/${slug}.js?v=20261225c`
+    const s = document.createElement('script'); s.src = `/mose/components/${slug}.js?v=20261225d`
     s.onload = () => resolve(); s.onerror = () => reject(new Error(slug)); document.head.append(s)
   }))
   return loaded.get(slug)!
@@ -333,7 +333,7 @@ onMounted(async () => {
           <label class="mose-search"><Search :size="16" /><input v-model="sideQuery" type="search" placeholder="搜索组件" aria-label="搜索组件" /></label>
           <nav>
             <template v-for="{ g, list } in sideGroups" :key="g">
-              <h2><component :is="categoryIcons[g]" class="mose-cat-ico" :size="15" :stroke-width="1.7" />{{ g }}<span>{{ list.length }}</span></h2>
+              <h2><component :is="categoryIcons[g]" class="mose-cat-ico" :size="14" :stroke-width="1.5" />{{ g }}<span>{{ list.length }}</span></h2>
               <RouterLink v-for="i in list" :key="i.slug" :to="'/interaction/' + i.slug" :class="{ on: i.slug === current.slug }" :title="i.title" @pointerenter="preload(i)">
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><component :is="tag" v-for="([tag, attrs], j) in iconOf(i)" :key="j" v-bind="attrs" /></svg>{{ i.zh }}
               </RouterLink>
@@ -700,5 +700,9 @@ onMounted(async () => {
 .mose-title-row{align-items:center}.mose-title-row h1{display:flex;align-items:center}.mose-detail-mark{display:grid;place-items:center;align-self:center}
 .mose-pages button{border-radius:50%}
 @media(max-width:760px){.mose-intro{flex-wrap:wrap}.mose-title-en{font-size:14px}}
-.mose-cat-ico{flex:none;color:var(--quiet)}
+.mose-cat-ico{flex:none;width:14px;height:14px;stroke-width:1.5;color:color-mix(in srgb,var(--ink) 55%,transparent)}
+.mose-side h2{margin:10px 12px 3px;gap:8px;font-size:12.5px}
+.mose-side nav a{height:34px;gap:10px;margin:1px 0}
+.mose-side nav a svg{width:15px;height:15px;stroke-width:1.5}
+.mose-stage .mose-host>motion-photo-deck,.mose-modal-stage .mose-host>motion-photo-deck{width:min(100%,420px) !important;max-width:420px !important;margin-inline:auto}
 </style>
