@@ -12,6 +12,7 @@ interface Entry {
 
 export const catalog = [
   { slug: 'button', englishName: 'Button', name: '玻璃按钮', component: 'GlassButton', category: '操作', description: '通透的玻璃按钮，悬停时轻轻鼓起，按压时弹性形变。', descriptionEn: 'A clear glass button that gently swells on hover and deforms elastically when pressed.' },
+  { slug: 'action-button', englishName: 'Action Button', name: '动作按钮', component: 'GlassActionButton', category: '操作', description: '在提交动作时依次呈现进行中、完成和可重试状态。', descriptionEn: 'Show pending, success, and retry states as an action runs.' },
   { slug: 'tab-bar', englishName: 'Tab Bar', name: '底部导航栏', component: 'GlassTabBar', category: '操作', description: '拖动玻璃透镜切换页面。向下滚动时，搜索按钮与导航栏合并。', descriptionEn: 'Drag the glass lens to switch pages. Search joins the bar as you scroll down.' },
   { slug: 'tabs', englishName: 'Tabs', name: '分段切换', component: 'GlassTabs', category: '操作', description: '像透镜一样滑动的选中态，用来在几种视图之间切换。', descriptionEn: 'A lens-like highlight slides from one view to the next.' },
   { slug: 'badge', englishName: 'Badge', name: '状态徽标', component: 'GlassBadge', category: '展示', description: '文字沿玻璃徽标中流过，边缘随之折射。', descriptionEn: 'Text flows across a glass badge while its edges refract the background.' },
@@ -38,7 +39,6 @@ export const catalog = [
   { slug: 'date-reel', englishName: 'Date Reel', name: '日期滚轮', component: 'GlassDateReel', category: '表单', description: '用滚轮选择日期或时间，自动适应每月天数。', descriptionEn: 'Pick a date or time with spinning reels that adjust to the number of days in each month.' },
   { slug: 'counter', englishName: 'Counter', name: '数字滚动', component: 'GlassCounter', category: '展示', description: '数字像滚轮一样逐位滚动，方向跟随数值增减。', descriptionEn: 'Digits roll like a reel, following the direction of the value change.' },
   { slug: 'sweep', englishName: 'Sweep', name: '扫幕过渡', component: 'sweepPage', category: '反馈', description: '沿用上游的波面与色带，在页面过渡里切换内容。', descriptionEn: 'A page transition using a wave and color bands from the original project.' },
-  { slug: 'action-button', englishName: 'Action Button', name: '动作按钮', component: 'GlassActionButton', category: '反馈', description: '箭头是一颗水滴，按下去就融进按钮，并呈现进行中、完成和可重试状态。', descriptionEn: 'The arrow is a droplet: press it and it melts into the button, showing pending, success, and retry states.' },
 ] as const satisfies readonly Entry[]
 
 export type ComponentSlug = (typeof catalog)[number]['slug']

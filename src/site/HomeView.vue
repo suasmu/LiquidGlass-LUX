@@ -5,12 +5,12 @@ import { ArrowRight } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 import { GlassSlideToConfirm, sweepFrom } from '../components'
 import { pullPage, sweepPageForNavigation } from '../components/upstream/glass-sweep'
+import { catalog } from './catalog'
 import { catalogDemos } from './catalog-demos'
 import HeroGlass from './HeroGlass.vue'
 import HomeOrbit from './HomeOrbit.vue'
 import { siteSweep } from './site-sweep'
 import HomeInstall from './HomeInstall.vue'
-import HomeComponentMarquee from './HomeComponentMarquee.vue'
 
 const router = useRouter()
 const entrance = ref<HTMLElement>()
@@ -79,13 +79,17 @@ function explore() {
 
   <section class="home-section" aria-labelledby="home-index-title">
     <div class="page-wrap home-index">
-      <div class="home-index-head">
-        <h2 id="home-index-title">{{ t('每个组件，都在画布上鲜活。', 'Every component, alive on canvas.') }}</h2>
-        <RouterLink class="home-index-all" to="/components">{{ t('浏览全部', 'Browse all') }} <ArrowRight :size="15" aria-hidden="true" /></RouterLink>
-      </div>
-    </div>
-    <div class="page-wrap home-marquee-wrap">
-      <HomeComponentMarquee />
+      <h2 id="home-index-title">{{ t('组件一览', 'Component index') }}<span>{{ t('。每个组件各司其职，从按钮到页面过渡。', '. From buttons to page transitions.') }}</span></h2>
+      <nav :aria-label="t('首页组件索引', 'Homepage component index')">
+        <ul>
+          <li v-for="entry in catalog" :key="entry.slug">
+            <RouterLink :to="'/components/' + entry.slug">{{ t(entry.name, entry.englishName) }}</RouterLink>
+          </li>
+          <li>
+            <RouterLink class="home-index-all" to="/components">{{ t('全部组件', 'All components') }} <ArrowRight :size="15" aria-hidden="true" /></RouterLink>
+          </li>
+        </ul>
+      </nav>
     </div>
   </section>
 

@@ -118,14 +118,14 @@ const conditions = computed(() => {
 })
 
 const colorRows = [
-  ['#ff6a3d', '#ffc400', '#ff2d78', '#2f7bff', '#37c978', '#ff8a00', '#8b5cf6'],
-  ['#ffc400', '#8b5cf6', '#2f7bff', '#ff5c39', '#ff2d78', '#37c978', '#ff6a3d'],
+  ['#256cf1', '#2bbad0', '#e66654', '#50b79c', '#f3c344', '#8161d9', '#4e91f4'],
+  ['#9772ec', '#e9bc53', '#327ce4', '#e96690', '#5cb99c', '#ee824c', '#5586e0'],
 ]
 </script>
 
 <template>
   <div ref="scene" class="card-scene" :class="{ 'is-compact': compact }">
-    <div class="color-scene" aria-hidden="true">
+    <div v-if="!compact" class="color-scene" aria-hidden="true">
       <div v-for="(row, index) in colorRows" :key="index" class="color-row">
         <div v-for="copy in 2" :key="copy" class="color-cycle">
           <span v-for="color in row" :key="color" :style="{ backgroundColor: color }" />
@@ -184,31 +184,16 @@ const colorRows = [
 
 .color-row { display: flex; width: max(200%, 950px); }
 .color-cycle { display: flex; flex: 0 0 50%; gap: 13px; padding-inline-end: 13px; box-sizing: border-box; }
-.color-cycle span {
-  flex: 1; height: clamp(34px, 5vw, 48px); border-radius: 99px;
-  background-image: linear-gradient(180deg, rgb(255 255 255 / 45%), transparent 45%, rgb(0 0 0 / 18%));
-  box-shadow: inset 0 1px 2px rgb(255 255 255 / 65%), inset 0 -6px 12px rgb(0 0 0 / 18%), 0 6px 18px rgb(0 0 0 / 12%);
-  filter: saturate(1.25);
-}
+.color-cycle span { flex: 1; height: clamp(34px, 5vw, 48px); border-radius: 99px; }
 .color-cycle span:nth-child(3n + 1) { flex-grow: 0.6; }
 .color-cycle span:nth-child(3n + 2) { flex-grow: 1.45; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .color-row { animation: color-flow 9s -2s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
-  .color-row + .color-row { animation: color-flow 11s -1s cubic-bezier(.45, 0, .55, 1) infinite alternate-reverse; }
-  .color-cycle span { animation: capsule-breathe 3.6s ease-in-out infinite alternate; }
-  .color-cycle span:nth-child(2n) { animation-delay: -1.2s; }
-  .color-cycle span:nth-child(3n) { animation-delay: -2.4s; }
+  .color-row { animation: color-flow 23s -2s linear infinite; }
+  .color-row + .color-row { animation: color-flow 28s -1s linear infinite reverse; }
 }
 
-@keyframes color-flow {
-  from { transform: translateX(0) skewX(-2deg); }
-  to { transform: translateX(-50%) skewX(2deg); }
-}
-@keyframes capsule-breathe {
-  from { transform: scaleY(.92); filter: saturate(1.1) brightness(.96); }
-  to { transform: scaleY(1.06); filter: saturate(1.45) brightness(1.08); }
-}
+@keyframes color-flow { to { transform: translateX(-50%); } }
 
 .sample-cards {
   width: min(100%, 407px);
@@ -229,9 +214,7 @@ const colorRows = [
 .weather-reading { display: grid; gap: 5px; }
 .weather p { margin: 0; font-size: 13px; }
 .weather-source { justify-self: start; color: inherit; font-size: 11px; text-decoration: underline; text-underline-offset: 2px; }
-.card-scene.is-compact { width: 100%; min-height: 150px; padding: 18px 0; background: transparent; }
-.is-compact .color-cycle span { height: 25px; }
-.is-compact .color-row { width: max(200%, 640px); }
+.card-scene.is-compact { min-height: 0; padding: 0; background: transparent; overflow: visible; }
 .is-compact .sample-cards { display: block; width: min(100%, 178px); }
 .is-compact .sample-card { min-height: 0; gap: 6px; padding: 12px 16px; }
 .is-compact .temperature { font-size: 30px; }
