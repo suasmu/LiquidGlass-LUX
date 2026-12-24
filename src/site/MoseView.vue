@@ -92,12 +92,14 @@ const loaded = new Map<string, Promise<void>>()
 function loadComponent(slug: string) {
   if (customElements.get('motion-' + slug)) return Promise.resolve()
   if (!loaded.has(slug)) loaded.set(slug, new Promise((resolve, reject) => {
-    const s = document.createElement('script'); s.src = `/mose/components/${slug}.js?v=20261225b`
+    const s = document.createElement('script'); s.src = `/mose/components/${slug}.js?v=20261225c`
     s.onload = () => resolve(); s.onerror = () => reject(new Error(slug)); document.head.append(s)
   }))
   return loaded.get(slug)!
 }
+let mountSeq = 0
 async function mount() {
+  const seqId = ++mountSeq
   if (!current.value) return
   stageLoading.value = true
   await nextTick()
@@ -108,11 +110,11 @@ async function mount() {
   host.value.replaceChildren()
   try {
     await loadComponent(slug)
-    if (current.value?.slug !== slug || !host.value) return
+    if (seqId !== mountSeq || current.value?.slug !== slug || !host.value) return
     const tpl = document.createElement('template'); tpl.innerHTML = exampleOf(current.value)
     const el = tpl.content.firstElementChild
-    if (el && el.localName === 'motion-' + current.value.slug) host.value.append(el)
-  } catch { if (host.value) host.value.textContent = '组件加载失败，请刷新重试。' } finally { if (current.value?.slug === slug) stageLoading.value = false }
+    if (el && el.localName === 'motion-' + current.value.slug) host.value.replaceChildren(el)
+  } catch { if (host.value) host.value.textContent = '组件加载失败，请刷新重试。' } finally { if (seqId === mountSeq && current.value?.slug === slug) stageLoading.value = false }
 }
 function preload(item: MoseItem) { pending.value = item; void loadComponent(item.slug).catch(() => {}) }
 function fullscreen() { stageFull.value = !stageFull.value; document.body.style.overflow = stageFull.value ? 'hidden' : '' }
@@ -176,7 +178,9 @@ function onKeydown(e: KeyboardEvent) {
   if (e.key === 'Escape') { if (randomOpen.value) closeRandom(); else if (stageFull.value) fullscreen(); else if (paramsOpen.value) paramsOpen.value = false }
 }
 let lastPick = ''
+let randomSeq = 0
 async function mountRandom() {
+  const seqId = ++randomSeq
   if (!randomItem.value) return
   randomLoading.value = true
   await nextTick()
@@ -186,10 +190,10 @@ async function mountRandom() {
   randomHost.value.replaceChildren()
   try {
     await loadComponent(slug)
-    if (!randomOpen.value || randomItem.value?.slug !== slug || !randomHost.value) return
+    if (seqId !== randomSeq || !randomOpen.value || randomItem.value?.slug !== slug || !randomHost.value) return
     const tpl = document.createElement('template'); tpl.innerHTML = exampleOf(randomItem.value)
     const el = tpl.content.firstElementChild
-    if (el && el.localName === 'motion-' + slug) randomHost.value.append(el)
+    if (el && el.localName === 'motion-' + slug) randomHost.value.replaceChildren(el)
   } catch { if (randomHost.value) randomHost.value.textContent = '组件加载失败，请换一个试试。' }
   finally { if (randomItem.value?.slug === slug) randomLoading.value = false }
 }
@@ -245,7 +249,7 @@ watch(sentinel, el => {
   }, { rootMargin: '600px' })
   sentinelObserver.observe(el)
 })
-onBeforeUnmount(() => { sentinelObserver?.disconnect(); clearTimeout(toastTimer); document.body.style.overflow = ''; window.removeEventListener('keydown', onKeydown); document.removeEventListener('pointerdown', closeMenus) })
+onBeforeUnmount(() => { mountSeq++; randomSeq++; host.value?.replaceChildren(); randomHost.value?.replaceChildren(); sentinelObserver?.disconnect(); clearTimeout(toastTimer); document.body.style.overflow = ''; window.removeEventListener('keydown', onKeydown); document.removeEventListener('pointerdown', closeMenus) })
 onMounted(async () => {
   try {
     const res = await fetch('/mose/catalog.json'); if (!res.ok) throw new Error(String(res.status))
@@ -626,7 +630,7 @@ onMounted(async () => {
 .mose-endline button{border:0;background:none;color:var(--ink);cursor:pointer;display:inline-flex;gap:7px;align-items:center}
 /* 左列表按原站：字母徽标、图标、浅色选中 */
 .mose-side{background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:blur(10px) saturate(1.4)}
-.mose-side h2{font-size:12px;font-weight:500;opacity:1;color:color-mix(in srgb,var(--ink) 62%,transparent);align-items:center;gap:7px;margin:26px 12px 10px}
+.mose-side h2{font-size:12px;font-weight:500;opacity:1;color:color-mix(in srgb,var(--ink) 62%,transparent);align-items:center;gap:7px;margin:16px 12px 6px}
 .mose-side h2 b{background:var(--surface);color:var(--ink);width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font-size:12px;font-weight:550}
 .mose-side h2>span:last-child{margin-left:auto;font-size:12px}
 .mose-side nav a{display:flex;align-items:center;gap:12px;height:36px;padding:0 12px;margin:2px 0;border-radius:10px;font-size:14px;font-weight:425;color:color-mix(in srgb,var(--ink) 68%,transparent)}
@@ -692,7 +696,8 @@ onMounted(async () => {
 @media(max-width:760px){.mose-catalog-search{width:min(320px,100%);margin-left:0}.mose-topbar .mose-browse-actions{margin-left:0}.mose-tabs{padding:0 12px;gap:16px;overflow:auto;flex-wrap:nowrap}.mose-tabs>button{white-space:nowrap}.mose-intro{padding-bottom:16px}}
 
 .mose-intro-actions{display:flex;align-items:flex-start;gap:12px;flex:none}
-.mose-title-en{font-size:17px;opacity:.5;font-weight:500;margin-left:8px}
+.mose-title-en{font-size:17px;opacity:.5;font-weight:500;margin-left:8px;vertical-align:middle}
+.mose-title-row{align-items:center}.mose-title-row h1{display:flex;align-items:center}.mose-detail-mark{display:grid;place-items:center;align-self:center}
 .mose-pages button{border-radius:50%}
 @media(max-width:760px){.mose-intro{flex-wrap:wrap}.mose-title-en{font-size:14px}}
 .mose-cat-ico{flex:none;color:var(--quiet)}

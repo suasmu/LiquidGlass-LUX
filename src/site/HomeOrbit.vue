@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { Pause, Play, Volume2, VolumeX } from 'lucide-vue-next'
 import { GlassActionButton, GlassButton, GlassButtonGroup, GlassCard, GlassCheckbox, GlassThinkingOrbs, GlassSlider, GlassSwitch, GlassTabs } from '../components'
 import { t } from './locale'
 import GlassMark from './GlassMark.vue'
 
+const router = useRouter()
+function openTile(i: number, e: MouseEvent) { if ((e.target as HTMLElement).closest('motion-gel-switch,motion-like-counter')) return; if (i === 2) void router.push('/interaction/gel-switch'); if (i === 6) void router.push('/interaction/like-counter') }
 const track = ref<HTMLElement>()
 const grid = ref<HTMLElement>()
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
@@ -154,7 +157,7 @@ onUnmounted(() => cleanup?.())
           <GlassMark class="orb" />
         </div>
         <div ref="grid" class="tiles" data-glass-scroll="settled" :inert="!settled">
-          <div v-for="(name, i) in names" :key="i" class="tile">
+          <div v-for="(name, i) in names" :key="i" class="tile" :class="{ clickable: i === 2 || i === 6 }" @click="openTile(i, $event)">
             <small>{{ name }}</small>
             <template v-if="ready">
               <GlassSwitch v-if="i === 0" v-model="notifications" :label="t('通知', 'Alerts')" />
@@ -162,7 +165,6 @@ onUnmounted(() => cleanup?.())
                 :options="[{ value: 'day', label: t('日', 'Day') }, { value: 'week', label: t('周', 'Week') }]" />
               <div v-else-if="i === 2" class="interaction-tile">
                 <motion-gel-switch night="false"></motion-gel-switch>
-                <RouterLink to="/interaction/gel-switch">{{ t('实玩详情', 'Play & details') }}</RouterLink>
               </div>
               <GlassCheckbox v-else-if="i === 3" v-model="checked" :label="t('已完成', 'Done')" />
               <template v-else-if="i === 4">
@@ -178,7 +180,6 @@ onUnmounted(() => cleanup?.())
               <div v-else-if="i === 5" class="range"><GlassSlider v-model="volume" :label="t('音量', 'Volume')" roll-value /></div>
               <div v-else-if="i === 6" class="interaction-tile">
                 <motion-like-counter count="23"></motion-like-counter>
-                <RouterLink to="/interaction/like-counter">{{ t('实玩详情', 'Play & details') }}</RouterLink>
               </div>
               <GlassButtonGroup v-else-if="i === 7" :label="t('调整音量', 'Adjust volume')"
                 :options="[{ value: '-10', label: '−10' }, { value: '10', label: '+10' }]"
@@ -200,7 +201,7 @@ onUnmounted(() => cleanup?.())
 h2 { font-size: clamp(23px,4vw,48px); letter-spacing: -.045em; text-align: center; margin-bottom: min(3svh,40px); }
 .scene { position: relative; width: min(84vw,940px,116svh); height: min(64svh,570px); }
 .tiles { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); grid-template-rows: repeat(3,1fr); gap: 14px; }
-.tile { position: relative; display: grid; grid-template-columns: minmax(0,1fr); place-items: center; padding: 22px 10px 0; border: 1px solid var(--line); border-radius: 19px; background: color-mix(in srgb,var(--panel) 90%,transparent); box-shadow: inset 0 1px 1px #ffffff45,0 6px 22px #32457409; }
+.tile { position: relative; display: grid; grid-template-columns: minmax(0,1fr); place-items: center; padding: 18px 10px 8px; border: 1px solid var(--line); border-radius: 19px; background: color-mix(in srgb,var(--panel) 90%,transparent); box-shadow: inset 0 1px 1px #ffffff45,0 6px 22px #32457409; }
 .tile small { position: absolute; top: 12px; left: 16px; color: var(--quiet); font-size: 12px; font-weight: 560; }
 .range { width: 86%; }
 .card-colors {
@@ -218,9 +219,8 @@ h2 { font-size: clamp(23px,4vw,48px); letter-spacing: -.045em; text-align: cente
 .volume-card { display: flex; align-items: center; justify-content: center; gap: 12px; width: min(152px, 88%); padding: 13px 0; font-size: 12px; font-weight: 550; }
 .volume-card strong { display: block; font-size: 24px; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .interaction-tile { display: grid; justify-items: center; align-content: center; width: 100%; }
-.interaction-tile motion-gel-switch { width: min(180px, 86%); margin-inline: auto; }
-.interaction-tile a { margin-top: 12px; padding: 5px 14px; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb,var(--panel) 78%,transparent); backdrop-filter: blur(10px) saturate(1.5); box-shadow: inset 0 1px 1px #ffffff55; color: var(--ink); font-size: 12px; font-weight: 560; text-decoration: none; white-space: nowrap; }
-.interaction-tile a:hover { background: var(--surface); }
+.interaction-tile motion-gel-switch { width: min(138px, 72%); margin-inline: auto; }
+.tile.clickable { cursor: pointer; }
 .orb-toggle { cursor: pointer; padding: 0; border: 0; border-radius: 999px; background: none; font-size: 14px; }
 .emblem { pointer-events: none; position: absolute; inset: 0; display: grid; place-items: center; opacity: var(--mark,1); }
 .emblem::before { content: ''; position: absolute; inset: -20%; background: radial-gradient(ellipse,#8490ff45,transparent 61%); }

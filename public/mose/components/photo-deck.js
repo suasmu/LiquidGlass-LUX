@@ -45,7 +45,7 @@
         .meta b{font-size:24px;font-weight:650;letter-spacing:-.01em}
         .meta span{color:#7a7a76;font-size:17px;white-space:nowrap}
         .thumbs{display:flex;justify-content:center;align-items:center;gap:14px;padding:24px 0 2px;transition:opacity .25s,transform .35s}
-        .thumbs button{width:48px;height:48px;border-radius:18px;overflow:hidden;opacity:.55;transition:all .35s cubic-bezier(.22,.87,.21,1);flex:none}
+        .thumbs button{width:48px;height:48px;border-radius:50%;overflow:hidden;opacity:.55;transition:all .35s cubic-bezier(.22,.87,.21,1);flex:none}
         .thumbs button img{width:100%;height:100%;object-fit:cover;display:block}
         .thumbs button.on{width:64px;height:64px;border-radius:50%;opacity:1;box-shadow:0 0 0 3px #fbfaf7,0 6px 18px rgb(0 0 0/.16)}
         :host(.fading) .meta,:host(.fading) .thumbs{opacity:0;transform:translateY(6px)}
