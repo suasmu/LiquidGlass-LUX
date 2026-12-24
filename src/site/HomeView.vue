@@ -80,8 +80,8 @@ function explore() {
   <section class="home-section" aria-labelledby="home-index-title">
     <div class="page-wrap home-index">
       <div class="home-index-head">
-        <h2 id="home-index-title">{{ t('组件一览', 'Component index') }}<span>{{ t('。每个组件各司其职，从按钮到页面过渡。', '. From buttons to page transitions.') }}</span></h2>
-        <RouterLink class="home-index-all" to="/components">{{ t('全部组件', 'All components') }} <ArrowRight :size="15" aria-hidden="true" /></RouterLink>
+        <h2 id="home-index-title">{{ t('每个组件，都在画布上鲜活。', 'Every component, alive on canvas.') }}</h2>
+        <RouterLink class="home-index-all" to="/components">{{ t('浏览全部', 'Browse all') }} <ArrowRight :size="15" aria-hidden="true" /></RouterLink>
       </div>
     </div>
     <HomeComponentMarquee />
