@@ -9,6 +9,7 @@ import GitHubLink from './GitHubLink.vue'
 import { locale, t } from './locale'
 import SiteFooter from './SiteFooter.vue'
 import GlassMark from './GlassMark.vue'
+import RandomCanvasIcon from './RandomCanvasIcon.vue'
 import SiteLight from './SiteLight.vue'
 import { playBrandIntro } from './brand-intro'
 import { siteSweep } from './site-sweep'
@@ -21,6 +22,7 @@ let stopIntro: (() => void) | undefined
 const navItems = [
   { section: 'home', to: '/', label: '首页', labelEn: 'Home' },
   { section: 'components', to: '/components', label: '组件', labelEn: 'Components' },
+  { section: 'canvas', to: '/canvas', label: '画布', labelEn: 'Canvas' },
   { section: 'guide', to: '/guide', label: '快速开始', labelEn: 'Quick start' },
   { section: 'playground', to: '/playground', label: '实验室', labelEn: 'Playground' },
 ]
@@ -173,6 +175,7 @@ onUnmounted(() => {
             </SelectList>
           </SelectContent>
         </Select>
+        <RandomCanvasIcon />
         <button class="header-button" type="button" :aria-label="t('搜索组件', 'Search components')" :title="t('搜索组件', 'Search components')" @click="openSearch">
           <Search :size="18" aria-hidden="true" />
         </button>
