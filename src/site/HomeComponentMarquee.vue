@@ -2,7 +2,7 @@
 import { catalog } from './catalog'
 import { t } from './locale'
 
-// Full-bleed two-row gallery in the manner of canvasui.dev's landing
+// Framed two-row gallery in the manner of canvasui.dev's landing
 // marquee: large dashed-border cards holding landscape artwork, grayscale
 // at rest and in color while hovered or focused, each row scrolling
 // slowly in opposite directions with a duplicated track for a seamless

@@ -105,7 +105,8 @@ html[lang="en"] .hero h1 { font-size: clamp(42px, 5vw, 68px); }
 .footer-nav a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
 .home-index .home-index-all { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; color: var(--ink); font-size: 16px; font-weight: 560; white-space: nowrap; }
 .home-index .home-index-all:hover { text-decoration: underline; text-underline-offset: 4px; }
-.home-marquee { display: grid; gap: 20px; padding-bottom: clamp(64px, 9vw, 126px); overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+.home-marquee-wrap { overflow: hidden; }
+.home-marquee { display: grid; gap: 20px; width: 100%; max-width: 100%; padding-bottom: clamp(64px, 9vw, 126px); overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
 .home-marquee-row { overflow: hidden; }
 .home-marquee-track { display: flex; gap: 20px; width: max-content; padding-inline: 10px; animation: home-marquee 80s linear infinite; }
 .home-marquee-row.reverse .home-marquee-track { animation-duration: 96s; animation-direction: reverse; }

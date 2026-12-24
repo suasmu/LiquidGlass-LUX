@@ -84,7 +84,9 @@ function explore() {
         <RouterLink class="home-index-all" to="/components">{{ t('浏览全部', 'Browse all') }} <ArrowRight :size="15" aria-hidden="true" /></RouterLink>
       </div>
     </div>
-    <HomeComponentMarquee />
+    <div class="page-wrap home-marquee-wrap">
+      <HomeComponentMarquee />
+    </div>
   </section>
 
   <section class="home-section" aria-labelledby="home-features-title">
