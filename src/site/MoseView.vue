@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowLeft, Bookmark, Check, Copy, Expand, Heart, Maximize, Moon, RotateCcw, Search, Sun } from 'lucide-vue-next'
 
@@ -11,7 +11,8 @@ const route = useRoute(); const router = useRouter()
 const items = ref<MoseItem[]>([]); const loadError = ref('')
 const query = ref(''); const group = ref('全部'); const sideQuery = ref('')
 const collapsed = ref(false); const stageDark = ref(false); const tab = ref<'prompt' | 'mcp' | 'code' | 'api'>('prompt')
-const copied = ref(''); const stage = ref<HTMLElement>(); const host = ref<HTMLElement>()
+const copied = ref(''); const stage = ref<HTMLElement>(); const host = ref<HTMLElement>(); const stageLoading = ref(false); const pending = ref<MoseItem>()
+const visibleCount = ref(24); const sentinel = ref<HTMLElement>(); let sentinelObserver: IntersectionObserver | undefined
 const likes = ref<Set<string>>(new Set(JSON.parse(localStorage.getItem('suasm:mose-likes') || '[]')))
 const saves = ref<Set<string>>(new Set(JSON.parse(localStorage.getItem('suasm:mose-saves') || '[]')))
 const groups = computed(() => ['全部', ...new Set(items.value.map(i => i.group))])
@@ -19,7 +20,8 @@ const countOf = (g: string) => g === '全部' ? items.value.length : items.value
 const match = (i: MoseItem, q: string) => [i.title, i.zh, i.slug, i.group, i.desc].join(' ').toLowerCase().includes(q.trim().toLowerCase())
 const filtered = computed(() => items.value.filter(i => (group.value === '全部' || i.group === group.value) && match(i, query.value)))
 const sideGroups = computed(() => [...new Set(items.value.map(i => i.group))].map(g => ({ g, list: items.value.filter(i => i.group === g && match(i, sideQuery.value)) })).filter(x => x.list.length))
-const current = computed(() => items.value.find(i => i.slug === route.params.slug))
+const current = computed(() => items.value.find(i => i.slug === route.params.slug) || (pending.value?.slug === route.params.slug ? pending.value : undefined))
+const visible = computed(() => filtered.value.slice(0, visibleCount.value))
 const codeText = computed(() => current.value ? `<script src="/mose/components/${current.value.slug}.js"><\/script>\n${current.value.example}` + (current.value.events[0] ? `\n\n<script>\n  document.querySelector("motion-${current.value.slug}")\n    .addEventListener("${current.value.events[0][0]}", (event) => {\n      console.log(event.detail);\n    });\n<\/script>` : '') : '')
 const mcpText = computed(() => current.value ? JSON.stringify({ component: current.value.title, slug: current.value.slug, tag: 'motion-' + current.value.slug, group: current.value.group, description: current.value.desc, example: current.value.example, props: current.value.props, events: current.value.events, prompt: current.value.prompt }, null, 2) : '')
 const tabText = computed(() => tab.value === 'prompt' ? current.value?.prompt || '' : tab.value === 'mcp' ? mcpText.value : codeText.value)
@@ -42,15 +44,22 @@ function loadComponent(slug: string) {
 }
 async function mount() {
   if (!current.value) return
-  await nextTick(); if (!host.value) return
+  stageLoading.value = true
+  await nextTick()
+  // 先让详情框架/标题/骨架画出来，再加载并执行组件 JS，避免点击后等组件才弹出
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
+  if (!host.value || !current.value) { stageLoading.value = false; return }
+  const slug = current.value.slug
   host.value.replaceChildren()
   try {
-    await loadComponent(current.value.slug)
+    await loadComponent(slug)
+    if (current.value?.slug !== slug || !host.value) return
     const tpl = document.createElement('template'); tpl.innerHTML = current.value.example
     const el = tpl.content.firstElementChild
     if (el && el.localName === 'motion-' + current.value.slug) host.value.append(el)
-  } catch { host.value.textContent = '组件加载失败，请刷新重试。' }
+  } catch { if (host.value) host.value.textContent = '组件加载失败，请刷新重试。' } finally { if (current.value?.slug === slug) stageLoading.value = false }
 }
+function preload(item: MoseItem) { pending.value = item; void loadComponent(item.slug).catch(() => {}) }
 function fullscreen() { stage.value?.requestFullscreen?.() }
 let lastPick = ''
 function randomPick() {
@@ -67,6 +76,16 @@ function followEyes(e: PointerEvent) {
   pupils.value.style.transform = `translate(${x * 2.4 / dist}px,${y * 2.6 / dist}px)`
 }
 watch(current, () => { tab.value = 'prompt'; void mount() })
+watch([query, group], () => { visibleCount.value = 24 })
+watch(sentinel, el => {
+  sentinelObserver?.disconnect()
+  if (!el) return
+  sentinelObserver = new IntersectionObserver(entries => {
+    if (entries.some(e => e.isIntersecting) && visibleCount.value < filtered.value.length) visibleCount.value += 24
+  }, { rootMargin: '600px' })
+  sentinelObserver.observe(el)
+})
+onBeforeUnmount(() => sentinelObserver?.disconnect())
 onMounted(async () => {
   try {
     const res = await fetch('/mose/catalog.json'); if (!res.ok) throw new Error(String(res.status))
@@ -104,9 +123,9 @@ onMounted(async () => {
       </div>
       <p v-if="loadError" role="status">{{ loadError }}</p>
       <div class="mose-grid">
-        <article v-for="i in filtered" :key="i.slug" class="mose-card">
+        <article v-for="i in visible" :key="i.slug" class="mose-card" @pointerenter="preload(i)" @touchstart.passive="preload(i)" @focusin="preload(i)">
           <RouterLink :to="'/components/mose/' + i.slug" class="mose-thumb" :aria-label="i.title">
-            <img :src="'/mose/thumbs/' + i.slug + '.webp'" :alt="i.title" loading="lazy" />
+            <img :src="'/mose/thumbs/' + i.slug + '.webp'" :alt="i.title" loading="lazy" decoding="async" fetchpriority="low" width="800" height="500" />
             <span class="mose-expand"><Expand :size="15" /></span>
           </RouterLink>
           <div class="mose-meta">
@@ -116,6 +135,7 @@ onMounted(async () => {
           </div>
         </article>
       </div>
+      <div v-if="visibleCount < filtered.length" ref="sentinel" class="mose-sentinel" role="status">已显示 {{ visible.length }} / {{ filtered.length }}，继续下滑加载</div>
       <p v-if="items.length && !filtered.length" role="status">没有找到匹配的组件。</p>
     </template>
 
@@ -141,7 +161,8 @@ onMounted(async () => {
               <button aria-label="切换演示深浅色" title="深浅色" @click="stageDark = !stageDark"><Sun v-if="stageDark" :size="16" /><Moon v-else :size="16" /></button>
               <button aria-label="全屏演示" title="全屏" @click="fullscreen"><Maximize :size="16" /></button>
             </div>
-            <div ref="host" class="mose-host" />
+            <div v-if="stageLoading" class="mose-skeleton" role="status" aria-label="组件加载中"><span /><p>组件加载中…</p></div>
+            <div v-show="!stageLoading" ref="host" class="mose-host" />
             <p class="mose-hint">{{ current.hint }}</p>
           </div>
           <h1>{{ current.title }} <small>{{ current.zh }} · {{ current.group }}</small></h1>
@@ -185,15 +206,15 @@ onMounted(async () => {
 @media(prefers-reduced-motion:reduce){.mose-sprite,.mose-pupils{transition:none}.mose-random:hover .mose-sprite{animation:none;rotate:11deg}}
 .mose-kicker{opacity:.6;font-size:13px;letter-spacing:.08em}
 .mose-tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:22px 0}
-.mose-search{display:flex;align-items:center;gap:8px;border:1px solid var(--glass-line);border-radius:999px;padding:9px 14px;background:var(--glass);backdrop-filter:blur(18px) saturate(1.7);box-shadow:var(--glass-hi)}
+.mose-search{display:flex;align-items:center;gap:8px;border:1px solid var(--glass-line);border-radius:999px;padding:9px 14px;background:color-mix(in srgb,var(--panel) 82%,transparent);box-shadow:inset 0 1px 0 rgb(255 255 255/.5)}
 .mose-search input{border:0;outline:0;background:transparent;color:var(--ink);font-size:15px}
 .mose-chips{display:flex;flex-wrap:wrap;gap:8px}
-.mose-chips button,.mose-tabs button{border:1px solid var(--glass-line);background:var(--glass);backdrop-filter:blur(16px) saturate(1.7);box-shadow:var(--glass-hi);color:var(--ink);border-radius:999px;padding:8px 14px;cursor:pointer;transition:transform .25s,background .25s}
+.mose-chips button,.mose-tabs button{border:1px solid var(--glass-line);background:color-mix(in srgb,var(--panel) 82%,transparent);box-shadow:inset 0 1px 0 rgb(255 255 255/.5);color:var(--ink);border-radius:999px;padding:8px 14px;cursor:pointer;transition:transform .25s,background .25s}
 .mose-chips button:hover,.mose-tabs button:hover{transform:translateY(-1px)}
 .mose-chips button span{opacity:.55;margin-left:6px;font-size:12px}
 .mose-chips button.on,.mose-tabs button.on{background:var(--ink);color:var(--page)}
 .mose-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
-.mose-card{border:1px solid var(--glass-line);border-radius:26px;padding:14px;background:linear-gradient(145deg,color-mix(in srgb,#fff 34%,transparent),transparent 42%),var(--glass);backdrop-filter:blur(20px) saturate(1.8);box-shadow:var(--glass-hi);transition:transform .3s,box-shadow .3s}
+.mose-card{border:1px solid var(--glass-line);border-radius:26px;padding:14px;background:linear-gradient(145deg,color-mix(in srgb,#fff 34%,transparent),transparent 42%),color-mix(in srgb,var(--panel) 86%,transparent);box-shadow:inset 0 1px 0 rgb(255 255 255/.55),0 8px 24px rgb(30 50 90/.08);transition:transform .3s;content-visibility:auto;contain-intrinsic-size:auto 340px}
 .mose-card:hover{transform:translateY(-3px)}
 .mose-thumb{position:relative;display:block;border-radius:18px;overflow:hidden;background:#eef0f3;box-shadow:inset 0 0 0 1px rgb(255 255 255/.5),inset 0 1px 0 rgb(255 255 255/.7)}
 .mose-thumb::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,rgb(255 255 255/.28),transparent 38%)}
@@ -206,7 +227,7 @@ onMounted(async () => {
 .mose-back{display:inline-flex;gap:6px;align-items:center;border:0;background:none;color:var(--ink);cursor:pointer;font-size:15px;padding:6px 0;margin-bottom:14px}
 .mose-detail{display:grid;grid-template-columns:260px 1fr;gap:22px;align-items:start}
 .mose-detail.collapsed{grid-template-columns:1fr}
-.mose-side{border:1px solid var(--glass-line);border-radius:24px;padding:16px;background:linear-gradient(160deg,color-mix(in srgb,#fff 30%,transparent),transparent 40%),var(--glass);backdrop-filter:blur(22px) saturate(1.8);box-shadow:var(--glass-hi);position:sticky;top:86px;max-height:calc(100vh - 110px);overflow:auto}
+.mose-side{border:1px solid var(--glass-line);border-radius:24px;padding:16px;background:linear-gradient(160deg,color-mix(in srgb,#fff 30%,transparent),transparent 40%),var(--glass);backdrop-filter:blur(14px) saturate(1.6);box-shadow:var(--glass-hi);position:sticky;top:86px;max-height:calc(100vh - 110px);overflow:auto}
 .mose-side-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .mose-side-head button{border:0;background:none;color:var(--ink);opacity:.65;cursor:pointer}
 .mose-side .mose-search{width:100%;box-sizing:border-box;margin-bottom:10px}.mose-side .mose-search input{width:100%}
@@ -222,12 +243,18 @@ onMounted(async () => {
 .mose-host{display:grid;justify-items:center;width:100%}.mose-host>*{max-width:100%}
 .mose-hint{opacity:.65;margin:0;text-align:center}
 .mose-main h1{margin:24px 0 6px}.mose-main h1 small{font-size:15px;opacity:.6;font-weight:500}
-.mose-panel{border:1px solid var(--glass-line);border-radius:24px;margin-top:20px;background:linear-gradient(160deg,color-mix(in srgb,#fff 28%,transparent),transparent 38%),var(--glass);backdrop-filter:blur(22px) saturate(1.8);box-shadow:var(--glass-hi);overflow:hidden}
+.mose-panel{border:1px solid var(--glass-line);border-radius:24px;margin-top:20px;background:linear-gradient(160deg,color-mix(in srgb,#fff 28%,transparent),transparent 38%),var(--glass);backdrop-filter:blur(14px) saturate(1.6);box-shadow:var(--glass-hi);overflow:hidden}
 .mose-tabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px;border-bottom:1px solid var(--line)}
 .mose-copy{margin-left:auto;display:inline-flex;gap:6px;align-items:center}
 .mose-panel pre{white-space:pre-wrap;word-break:break-word;padding:20px;margin:0;font:14px/1.75 ui-monospace,monospace;max-height:520px;overflow:auto}
 .mose-api{padding:6px 20px 20px;overflow:auto}.mose-api table{border-collapse:collapse;width:100%;margin-bottom:18px}
 .mose-api th,.mose-api td{border-bottom:1px solid var(--line);text-align:left;padding:8px;font-size:14px}
 .mose-credit{text-align:center;opacity:.6;font-size:13px;margin-top:36px}.mose-credit a{color:inherit}
+.mose-sentinel{text-align:center;opacity:.6;padding:22px;font-size:13px}
+.mose-skeleton{display:grid;justify-items:center;gap:14px;width:min(520px,100%);padding:28px 0;color:inherit;opacity:.75}
+.mose-skeleton span{width:100%;height:180px;border-radius:22px;background:linear-gradient(100deg,rgb(120 140 170/.16) 40%,rgb(255 255 255/.55) 50%,rgb(120 140 170/.16) 60%);background-size:200% 100%;animation:mose-shimmer 1.2s linear infinite}
+.mose-skeleton p{margin:0;font-size:14px}
+@keyframes mose-shimmer{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.mose-skeleton span{animation:none}}
 @media(max-width:820px){.mose-detail{grid-template-columns:1fr}.mose-side{position:static;max-height:320px}}
 </style>

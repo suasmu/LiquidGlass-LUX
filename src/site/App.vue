@@ -25,6 +25,12 @@ const navItems = [
   { section: 'guide', to: '/guide', label: '快速开始', labelEn: 'Quick start' },
   { section: 'playground', to: '/playground', label: '实验室', labelEn: 'Playground' },
 ]
+let mosePreloaded = false
+function preloadMose() {
+  if (mosePreloaded) return; mosePreloaded = true
+  void import('./MoseView.vue')
+  void fetch('/mose/catalog.json').catch(() => { mosePreloaded = false })
+}
 const activeNav = computed(() => navItems.find(item => item.section === (route.path === '/' ? 'home' : route.meta.section))?.section ?? null)
 const searchDialog = ref<HTMLDialogElement>()
 const searchInput = ref<HTMLInputElement>()
@@ -151,7 +157,7 @@ onUnmounted(() => {
         <GlassLens :value="activeNav" orientation="horizontal" :disabled="mobileOpen" />
         <RouterLink v-for="item in navItems" :key="item.section" :to="item.to" custom v-slot="{ href, navigate, isExactActive }">
           <a :href="href" :aria-current="activeNav === item.section ? (isExactActive ? 'page' : 'location') : undefined"
-            @click="navigate">
+            @click="navigate" @pointerenter="item.section === 'mose' && preloadMose()" @touchstart.passive="item.section === 'mose' && preloadMose()" @focus="item.section === 'mose' && preloadMose()">
             <span v-if="activeNav === item.section" class="site-nav-highlight" data-glass-highlight aria-hidden="true" />
             <span class="site-nav-label" data-glass-lens-skip>{{ t(item.label, item.labelEn) }}</span>
           </a>
