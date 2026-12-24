@@ -2,200 +2,110 @@
   const tag = 'motion-photo-deck';
   if (customElements.get(tag)) return;
   const defaults = [
-    ['Off duty','/mose/media/sage.webp'],
-    ['Vermilion','/mose/media/amber.webp'],
-    ['Still life','/mose/media/mono.webp']
+    ['Monochrome', 'Oct 14, 2026', '/mose/media/mono.webp'],
+    ['Off duty', 'Oct 9, 2026', '/mose/media/sage.webp'],
+    ['Vermilion', 'Sep 28, 2026', '/mose/media/amber.webp'],
+    ['Alpine', 'Sep 17, 2026', '/mose/media/alpine.webp'],
+    ['Coastline', 'Sep 2, 2026', '/mose/media/coast.webp'],
+    ['Cover', 'Aug 21, 2026', '/mose/media/cover.webp']
   ];
-  const arrow = '<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>';
-  const heart = '<svg viewBox="0 0 24 24"><path d="M12 21C9 18 2 14 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 6-7 10-10 13Z"/></svg>';
-
   class PhotoDeck extends HTMLElement {
-    static get observedAttributes() { return ['index','album','images']; }
-    constructor() {
-      super();
-      const root = this.attachShadow({mode:'open'});
-      // Focus stays on the control during drag. Only keyboard navigation needs a ring.
-      const keyboard = () => this.removeAttribute('data-mk-pointer');
-      this.addEventListener('pointerdown', () => {
-        this.setAttribute('data-mk-pointer', '');
-      }, true);
-      this.addEventListener('keydown', event => {
-        if (/^(Tab|Arrow|Home|End|Page)/.test(event.key)) keyboard();
-      }, true);
-      this.addEventListener('blur', keyboard);
+    static get observedAttributes() { return ['index', 'album', 'images']; }
+    constructor() { super(); this.attachShadow({ mode: 'open' }); this.index = 0; this.items = defaults; }
+    connectedCallback() { this.render(); }
+    attributeChangedCallback(name, _o, value) {
+      if (!this.shadowRoot.firstChild) return;
+      if (name === 'index') this.go(Number(value) || 0, false);
+      if (name === 'images') { this.readImages(); this.render(); }
+    }
+    readImages() {
+      try {
+        const list = JSON.parse(this.getAttribute('images') || 'null');
+        if (Array.isArray(list) && list.length >= 2) this.items = list.slice(0, 6).map((v, i) => [v.title || defaults[i]?.[0] || 'Photo', v.date || defaults[i]?.[1] || '', v.src]);
+      } catch {}
+    }
+    render() {
+      this.readImages();
+      this.index = Math.min(Math.max(Number(this.getAttribute('index')) || 0, 0), this.items.length - 1);
+      const root = this.shadowRoot;
       root.innerHTML = `<style>
-        :host{-webkit-tap-highlight-color:transparent}
-        :host([data-mk-pointer]) :is(:focus,:focus-within){outline:none!important}
-        :host{display:block;max-width:100%;container-type:inline-size;color-scheme:light;color:#202120;font:400 15px/1.35 "Inter Tight",-apple-system,BlinkMacSystemFont,"Inter","Segoe UI","PingFang SC",sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;letter-spacing:0;text-align:left;--ease:cubic-bezier(.21,.8,.23,1)}
-        :host([hidden]),[hidden]{display:none!important}
-        *,*::before,*::after{box-sizing:border-box}
-        button,input{font:inherit;letter-spacing:inherit;color:inherit;appearance:none;-webkit-appearance:none;border:none;margin:0;padding:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
-        button{touch-action:manipulation;transition:transform .22s var(--ease),background-color .18s,color .18s}
-        button:disabled{cursor:default}
-        button:focus-visible,input:focus-visible{outline:2px solid #3869b8;outline-offset:2px}
-        svg{display:block;flex:none}
-        :host{width:min(100%,540px);font-size:14px}
-        *{box-sizing:border-box}
-        button{border:none;cursor:pointer;background:none;color:inherit;padding:0;font:inherit;display:grid;place-items:center;transition:transform .16s}
-        button:active{transform:scale(.89)}
-        :focus-visible{outline:2px solid #3869b8;outline-offset:2px}
-        svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-        .stage{container-type:inline-size}
-        .rail{height:min(353px,77cqw);position:relative;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none}
-        .rail:active{cursor:grabbing}
-        figure{margin:0;position:absolute;width:min(390px,79%);aspect-ratio:4/3;left:50%;top:7%;border-radius:min(5cqw,28px);padding:0;background:#fff;transition:transform .51s cubic-bezier(.22,.87,.21,1.035)}
-        .drag figure,.initial figure{transition:none}
-        img{height:100%;width:100%;object-fit:cover;border-radius:min(4.6cqw,24px);display:block;pointer-events:none}
-        figcaption{display:flex;align-items:center;justify-content:space-between;position:absolute;bottom:7%;left:6%;right:6%;padding:8px 10px 8px 18px;background:#ffffff8a;backdrop-filter:blur(17px);-webkit-backdrop-filter:blur(17px);border-radius:18px;transition:opacity .23s .09s,translate .37s var(--ease) .07s}
-        b{display:block;color:#333;font-size:16px;font-weight:500;letter-spacing:0}
-        small{display:block;font-size:12px;color:#6d6e69;margin-top:2px}
-        .copy{min-width:0;overflow:hidden}
-        b,small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-        .like{color:#6d6e69;min-width:44px;height:42px}
-        .like svg{width:22px;height:22px}
-        .like[aria-pressed=true] svg,.pop svg{fill:#e44d40;stroke:#e44d40}
-        .page{position:absolute;top:9%;left:7%;font-size:12px;color:white;padding:6px 12px;background:#1617135e;border-radius:30px;transition:opacity .25s}
-        [inert] .page,[inert] figcaption{opacity:0;translate:0 5px;transition-delay:0s}
-        nav{display:flex;width:fit-content;margin:0 auto 8px;background:white;border-radius:40px;align-items:center;padding:8px;border:1px solid #777f8c33}
-        .step{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:#25272a;background:#f1f3f5;transition:background-color .18s,transform .16s,color .18s}
-        .step:first-child svg{transform:rotate(180deg)}
-        @media(hover:hover){.step:enabled:hover{background:#e3e6e9}}
-        .step:enabled:active{background:#dce0e4;transform:scale(.9)}
-        .step:disabled{background:#f6f7f8;color:#b9bec5;cursor:default;transform:none}
-        .pips{display:flex;margin:0 12px}
-        .pip{width:22px;height:34px}
-        .pip:before{content:'';width:8px;height:8px;border-radius:10px;background:#d7d8d4;transition:width .32s var(--ease),background .22s}
-        .pip[aria-current=true]:before{background:#242522;width:18px}
-        .pop{z-index:1;pointer-events:none;position:absolute;top:38%;left:50%;color:white;animation:burst .69s both}
-        .pop svg{width:73px;height:73px;transform:translate(-50%,-50%);stroke:white;stroke-width:1;}
-        .pop i{position:absolute;left:0;top:0;background:var(--c);width:6px;height:12px;border-radius:4px;transform:rotate(var(--a)) translateY(-68px)}
-        @keyframes burst {0%{transform:scale(.01) rotate(-25deg)}40%{transform:scale(1.1) rotate(6deg)}63%{transform:scale(1)}100%{opacity:0;transform:translateY(-30px) scale(1.15)}}
-        @container(max-width:410px){figcaption{padding:4px 4px 4px 12px;border-radius:13px}b{font-size:15px}small{font-size:11px}}
-
-        @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+        :host{display:block;width:min(100%,680px);color:#19191b;font:400 15px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-tap-highlight-color:transparent}
+        *{box-sizing:border-box}button{font:inherit;border:0;background:none;cursor:pointer;padding:0}
+        button:focus-visible{outline:2px solid #3869b8;outline-offset:2px}
+        .card{background:#fbfaf7;border-radius:34px;padding:26px 26px 30px;box-shadow:0 18px 50px rgb(30 35 50/.08)}
+        .stage{position:relative;overflow:hidden;border-radius:22px;aspect-ratio:1.62;touch-action:pan-y;cursor:grab;user-select:none;background:#e8e8e6}
+        .stage:active{cursor:grabbing}
+        .track{display:flex;height:100%;transition:transform .55s cubic-bezier(.22,.87,.21,1)}
+        :host(.drag) .track{transition:none}
+        figure{margin:0;flex:0 0 100%;height:100%}
+        figure img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+        .settle img{animation:clear .6s ease-out}
+        @keyframes clear{from{filter:blur(14px);transform:scale(1.04)}to{filter:blur(0);transform:scale(1)}}
+        .meta{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:22px 6px 0;transition:opacity .25s,transform .35s}
+        .meta b{font-size:27px;font-weight:650;letter-spacing:-.01em}
+        .meta span{color:#7a7a76;font-size:17px;white-space:nowrap}
+        .thumbs{display:flex;justify-content:center;align-items:center;gap:14px;padding:24px 0 2px;transition:opacity .25s,transform .35s}
+        .thumbs button{width:56px;height:56px;border-radius:18px;overflow:hidden;opacity:.55;transition:all .35s cubic-bezier(.22,.87,.21,1);flex:none}
+        .thumbs button img{width:100%;height:100%;object-fit:cover;display:block}
+        .thumbs button.on{width:72px;height:72px;border-radius:50%;opacity:1;box-shadow:0 0 0 3px #fbfaf7,0 6px 18px rgb(0 0 0/.16)}
+        :host(.fading) .meta,:host(.fading) .thumbs{opacity:0;transform:translateY(6px)}
+        @media(max-width:560px){.card{padding:16px 16px 20px;border-radius:26px}.meta b{font-size:21px}.meta span{font-size:14px}.thumbs{gap:9px}.thumbs button{width:42px;height:42px}.thumbs button.on{width:56px;height:56px}}
+        @media(prefers-reduced-motion:reduce){.track,.meta,.thumbs,.thumbs button{transition:none}.settle img{animation:none}}
       </style>
-      <div class="stage" role="group" aria-label="相册">
-        <div class="rail"></div>
-        <nav><button type="button" class="step" aria-label="上一张">${arrow}</button><div class="pips"></div><button type="button" class="step" aria-label="下一张">${arrow}</button></nav>
+      <div class="card">
+        <div class="stage" tabindex="0" role="group" aria-label="相册，拖动或按左右键翻图">
+          <div class="track">${this.items.map(([t, , src]) => `<figure><img src="${src}" alt="${t}" draggable="false"></figure>`).join('')}</div>
+        </div>
+        <div class="meta"><b></b><span></span></div>
+        <div class="thumbs">${this.items.map(([t, , src], i) => `<button type="button" data-i="${i}" aria-label="查看 ${t}"><img src="${src}" alt=""></button>`).join('')}</div>
       </div>`;
-      this.rail = root.querySelector('.rail');
-      this.steps = root.querySelectorAll('.step');
-      this.steps.forEach((b,i) => b.onclick = () => this.select(this.index + (i ? 1 : -1)));
-      this.rail.onpointerdown = e => {
-        if (!e.isPrimary || e.button !== 0 || e.target.closest('button')) return;
-        this.drag = {x:e.clientX,id:e.pointerId,last:e.clientX,at:e.timeStamp,speed:0};
-        this.rail.setPointerCapture(e.pointerId);
-        this.rail.classList.add('drag');
-      };
-      this.rail.onpointermove = e => {
-        if (this.drag?.id !== e.pointerId) return;
-        const d=this.drag,dt=Math.max(1,e.timeStamp-d.at);
-        d.speed=dt>75?0:d.speed*.44+.56*(e.clientX-d.last)/dt;
-        d.last=e.clientX;d.at=e.timeStamp;
-        this.render((e.clientX-d.x)/this.stride());
-      };
-      this.rail.onpointerup = e => {
-        if (this.drag?.id !== e.pointerId) return;
-        const start=this.drag.x, velocity=e.timeStamp-this.drag.at>75?0:this.drag.speed;
-        this.drag = null;
-        this.rail.classList.remove('drag');
-        const x = e.clientX-this.rail.getBoundingClientRect().left-this.rail.clientWidth/2;
-        const distance = e.clientX - start;
-        const projected=distance+Math.min(1.35,Math.max(-1.35,velocity))*95;
-        this.select(this.index+(Math.abs(distance)>6&&Math.abs(projected)>this.stride()*.14 ? -Math.sign(projected) :
-          Math.abs(x) > this.cards[0].offsetWidth*.51 ? Math.sign(x) : 0));
-      };
-      this.rail.onlostpointercapture = () => {
-        if (!this.drag) return;
-        this.drag = null;
-        this.rail.classList.remove('drag');
-        this.render();
-      };
-      root.addEventListener("keydown", e => {
-        if (!['ArrowLeft','ArrowRight'].includes(e.key)) return;
-        e.preventDefault();
-        this.select(this.index+(e.key==='ArrowRight'?1:-1));
-        this.pips[this.index].focus();
+      this.stage = root.querySelector('.stage');
+      this.track = root.querySelector('.track');
+      this.titleEl = root.querySelector('.meta b');
+      this.dateEl = root.querySelector('.meta span');
+      this.thumbBtns = [...root.querySelectorAll('.thumbs button')];
+      this.thumbBtns.forEach(b => b.onclick = () => this.go(Number(b.dataset.i)));
+      this.stage.addEventListener('keydown', e => {
+        if (e.key === 'ArrowLeft') { e.preventDefault(); this.go(this.index - 1); }
+        if (e.key === 'ArrowRight') { e.preventDefault(); this.go(this.index + 1); }
       });
-    }
-    connectedCallback(){ this.build(); }
-    attributeChangedCallback(attr) {
-      if (!this.isConnected) return;
-      if (attr==='index') this.select(Number(this.getAttribute('index')),false);
-      else if (attr==='album' && this.cards) {
-        this.cards.forEach(c=>c.querySelector('small').textContent=this.getAttribute('album')||'Portraits');
-      } else this.build();
-    }
-    build() {
-      let list;
-      try { list = JSON.parse(this.getAttribute('images')); } catch {}
-      if (!Array.isArray(list) || list.length<2 || list.some(item=>!item || typeof item.src !== 'string')) {
-        list = defaults.map(([title,src]) => ({title,src}));
-      }
-      this.items = list.slice(0,6);
-      const pips = this.shadowRoot.querySelector('.pips');
-      pips.replaceChildren();
-      this.rail.replaceChildren();
-      this.rail.classList.add('initial');
-      this.cards = [];
-      this.pips = [];
-      this.items.forEach(({src,title},i) => {
-        const card = document.createElement('figure');
-        card.innerHTML = `<img draggable="false"><span class="page">${i+1} / ${this.items.length}</span>
-          <figcaption><span class="copy"><b></b><small></small></span><button type="button" class="like" aria-label="收藏" aria-pressed="false">${heart}</button></figcaption>`;
-        card.querySelector('img').src = src;
-        card.querySelector('img').alt = title || '';
-        card.querySelector('b').textContent = title || 'Photo '+(i+1);
-        card.querySelector('small').textContent = this.getAttribute('album') || 'Portraits';
-        const like = card.querySelector('.like');
-        like.onclick = () => {
-          const liked = like.getAttribute('aria-pressed') !== 'true';
-          like.setAttribute('aria-pressed',liked);
-          if (liked) {
-            const pop = document.createElement('span');
-            pop.className='pop';
-            pop.innerHTML = heart+Array.from({length:13},(_,j) =>
-              `<i style="--a:${j*360/13}deg;--c:${['#efb451','#df6754','#ffeacc','#ec8052'][j%4]}"></i>`).join('');
-            card.append(pop);
-            setTimeout(()=>pop.remove(),700);
-          }
-          this.emit('like-change',{index:i,liked});
-        };
-        this.rail.append(card);
-        this.cards.push(card);
-        const pip = document.createElement('button');
-        pip.className='pip';
-        pip.type='button';
-        pip.setAttribute('aria-label','第 '+(i+1)+' 张');
-        pip.onclick=()=>this.select(i);
-        pips.append(pip);
-        this.pips.push(pip);
+      let startX = null, dx = 0;
+      this.stage.addEventListener('pointerdown', e => { startX = e.clientX; dx = 0; this.stage.setPointerCapture(e.pointerId); this.classList.add('drag'); });
+      this.stage.addEventListener('pointermove', e => {
+        if (startX === null) return;
+        dx = e.clientX - startX;
+        this.track.style.transform = `translateX(calc(${-this.index * 100}% + ${dx}px))`;
+        this.classList.toggle('fading', Math.abs(dx) > 24);
       });
-      this.select(Number(this.getAttribute('index')),false);
-      void this.rail.offsetWidth;
-      this.rail.classList.remove('initial');
+      const end = () => {
+        if (startX === null) return;
+        const w = this.stage.clientWidth || 1;
+        const next = Math.abs(dx) > w * 0.16 ? this.index + (dx < 0 ? 1 : -1) : this.index;
+        startX = null; this.classList.remove('drag', 'fading');
+        this.go(next);
+      };
+      this.stage.addEventListener('pointerup', end);
+      this.stage.addEventListener('pointercancel', end);
+      this.paint(false);
     }
-    stride(){return Math.max(1,this.cards[0].offsetWidth*1.04)}
-    render(delta=0) {
-      this.cards.forEach((card,i) => {
-        const edge=(this.index===0&&delta>0)||(this.index===this.cards.length-1&&delta<0);
-        const shift=edge ? delta/(1+Math.abs(delta)*6) : Math.min(1,Math.max(-1,delta));
-        const d=i-this.index-shift;
-        const scale=1-Math.min(1,Math.abs(d))*.12;
-        card.style.transform=`translate(${-50+d*104}%,${Math.abs(d)*12}%) rotate(${d*8}deg) scale(${scale})`;
-        card.inert=i!==this.index;
-        this.pips[i].setAttribute('aria-current',i===this.index);
-      });
-      this.steps[0].disabled=this.index===0;
-      this.steps[1].disabled=this.index===this.cards.length-1;
+    go(i, animate = true) {
+      const next = Math.min(Math.max(i, 0), this.items.length - 1);
+      const changed = next !== this.index;
+      this.index = next;
+      this.paint(animate && changed);
+      if (changed) this.dispatchEvent(new CustomEvent('photo-change', { bubbles: true, composed: true, detail: { index: next, title: this.items[next][0] } }));
     }
-    select(index,notify=true) {
-      const old=this.index;
-      this.index=Math.max(0,Math.min(this.cards.length-1,Math.round(index)||0));
-      this.render();
-      if (notify && old!==this.index) this.emit('photo-change',{index:this.index});
+    paint(settle) {
+      if (!this.track) return;
+      this.track.style.transform = `translateX(${-this.index * 100}%)`;
+      const [title, date] = this.items[this.index];
+      this.titleEl.textContent = title;
+      this.dateEl.textContent = date;
+      this.thumbBtns.forEach((b, i) => b.classList.toggle('on', i === this.index));
+      const fig = this.track.children[this.index];
+      fig.classList.remove('settle');
+      if (settle) { void fig.offsetWidth; fig.classList.add('settle'); }
     }
-    emit(type,detail){ this.dispatchEvent(new CustomEvent(type,{detail,bubbles:true,composed:true})); }
   }
-  customElements.define(tag,PhotoDeck);
+  customElements.define(tag, PhotoDeck);
 })();
