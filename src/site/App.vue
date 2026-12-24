@@ -21,7 +21,6 @@ let stopIntro: (() => void) | undefined
 const navItems = [
   { section: 'home', to: '/', label: '首页', labelEn: 'Home' },
   { section: 'components', to: '/components', label: '组件', labelEn: 'Components' },
-  { section: 'mose', to: '/components/mose', label: 'Mose', labelEn: 'Mose' },
   { section: 'guide', to: '/guide', label: '快速开始', labelEn: 'Quick start' },
   { section: 'playground', to: '/playground', label: '实验室', labelEn: 'Playground' },
 ]
@@ -157,7 +156,7 @@ onUnmounted(() => {
         <GlassLens :value="activeNav" orientation="horizontal" :disabled="mobileOpen" />
         <RouterLink v-for="item in navItems" :key="item.section" :to="item.to" custom v-slot="{ href, navigate, isExactActive }">
           <a :href="href" :aria-current="activeNav === item.section ? (isExactActive ? 'page' : 'location') : undefined"
-            @click="navigate" @pointerenter="item.section === 'mose' && preloadMose()" @touchstart.passive="item.section === 'mose' && preloadMose()" @focus="item.section === 'mose' && preloadMose()">
+            @click="navigate" @pointerenter="item.section === 'components' && preloadMose()" @touchstart.passive="item.section === 'components' && preloadMose()" @focus="item.section === 'components' && preloadMose()">
             <span v-if="activeNav === item.section" class="site-nav-highlight" data-glass-highlight aria-hidden="true" />
             <span class="site-nav-label" data-glass-lens-skip>{{ t(item.label, item.labelEn) }}</span>
           </a>

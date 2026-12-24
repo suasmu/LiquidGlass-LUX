@@ -43,9 +43,9 @@ export const catalog = [
 
 export type ComponentSlug = (typeof catalog)[number]['slug']
 
-export const categories = ['全部', '操作', '展示', '表单', '反馈'] as const
+export const categories = ['全部', '操作', '展示', '表单', '反馈', '交互'] as const
 
-const categoryNames = { 全部: 'All', 操作: 'Actions', 展示: 'Display', 表单: 'Forms', 反馈: 'Feedback' } as const
+const categoryNames = { 全部: 'All', 操作: 'Actions', 展示: 'Display', 表单: 'Forms', 反馈: 'Feedback', 交互: 'Interaction' } as const
 
 export function categoryLabel(category: (typeof categories)[number], english: boolean) {
   return english ? categoryNames[category] : category
