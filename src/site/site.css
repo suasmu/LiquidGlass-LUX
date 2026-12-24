@@ -590,8 +590,22 @@ kbd { font-size: 11px; padding: 2px 4px; border: 1px solid var(--line-strong); b
 .canvas-swap-enter-from { opacity: 0; transform: translateY(14px) scale(.995); }
 .canvas-swap-leave-to { opacity: 0; transform: translateY(-10px); }
 
+.canvas-explorer { display: grid; grid-template-columns: 248px minmax(0, 1fr); gap: clamp(24px, 3vw, 44px); margin-top: 36px; padding-inline: clamp(14px, 4vw, 54px); text-align: left; }
+.canvas-explorer-side { padding-left: 0; max-height: 720px; }
+.canvas-explorer-side h3 { font-size: 20px; margin: 0 0 16px; }
+.canvas-explorer-side h3 span { color: var(--quiet); font-size: 14px; }
+.canvas-explorer-main { padding-right: 0; }
+.canvas-explorer-h { margin: 36px 0 12px; font-size: 20px; }
+.canvas-list button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 8px; border: 0; border-radius: 10px; background: none; color: var(--quiet); font: inherit; text-align: left; cursor: pointer; }
+.canvas-list button img { width: 44px; height: 33px; border-radius: 6px; object-fit: cover; filter: grayscale(1); transition: filter .3s; flex: none; }
+.canvas-list button:hover, .canvas-list button[aria-current="true"] { color: var(--ink); background: var(--surface); }
+.canvas-list button:hover img, .canvas-list button[aria-current="true"] img { filter: none; }
+
 @media (max-width: 860px) {
-  .canvas-layout { grid-template-columns: 1fr; }
+  .canvas-layout, .canvas-explorer { grid-template-columns: 1fr; }
+  .canvas-explorer { padding-inline: 14px; }
+  .canvas-explorer-side { max-height: none; }
+  .canvas-list button { flex: none; width: auto; }
   .canvas-side { position: static; max-height: none; padding-inline: 14px; }
   .canvas-list { display: flex; overflow-x: auto; overflow-y: hidden; padding-bottom: 8px; }
   .canvas-list a { flex: none; }

@@ -11,7 +11,7 @@ import HeroGlass from './HeroGlass.vue'
 import HomeOrbit from './HomeOrbit.vue'
 import { siteSweep } from './site-sweep'
 import HomeInstall from './HomeInstall.vue'
-import HomeCanvasGallery from './HomeCanvasGallery.vue'
+import HomeCanvasExplorer from './HomeCanvasExplorer.vue'
 
 const router = useRouter()
 const entrance = ref<HTMLElement>()
@@ -78,7 +78,7 @@ function explore() {
 
   <HomeOrbit />
 
-  <HomeCanvasGallery />
+  <HomeCanvasExplorer />
 
   <section class="home-section" aria-labelledby="home-index-title">
     <div class="page-wrap home-index">
