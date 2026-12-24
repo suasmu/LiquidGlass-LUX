@@ -222,9 +222,10 @@ h2 { font-size: clamp(23px,4vw,48px); letter-spacing: -.045em; text-align: cente
 @keyframes band-flow { to { transform: translateX(-50%); } }
 .volume-card { display: flex; align-items: center; justify-content: center; gap: 12px; width: var(--stage-w); height: 64px; padding: 0; font-size: 12px; font-weight: 550; }
 .volume-card strong { display: block; font-size: 24px; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.interaction-tile, .capsule-stage { display: grid; place-items: center; width: var(--stage-w); height: 64px; border: 1px solid color-mix(in srgb, var(--line) 80%, white); border-radius: 999px; background: color-mix(in srgb, var(--panel) 62%, transparent); box-shadow: inset 0 1px 1px #ffffff88, inset 0 -1px 1px #ffffff33, 0 8px 24px #32457414; backdrop-filter: blur(14px) saturate(1.5); -webkit-backdrop-filter: blur(14px) saturate(1.5); }
-.interaction-tile motion-gel-switch { display: block; width: 112px; aspect-ratio: 2; margin-inline: auto; }
-.interaction-tile motion-like-counter { display: block; transform: scale(.82); }
+.interaction-tile, .capsule-stage { display: grid; place-items: center; width: var(--stage-w); height: 64px; border: 0; border-radius: 999px; background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.orb-toggle { border: 1px solid color-mix(in srgb, var(--line) 80%, white); background: color-mix(in srgb, var(--panel) 62%, transparent); box-shadow: inset 0 1px 1px #ffffff88, inset 0 -1px 1px #ffffff33, 0 8px 24px #32457414; backdrop-filter: blur(14px) saturate(1.5); -webkit-backdrop-filter: blur(14px) saturate(1.5); }
+.interaction-tile motion-gel-switch { display: block; width: 128px; aspect-ratio: 2; margin-inline: auto; }
+.interaction-tile motion-like-counter { display: block; transform: scale(1.14); }
 .tile.clickable { cursor: pointer; }
 .orb-toggle { cursor: pointer; padding: 0; font-size: 14px; }
 .emblem { pointer-events: none; position: absolute; inset: 0; display: grid; place-items: center; opacity: var(--mark,1); }

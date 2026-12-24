@@ -592,7 +592,7 @@ onMounted(async () => {
 .mose-stage[data-widget=ink-stream] .mose-host,.mose-modal-stage[data-widget=ink-stream] .mose-host{width:100%}
 
 
-@media(max-height:820px) and (min-width:761px){.mose-stage{min-height:425px;padding:26px 16px 48px}.mose-stage:not(:fullscreen) .mose-host>motion-photo-deck{max-width:540px}}
+@media(max-height:820px) and (min-width:761px){.mose-stage{min-height:425px;padding:26px 16px 48px}.mose-stage:not(:fullscreen) .mose-host>motion-photo-deck{max-width:420px}}
 @media(max-width:1180px){.mose-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.mose-grid{gap:14px}.mose-card{border-radius:24px;padding:10px}.mose-thumb{border-radius:15px}.mose-meta{min-height:68px;padding:12px 6px 4px}.mose-meta .mose-like{right:52px;bottom:12px}.mose-meta .mose-bookmark{right:14px;bottom:12px}.mose-meta button{width:34px;height:29px}}
 @media(max-width:680px){.mose-grid{grid-template-columns:minmax(0,1fr)}.mose-stage{min-height:380px;padding:64px 12px}.mose-modal-stage{margin-top:0;border:0;border-radius:15px;background:#f1f1f0;color:#19191b;padding:28px 12px;min-height:clamp(280px,58dvh,620px);display:flex;flex-direction:column;justify-content:center;align-items:center;position:relative;overflow:clip}}
