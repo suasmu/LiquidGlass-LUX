@@ -6,6 +6,8 @@ import { GlassThinkingOrbs } from '../components'
 
 defineProps<{ slug: ComponentSlug }>()
 
+const base = import.meta.env.BASE_URL
+
 const triggerLabels: Partial<Record<ComponentSlug, [string, string]>> = {
   select: ['夜色', 'Night'],
   'dropdown-menu': ['更多操作', 'More actions'],
@@ -29,7 +31,9 @@ function triggerLabel(slug: ComponentSlug) {
   <div v-else-if="slug === 'carousel'" class="catalog-demo-preview carousel-preview" aria-hidden="true">
     <div class="carousel-preview-frame">
       <div class="carousel-preview-slides">
-        <span /><strong>{{ t('极光紫', 'Aurora violet') }}</strong><span />
+        <span class="carousel-preview-side"><img :src="`${base}carousel/wave.jpg`" alt=""></span>
+        <strong><img :src="`${base}carousel/starry.jpg`" alt=""><em>{{ t('星夜', 'The Starry Night') }}</em></strong>
+        <span class="carousel-preview-side"><img :src="`${base}carousel/storm.jpg`" alt=""></span>
       </div>
       <span class="preview-pill carousel-preview-arrow"><ChevronLeft :size="20" /></span>
       <span class="preview-pill carousel-preview-arrow"><ChevronRight :size="20" /></span>
@@ -229,12 +233,20 @@ function triggerLabel(slug: ComponentSlug) {
   border-radius: 22px;
 }
 .carousel-preview-slides > span { height: calc(var(--carousel-slide-height) * .94); }
-.carousel-preview-slides > span:first-child { background: linear-gradient(to right, transparent 84%, #092f52); }
+.carousel-preview-slides img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.05);
+  display: block;
+  transition: filter .45s ease;
+}
+.carousel-preview:hover .carousel-preview-slides img { filter: grayscale(0) contrast(1.03); }
+.carousel-preview-side { overflow: hidden; opacity: .72; }
 .carousel-preview-slides > strong {
-  background:
-    linear-gradient(0deg, rgb(0 0 0 / 58%), transparent 48%),
-    radial-gradient(ellipse at 76% 9%, #cda8ff, transparent 62%),
-    #231348;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   display: grid;
   align-items: end;
   padding: clamp(16px, 3vw, 28px);
@@ -243,7 +255,19 @@ function triggerLabel(slug: ComponentSlug) {
   line-height: 1.1;
   font-weight: 650;
 }
-.carousel-preview-slides > span:last-child { background: linear-gradient(to left, transparent 84%, #522333); }
+.carousel-preview-slides > strong img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+.carousel-preview-slides > strong::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(0deg, rgb(0 0 0 / 58%), transparent 48%);
+}
+.carousel-preview-slides > strong em { font-style: normal; text-shadow: 0 2px 14px rgb(0 0 0 / 45%); }
 .carousel-preview .preview-pill { min-width: 44px; height: 44px; }
 .carousel-preview-arrow { position: absolute; top: 50%; translate: 0 -50%; }
 .carousel-preview-arrow:last-child { inset-inline-end: 0; }
