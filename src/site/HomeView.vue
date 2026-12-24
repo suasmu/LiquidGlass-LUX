@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { t } from './locale'
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
-import { ArrowRight } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 import { GlassSlideToConfirm, sweepFrom } from '../components'
 import { pullPage, sweepPageForNavigation } from '../components/upstream/glass-sweep'
@@ -94,7 +93,7 @@ function explore() {
             <RouterLink :to="'/components/' + entry.slug">{{ t(entry.name, entry.englishName) }}</RouterLink>
           </li>
           <li>
-            <RouterLink class="home-index-all" to="/components">{{ t('全部组件', 'All components') }} <ArrowRight :size="15" aria-hidden="true" /></RouterLink>
+            <RouterLink class="glass-pill-link home-index-all" to="/components">{{ t('全部组件', 'All components') }}</RouterLink>
           </li>
         </ul>
       </nav>
@@ -113,7 +112,7 @@ function explore() {
           </RouterLink>
         </li>
       </ul>
-      <RouterLink class="home-interaction-all" to="/interaction">{{ t('查看全部 102 个交互组件', 'View all 102 interaction components') }} <ArrowRight :size="15" aria-hidden="true" /></RouterLink>
+      <RouterLink class="glass-pill-link home-interaction-all" to="/interaction">{{ t('查看全部 102 个交互组件', 'View all 102 interaction components') }}</RouterLink>
     </div>
   </section>
 
@@ -133,7 +132,7 @@ function explore() {
           <p>{{ t('不用框架，一行引入就能在任何页面使用。', 'No framework needed. One line works on any page.') }}</p>
         </div>
         <code>&lt;script src="/mose/components/gel-switch.js"&gt;&lt;/script&gt;</code>
-        <RouterLink to="/interaction/gel-switch">{{ t('看用法', 'View usage') }} <ArrowRight :size="15" aria-hidden="true" /></RouterLink>
+        <RouterLink class="glass-pill-link" to="/interaction/gel-switch">{{ t('看用法', 'View usage') }}</RouterLink>
       </div>
     </div>
   </section>

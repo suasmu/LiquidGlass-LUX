@@ -162,7 +162,7 @@ onUnmounted(() => cleanup?.())
                 :options="[{ value: 'day', label: t('日', 'Day') }, { value: 'week', label: t('周', 'Week') }]" />
               <div v-else-if="i === 2" class="interaction-tile">
                 <motion-gel-switch night="false"></motion-gel-switch>
-                <RouterLink to="/interaction/gel-switch">{{ t('实玩详情', 'Play & details') }} →</RouterLink>
+                <RouterLink to="/interaction/gel-switch">{{ t('实玩详情', 'Play & details') }}</RouterLink>
               </div>
               <GlassCheckbox v-else-if="i === 3" v-model="checked" :label="t('已完成', 'Done')" />
               <template v-else-if="i === 4">
@@ -178,7 +178,7 @@ onUnmounted(() => cleanup?.())
               <div v-else-if="i === 5" class="range"><GlassSlider v-model="volume" :label="t('音量', 'Volume')" roll-value /></div>
               <div v-else-if="i === 6" class="interaction-tile">
                 <motion-like-counter count="23"></motion-like-counter>
-                <RouterLink to="/interaction/like-counter">{{ t('实玩详情', 'Play & details') }} →</RouterLink>
+                <RouterLink to="/interaction/like-counter">{{ t('实玩详情', 'Play & details') }}</RouterLink>
               </div>
               <GlassButtonGroup v-else-if="i === 7" :label="t('调整音量', 'Adjust volume')"
                 :options="[{ value: '-10', label: '−10' }, { value: '10', label: '+10' }]"

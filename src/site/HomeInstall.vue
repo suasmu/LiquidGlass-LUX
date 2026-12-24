@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { t } from './locale'
 import { onMounted, onUnmounted, ref } from 'vue'
-import { ArrowRight } from 'lucide-vue-next'
 import CodeBlock from './CodeBlock.vue'
 import InstallCommand from './InstallCommand.vue'
 import { toolbarExample } from './install'
@@ -31,9 +30,7 @@ onUnmounted(() => observer?.disconnect())
         <div class="home-install-columns">
           <div class="home-install-command">
             <InstallCommand :highlight="highlight" />
-            <RouterLink class="text-link" to="/guide">
-              {{ t('查看安装步骤', 'View installation steps') }} <ArrowRight :size="15" aria-hidden="true" />
-            </RouterLink>
+            <RouterLink class="glass-pill-link home-install-steps" to="/guide">{{ t('查看安装步骤', 'View installation steps') }}</RouterLink>
           </div>
           <CodeBlock class="home-install-example" :code="toolbarExample" :language="highlight ? 'vue' : 'text'" label="Toolbar.vue" icon-only />
         </div>
@@ -42,8 +39,10 @@ onUnmounted(() => observer?.disconnect())
             <h3>{{ t('交互组件下载与 AI 提示词', 'Interaction downloads & AI prompts') }}</h3>
             <p>{{ t('102 个交互组件可单个或全部下载，每个都带可复制的 AI 提示词。', 'Download any of the 102 interaction components, each with a copyable AI prompt.') }}</p>
           </div>
-          <RouterLink to="/interaction">{{ t('下载交互组件', 'Download interaction components') }} <ArrowRight :size="15" aria-hidden="true" /></RouterLink>
-          <RouterLink to="/interaction/gel-switch">{{ t('复制 AI 提示词', 'Copy an AI prompt') }} <ArrowRight :size="15" aria-hidden="true" /></RouterLink>
+          <div class="home-install-actions">
+            <RouterLink class="glass-pill-link" to="/interaction">{{ t('下载交互组件', 'Download interaction components') }}</RouterLink>
+            <RouterLink class="glass-pill-link" to="/interaction/gel-switch">{{ t('复制 AI 提示词', 'Copy an AI prompt') }}</RouterLink>
+          </div>
         </div>
       </div>
     </div>

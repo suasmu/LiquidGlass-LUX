@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { t } from './locale'
-import { ArrowUpRight } from 'lucide-vue-next'
 import { catalog } from './catalog'
 
 const core = ['button', 'action-button', 'tabs', 'card', 'slider', 'switch']
@@ -25,7 +24,7 @@ const moreComponents = catalog.filter(entry => more.includes(entry.slug))
             <li><RouterLink to="/playground">{{ t('玻璃实验室', 'Glass Playground') }}</RouterLink></li>
             <li><RouterLink to="/components/sweep">{{ t('光学波浪转场', 'Optical wave transition') }}</RouterLink></li>
             <li><RouterLink :to="{ path: '/guide', hash: '#license' }">{{ t('MIT 开源许可', 'MIT license') }}</RouterLink></li>
-            <li><a href="https://github.com/bilalgursen/liquid-glass">{{ t('上游源码', 'Upstream source') }} <ArrowUpRight :size="13" aria-hidden="true" /></a></li>
+            <li><a href="https://github.com/bilalgursen/liquid-glass">{{ t('上游源码', 'Upstream source') }}</a></li>
           </ul>
         </div>
         <div>
