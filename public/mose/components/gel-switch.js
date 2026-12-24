@@ -45,6 +45,10 @@
         span{position:absolute;z-index:1;left:5%;width:42%;aspect-ratio:1;border-radius:50%;color:#333;backdrop-filter:blur(6px);background-color:#ffffffa6;background-image:radial-gradient(ellipse at 36% 15%,#fff9,transparent 40%),radial-gradient(circle,transparent 38%,#2254652b 64%,#eaffff94 69%);box-shadow:0 4px 8px #00254527,inset 1px 2px 3px #ffffffe0,inset -1px -2px 2px #fff9;transition:left .5s cubic-bezier(.22,1.1,.35,1),transform .55s cubic-bezier(.27,.85,.35,1),color .3s,background-color .42s}
         [aria-checked=true] span{left:53%;transform:rotate(180deg);color:#fff;background-color:#10131859}
         svg{width:17cqw;height:17cqw}svg+svg{rotate:180deg}
+        :host([compact]) button{aspect-ratio:2.85}
+        :host([compact]) span{left:3.5%;width:28cqw}
+        :host([compact]) [aria-checked=true] span{left:calc(96.5% - 28cqw)}
+        :host([compact]) svg{width:13cqw;height:13cqw}
         @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
       </style>
       <button role="switch" aria-label="Night mode"><span class="wrap"><svg data-icon="Sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 12a5 5 0 1 0 10 0a5 5 0 1 0-10 0M12 1v2M12 21v2M1 12h2M21 12h2M4 4l1.5 1.5M20 20l-1.5-1.5M4 20l1.5-1.5M20 4l-1.5 1.5"/></svg><svg data-icon="Moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13a9 9 0 1 1-10-10A8 8 0 0 0 21 13Z"/></svg></span></button>`;

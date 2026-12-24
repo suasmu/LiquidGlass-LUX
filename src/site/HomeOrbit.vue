@@ -2,7 +2,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { Pause, Play, Volume2, VolumeX } from 'lucide-vue-next'
-import { GlassActionButton, GlassButton, GlassButtonGroup, GlassCard, GlassCheckbox, GlassThinkingOrbs, GlassSlider, GlassSwitch, GlassTabs } from '../components'
+import { GlassActionButton, GlassButton, GlassButtonGroup, GlassCard, GlassCheckbox, GlassLayer, GlassThinkingOrbs, GlassSlider, GlassSwitch, GlassTabs } from '../components'
 import { t } from './locale'
 import GlassMark from './GlassMark.vue'
 
@@ -35,7 +35,7 @@ const names = computed(() => [t('开关','Switch'), t('标签页','Tabs'), t('�
 function loadInteraction(slug: string) {
   if (customElements.get('motion-' + slug)) return
   const script = document.createElement('script')
-  script.src = `/mose/components/${slug}.js?v=20261225d`
+  script.src = `/mose/components/${slug}.js?v=20261225e`
   document.head.append(script)
 }
 const save = () => new Promise<void>(resolve => setTimeout(resolve, 650))
@@ -164,7 +164,10 @@ onUnmounted(() => cleanup?.())
               <GlassTabs v-else-if="i === 1" v-model="period" :label="t('周期', 'Period')"
                 :options="[{ value: 'day', label: t('日', 'Day') }, { value: 'week', label: t('周', 'Week') }]" />
               <div v-else-if="i === 2" class="interaction-tile">
-                <motion-gel-switch night="false"></motion-gel-switch>
+                <div class="glass-capsule" data-glass-host="">
+                  <GlassLayer material="tinted" />
+                  <motion-gel-switch compact night="false"></motion-gel-switch>
+                </div>
               </div>
               <GlassCheckbox v-else-if="i === 3" v-model="checked" :label="t('已完成', 'Done')" />
               <template v-else-if="i === 4">
@@ -179,7 +182,10 @@ onUnmounted(() => cleanup?.())
               </template>
               <div v-else-if="i === 5" class="range"><GlassSlider v-model="volume" :label="t('音量', 'Volume')" roll-value /></div>
               <div v-else-if="i === 6" class="interaction-tile">
-                <motion-like-counter count="23"></motion-like-counter>
+                <div class="glass-capsule" data-glass-host="">
+                  <GlassLayer material="tinted" />
+                  <motion-like-counter compact count="23"></motion-like-counter>
+                </div>
               </div>
               <div v-else-if="i === 7" class="capsule-stage">
                 <GlassButtonGroup :label="t('调整音量', 'Adjust volume')"
@@ -224,8 +230,11 @@ h2 { font-size: clamp(23px,4vw,48px); letter-spacing: -.045em; text-align: cente
 .volume-card strong { display: block; font-size: 24px; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .interaction-tile, .capsule-stage { display: grid; place-items: center; width: var(--stage-w); height: 64px; border: 0; border-radius: 999px; background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .orb-toggle { border: 0; background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
-.interaction-tile motion-gel-switch { display: block; width: 128px !important; height: 64px; max-width: 128px; aspect-ratio: 2; margin-inline: auto; }
-.interaction-tile motion-like-counter { display: block; height: 56px; }
+/* Same body as the button group beside them: 114x40 tinted glass pill, no outer frame. */
+.glass-capsule { position: relative; width: 114px; height: 40px; border-radius: 999px; background: #fff; color: #171717; }
+.glass-capsule::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 1px 1px #ffffffb3, inset 0 -1px 2px #00000014, inset 0 0 0 1px #0000000d; }
+.interaction-tile motion-gel-switch { display: block; width: 114px !important; height: 40px; max-width: 114px; }
+.interaction-tile motion-like-counter { display: block; width: 114px; height: 40px; }
 .tile.clickable { cursor: pointer; }
 .orb-toggle { cursor: pointer; padding: 0; font-size: 14px; }
 .emblem { pointer-events: none; position: absolute; inset: 0; display: grid; place-items: center; opacity: var(--mark,1); }

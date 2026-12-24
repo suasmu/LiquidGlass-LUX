@@ -51,6 +51,9 @@ SOFTWARE.
     @keyframes burst {0% {opacity:0;transform:scale(.15)} 22% {opacity:1} to {opacity:0;transform:translate(var(--x),var(--y)) rotate(245deg) scale(.62)}}
     @keyframes slide {from {opacity:0;transform:translateY(var(--dy))}}
     @keyframes fade {to {opacity:0;transform:translateY(calc(-1 * var(--dy)))}}
+    :host([compact]) button{height:40px;width:114px;justify-content:center;gap:8px;background:transparent;border:0;padding:0;font-size:15px}
+    :host([compact]) button[aria-pressed=true]{background:#ffe6efcc}
+    :host([compact]) svg{width:19px;height:19px}
     @media(prefers-reduced-motion:reduce){.old{display:none}}
     @media (prefers-reduced-motion:reduce) {
       *,*::before,*::after {animation:none!important; transition:none!important}
