@@ -29,10 +29,10 @@
       this.index = Math.min(Math.max(Number(this.getAttribute('index')) || 0, 0), this.items.length - 1);
       const root = this.shadowRoot;
       root.innerHTML = `<style>
-        :host{display:block;width:min(100%,680px);color:#19191b;font:400 15px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-tap-highlight-color:transparent}
+        :host{display:block;width:min(100%,540px);margin-inline:auto;color:#19191b;font:400 15px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-tap-highlight-color:transparent}
         *{box-sizing:border-box}button{font:inherit;border:0;background:none;cursor:pointer;padding:0}
         button:focus-visible{outline:2px solid #3869b8;outline-offset:2px}
-        .card{background:#fbfaf7;border-radius:34px;padding:26px 26px 30px;box-shadow:0 18px 50px rgb(30 35 50/.08)}
+        .card{background:#fbfaf7;border-radius:30px;padding:20px 20px 24px;box-shadow:0 18px 50px rgb(30 35 50/.08)}
         .stage{position:relative;overflow:hidden;border-radius:22px;aspect-ratio:1.62;touch-action:pan-y;cursor:grab;user-select:none;background:#e8e8e6}
         .stage:active{cursor:grabbing}
         .track{display:flex;height:100%;transition:transform .55s cubic-bezier(.22,.87,.21,1)}
@@ -42,12 +42,12 @@
         .settle img{animation:clear .6s ease-out}
         @keyframes clear{from{filter:blur(14px);transform:scale(1.04)}to{filter:blur(0);transform:scale(1)}}
         .meta{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:22px 6px 0;transition:opacity .25s,transform .35s}
-        .meta b{font-size:27px;font-weight:650;letter-spacing:-.01em}
+        .meta b{font-size:24px;font-weight:650;letter-spacing:-.01em}
         .meta span{color:#7a7a76;font-size:17px;white-space:nowrap}
         .thumbs{display:flex;justify-content:center;align-items:center;gap:14px;padding:24px 0 2px;transition:opacity .25s,transform .35s}
-        .thumbs button{width:56px;height:56px;border-radius:18px;overflow:hidden;opacity:.55;transition:all .35s cubic-bezier(.22,.87,.21,1);flex:none}
+        .thumbs button{width:48px;height:48px;border-radius:18px;overflow:hidden;opacity:.55;transition:all .35s cubic-bezier(.22,.87,.21,1);flex:none}
         .thumbs button img{width:100%;height:100%;object-fit:cover;display:block}
-        .thumbs button.on{width:72px;height:72px;border-radius:50%;opacity:1;box-shadow:0 0 0 3px #fbfaf7,0 6px 18px rgb(0 0 0/.16)}
+        .thumbs button.on{width:64px;height:64px;border-radius:50%;opacity:1;box-shadow:0 0 0 3px #fbfaf7,0 6px 18px rgb(0 0 0/.16)}
         :host(.fading) .meta,:host(.fading) .thumbs{opacity:0;transform:translateY(6px)}
         @media(max-width:560px){.card{padding:16px 16px 20px;border-radius:26px}.meta b{font-size:21px}.meta span{font-size:14px}.thumbs{gap:9px}.thumbs button{width:42px;height:42px}.thumbs button.on{width:56px;height:56px}}
         @media(prefers-reduced-motion:reduce){.track,.meta,.thumbs,.thumbs button{transition:none}.settle img{animation:none}}

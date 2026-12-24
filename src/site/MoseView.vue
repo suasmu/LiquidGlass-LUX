@@ -92,7 +92,7 @@ const loaded = new Map<string, Promise<void>>()
 function loadComponent(slug: string) {
   if (customElements.get('motion-' + slug)) return Promise.resolve()
   if (!loaded.has(slug)) loaded.set(slug, new Promise((resolve, reject) => {
-    const s = document.createElement('script'); s.src = `/mose/components/${slug}.js?v=20261225`
+    const s = document.createElement('script'); s.src = `/mose/components/${slug}.js?v=20261225b`
     s.onload = () => resolve(); s.onerror = () => reject(new Error(slug)); document.head.append(s)
   }))
   return loaded.get(slug)!
@@ -590,7 +590,7 @@ onMounted(async () => {
 .mose-stage[data-widget=ink-stream] .mose-host,.mose-modal-stage[data-widget=ink-stream] .mose-host{width:100%}
 
 
-@media(max-height:820px) and (min-width:761px){.mose-stage{min-height:425px;padding:26px 16px 48px}.mose-stage:not(:fullscreen) .mose-host>motion-photo-deck{max-width:635px}}
+@media(max-height:820px) and (min-width:761px){.mose-stage{min-height:425px;padding:26px 16px 48px}.mose-stage:not(:fullscreen) .mose-host>motion-photo-deck{max-width:540px}}
 @media(max-width:1180px){.mose-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.mose-grid{gap:14px}.mose-card{border-radius:24px;padding:10px}.mose-thumb{border-radius:15px}.mose-meta{min-height:68px;padding:12px 6px 4px}.mose-meta .mose-like{right:52px;bottom:12px}.mose-meta .mose-bookmark{right:14px;bottom:12px}.mose-meta button{width:34px;height:29px}}
 @media(max-width:680px){.mose-grid{grid-template-columns:minmax(0,1fr)}.mose-stage{min-height:380px;padding:64px 12px}.mose-modal-stage{margin-top:0;border:0;border-radius:15px;background:#f1f1f0;color:#19191b;padding:28px 12px;min-height:clamp(280px,58dvh,620px);display:flex;flex-direction:column;justify-content:center;align-items:center;position:relative;overflow:clip}}
@@ -628,9 +628,9 @@ onMounted(async () => {
 .mose-endline button{border:0;background:none;color:var(--ink);cursor:pointer;display:inline-flex;gap:7px;align-items:center}
 /* 左列表按原站：字母徽标、图标、浅色选中 */
 .mose-side{background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:blur(10px) saturate(1.4)}
-.mose-side h2{font-size:12px;font-weight:500;opacity:1;color:color-mix(in srgb,var(--ink) 62%,transparent);align-items:center;gap:10px;margin:26px 10px 10px}
+.mose-side h2{font-size:12px;font-weight:500;opacity:1;color:color-mix(in srgb,var(--ink) 62%,transparent);align-items:center;gap:7px;margin:26px 12px 10px}
 .mose-side h2 b{background:var(--surface);color:var(--ink);width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font-size:12px;font-weight:550}
-.mose-side h2 span{margin-left:auto;font-size:12px}
+.mose-side h2>span:last-child{margin-left:auto;font-size:12px}
 .mose-side nav a{display:flex;align-items:center;gap:12px;height:36px;padding:0 12px;margin:2px 0;border-radius:10px;font-size:14px;font-weight:425;color:color-mix(in srgb,var(--ink) 68%,transparent)}
 .mose-side nav a svg{width:17px;height:17px;flex:none;stroke-width:1.7;transition:transform .28s}
 .mose-side nav a:hover svg{transform:translateY(-1px) scale(1.07)}
