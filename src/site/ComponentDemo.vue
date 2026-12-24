@@ -4,12 +4,13 @@ import { nextTick, ref } from 'vue'
 import { ArrowUpRight, AudioLines, BookOpen, Box, Ellipsis, Sparkles } from 'lucide-vue-next'
 import {
   GlassAccordion, GlassThinkingOrbs, GlassActionButton, GlassButton, GlassButtonGroup,
-  GlassCheckbox, GlassCounter, GlassRadioGroup, GlassDateReel, GlassDialog, GlassDropdownMenu, GlassInput, GlassMenu,
+  GlassCheckbox, GlassRadioGroup, GlassDateReel, GlassDialog, GlassDropdownMenu, GlassInput, GlassMenu,
   GlassMenuContent, GlassMenuItem, GlassMenuSeparator, GlassMenuTrigger,
   GlassPopover, GlassSearch, GlassSelect, GlassSlider, GlassSlideToConfirm, GlassSwitch,
   GlassSheet, GlassTabs, sweepFrom, sweepPage, toast,
 } from '../components'
 import BadgeExample from './examples/badge.vue'
+import CounterExample from './examples/counter.vue'
 import { catalogDemos } from './catalog-demos'
 
 const TabBarExample = catalogDemos.tabBar.component
@@ -39,7 +40,6 @@ const sheet = ref(false)
 const sheetSnap = ref(0.28)
 const open = ref<string[]>([])
 const date = ref('2026-12-10')
-const count = ref(52.1)
 const alternate = ref(false)
 const sweeping = ref(false)
 const options = (...labels: string[]) => labels.map(label => ({ value: label, label }))
@@ -96,11 +96,11 @@ function sweep(event: MouseEvent) {
     <GlassSlider v-else-if="slug === 'slider'" v-model="amount" :label="t('折射强度', 'Refraction')" />
     <div v-else-if="slug === 'slide-to-confirm'" class="demo-stack demo-full max-w-xs">
       <GlassSlideToConfirm ref="slide" :label="t('滑动解锁', 'Slide to unlock')" :success-label="t('已确认', 'Confirmed')" @confirm="slideDone = true" />
-      <button v-if="slideDone" class="demo-reset" type="button" @click="slide?.reset(); slideDone = false">{{ t('还原演示', 'Reset demo') }}</button>
+      <button v-if="slideDone" class="demo-state cursor-pointer border-0" type="button" @click="slide?.reset(); slideDone = false">{{ t('还原演示', 'Reset demo') }}</button>
     </div>
     <div v-else-if="slug === 'action-button'" class="demo-stack">
       <GlassActionButton ref="action" :label="t('部署到生产环境', 'Deploy to production')" :pending-label="t('正在部署', 'Deploying')" :success-label="t('部署完成', 'Deployed')" :action="saveAction" @success="actionDone = true" />
-      <button v-if="actionDone" class="demo-reset" type="button" @click="action?.reset(); actionDone = false">{{ t('还原演示', 'Reset demo') }}</button>
+      <button v-if="actionDone" class="demo-state cursor-pointer border-0" type="button" @click="action?.reset(); actionDone = false">{{ t('还原演示', 'Reset demo') }}</button>
     </div>
     <BadgeExample v-else-if="slug === 'badge'" />
     <GlassThinkingOrbs v-else-if="slug === 'thinking-orbs'" :size="44" :label="t('正在思考…', 'Thinking…')" />
@@ -155,10 +155,7 @@ function sweep(event: MouseEvent) {
     <GlassAccordion v-else-if="slug === 'accordion'" v-model="open" :items="sections" />
     <GlassButton v-else-if="slug === 'toast'" @click="toast.success(t('已保存', 'Saved'), { description: t('你的更改已同步。', 'Your changes are synced.') })">{{ t('显示提示', 'Show toast') }}</GlassButton>
     <GlassDateReel v-else-if="slug === 'date-reel'" v-model="date" mode="date" :locale="t('zh-CN', 'en-US')" :label="t('到访日期', 'Visit date')" :start-year="2020" :end-year="2040" />
-    <div v-else-if="slug === 'counter'" class="demo-stack">
-      <strong class="text-3xl" aria-live="polite"><GlassCounter :value="count" :format="{ minimumFractionDigits: 1, maximumFractionDigits: 1 }" follow /> km</strong>
-      <GlassButton @click="count = count < 100 ? 2480 : 52.1">{{ t('切换距离', 'Switch distance') }}</GlassButton>
-    </div>
+    <CounterExample v-else-if="slug === 'counter'" />
     <div v-else-if="slug === 'sweep'" class="demo-stack">
       <GlassButton :disabled="sweeping" @click="sweep">{{ t('切换场景', 'Switch scene') }}</GlassButton>
       <span class="demo-state" aria-live="polite">{{ alternate ? t('场景二 · 黎明', 'Scene 2 · Dawn') : t('场景一 · 夜色', 'Scene 1 · Night') }}</span>

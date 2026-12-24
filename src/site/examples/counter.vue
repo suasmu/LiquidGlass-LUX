@@ -1,21 +1,26 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { GlassButton, GlassCounter } from '../../components'
+import { computed, ref } from 'vue'
+import { GlassCounter, GlassTabs } from '../../components'
 import { t } from '../locale'
 
-const distance = ref(52.1)
-const format = { minimumFractionDigits: 1, maximumFractionDigits: 1 }
+const ranges = [
+  { value: 'day', label: t('今天', 'Day'), distance: 7.4, caption: t('今日距离', 'Distance today') },
+  { value: 'week', label: t('本周', 'Week'), distance: 52.1, caption: t('本周距离', 'Distance this week') },
+  { value: 'month', label: t('本月', 'Month'), distance: 218.3, caption: t('本月距离', 'Distance this month') },
+  { value: 'year', label: t('今年', 'Year'), distance: 2480, caption: t('今年距离', 'Distance this year') },
+]
+const view = ref<string | null>('year')
+const current = computed(() => ranges.find(item => item.value === view.value) ?? ranges[3])
+const format = { maximumFractionDigits: 1 }
 </script>
 
 <template>
-  <div class="grid justify-items-center gap-4">
-    <strong class="text-3xl" aria-live="polite">
-      <GlassCounter :value="distance" :format="format" follow /> km
+  <div class="grid justify-items-center gap-2.5">
+    <strong class="text-[44px] leading-none font-bold tracking-tight" aria-live="polite" aria-atomic="true">
+      <GlassCounter :value="current.distance" :format="format" follow />
+      <span class="ml-1.5 text-xl font-medium text-neutral-500 dark:text-neutral-400">km</span>
     </strong>
-    <div class="flex flex-wrap justify-center gap-2">
-      <GlassButton @click="distance -= 0.1">{{ t('减少 0.1', 'Subtract 0.1') }}</GlassButton>
-      <GlassButton @click="distance += 0.1">{{ t('增加 0.1', 'Add 0.1') }}</GlassButton>
-      <GlassButton @click="distance = distance < 100 ? 2480 : 52.1">{{ t('切换距离', 'Switch distance') }}</GlassButton>
-    </div>
+    <p class="text-sm text-neutral-500 dark:text-neutral-400">{{ current.caption }}</p>
+    <GlassTabs v-model="view" size="lg" :options="ranges" :label="t('距离统计周期', 'Distance period')" />
   </div>
 </template>

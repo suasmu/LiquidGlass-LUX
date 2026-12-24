@@ -140,8 +140,12 @@ function triggerLabel(slug: ComponentSlug) {
   <div v-else-if="slug === 'date-reel'" class="catalog-demo-preview preview-date" aria-hidden="true">
     <span class="preview-pill">2026</span><span class="preview-pill">12</span><span class="preview-pill">10</span>
   </div>
-  <div v-else-if="slug === 'counter'" class="catalog-demo-preview preview-date" aria-hidden="true">
-    <span class="preview-pill">2</span><span class="preview-pill">4</span><span class="preview-pill">8</span><span class="preview-pill">0</span>
+  <div v-else-if="slug === 'counter'" class="catalog-demo-preview preview-counter" aria-hidden="true">
+    <strong>2,480<span>km</span></strong>
+    <p>{{ t('今年距离', 'Distance this year') }}</p>
+    <div class="catalog-tab-preview preview-counter-tabs">
+      <span>{{ t('今天', 'Day') }}</span><span>{{ t('本周', 'Week') }}</span><span>{{ t('本月', 'Month') }}</span><span class="preview-counter-selected">{{ t('今年', 'Year') }}</span>
+    </div>
   </div>
   <div v-else class="catalog-demo-preview demo-stack" aria-hidden="true">
     <span class="preview-pill px-5">
@@ -247,6 +251,13 @@ function triggerLabel(slug: ComponentSlug) {
 .preview-field .preview-pill { justify-content: flex-start; color: var(--quiet); font-weight: 400; }
 .preview-accordion { display: grid; gap: 10px; width: min(100%, 272px); }
 .preview-accordion .preview-pill { justify-content: space-between; padding-inline: 12px; }
+.preview-counter { display: grid; justify-items: center; gap: 10px; }
+.preview-counter > strong { font-size: 44px; line-height: 1; font-weight: 700; letter-spacing: -.02em; }
+.preview-counter > strong > span { margin-inline-start: 6px; font-size: 20px; font-weight: 500; color: var(--quiet); }
+.preview-counter > p { margin: 0; font-size: 14px; color: var(--quiet); }
+.preview-counter-tabs > span { height: 40px; padding-inline: 16px; font-size: 14px; }
+.preview-counter-tabs > span:first-child { background: transparent; color: var(--quiet); }
+.preview-counter-tabs > .preview-counter-selected { background: var(--catalog-panel); color: var(--ink); box-shadow: 0 2px 6px rgb(0 0 0 / 8%); }
 .preview-date { display: flex; gap: 8px; }
 .preview-date .preview-pill { min-width: 44px; padding-inline: 8px; border-radius: 14px; }
 .carousel-preview { width: min(100%, 590px); }
