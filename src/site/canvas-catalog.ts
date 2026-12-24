@@ -1,7 +1,7 @@
 export interface CanvasEffect { slug: string; name: string; englishName: string; description: string; descriptionEn: string }
-// Forty canvas effects, each with a locally rendered preview video
-// (public/gallery/effects/<slug>.webm) made from public-domain artwork;
-// see public/gallery/ATTRIBUTION.md. Written for this site.
+// All forty Canvas UI modules, listed on the standalone /canvas page.
+// Each one renders live on a canvas (CanvasEffectStage.vue) and reacts
+// to the pointer. Module names/descriptions written for this site.
 export const canvasEffects: CanvasEffect[] = [
   { slug: "heatmap-reveal", name: "热力显影", englishName: "Heatmap Reveal", description: "加载时布局发热，热力烧开后露出内容。", descriptionEn: "The layout glows like heat while loading, then burns away." },
   { slug: "particle-select", name: "粒子选择", englishName: "Particle Select", description: "菜单由像素拼成，选完再倒回数值里。", descriptionEn: "A menu built from pixels that pours back into the value." },
@@ -47,13 +47,13 @@ export const canvasEffects: CanvasEffect[] = [
 
 export function canvasCode(effect: CanvasEffect) {
   return `<script setup lang="ts">
-import { CanvasEffect } from './CanvasEffect'
+import CanvasEffectStage from './CanvasEffectStage.vue'
 <\/script>
 
 <template>
-  <CanvasEffect name="${effect.slug}" :intensity="1" interactive>
+  <CanvasEffectStage slug="${effect.slug}" label="${effect.name}">
     <!-- 你的内容 -->
-  </CanvasEffect>
+  </CanvasEffectStage>
 </template>`
 }
 
