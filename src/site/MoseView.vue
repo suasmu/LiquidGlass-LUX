@@ -263,7 +263,7 @@ onMounted(async () => {
       <div class="mose-tools mose-topbar" @pointermove="followEyes" @pointerleave="pupils && (pupils.style.transform = '')">
         <div class="mose-top-row">
           <div class="mose-category-tabs" role="tablist" aria-label="交互组件分类">
-            <button v-for="g in groups" :key="g" role="tab" :aria-selected="group === g" :class="{ on: group === g }" @click="group = g"><span v-if="categoryIcons[g]" class="mose-cat-icon"><component :is="categoryIcons[g]" :size="14" :stroke-width="1.7" /></span>{{ g }}</button>
+            <button v-for="g in groups" :key="g" role="tab" :aria-selected="group === g" :class="{ on: group === g }" @click="group = g">{{ g }}</button>
           </div>
           <GlassSearch v-model="query" :layers="searchLayers" label="按名称筛选组件" placeholder="按名称筛选" empty="没有找到匹配的组件" class="mose-catalog-search" :on-action="item => router.push('/interaction/' + item.value)" />
         </div>
@@ -329,7 +329,7 @@ onMounted(async () => {
           <label class="mose-search"><Search :size="16" /><input v-model="sideQuery" type="search" placeholder="搜索组件" aria-label="搜索组件" /></label>
           <nav>
             <template v-for="{ g, list } in sideGroups" :key="g">
-              <h2><span class="mose-cat-icon"><component :is="categoryIcons[g]" :size="14" :stroke-width="1.7" /></span>{{ g }}<span>{{ list.length }}</span></h2>
+              <h2><component :is="categoryIcons[g]" class="mose-cat-ico" :size="15" :stroke-width="1.7" />{{ g }}<span>{{ list.length }}</span></h2>
               <RouterLink v-for="i in list" :key="i.slug" :to="'/interaction/' + i.slug" :class="{ on: i.slug === current.slug }" :title="i.title" @pointerenter="preload(i)">
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><component :is="tag" v-for="([tag, attrs], j) in iconOf(i)" :key="j" v-bind="attrs" /></svg>{{ i.zh }}
               </RouterLink>
@@ -473,8 +473,6 @@ onMounted(async () => {
 .mose-category-tabs{display:flex;gap:2px;max-width:100%;overflow-x:auto;scrollbar-width:none;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
 .mose-category-tabs button{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--quiet);font-size:14.5px;font-weight:580;white-space:nowrap;cursor:pointer}
 .mose-category-tabs button.on{background:var(--panel);color:var(--ink);box-shadow:inset 0 1px 1px #ffffff45,0 1px 4px rgb(30 50 90/.08)}
-.mose-cat-icon{display:inline-grid;place-items:center;width:22px;height:22px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--panel) 78%,transparent);backdrop-filter:blur(8px) saturate(1.4);color:var(--quiet);flex:none}
-.mose-category-tabs button.on .mose-cat-icon{color:var(--ink)}
 .mose-side h2{display:flex;align-items:center;gap:8px}
 .mose-category-tabs::-webkit-scrollbar{display:none}
 .mose-catalog-search{width:240px;flex:none;margin-left:auto}
@@ -697,4 +695,5 @@ onMounted(async () => {
 .mose-title-en{font-size:17px;opacity:.5;font-weight:500;margin-left:8px}
 .mose-pages button{border-radius:50%}
 @media(max-width:760px){.mose-intro{flex-wrap:wrap}.mose-title-en{font-size:14px}}
+.mose-cat-ico{flex:none;color:var(--quiet)}
 </style>

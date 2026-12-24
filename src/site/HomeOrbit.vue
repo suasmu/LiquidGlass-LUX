@@ -217,8 +217,9 @@ h2 { font-size: clamp(23px,4vw,48px); letter-spacing: -.045em; text-align: cente
 @keyframes band-flow { to { transform: translateX(-50%); } }
 .volume-card { display: flex; align-items: center; justify-content: center; gap: 12px; width: min(152px, 88%); padding: 13px 0; font-size: 12px; font-weight: 550; }
 .volume-card strong { display: block; font-size: 24px; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.interaction-tile { display: grid; justify-items: center; }
-.interaction-tile a { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); padding: 5px 14px; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb,var(--panel) 78%,transparent); backdrop-filter: blur(10px) saturate(1.5); box-shadow: inset 0 1px 1px #ffffff55; color: var(--ink); font-size: 12px; font-weight: 560; text-decoration: none; white-space: nowrap; }
+.interaction-tile { display: grid; justify-items: center; align-content: center; width: 100%; }
+.interaction-tile motion-gel-switch { width: min(180px, 86%); margin-inline: auto; }
+.interaction-tile a { margin-top: 12px; padding: 5px 14px; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb,var(--panel) 78%,transparent); backdrop-filter: blur(10px) saturate(1.5); box-shadow: inset 0 1px 1px #ffffff55; color: var(--ink); font-size: 12px; font-weight: 560; text-decoration: none; white-space: nowrap; }
 .interaction-tile a:hover { background: var(--surface); }
 .orb-toggle { cursor: pointer; padding: 0; border: 0; border-radius: 999px; background: none; font-size: 14px; }
 .emblem { pointer-events: none; position: absolute; inset: 0; display: grid; place-items: center; opacity: var(--mark,1); }
