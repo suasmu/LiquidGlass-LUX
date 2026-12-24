@@ -716,12 +716,7 @@ onMounted(async () => {
 .mose-side nav a{height:34px;gap:10px;margin:1px 0}
 .mose-side nav a svg{width:15px;height:15px;stroke-width:1.5}
 .mose-stage .mose-host>motion-photo-deck,.mose-modal-stage .mose-host>motion-photo-deck{width:min(100%,420px) !important;max-width:420px !important;margin-inline:auto}
-/* 左列表细透明玻璃滚动条：平时隐形，悬停才显 */
-.mose-side{scrollbar-width:thin;scrollbar-color:transparent transparent}
-.mose-side:hover{scrollbar-color:color-mix(in srgb,var(--ink) 22%,transparent) transparent}
-.mose-side::-webkit-scrollbar{width:6px;height:6px}
-.mose-side::-webkit-scrollbar-track{background:transparent}
-.mose-side::-webkit-scrollbar-thumb{background:transparent;border-radius:999px;box-shadow:inset 0 0 0 1px transparent}
-.mose-side:hover::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--ink) 18%,transparent);box-shadow:inset 0 1px 0 rgb(255 255 255/.55),inset 0 0 0 1px rgb(255 255 255/.35)}
-.mose-side::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--ink) 30%,transparent)}
+/* 左列表彻底隐藏滚动条，仍可滚动 */
+.mose-side{scrollbar-width:none;-ms-overflow-style:none}
+.mose-side::-webkit-scrollbar{display:none;width:0;height:0}
 </style>

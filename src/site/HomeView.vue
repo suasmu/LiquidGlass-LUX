@@ -17,14 +17,28 @@ const headline = computed(() => t('让界面流动起来。', 'Make your interfa
 const parts = computed(() => headline.value.match(/[a-zA-Z.]+|./gu) ?? [])
 const sweepOrigin = 'center'
 let stopPull: (() => void) | undefined
-const interactionPreview = [
+const interactionPreview = ref([
   { slug: 'drift-voice', name: '潮汐语音球' },
   { slug: 'photo-deck', name: '层叠相册' },
   { slug: 'sound-island', name: '灵动音乐岛' },
   { slug: 'city-ride', name: '折叠城市地图' },
   { slug: 'aureole', name: '星环折光' },
   { slug: 'ink-pool', name: '果冻熔池' },
-]
+])
+// 首页交互组件每次刷新随机展示六张，六张互不重复
+async function shuffleInteractionPreview() {
+  try {
+    const res = await fetch('/mose/catalog.json')
+    if (!res.ok) return
+    const items = await res.json() as { slug: string; zh: string }[]
+    const pool = [...items]
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1))
+      ;[pool[i], pool[j]] = [pool[j], pool[i]]
+    }
+    interactionPreview.value = pool.slice(0, 6).map(item => ({ slug: item.slug, name: item.zh }))
+  } catch { /* 目录加载失败时保留默认六张 */ }
+}
 const features = computed(() => [
   { value: 'UI SDK', title: t('键盘与焦点管理', 'Keyboard and focus'), description: t('Vue 版 UI SDK 为控件提供键盘操作、焦点管理和 ARIA 语义。', 'The Vue UI SDK handles keyboard interaction, focus, and ARIA semantics.') },
   { value: '1', title: t('共享 WebGL2 上下文', 'Shared WebGL2 context'), description: t('页面上的玻璃组件共享渲染器，只在画面需要更新时绘制。', 'Glass components share a renderer that draws when the scene changes.') },
@@ -36,6 +50,7 @@ function sliderElement() {
 }
 
 onMounted(() => {
+  void shuffleInteractionPreview()
   const slider = sliderElement()
   if (slider) stopPull = pullPage(slider, sweepOrigin)
 })

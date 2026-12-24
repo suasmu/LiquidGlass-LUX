@@ -32,6 +32,15 @@ const volume = ref(68)
 const period = ref<string | null>('day')
 const checked = ref(true)
 const names = computed(() => [t('开关','Switch'), t('标签页','Tabs'), t('昼夜果冻开关','Gel Switch'), t('复选框','Checkbox'), t('卡片','Card'), t('滑杆','Slider'), t('动态点赞','Like Counter'), t('按钮组','Button Group'), t('思考球','Thinking Orbs')])
+// 浮动卡与动手试试共用同一组九卡：每次刷新随机排位，九个组件互不重复
+const order = (() => {
+  const pool = [0, 1, 2, 3, 4, 5, 6, 7, 8]
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[pool[i], pool[j]] = [pool[j], pool[i]]
+  }
+  return pool
+})()
 function loadInteraction(slug: string) {
   if (customElements.get('motion-' + slug)) return
   const script = document.createElement('script')
@@ -157,8 +166,8 @@ onUnmounted(() => cleanup?.())
           <GlassMark class="orb" />
         </div>
         <div ref="grid" class="tiles" data-glass-scroll="settled" :inert="!settled">
-          <div v-for="(name, i) in names" :key="i" class="tile" :class="{ clickable: i === 2 || i === 6 }" @click="openTile(i, $event)">
-            <small>{{ name }}</small>
+          <div v-for="i in order" :key="i" class="tile" :class="{ clickable: i === 2 || i === 6 }" @click="openTile(i, $event)">
+            <small>{{ names[i] }}</small>
             <template v-if="ready">
               <GlassSwitch v-if="i === 0" v-model="notifications" :label="t('通知', 'Alerts')" />
               <GlassTabs v-else-if="i === 1" v-model="period" :label="t('周期', 'Period')"
