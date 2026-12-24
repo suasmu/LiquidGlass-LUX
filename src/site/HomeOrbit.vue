@@ -181,10 +181,12 @@ onUnmounted(() => cleanup?.())
               <div v-else-if="i === 6" class="interaction-tile">
                 <motion-like-counter count="23"></motion-like-counter>
               </div>
-              <GlassButtonGroup v-else-if="i === 7" :label="t('调整音量', 'Adjust volume')"
-                :options="[{ value: '-10', label: '−10' }, { value: '10', label: '+10' }]"
-                @select="volume = Math.max(0, Math.min(100, volume + Number($event)))" />
-              <button v-else class="orb-toggle" :aria-label="t('切换思考球状态', 'Change orb state')" @click="phase = (phase + 1) % phases.length">
+              <div v-else-if="i === 7" class="capsule-stage">
+                <GlassButtonGroup :label="t('调整音量', 'Adjust volume')"
+                  :options="[{ value: '-10', label: '−10' }, { value: '10', label: '+10' }]"
+                  @select="volume = Math.max(0, Math.min(100, volume + Number($event)))" />
+              </div>
+              <button v-else class="orb-toggle capsule-stage" :aria-label="t('切换思考球状态', 'Change orb state')" @click="phase = (phase + 1) % phases.length">
                 <GlassThinkingOrbs :state="phases[phase][0]" :label="t(phases[phase][1], phases[phase][2])" :size="34" :paused="!settled" />
               </button>
             </template>
@@ -203,7 +205,9 @@ h2 { font-size: clamp(23px,4vw,48px); letter-spacing: -.045em; text-align: cente
 .tiles { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); grid-template-rows: repeat(3,1fr); gap: 14px; }
 .tile { position: relative; display: grid; grid-template-columns: minmax(0,1fr); place-items: center; padding: 18px 10px 8px; border: 1px solid var(--line); border-radius: 19px; background: color-mix(in srgb,var(--panel) 90%,transparent); box-shadow: inset 0 1px 1px #ffffff45,0 6px 22px #32457409; }
 .tile small { position: absolute; top: 12px; left: 16px; color: var(--quiet); font-size: 12px; font-weight: 560; }
-.range { width: 86%; }
+.tile { --stage-w: min(168px, 86%); }
+.tile > :not(small):not(.card-colors) { max-width: var(--stage-w); }
+.range { width: var(--stage-w); }
 .card-colors {
   position: absolute; inset: 22px 0 0; pointer-events: none;
   display: flex; flex-direction: column; justify-content: center; gap: 6px; overflow: hidden;
@@ -216,12 +220,13 @@ h2 { font-size: clamp(23px,4vw,48px); letter-spacing: -.045em; text-align: cente
   .color-band + .color-band { animation-duration: 10s; animation-direction: reverse; }
 }
 @keyframes band-flow { to { transform: translateX(-50%); } }
-.volume-card { display: flex; align-items: center; justify-content: center; gap: 12px; width: min(152px, 88%); padding: 13px 0; font-size: 12px; font-weight: 550; }
+.volume-card { display: flex; align-items: center; justify-content: center; gap: 12px; width: var(--stage-w); height: 64px; padding: 0; font-size: 12px; font-weight: 550; }
 .volume-card strong { display: block; font-size: 24px; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.interaction-tile { display: grid; justify-items: center; align-content: center; width: 100%; }
-.interaction-tile motion-gel-switch { width: min(138px, 72%); margin-inline: auto; }
+.interaction-tile, .capsule-stage { display: grid; place-items: center; width: var(--stage-w); height: 64px; border: 1px solid color-mix(in srgb, var(--line) 80%, white); border-radius: 999px; background: color-mix(in srgb, var(--panel) 62%, transparent); box-shadow: inset 0 1px 1px #ffffff88, inset 0 -1px 1px #ffffff33, 0 8px 24px #32457414; backdrop-filter: blur(14px) saturate(1.5); -webkit-backdrop-filter: blur(14px) saturate(1.5); }
+.interaction-tile motion-gel-switch { display: block; width: 112px; aspect-ratio: 2; margin-inline: auto; }
+.interaction-tile motion-like-counter { display: block; transform: scale(.82); }
 .tile.clickable { cursor: pointer; }
-.orb-toggle { cursor: pointer; padding: 0; border: 0; border-radius: 999px; background: none; font-size: 14px; }
+.orb-toggle { cursor: pointer; padding: 0; font-size: 14px; }
 .emblem { pointer-events: none; position: absolute; inset: 0; display: grid; place-items: center; opacity: var(--mark,1); }
 .emblem::before { content: ''; position: absolute; inset: -20%; background: radial-gradient(ellipse,#8490ff45,transparent 61%); }
 .orb { width: min(26%,31svh); transform: rotate(var(--turn,0deg)) scale(var(--mark,1)); filter: drop-shadow(0 16px 28px #5261cd40); }
