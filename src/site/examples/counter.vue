@@ -21,6 +21,6 @@ const format = { maximumFractionDigits: 1 }
       <span class="ml-1.5 text-xl font-medium text-neutral-500 dark:text-neutral-400">km</span>
     </strong>
     <p class="text-sm text-neutral-500 dark:text-neutral-400">{{ current.caption }}</p>
-    <GlassTabs v-model="view" size="lg" :options="ranges" :label="t('距离统计周期', 'Distance period')" />
+    <GlassTabs v-model="view" :options="ranges" :label="t('距离统计周期', 'Distance period')" />
   </div>
 </template>

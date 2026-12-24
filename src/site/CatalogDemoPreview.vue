@@ -255,7 +255,7 @@ function triggerLabel(slug: ComponentSlug) {
 .preview-counter > strong { font-size: 44px; line-height: 1; font-weight: 700; letter-spacing: -.02em; }
 .preview-counter > strong > span { margin-inline-start: 6px; font-size: 20px; font-weight: 500; color: var(--quiet); }
 .preview-counter > p { margin: 0; font-size: 14px; color: var(--quiet); }
-.preview-counter-tabs > span { height: 40px; padding-inline: 16px; font-size: 14px; }
+.preview-counter-tabs > span { height: 32px; padding-inline: 14px; font-size: 13px; }
 .preview-counter-tabs > span:first-child { background: transparent; color: var(--quiet); }
 .preview-counter-tabs > .preview-counter-selected { background: var(--catalog-panel); color: var(--ink); box-shadow: 0 2px 6px rgb(0 0 0 / 8%); }
 .preview-date { display: flex; gap: 8px; }
