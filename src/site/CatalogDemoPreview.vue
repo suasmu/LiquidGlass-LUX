@@ -2,11 +2,16 @@
 import { Bookmark, Compass, House, UserRound, ArrowRight, ArrowUpRight, AudioLines, ChevronDown, ChevronLeft, ChevronRight, Ellipsis, Mail, Package, Play, Search, Sparkles } from 'lucide-vue-next'
 import { t } from './locale'
 import type { ComponentSlug } from './catalog'
-import { GlassThinkingOrbs } from '../components'
+import { GlassActionButton, GlassCard, GlassThinkingOrbs } from '../components'
 
 defineProps<{ slug: ComponentSlug }>()
 
 const base = import.meta.env.BASE_URL
+const deploy = () => new Promise<void>(resolve => setTimeout(resolve, 900))
+const capsuleRows = [
+  ['#ff6a3d', '#ffc400', '#ff2d78', '#2f7bff', '#37c978', '#ff8a00'],
+  ['#ffc400', '#8b5cf6', '#2f7bff', '#ff5c39', '#ff2d78', '#37c978'],
+]
 
 const triggerLabels: Partial<Record<ComponentSlug, [string, string]>> = {
   select: ['夜色', 'Night'],
@@ -46,9 +51,10 @@ function triggerLabel(slug: ComponentSlug) {
   <div v-else-if="slug === 'button'" class="catalog-demo-preview" aria-hidden="true">
     <span class="preview-pill px-5"><Sparkles :size="16" />{{ t('点亮灵感', 'Spark an idea') }}<ArrowUpRight :size="16" /></span>
   </div>
-  <div v-else-if="slug === 'action-button'" class="catalog-demo-preview flex gap-2" aria-hidden="true">
-    <span class="preview-pill px-5">{{ t('部署到生产环境', 'Deploy to production') }}</span>
-    <span class="preview-pill"><ArrowRight :size="16" /></span>
+  <div v-else-if="slug === 'action-button'" class="catalog-demo-preview">
+    <GlassActionButton material="tinted" class="bg-[#0a6cff] text-white" size="lg"
+      :label="t('部署到生产环境', 'Deploy to production')" :pending-label="t('正在部署', 'Deploying')"
+      :success-label="t('部署完成', 'Deployed')" :action="deploy" :reset-after="4000" />
   </div>
   <div v-else-if="slug === 'tab-bar'" class="catalog-demo-preview catalog-tab-preview w-full max-w-sm justify-around items-center h-16" aria-hidden="true">
     <House :size="22" /><Compass :size="22" /><Bookmark :size="22" /><UserRound :size="22" />
@@ -82,10 +88,19 @@ function triggerLabel(slug: ComponentSlug) {
       <Ellipsis :size="17" />
     </div>
   </div>
-  <div v-else-if="slug === 'card'" class="catalog-demo-preview preview-surface preview-weather" aria-hidden="true">
-    <strong>{{ t('香港', 'Hong Kong') }}</strong>
-    <p>{{ t('正在更新天气…', 'Loading weather…') }}</p>
-    <span class="underline">Open-Meteo</span>
+  <div v-else-if="slug === 'card'" class="catalog-demo-preview preview-card-scene">
+    <div class="preview-capsules" aria-hidden="true">
+      <div v-for="(row, index) in capsuleRows" :key="index" class="preview-capsule-row">
+        <div v-for="copy in 2" :key="copy" class="preview-capsule-cycle">
+          <span v-for="color in row" :key="color" :style="{ backgroundColor: color }" />
+        </div>
+      </div>
+    </div>
+    <GlassCard class="preview-weather" live>
+      <strong>{{ t('香港', 'Hong Kong') }}</strong>
+      <p>{{ t('正在更新天气…', 'Loading weather…') }}</p>
+      <span class="underline">Open-Meteo</span>
+    </GlassCard>
   </div>
   <div v-else-if="slug === 'slider'" class="catalog-demo-preview preview-slider" aria-hidden="true">
     <div><span>{{ t('折射强度', 'Refraction') }}</span><span>68</span></div>
@@ -176,7 +191,19 @@ function triggerLabel(slug: ComponentSlug) {
   font-size: 14px;
 }
 .preview-notifications p { color: var(--quiet); font-size: 12px; }
-.preview-weather { border-radius: 22px; padding: 12px 16px; font-size: 13px; }
+.preview-card-scene { position: relative; width: 100%; height: 100%; display: grid; place-items: center; overflow: hidden; isolation: isolate; }
+.preview-capsules { position: absolute; z-index: -1; inset: 0; display: grid; align-content: center; gap: 13px; pointer-events: none; }
+.preview-capsule-row { display: flex; width: 200%; }
+.preview-capsule-cycle { display: flex; flex: 0 0 50%; gap: 13px; padding-inline-end: 13px; box-sizing: border-box; }
+.preview-capsule-cycle span { flex: 1; height: 25px; border-radius: 99px; background-image: linear-gradient(180deg, rgb(255 255 255 / 45%), transparent 45%, rgb(0 0 0 / 16%)); box-shadow: inset 0 1px 2px rgb(255 255 255 / 65%), inset 0 -6px 12px rgb(0 0 0 / 16%); filter: saturate(1.3); }
+.preview-capsule-cycle span:nth-child(3n + 1) { flex-grow: .6; }
+.preview-capsule-cycle span:nth-child(3n + 2) { flex-grow: 1.45; }
+@media (prefers-reduced-motion: no-preference) {
+  .preview-capsule-row { animation: preview-capsule-flow 9s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+  .preview-capsule-row + .preview-capsule-row { animation-duration: 11s; animation-direction: alternate-reverse; }
+}
+@keyframes preview-capsule-flow { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.preview-weather { border-radius: 22px; padding: 12px 16px; font-size: 13px; min-width: 150px; }
 .preview-weather p { margin-block: 4px; }
 .preview-slider { width: min(320px, calc(100% - 32px)); font-size: 13px; }
 .preview-slider > div { display: flex; justify-content: space-between; margin-bottom: 16px; }

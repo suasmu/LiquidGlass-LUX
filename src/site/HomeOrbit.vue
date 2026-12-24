@@ -30,6 +30,10 @@ const period = ref<string | null>('day')
 const checked = ref(true)
 const names = ['Switch', 'Tabs', 'Button', 'Checkbox', 'Card', 'Slider', 'Action Button', 'Button Group', 'Thinking orbs']
 const save = () => new Promise<void>(resolve => setTimeout(resolve, 650))
+const capsuleRows = [
+  ['#ff6a3d', '#ffc400', '#ff2d78', '#2f7bff', '#37c978', '#ff8a00'],
+  ['#ffc400', '#8b5cf6', '#2f7bff', '#ff5c39', '#ff2d78', '#37c978'],
+]
 let cleanup: (() => void) | undefined
 
 function ease(n: number) {
@@ -159,8 +163,11 @@ onUnmounted(() => cleanup?.())
               <GlassCheckbox v-else-if="i === 3" v-model="checked" :label="t('已完成', 'Done')" />
               <template v-else-if="i === 4">
                 <div class="card-colors" aria-hidden="true">
-                  <div class="color-band"><span></span><span></span></div>
-                  <div class="color-band"><span></span><span></span></div>
+                  <div v-for="(row, r) in capsuleRows" :key="r" class="color-band">
+                    <div v-for="copy in 2" :key="copy" class="color-cycle">
+                      <span v-for="color in row" :key="color" :style="{ backgroundColor: color }" />
+                    </div>
+                  </div>
                 </div>
                 <GlassCard class="volume-card rounded-[20px]" :live="animateColors">
                   <component :is="volume ? Volume2 : VolumeX" :size="24" aria-hidden="true" />
@@ -194,14 +201,16 @@ h2 { font-size: clamp(23px,4vw,48px); letter-spacing: -.045em; text-align: cente
 .range { width: 86%; }
 .card-colors {
   position: absolute; inset: 22px 0 0; pointer-events: none;
-  display: flex; flex-direction: column; justify-content: center; gap: 6px; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: center; gap: 13px; overflow: hidden;
 }
 .color-band { display: flex; width: 200%; }
-.color-band span { flex: 0 0 50%; height: 22px; background: linear-gradient(115deg, #438de5 15%, #e79a62 15% 36%, #6fbeaf 36% 59%, #9d83dd 59% 89%, #438de5 89%); }
-.color-band + .color-band span { background: linear-gradient(115deg, #9d83dd 12%, #75baef 12% 38%, #e68698 38% 58%, #eac275 58% 90%, #9d83dd 90%); }
+.color-cycle { display: flex; flex: 0 0 50%; gap: 13px; padding-inline-end: 13px; box-sizing: border-box; }
+.color-cycle span { flex: 1; height: 22px; border-radius: 99px; background-image: linear-gradient(180deg, rgb(255 255 255 / 45%), transparent 45%, rgb(0 0 0 / 16%)); box-shadow: inset 0 1px 2px rgb(255 255 255 / 65%), inset 0 -6px 12px rgb(0 0 0 / 16%); filter: saturate(1.3); }
+.color-cycle span:nth-child(3n + 1) { flex-grow: .6; }
+.color-cycle span:nth-child(3n + 2) { flex-grow: 1.45; }
 @media (prefers-reduced-motion: no-preference) {
-  .color-band { animation: band-flow 8s linear infinite; }
-  .color-band + .color-band { animation-duration: 10s; animation-direction: reverse; }
+  .color-band { animation: band-flow 9s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+  .color-band + .color-band { animation-duration: 11s; animation-direction: alternate-reverse; }
 }
 @keyframes band-flow { to { transform: translateX(-50%); } }
 .volume-card { display: flex; align-items: center; justify-content: center; gap: 12px; width: min(152px, 88%); padding: 13px 0; font-size: 12px; font-weight: 550; }

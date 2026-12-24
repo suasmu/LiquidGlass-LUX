@@ -118,14 +118,14 @@ const conditions = computed(() => {
 })
 
 const colorRows = [
-  ['#256cf1', '#2bbad0', '#e66654', '#50b79c', '#f3c344', '#8161d9', '#4e91f4'],
-  ['#9772ec', '#e9bc53', '#327ce4', '#e96690', '#5cb99c', '#ee824c', '#5586e0'],
+  ['#ff6a3d', '#ffc400', '#ff2d78', '#2f7bff', '#37c978', '#ff8a00', '#8b5cf6'],
+  ['#ffc400', '#8b5cf6', '#2f7bff', '#ff5c39', '#ff2d78', '#37c978', '#ff6a3d'],
 ]
 </script>
 
 <template>
   <div ref="scene" class="card-scene" :class="{ 'is-compact': compact }">
-    <div v-if="!compact" class="color-scene" aria-hidden="true">
+    <div class="color-scene" aria-hidden="true">
       <div v-for="(row, index) in colorRows" :key="index" class="color-row">
         <div v-for="copy in 2" :key="copy" class="color-cycle">
           <span v-for="color in row" :key="color" :style="{ backgroundColor: color }" />
@@ -194,8 +194,8 @@ const colorRows = [
 .color-cycle span:nth-child(3n + 2) { flex-grow: 1.45; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .color-row { animation: color-flow 18s -2s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
-  .color-row + .color-row { animation: color-flow 22s -1s cubic-bezier(.45, 0, .55, 1) infinite alternate-reverse; }
+  .color-row { animation: color-flow 9s -2s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+  .color-row + .color-row { animation: color-flow 11s -1s cubic-bezier(.45, 0, .55, 1) infinite alternate-reverse; }
   .color-cycle span { animation: capsule-breathe 3.6s ease-in-out infinite alternate; }
   .color-cycle span:nth-child(2n) { animation-delay: -1.2s; }
   .color-cycle span:nth-child(3n) { animation-delay: -2.4s; }
@@ -229,7 +229,9 @@ const colorRows = [
 .weather-reading { display: grid; gap: 5px; }
 .weather p { margin: 0; font-size: 13px; }
 .weather-source { justify-self: start; color: inherit; font-size: 11px; text-decoration: underline; text-underline-offset: 2px; }
-.card-scene.is-compact { min-height: 0; padding: 0; background: transparent; overflow: visible; }
+.card-scene.is-compact { width: 100%; min-height: 150px; padding: 18px 0; background: transparent; }
+.is-compact .color-cycle span { height: 25px; }
+.is-compact .color-row { width: max(200%, 640px); }
 .is-compact .sample-cards { display: block; width: min(100%, 178px); }
 .is-compact .sample-card { min-height: 0; gap: 6px; padding: 12px 16px; }
 .is-compact .temperature { font-size: 30px; }
