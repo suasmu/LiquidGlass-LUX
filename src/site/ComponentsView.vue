@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { locale, t } from './locale'
-import { computed, defineAsyncComponent, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Box, Search } from 'lucide-vue-next'
 import { GlassSearch, GlassTabs } from '../components'
 import { catalog, categories, categoryLabel } from './catalog'
 import ShowcaseCard from './ShowcaseCard.vue'
-const MoseView = defineAsyncComponent(() => import('./MoseView.vue'))
 const route = useRoute(); const router = useRouter()
 
 const enteringWithSweep = document.documentElement.hasAttribute('data-sweep')
@@ -167,7 +166,7 @@ if (enteringWithSweep) {
       </header>
       <div v-if="toolsReady" class="catalog-tools">
         <GlassTabs v-model="category" :options="categoryOptions" :label="t('组件分类', 'Component categories')" class="category-tabs" />
-        <GlassSearch v-if="category !== '交互'" v-model="query" :layers="searchLayers" :label="t('按名称筛选组件', 'Filter components by name')" :placeholder="t('按名称筛选', 'Filter by name')"
+        <GlassSearch v-model="query" :layers="searchLayers" :label="t('按名称筛选组件', 'Filter components by name')" :placeholder="t('按名称筛选', 'Filter by name')"
           :empty="t('没有找到匹配的组件', 'No matching components')" class="catalog-search" :on-action="item => $router.push('/components/' + item.value)" />
       </div>
       <div v-else class="catalog-tools" aria-hidden="true">
@@ -176,13 +175,12 @@ if (enteringWithSweep) {
         </div>
         <div class="catalog-search catalog-search-preview"><Search :size="18" /> {{ t('按名称筛选', 'Filter by name') }}</div>
       </div>
-      <MoseView v-if="toolsReady && category === '交互'" embedded />
-      <ShowcaseCard v-else-if="featured" :entry="featured" featured :show-demo="!enteringWithSweep || mountedDemos.has(featured.slug)" />
-      <div v-if="category !== '交互' && tiles.length" class="showcase-grid">
+      <ShowcaseCard v-if="featured" :entry="featured" featured :show-demo="!enteringWithSweep || mountedDemos.has(featured.slug)" />
+      <div v-if="tiles.length" class="showcase-grid">
         <ShowcaseCard v-for="entry in tiles" :key="entry.slug" :entry="entry" :show-all-previews="showAllPreviews"
           :show-demo="!enteringWithSweep || mountedDemos.has(entry.slug)" />
       </div>
-      <div v-if="category !== '交互' && !visible.length" class="catalog-empty" role="status">
+      <div v-if="!visible.length" class="catalog-empty" role="status">
         <p>{{ t('没有找到匹配的组件。', 'No matching components.') }}</p>
         <button type="button" class="text-link" @click="category = '全部'; query = ''">{{ t('清除筛选', 'Clear filters') }}</button>
       </div>

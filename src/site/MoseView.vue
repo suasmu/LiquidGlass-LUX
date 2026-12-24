@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Bookmark, Check, Copy, Expand, Heart, LayoutGrid, Maximize, Moon, RotateCcw, Search, Shuffle, Sun, X } from 'lucide-vue-next'
+import { ArrowUpRight, Bookmark, Check, ChevronLeft, ChevronRight, Copy, Expand, Heart, LayoutGrid, Maximize, Moon, RotateCcw, Search, Shuffle, Sun, X } from 'lucide-vue-next'
 
 interface MoseItem {
   slug: string; title: string; zh: string; desc: string; hint: string; prompt: string
@@ -41,12 +41,24 @@ const isScalable = (i?: MoseItem) => !!i && !isArtwork(i) && !['卡片与媒体'
 const stageClass = (i?: MoseItem) => ({ artwork: isArtwork(i), scalable: isScalable(i) })
 const tabText = computed(() => tab.value === 'prompt' ? current.value?.prompt || '' : tab.value === 'mcp' ? mcpText.value : codeText.value)
 
-function toggle(set: Set<string>, key: string, slug: string) {
-  set.has(slug) ? set.delete(slug) : set.add(slug)
-  localStorage.setItem(key, JSON.stringify([...set]))
+// 原项目交互提示框：底部居中 toast，1960ms 自动消失（site.js message()）
+const toast = ref(''); const toastShow = ref(false); let toastTimer: ReturnType<typeof setTimeout> | undefined
+function showToast(text: string) {
+  toast.value = text; toastShow.value = true
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => toastShow.value = false, 1960)
+}
+function toggleLike(item: MoseItem) {
+  likes.value.has(item.slug) ? likes.value.delete(item.slug) : likes.value.add(item.slug)
+  localStorage.setItem('suasm:mose-likes', JSON.stringify([...likes.value]))
+  showToast(likes.value.has(item.slug) ? '已加入喜欢' : '已取消喜欢')
+}
+function toggleSave(item: MoseItem) {
+  saves.value.has(item.slug) ? saves.value.delete(item.slug) : saves.value.add(item.slug)
+  localStorage.setItem('suasm:mose-saves', JSON.stringify([...saves.value]))
+  showToast(saves.value.has(item.slug) ? '已加入收藏夹' : '已取消收藏')
 }
 async function copyText() {
-  try { await navigator.clipboard.writeText(tabText.value); copied.value = tab.value; setTimeout(() => copied.value = '', 1600) } catch { copied.value = '' }
+  try { await navigator.clipboard.writeText(tabText.value); copied.value = tab.value; showToast(tab.value === 'prompt' ? '已复制 AI 提示词' : '已复制完整代码'); setTimeout(() => copied.value = '', 1600) } catch { copied.value = '' }
 }
 const loaded = new Map<string, Promise<void>>()
 function loadComponent(slug: string) {
@@ -94,7 +106,20 @@ async function mountRandom() {
   } catch { if (randomHost.value) randomHost.value.textContent = '组件加载失败，请换一个试试。' }
   finally { if (randomItem.value?.slug === slug) randomLoading.value = false }
 }
+const modalMode = ref<'random' | 'peek'>('random')
+function openPeek(item: MoseItem) {
+  modalMode.value = 'peek'; randomItem.value = item; randomCopied.value = false
+  if (!randomOpen.value) { randomOpen.value = true; document.body.style.overflow = 'hidden' }
+  void mountRandom()
+}
+function peekStep(dir: number) {
+  const list = filtered.value.length ? filtered.value : items.value
+  if (!randomItem.value || list.length < 2) return
+  const idx = list.findIndex(i => i.slug === randomItem.value!.slug)
+  openPeek(list[(idx + dir + list.length) % list.length])
+}
 function randomPick() {
+  modalMode.value = 'random'
   const pool = current.value ? items.value : (filtered.value.length ? filtered.value : items.value)
   const choices = pool.filter(i => i.slug !== lastPick)
   const item = (choices.length ? choices : pool)[Math.floor(Math.random() * (choices.length ? choices.length : pool.length))]
@@ -109,7 +134,7 @@ function closeRandom() {
 }
 async function copyRandomPrompt() {
   if (!randomItem.value) return
-  try { await navigator.clipboard.writeText(randomItem.value.prompt); randomCopied.value = true; setTimeout(() => randomCopied.value = false, 1600) } catch { randomCopied.value = false }
+  try { await navigator.clipboard.writeText(randomItem.value.prompt); randomCopied.value = true; showToast('已复制 AI 提示词'); setTimeout(() => randomCopied.value = false, 1600) } catch { randomCopied.value = false }
 }
 function viewRandomDetail() {
   if (!randomItem.value) return
@@ -133,7 +158,7 @@ watch(sentinel, el => {
   }, { rootMargin: '600px' })
   sentinelObserver.observe(el)
 })
-onBeforeUnmount(() => { sentinelObserver?.disconnect(); document.body.style.overflow = '' })
+onBeforeUnmount(() => { sentinelObserver?.disconnect(); clearTimeout(toastTimer); document.body.style.overflow = '' })
 onMounted(async () => {
   try {
     const res = await fetch('/mose/catalog.json'); if (!res.ok) throw new Error(String(res.status))
@@ -174,14 +199,16 @@ onMounted(async () => {
       <p v-if="loadError" role="status">{{ loadError }}</p>
       <div class="mose-grid">
         <article v-for="i in visible" :key="i.slug" class="mose-card" @pointerenter="preload(i)" @touchstart.passive="preload(i)" @focusin="preload(i)">
-          <RouterLink :to="'/interaction/' + i.slug" class="mose-thumb" :aria-label="i.zh">
-            <img :src="'/mose/thumbs/' + i.slug + '.webp'" :alt="i.zh" loading="lazy" decoding="async" fetchpriority="low" width="800" height="500" />
-            <span class="mose-expand"><Expand :size="15" /></span>
-          </RouterLink>
+          <div class="mose-thumb">
+            <RouterLink :to="'/interaction/' + i.slug" :aria-label="i.zh">
+              <img :src="'/mose/thumbs/' + i.slug + '.webp'" :alt="i.zh" loading="lazy" decoding="async" fetchpriority="low" width="800" height="500" />
+            </RouterLink>
+            <button class="mose-expand" :title="'放大体验'" :aria-label="'放大体验 ' + i.zh" @click="openPeek(i)"><Expand :size="15" :stroke-width="2.2" /></button>
+          </div>
           <div class="mose-meta">
             <div><RouterLink :to="'/interaction/' + i.slug">{{ i.zh }}</RouterLink><small>{{ i.group }}</small></div>
-            <button :aria-label="'喜欢 ' + i.zh" :class="{ on: likes.has(i.slug) }" @click="toggle(likes, 'suasm:mose-likes', i.slug)"><Heart :size="17" /></button>
-            <button :aria-label="'收藏 ' + i.zh" :class="{ on: saves.has(i.slug) }" @click="toggle(saves, 'suasm:mose-saves', i.slug)"><Bookmark :size="17" /></button>
+            <button class="mose-like" :aria-label="'喜欢 ' + i.zh" :aria-pressed="likes.has(i.slug)" :title="likes.has(i.slug) ? '取消喜欢' : '喜欢'" :class="{ on: likes.has(i.slug) }" @click="toggleLike(i)"><Heart :size="18" :stroke-width="1.85" /></button>
+            <button class="mose-bookmark" :aria-label="(saves.has(i.slug) ? '取消收藏 ' : '收藏 ') + i.zh" :aria-pressed="saves.has(i.slug)" :title="(saves.has(i.slug) ? '取消收藏 ' : '收藏 ') + i.zh" :class="{ on: saves.has(i.slug) }" @click="toggleSave(i)"><Bookmark :size="18" :stroke-width="1.85" /></button>
           </div>
         </article>
       </div>
@@ -193,7 +220,6 @@ onMounted(async () => {
     <template v-else>
       <div class="mose-toolbar" @pointermove="followEyes" @pointerleave="pupils && (pupils.style.transform = '')">
         <nav class="mose-breadcrumb" aria-label="面包屑">
-          <RouterLink to="/components">组件</RouterLink><span aria-hidden="true">/</span>
           <RouterLink to="/interaction">交互</RouterLink><span aria-hidden="true">/</span>
           <strong aria-current="page">{{ current.zh }}</strong>
         </nav>
@@ -234,7 +260,11 @@ onMounted(async () => {
             <div ref="host" class="mose-host" />
             <p class="mose-hint">{{ hintZh(current.hint) }}</p>
           </div>
-          <h1>{{ current.zh }} <small>{{ current.group }}</small></h1>
+          <div class="mose-title-row">
+            <h1>{{ current.zh }} <small>{{ current.group }}</small></h1>
+            <button class="mose-like mose-detail-mark" :aria-label="'喜欢 ' + current.zh" :aria-pressed="likes.has(current.slug)" :title="likes.has(current.slug) ? '取消喜欢' : '喜欢'" :class="{ on: likes.has(current.slug) }" @click="toggleLike(current)"><Heart :size="21" :stroke-width="1.85" /></button>
+            <button class="mose-bookmark mose-detail-mark" :aria-label="(saves.has(current.slug) ? '取消收藏 ' : '收藏 ') + current.zh" :aria-pressed="saves.has(current.slug)" :title="(saves.has(current.slug) ? '取消收藏 ' : '收藏 ') + current.zh" :class="{ on: saves.has(current.slug) }" @click="toggleSave(current)"><Bookmark :size="21" :stroke-width="1.85" /></button>
+          </div>
           <p>{{ current.desc }}</p>
           <div class="mose-panel">
             <div class="mose-tabs" role="tablist">
@@ -261,20 +291,34 @@ onMounted(async () => {
       <div class="mose-modal" :class="{ artwork: isArtwork(randomItem) }">
         <header class="mose-modal-head">
           <div><h2>{{ randomItem.zh }}</h2><p>{{ randomItem.group }}</p></div>
-          <button class="mose-modal-close" aria-label="关闭" title="关闭" @click="closeRandom"><X :size="18" /></button>
+          <div class="mose-modal-marks">
+            <template v-if="modalMode === 'peek'">
+              <button class="mose-modal-close" title="上一项" aria-label="上一项" @click="peekStep(-1)"><ChevronLeft :size="18" /></button>
+              <button class="mose-modal-close" title="下一项" aria-label="下一项" @click="peekStep(1)"><ChevronRight :size="18" /></button>
+            </template>
+            <button class="mose-like mose-detail-mark" :aria-label="'喜欢 ' + randomItem.zh" :aria-pressed="likes.has(randomItem.slug)" :title="likes.has(randomItem.slug) ? '取消喜欢' : '喜欢'" :class="{ on: likes.has(randomItem.slug) }" @click="toggleLike(randomItem)"><Heart :size="21" :stroke-width="1.85" /></button>
+            <button class="mose-bookmark mose-detail-mark" :aria-label="(saves.has(randomItem.slug) ? '取消收藏 ' : '收藏 ') + randomItem.zh" :aria-pressed="saves.has(randomItem.slug)" :title="(saves.has(randomItem.slug) ? '取消收藏 ' : '收藏 ') + randomItem.zh" :class="{ on: saves.has(randomItem.slug) }" @click="toggleSave(randomItem)"><Bookmark :size="21" :stroke-width="1.85" /></button>
+            <button class="mose-modal-close" aria-label="关闭" title="关闭" @click="closeRandom"><X :size="18" /></button>
+          </div>
         </header>
-        <div class="mose-modal-stage" :class="stageClass(randomItem)" :data-widget="randomItem.slug">
+        <div :key="randomItem.slug" class="mose-modal-stage" :class="stageClass(randomItem)" :data-widget="randomItem.slug">
           <div v-if="randomLoading" class="mose-skeleton" role="status" aria-label="组件加载中"><span /><p>组件加载中…</p></div>
           <div ref="randomHost" class="mose-host" />
         </div>
         <footer class="mose-modal-actions"><p class="mose-modal-hint">{{ hintZh(randomItem.hint) }}</p>
-          <button @click="randomPick"><Shuffle :size="15" /> 换一个随机</button>
-          <button @click="viewRandomDetail">查看详情</button>
-          <button @click="copyRandomPrompt"><Check v-if="randomCopied" :size="15" /><Copy v-else :size="15" /> {{ randomCopied ? '已复制' : '复制 AI 提示词' }}</button>
-          <button @click="closeRandom">关闭</button>
+          <template v-if="modalMode === 'peek'">
+            <button class="mose-peek-detail" @click="viewRandomDetail">查看详情 <ArrowUpRight :size="15" /></button>
+          </template>
+          <template v-else>
+            <button @click="randomPick"><Shuffle :size="15" /> 换一个随机</button>
+            <button @click="viewRandomDetail">查看详情</button>
+            <button @click="copyRandomPrompt"><Check v-if="randomCopied" :size="15" /><Copy v-else :size="15" /> {{ randomCopied ? '已复制' : '复制 AI 提示词' }}</button>
+            <button @click="closeRandom">关闭</button>
+          </template>
         </footer>
       </div>
     </div>
+    <div class="mose-toast" :class="{ show: toastShow }" role="status" aria-live="polite">{{ toast }}</div>
     <p class="mose-credit">Mose 组件 © 2026 Motion Kit contributors，<a href="/mose/LICENSE-Mose.txt">MIT 许可证</a> · <a href="/mose/NOTICES.txt">素材说明</a></p>
   </div>
 </template>
@@ -293,31 +337,66 @@ onMounted(async () => {
 @media(prefers-reduced-motion:reduce){.mose-sprite,.mose-pupils{transition:none}.mose-random:hover .mose-sprite{animation:none;rotate:11deg}}
 .mose-kicker{opacity:.6;font-size:13px;letter-spacing:.08em}
 .mose-tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:22px 0}
-.mose-search{display:flex;align-items:center;gap:8px;border:1px solid var(--glass-line);border-radius:999px;padding:9px 14px;background:color-mix(in srgb,var(--panel) 82%,transparent);box-shadow:inset 0 1px 0 rgb(255 255 255/.5)}
+.mose-search{display:flex;align-items:center;gap:8px;height:38px;box-sizing:border-box;border:1px solid var(--glass-line);border-radius:30px;padding:0 14px;background:color-mix(in srgb,var(--panel) 82%,transparent);box-shadow:inset 0 1px 0 rgb(255 255 255/.5)}
 .mose-search input{border:0;outline:0;background:transparent;color:var(--ink);font-size:15px}
 .mose-chips{display:flex;flex-wrap:wrap;gap:8px}
 .mose-chips button,.mose-tabs button{border:1px solid var(--glass-line);background:color-mix(in srgb,var(--panel) 82%,transparent);box-shadow:inset 0 1px 0 rgb(255 255 255/.5);color:var(--ink);border-radius:999px;padding:8px 14px;cursor:pointer;transition:transform .25s,background .25s}
+.mose-chips button{height:35px;padding:0 14px;font-size:13.5px;border-radius:22px}
 .mose-chips button:hover,.mose-tabs button:hover{transform:translateY(-1px)}
 .mose-chips button span{opacity:.55;margin-left:6px;font-size:12px}
 .mose-chips button.on,.mose-tabs button.on{background:var(--ink);color:var(--page)}
-.mose-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 22px}
-.mose-card{border:1px solid var(--glass-line);border-radius:28px;padding:12px;background:linear-gradient(145deg,color-mix(in srgb,#fff 34%,transparent),transparent 42%),color-mix(in srgb,var(--panel) 86%,transparent);box-shadow:inset 0 1px 0 rgb(255 255 255/.55),0 8px 24px rgb(30 50 90/.08);transition:transform .3s;content-visibility:auto;contain-intrinsic-size:auto 340px}
+.mose-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.mose-card{position:relative;border:1px solid var(--glass-line);border-radius:28px;padding:12px;background:linear-gradient(145deg,color-mix(in srgb,#fff 34%,transparent),transparent 42%),color-mix(in srgb,var(--panel) 86%,transparent);box-shadow:inset 0 1px 0 rgb(255 255 255/.55),0 8px 24px rgb(30 50 90/.08);transition:transform .3s;content-visibility:auto;contain-intrinsic-size:auto 355px}
 .mose-card:hover{transform:translateY(-3px)}
 .mose-thumb{position:relative;display:block;border-radius:17px;overflow:hidden;background:#eef0f3;box-shadow:inset 0 0 0 1px rgb(255 255 255/.5),inset 0 1px 0 rgb(255 255 255/.7)}
 .mose-thumb::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,rgb(255 255 255/.28),transparent 38%)}
 .mose-thumb img{width:100%;aspect-ratio:8/5;object-fit:cover;display:block}
-.mose-expand{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;background:#fff;color:#222;display:grid;place-items:center}
-.mose-meta{display:flex;align-items:center;gap:8px;padding:14px 4px 4px}
-.mose-meta div{flex:1;display:grid}.mose-meta a{color:var(--ink);font-weight:650;text-decoration:none}
-.mose-meta small{opacity:.6}.mose-meta button{border:1px solid var(--line);background:transparent;color:var(--ink);width:36px;height:36px;border-radius:50%;cursor:pointer;display:grid;place-items:center}
-.mose-meta button.on{background:var(--ink);color:var(--page)}
+.mose-expand{position:absolute;top:10px;right:10px;z-index:3;width:29px;height:29px;border:0;border-radius:30px;background:rgba(255,255,255,.96);color:#19191b;box-shadow:0 1px 4px #12131717,0 0 0 1px #17171704;display:grid;place-items:center;cursor:pointer;transition:filter .18s,scale .16s}
+.mose-expand:hover{filter:brightness(.955)}
+.mose-expand:active{scale:.96}
+.mose-expand svg{rotate:90deg}
+.mose-expand svg path{transition:translate .28s cubic-bezier(.22,.73,.19,1)}
+.mose-expand:hover svg path:first-child{translate:-2px -2px}
+.mose-expand:hover svg path:last-child{translate:2px 2px}
+@media(prefers-reduced-motion:reduce){.mose-expand svg path{transition:none}.mose-expand:hover svg path{translate:0 0}}
+.mose-peek-detail{background:var(--ink)!important;color:var(--page)!important;border-color:transparent!important}
+.mose-modal-stage{animation:mose-peek-in .26s ease-out}
+@keyframes mose-peek-in{from{opacity:.12;transform:translateY(5px)}}
+@media(prefers-reduced-motion:reduce){.mose-modal-stage{animation:none}}
+.mose-meta{display:flex;align-items:flex-start;gap:8px;padding:14px 8px 4px;min-height:76px;box-sizing:border-box}
+.mose-meta div{flex:1;display:grid;gap:10px}.mose-meta a{color:var(--ink);font-size:16.5px;font-weight:510;line-height:1.25;text-decoration:none}
+.mose-meta small{font-size:13px;line-height:20px;opacity:.62}
+.mose-meta .mose-like{position:absolute;right:61px;bottom:16px}.mose-meta .mose-bookmark{position:absolute;right:20px;bottom:16px}
+/* 点赞/收藏：原项目 tileActions 37x30 胶囊、未选中灰、喜欢红 #de4351 实心、收藏黄 oklch(.88 .18 95) 实心碳色描边 */
+.mose-meta button{width:37px;height:30px;flex:none;border:1px solid #595e6733;border-radius:50px;background:transparent;color:oklch(.62 .01 260);cursor:pointer;display:grid;place-items:center;transition:color .18s,border-color .18s,background .18s,scale .2s}
+:root.dark .mose-meta button{border-color:#c0c7d233;color:#898992}
+.mose-meta button:hover{background:var(--page);color:var(--ink)}
+.mose-meta button:active,.mose-detail-mark:active{scale:.96}
+.mose-like.on{color:#de4351;border-color:transparent;background:var(--page)}
+.mose-like.on svg{fill:currentColor;animation:mose-heartbeat .37s cubic-bezier(.22,.73,.19,1)}
+.mose-bookmark.on{color:var(--ink);border-color:transparent;background:var(--page)}
+.mose-bookmark.on svg{fill:oklch(.88 .18 95);color:oklch(.16 .01 260);animation:mose-ribbon .33s cubic-bezier(.22,.73,.19,1);transform-origin:center 15%}
+@keyframes mose-heartbeat{0%,100%{scale:1}42%{scale:1.23}72%{scale:.96}}
+@keyframes mose-ribbon{0%{scale:1 .7}60%{scale:1 1.12}100%{scale:1}}
+@media(prefers-reduced-motion:reduce){.mose-like.on svg,.mose-bookmark.on svg{animation:none}.mose-meta button:active,.mose-detail-mark:active{scale:1}}
+/* 详情/弹窗标题旁标记：原项目 #save 34x34 圆、图标 21、未选中灰 */
+.mose-title-row{display:flex;align-items:center;gap:10px;margin:24px 0 6px}.mose-title-row h1{margin:0}
+.mose-detail-mark{width:34px;height:34px;flex:none;border:0;border-radius:50%;background:transparent;color:oklch(.62 .01 260);cursor:pointer;display:grid;place-items:center;transition:color .18s,background .18s,scale .2s}
+:root.dark .mose-detail-mark{color:#898992}
+.mose-detail-mark:hover{color:var(--ink);background:var(--surface)}
+.mose-detail-mark.mose-like.on,.mose-detail-mark.mose-bookmark.on{background:transparent}
+.mose-modal-marks{display:flex;align-items:center;gap:6px;flex:none}
+/* 交互提示框：原项目 #toast 底部居中、13px、内边距 10/20、圆角 12、上浮淡入 .2s；外层本站液态玻璃材质 */
+.mose-toast{position:fixed;z-index:90;bottom:30px;left:50%;transform:translate(-50%,8px);color:var(--ink);background:linear-gradient(145deg,color-mix(in srgb,#fff 30%,transparent),transparent 45%),color-mix(in srgb,var(--panel) 86%,transparent);backdrop-filter:blur(14px) saturate(1.6);border:1px solid var(--glass-line);opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;font-size:13px;white-space:nowrap;padding:10px 20px;border-radius:12px;box-shadow:inset 0 1px 0 rgb(255 255 255/.5),0 8px 30px rgb(0 0 0/.13)}
+.mose-toast.show{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){.mose-toast{transition:opacity .2s}}
 .mose-back{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--glass-line);background:linear-gradient(145deg,color-mix(in srgb,#fff 34%,transparent),transparent 45%),var(--glass);backdrop-filter:blur(14px) saturate(1.6);box-shadow:var(--glass-hi);color:var(--ink);cursor:pointer;font-size:14px;padding:8px 16px;border-radius:999px;margin-bottom:14px}
 .mose-toolbar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;border:1px solid var(--glass-line);border-radius:999px;padding:8px 10px 8px 20px;margin-bottom:22px;background:linear-gradient(150deg,color-mix(in srgb,#fff 36%,transparent),transparent 45%),var(--glass);backdrop-filter:blur(16px) saturate(1.7);box-shadow:var(--glass-hi)}
 .mose-breadcrumb{display:flex;align-items:center;gap:8px;font-size:15px;min-height:38px}.mose-breadcrumb a{color:var(--ink);opacity:.62;text-decoration:none}.mose-breadcrumb a:hover{opacity:1}.mose-breadcrumb span{opacity:.35}
 .mose-toolbar-actions{display:flex;align-items:center;gap:10px}.mose-random-small{height:38px;padding:0 20px;font-size:14px;margin:0 12px 0 0}.mose-random-small .mose-sprite{width:32px;height:36px;top:-24px}
 .mose-tool-capsule{display:flex;gap:4px;background:color-mix(in srgb,var(--panel) 72%,transparent);border:1px solid var(--glass-line);border-radius:999px;padding:4px;box-shadow:inset 0 1px 0 rgb(255 255 255/.55)}
 .mose-tool-capsule button{border:0;background:transparent;width:34px;height:34px;border-radius:50%;cursor:pointer;display:grid;place-items:center;color:var(--ink)}.mose-tool-capsule button:hover{background:var(--surface)}
-.mose-detail{display:grid;grid-template-columns:260px 1fr;gap:22px;align-items:start}
+.mose-detail{display:grid;grid-template-columns:257px minmax(0,1124px);gap:22px;align-items:start;justify-content:center}
 .mose-detail.collapsed{grid-template-columns:1fr}
 .mose-side{border:1px solid var(--glass-line);border-radius:24px;padding:16px;background:linear-gradient(160deg,color-mix(in srgb,#fff 30%,transparent),transparent 40%),var(--glass);backdrop-filter:blur(14px) saturate(1.6);box-shadow:var(--glass-hi);position:sticky;top:86px;max-height:calc(100vh - 110px);overflow:auto}
 .mose-side-head{display:flex;justify-content:space-between;align-items:center;min-height:38px;margin-bottom:12px}.mose-side-head strong{font-size:16px}
@@ -333,7 +412,7 @@ onMounted(async () => {
 .mose-stage-tools button{border:0;background:transparent;width:34px;height:34px;border-radius:50%;cursor:pointer;display:grid;place-items:center;color:#222}
 .mose-host{display:flex;align-items:center;justify-content:center;position:relative;width:100%;min-width:0;font:14px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif}.mose-host>*{flex:none;max-width:100%}
 .mose-hint{position:absolute;left:12px;right:12px;bottom:17px;opacity:.65;margin:0;text-align:center;pointer-events:none;font-size:12.5px}
-.mose-main h1{margin:24px 0 6px}.mose-main h1 small{font-size:15px;opacity:.6;font-weight:500}
+.mose-main h1{margin:24px 0 6px;font-size:clamp(29px,2.6vw,40px);font-weight:510;line-height:1.15}.mose-main h1 small{font-size:15px;opacity:.6;font-weight:500}
 .mose-panel{border:1px solid var(--glass-line);border-radius:24px;margin-top:20px;background:linear-gradient(160deg,color-mix(in srgb,#fff 28%,transparent),transparent 38%),var(--glass);backdrop-filter:blur(14px) saturate(1.6);box-shadow:var(--glass-hi);overflow:hidden}
 .mose-tabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px;border-bottom:1px solid var(--line)}
 .mose-copy{margin-left:auto;display:inline-flex;gap:6px;align-items:center}
@@ -369,6 +448,7 @@ onMounted(async () => {
 
 @media(max-height:820px) and (min-width:761px){.mose-stage{min-height:425px;padding:26px 16px 48px}.mose-stage:not(:fullscreen) .mose-host>motion-photo-deck{max-width:635px}}
 @media(max-width:1180px){.mose-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.mose-grid{gap:14px}.mose-card{border-radius:24px;padding:10px}.mose-thumb{border-radius:15px}.mose-meta{min-height:68px;padding:12px 6px 4px}.mose-meta .mose-like{right:52px;bottom:12px}.mose-meta .mose-bookmark{right:14px;bottom:12px}.mose-meta button{width:34px;height:29px}}
 @media(max-width:680px){.mose-grid{grid-template-columns:minmax(0,1fr)}.mose-stage{min-height:380px;padding:64px 12px}.mose-modal-stage{margin-top:0;border:0;border-radius:15px;background:#f1f1f0;color:#19191b;padding:28px 12px;min-height:clamp(280px,58dvh,620px);display:flex;flex-direction:column;justify-content:center;align-items:center;position:relative;overflow:clip}}
 @media(max-width:820px){.mose-detail{grid-template-columns:1fr}.mose-side{position:static;max-height:320px}}
 </style>
