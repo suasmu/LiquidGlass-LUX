@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ArrowDownToLine, ArrowLeft, ArrowUp, ArrowUpRight, BookOpen, Bookmark, Braces, Check, ChevronLeft, ChevronRight, CodeXml, Contrast, Copy, Download, Heart, LayoutGrid, Maximize, Minimize, MousePointer2, PackageOpen, PanelLeft, RotateCcw, Search, Shuffle, SlidersHorizontal, Sparkles, X, Image, Palette, Type, ToggleLeft, LayoutPanelLeft } from 'lucide-vue-next'
+import { ArrowDownToLine, ArrowLeft, ArrowUp, ArrowUpRight, BookOpen, Bookmark, Braces, Check, ChevronLeft, ChevronRight, CodeXml, Contrast, Copy, Download, Heart, LayoutGrid, Maximize, Minimize, MousePointer2, PackageOpen, PanelLeft, RotateCcw, Search, Shuffle, SlidersHorizontal, Sparkles, X } from 'lucide-vue-next'
 import { moseDefaultIcons, moseIconPaths } from './mose-icons'
 import { GlassSearch, GlassTabs } from '../components'
 
@@ -24,7 +24,15 @@ const visibleCount = ref(24); const sentinel = ref<HTMLElement>(); let sentinelO
 const likes = ref<Set<string>>(new Set(JSON.parse(localStorage.getItem('suasm:mose-likes') || '[]')))
 const saves = ref<Set<string>>(new Set(JSON.parse(localStorage.getItem('suasm:mose-saves') || '[]')))
 const categoryOrder = ['卡片与媒体', '动效与交互', '按钮与控件', '视觉背景', '文字与排版', '工具与面板']
-const categoryIcons: Record<string, unknown> = { '卡片与媒体': Image, '动效与交互': Sparkles, '按钮与控件': ToggleLeft, '视觉背景': Palette, '文字与排版': Type, '工具与面板': LayoutPanelLeft }
+// 分类图标与左列表组件图标同风格：16px 细线、圆角端点、无底圈
+const categoryIconPaths: Record<string, [string, Record<string, string>][]> = {
+  '卡片与媒体': [['rect', { x: '7.5', y: '3.5', width: '13', height: '13', rx: '3' }], ['rect', { x: '3.5', y: '7.5', width: '13', height: '13', rx: '3' }]],
+  '动效与交互': [['path', { d: 'M4 10v4' }], ['path', { d: 'M8 7v10' }], ['path', { d: 'M12 4.5v15' }], ['path', { d: 'M16 7v10' }], ['path', { d: 'M20 10v4' }]],
+  '按钮与控件': [['rect', { x: '3', y: '7', width: '18', height: '10', rx: '5' }], ['circle', { cx: '16', cy: '12', r: '2.6' }]],
+  '视觉背景': [['circle', { cx: '12', cy: '12', r: '8.5' }], ['path', { d: 'M12 3.5a8.5 8.5 0 0 1 0 17Z', fill: 'currentColor', stroke: 'none', opacity: '.28' }]],
+  '文字与排版': [['path', { d: 'M3.5 19 7.5 6l4 13' }], ['path', { d: 'M5.2 14.8h4.6' }], ['circle', { cx: '16.3', cy: '15', r: '3.6' }], ['path', { d: 'M19.9 11.4V19' }]],
+  '工具与面板': [['rect', { x: '3.5', y: '4.5', width: '17', height: '15', rx: '3' }], ['path', { d: 'M3.5 9.5h17' }], ['path', { d: 'M9.5 9.5v10' }], ['path', { d: 'M15 9.5v10' }]],
+}
 const groups = computed(() => ['全部', ...categoryOrder.filter(g => items.value.some(i => i.group === g))])
 const groupOptions = computed(() => groups.value.map(g => ({ value: g, label: g })))
 const searchLayers = computed(() => [{ value: 'interaction', label: '交互组件', items: items.value.map(i => ({ value: i.slug, label: i.zh, description: i.title, keywords: [i.title, i.slug, i.group] })) }])
@@ -333,7 +341,7 @@ onMounted(async () => {
           <label class="mose-search"><Search :size="16" /><input v-model="sideQuery" type="search" placeholder="搜索组件" aria-label="搜索组件" /></label>
           <nav>
             <template v-for="{ g, list } in sideGroups" :key="g">
-              <h2><component :is="categoryIcons[g]" class="mose-cat-ico" :size="14" :stroke-width="1.5" />{{ g }}<span>{{ list.length }}</span></h2>
+              <h2><svg class="mose-cat-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><component :is="tag" v-for="([tag, attrs], j) in categoryIconPaths[g]" :key="j" v-bind="attrs" /></svg>{{ g }}<span>{{ list.length }}</span></h2>
               <RouterLink v-for="i in list" :key="i.slug" :to="'/interaction/' + i.slug" :class="{ on: i.slug === current.slug }" :title="i.title" @pointerenter="preload(i)">
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><component :is="tag" v-for="([tag, attrs], j) in iconOf(i)" :key="j" v-bind="attrs" /></svg>{{ i.zh }}
               </RouterLink>
@@ -700,7 +708,7 @@ onMounted(async () => {
 .mose-title-row{align-items:center}.mose-title-row h1{display:flex;align-items:center}.mose-detail-mark{display:grid;place-items:center;align-self:center}
 .mose-pages button{border-radius:50%}
 @media(max-width:760px){.mose-intro{flex-wrap:wrap}.mose-title-en{font-size:14px}}
-.mose-cat-ico{flex:none;width:14px;height:14px;stroke-width:1.5;color:color-mix(in srgb,var(--ink) 55%,transparent)}
+.mose-cat-ico{flex:none;width:16px;height:16px;color:color-mix(in srgb,var(--ink) 58%,transparent)}
 .mose-side h2{margin:10px 12px 3px;gap:8px;font-size:12.5px}
 .mose-side nav a{height:34px;gap:10px;margin:1px 0}
 .mose-side nav a svg{width:15px;height:15px;stroke-width:1.5}
