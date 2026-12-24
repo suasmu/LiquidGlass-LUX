@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ArrowUpRight, Bookmark, Check, ChevronLeft, ChevronRight, Copy, Expand, Heart, LayoutGrid, Maximize, Moon, RotateCcw, Search, Shuffle, Sun, X } from 'lucide-vue-next'
+import { ArrowUpRight, Bookmark, Check, ChevronLeft, ChevronRight, Copy, Heart, LayoutGrid, Maximize, Moon, RotateCcw, Search, Shuffle, Sun, X } from 'lucide-vue-next'
 
 interface MoseItem {
   slug: string; title: string; zh: string; desc: string; hint: string; prompt: string
@@ -201,9 +201,9 @@ onMounted(async () => {
         <article v-for="i in visible" :key="i.slug" class="mose-card" @pointerenter="preload(i)" @touchstart.passive="preload(i)" @focusin="preload(i)">
           <div class="mose-thumb">
             <RouterLink :to="'/interaction/' + i.slug" :aria-label="i.zh">
-              <img :src="'/mose/thumbs/' + i.slug + '.webp'" :alt="i.zh" loading="lazy" decoding="async" fetchpriority="low" width="800" height="500" />
+              <img :src="'/mose/thumbs/' + i.slug + '.webp'" :alt="i.zh" loading="lazy" decoding="async" fetchpriority="low" />
             </RouterLink>
-            <button class="mose-expand" :title="'放大体验'" :aria-label="'放大体验 ' + i.zh" @click="openPeek(i)"><Expand :size="15" :stroke-width="2.2" /></button>
+            <button class="mose-expand" title="放大体验" :aria-label="'放大体验 ' + i.zh" @click="openPeek(i)"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m15 15 6 6"/><path d="m15 9 6-6"/><path d="M21 16v5h-5"/><path d="M21 8V3h-5"/><path d="M3 16v5h5"/><path d="m3 21 6-6"/><path d="M3 8V3h5"/><path d="M9 9 3 3"/></svg></button>
           </div>
           <div class="mose-meta">
             <div><RouterLink :to="'/interaction/' + i.slug">{{ i.zh }}</RouterLink><small>{{ i.group }}</small></div>
@@ -348,13 +348,14 @@ onMounted(async () => {
 .mose-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .mose-card{position:relative;border:1px solid var(--glass-line);border-radius:28px;padding:12px;background:linear-gradient(145deg,color-mix(in srgb,#fff 34%,transparent),transparent 42%),color-mix(in srgb,var(--panel) 86%,transparent);box-shadow:inset 0 1px 0 rgb(255 255 255/.55),0 8px 24px rgb(30 50 90/.08);transition:transform .3s;content-visibility:auto;contain-intrinsic-size:auto 355px}
 .mose-card:hover{transform:translateY(-3px)}
-.mose-thumb{position:relative;display:block;border-radius:17px;overflow:hidden;background:#eef0f3;box-shadow:inset 0 0 0 1px rgb(255 255 255/.5),inset 0 1px 0 rgb(255 255 255/.7)}
+.mose-thumb{position:relative;display:block;aspect-ratio:8/5;border-radius:17px;overflow:hidden;background:#eef0f3;box-shadow:inset 0 0 0 1px rgb(255 255 255/.5),inset 0 1px 0 rgb(255 255 255/.7)}
 .mose-thumb::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,rgb(255 255 255/.28),transparent 38%)}
-.mose-thumb img{width:100%;aspect-ratio:8/5;object-fit:cover;display:block}
+.mose-thumb a{display:block;height:100%}
+.mose-thumb img{width:100%;height:100%;aspect-ratio:8/5;object-fit:cover;display:block}
 .mose-expand{position:absolute;top:10px;right:10px;z-index:3;width:29px;height:29px;border:0;border-radius:30px;background:rgba(255,255,255,.96);color:#19191b;box-shadow:0 1px 4px #12131717,0 0 0 1px #17171704;display:grid;place-items:center;cursor:pointer;transition:filter .18s,scale .16s}
 .mose-expand:hover{filter:brightness(.955)}
 .mose-expand:active{scale:.96}
-.mose-expand svg{rotate:90deg}
+.mose-expand svg{width:15px;height:15px;stroke-width:2.2;rotate:90deg}
 .mose-expand svg path{transition:translate .28s cubic-bezier(.22,.73,.19,1)}
 .mose-expand:hover svg path:first-child{translate:-2px -2px}
 .mose-expand:hover svg path:last-child{translate:2px 2px}
@@ -410,7 +411,7 @@ onMounted(async () => {
 .mose-stage:fullscreen{border-radius:0;align-content:center}
 .mose-stage-tools{position:absolute;top:16px;right:16px;z-index:2;display:flex;gap:4px;background:rgb(255 255 255/.55);backdrop-filter:blur(16px) saturate(1.8);border:1px solid rgb(255 255 255/.65);border-radius:999px;padding:5px;box-shadow:inset 0 1px 0 rgb(255 255 255/.9),0 8px 24px rgb(30 50 90/.14)}
 .mose-stage-tools button{border:0;background:transparent;width:34px;height:34px;border-radius:50%;cursor:pointer;display:grid;place-items:center;color:#222}
-.mose-host{display:flex;align-items:center;justify-content:center;position:relative;width:100%;min-width:0;font:14px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif}.mose-host>*{flex:none;max-width:100%}
+.mose-host{display:grid;align-items:center;justify-items:center;position:relative;width:100%;min-width:0;margin-inline:auto;font:14px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif}.mose-host>*{max-width:100%;margin-inline:auto}
 .mose-hint{position:absolute;left:12px;right:12px;bottom:17px;opacity:.65;margin:0;text-align:center;pointer-events:none;font-size:12.5px}
 .mose-main h1{margin:24px 0 6px;font-size:clamp(29px,2.6vw,40px);font-weight:510;line-height:1.15}.mose-main h1 small{font-size:15px;opacity:.6;font-weight:500}
 .mose-panel{border:1px solid var(--glass-line);border-radius:24px;margin-top:20px;background:linear-gradient(160deg,color-mix(in srgb,#fff 28%,transparent),transparent 38%),var(--glass);backdrop-filter:blur(14px) saturate(1.6);box-shadow:var(--glass-hi);overflow:hidden}
