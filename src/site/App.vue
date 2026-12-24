@@ -21,6 +21,7 @@ let stopIntro: (() => void) | undefined
 const navItems = [
   { section: 'home', to: '/', label: '首页', labelEn: 'Home' },
   { section: 'components', to: '/components', label: '组件', labelEn: 'Components' },
+  { section: 'mose', to: '/components/mose', label: 'Mose', labelEn: 'Mose' },
   { section: 'guide', to: '/guide', label: '快速开始', labelEn: 'Quick start' },
   { section: 'playground', to: '/playground', label: '实验室', labelEn: 'Playground' },
 ]
