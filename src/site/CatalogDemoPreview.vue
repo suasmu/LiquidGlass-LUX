@@ -56,7 +56,7 @@ function triggerLabel(slug: ComponentSlug) {
     <span class="preview-pill px-5"><Sparkles :size="16" />{{ t('点亮灵感', 'Spark an idea') }}<ArrowUpRight :size="16" /></span>
   </div>
   <div v-else-if="slug === 'action-button'" class="catalog-demo-preview">
-    <GlassActionButton material="tinted" class="bg-[#0a6cff] text-white" size="lg"
+    <GlassActionButton
       :label="t('部署到生产环境', 'Deploy to production')" :pending-label="t('正在部署', 'Deploying')"
       :success-label="t('部署完成', 'Deployed')" :action="deploy" :reset-after="4000" />
   </div>
