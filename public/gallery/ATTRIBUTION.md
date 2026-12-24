@@ -15,3 +15,8 @@ of two-dimensional public-domain works of art):
 - `wanderer.jpg` — Caspar David Friedrich, *Wanderer above the Sea of Fog* (c. 1818)
 - `waterlilies.jpg` — Claude Monet, *Water Lilies* (1906)
 - `wave.jpg` — Pierre-Auguste Renoir, *La vague* (1879)
+
+The forty effect previews in `effects/` were rendered locally for this
+site from the paintings above, each approximating the named canvas
+effect (heatmap, ASCII, ripple, glitch, and so on) with plain image
+operations. No third-party code, video, or imagery is included.
