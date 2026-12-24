@@ -18,6 +18,14 @@ const headline = computed(() => t('让界面流动起来。', 'Make your interfa
 const parts = computed(() => headline.value.match(/[a-zA-Z.]+|./gu) ?? [])
 const sweepOrigin = 'center'
 let stopPull: (() => void) | undefined
+const interactionPreview = [
+  { slug: 'drift-voice', name: '潮汐语音球' },
+  { slug: 'photo-deck', name: '层叠相册' },
+  { slug: 'sound-island', name: '灵动音乐岛' },
+  { slug: 'city-ride', name: '折叠城市地图' },
+  { slug: 'aureole', name: '星环折光' },
+  { slug: 'ink-pool', name: '果冻熔池' },
+]
 const features = computed(() => [
   { value: 'UI SDK', title: t('键盘与焦点管理', 'Keyboard and focus'), description: t('Vue 版 UI SDK 为控件提供键盘操作、焦点管理和 ARIA 语义。', 'The Vue UI SDK handles keyboard interaction, focus, and ARIA semantics.') },
   { value: '1', title: t('共享 WebGL2 上下文', 'Shared WebGL2 context'), description: t('页面上的玻璃组件共享渲染器，只在画面需要更新时绘制。', 'Glass components share a renderer that draws when the scene changes.') },
@@ -93,6 +101,22 @@ function explore() {
     </div>
   </section>
 
+
+  <section class="home-section" aria-labelledby="home-interaction-title">
+    <div class="page-wrap home-interaction">
+      <h2 id="home-interaction-title">{{ t('交互组件', 'Interaction components') }}<span>{{ t('。102 个可实玩的交互组件，点开就能体验。', '. 102 playable interaction components.') }}</span></h2>
+      <ul>
+        <li v-for="item in interactionPreview" :key="item.slug">
+          <RouterLink :to="'/interaction/' + item.slug">
+            <img :src="'/mose/thumbs/' + item.slug + '.webp?v=20261225'" :alt="item.name" loading="lazy" decoding="async">
+            <span>{{ item.name }}</span>
+          </RouterLink>
+        </li>
+      </ul>
+      <RouterLink class="home-interaction-all" to="/interaction">{{ t('查看全部 102 个交互组件', 'View all 102 interaction components') }} <ArrowRight :size="15" aria-hidden="true" /></RouterLink>
+    </div>
+  </section>
+
   <section class="home-section" aria-labelledby="home-features-title">
     <div class="page-wrap home-features">
       <h2 id="home-features-title">{{ t('轻量接入 Vue 项目', 'Easy to add to Vue') }}</h2>
@@ -103,6 +127,14 @@ function explore() {
           <p>{{ feature.description }}</p>
         </li>
       </ul>
+      <div class="home-interaction-import">
+        <div>
+          <h3>{{ t('交互组件，原生 Web Component', 'Interaction components as native Web Components') }}</h3>
+          <p>{{ t('不用框架，一行引入就能在任何页面使用。', 'No framework needed. One line works on any page.') }}</p>
+        </div>
+        <code>&lt;script src="/mose/components/gel-switch.js"&gt;&lt;/script&gt;</code>
+        <RouterLink to="/interaction/gel-switch">{{ t('看用法', 'View usage') }} <ArrowRight :size="15" aria-hidden="true" /></RouterLink>
+      </div>
     </div>
   </section>
 

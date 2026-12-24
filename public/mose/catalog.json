@@ -208,42 +208,6 @@
   "group": "卡片与媒体"
  },
  {
-  "title": "Progress Card",
-  "zh": "传输进度卡",
-  "desc": "三张缩略图收拢在进度条旁，暂停、取消和重试都有即时反馈。",
-  "hint": "暂停进度或取消，点回转箭头重试",
-  "prompt": "构建 motion-progress-card 原生 Web Component。白色圆角面板、1px 浅灰描边、三张错叠旅拍照片、柔和灰色百分比、暂停与取消按钮。5px 炭黑水平进度条，完成转绿，暂停变灰。状态标题从下方 4px 处渐入，按钮图标轻微缩放。通过 requestAnimationFrame 计时。外部设置 value 切换为暂停显示，可用于同步宿主进度。支持暂停、继续、取消、重试、窄屏、减少动态和 ARIA 进度语义。仅演示进度，不发起请求。百分比用固定宽度和等宽数字，跨过整十时轻移 2px，不要让相邻元素跳动。字间距统一为 0。\n\n组件接口需要支持 value（number，默认 32）、label（string，默认 Uploading）、duration（number，默认 8400）。使用可冒泡且允许穿过 Shadow DOM 的 CustomEvent。progress-state 回调中，detail 包含 state（run、pause、cancel、complete）及 value。进度演示不上传文件。\n\n鼠标点击或触控操作时不出现额外焦点框，保留键盘导航的焦点提示。界面描边使用 20% 不透明度，内容与图标不受影响。",
-  "props": [
-   [
-    "value",
-    "number",
-    "32",
-    "省略时自动演示，显式赋值时暂停并同步为 0 到 100 的百分比"
-   ],
-   [
-    "label",
-    "string",
-    "Uploading",
-    "进行中的状态文字"
-   ],
-   [
-    "duration",
-    "number",
-    "8400",
-    "完整进度的模拟时长，单位 ms，最少 500"
-   ]
-  ],
-  "events": [
-   [
-    "progress-state",
-    "detail 包含 state（run、pause、cancel、complete）及 value。进度演示不上传文件。"
-   ]
-  ],
-  "example": "<motion-progress-card duration=\"8400\"></motion-progress-card>",
-  "slug": "progress-card",
-  "group": "卡片与媒体"
- },
- {
   "title": "Toast Stack",
   "zh": "层叠通知",
   "desc": "通知依次弹出，关闭任一条后，其余通知会平滑补位。",
@@ -306,58 +270,6 @@
   "origin": "PinUI",
   "icon": "Car",
   "slug": "city-ride"
- },
- {
-  "title": "Edition Picker",
-  "zh": "印刷版画",
-  "desc": "切换相框材质，按 A 系列纸张比例预览海岸摄影。",
-  "hint": "选择相框色样，点选或横向拖动纸张规格。",
-  "prompt": "编写独立的原生 Web Component <motion-edition-picker>，使用开放 Shadow DOM，最大宽度 366px。半暖灰的展墙上悬挂一张海岸照片，真实哑光裱边和环境光，光影仅贴合相框与玻璃。下方标题与乌木、橡木、白漆三种材质样本同排，下面三个尺寸使用可拖动分段滑块。手指松开时滑块带速度吸附，画框按照 A4、A3、A2 之间的平方根比例轻微回弹。 使用 Inter Tight，保留系统字体回退。支持触屏、鼠标、键盘和窄屏，减少动态偏好下跳过位移动画。支持动态属性 name，默认值 Amalfi。交互时派发可冒泡、可穿过 Shadow DOM 的 edition-change 事件，detail 为 { name, frame, size }。字间距统一为 0。\n\n鼠标点击或触控操作时不出现额外焦点框，保留键盘导航的焦点提示。界面描边使用 20% 不透明度，内容与图标不受影响。",
-  "props": [
-   [
-    "name",
-    "string",
-    "Amalfi",
-    "作品名称"
-   ]
-  ],
-  "events": [
-   [
-    "edition-change",
-    "detail 为 { name, frame, size }"
-   ]
-  ],
-  "example": "<motion-edition-picker name=\"Amalfi\"></motion-edition-picker>",
-  "group": "卡片与媒体",
-  "origin": "Cue Design",
-  "icon": "Frame",
-  "slug": "edition-picker"
- },
- {
-  "title": "File Fan",
-  "zh": "文件扇面",
-  "group": "卡片与媒体",
-  "origin": "BeUI",
-  "icon": "Files",
-  "desc": "一叠摄影样张，拖动选片并查看对应文件。",
-  "hint": "拖动或点选封面，点箭头收拢或展开。",
-  "prompt": "编写独立的原生 Web Component <motion-file-fan>，使用开放 Shadow DOM，最大宽度 378px。白底文件卡，三张不同的摄影封面带细白边与纸张接触阴影。以底部 85% 为轴展开，左右各旋转 15°。选中上浮，悬停轻提。横向拖动可拨动整叠相纸，抬手根据速度与距离选择，轻微回弹。下方显示文件名、大小和收合箭头。 使用 Inter Tight，保留系统字体回退。支持触屏、鼠标、键盘和窄屏，减少动态偏好下跳过位移动画。支持动态属性 selected，默认值 1。交互时派发可冒泡、可穿过 Shadow DOM 的 file-select 事件，detail.name 和 detail.index 是文件名和序号。字间距统一为 0。\n\n鼠标点击或触控操作时不出现额外焦点框，保留键盘导航的焦点提示。界面描边使用 20% 不透明度，内容与图标不受影响。",
-  "props": [
-   [
-    "selected",
-    "number",
-    "1",
-    "初始文档索引 0 至 2"
-   ]
-  ],
-  "events": [
-   [
-    "file-select",
-    "detail.name 和 detail.index 是文件名和序号"
-   ]
-  ],
-  "example": "<motion-file-fan selected=\"1\"></motion-file-fan>",
-  "slug": "file-fan"
  },
  {
   "title": "Gate Pass",
@@ -442,6 +354,94 @@
   "origin": "PinUI",
   "icon": "Receipt",
   "slug": "invoice-fold"
+ },
+ {
+  "title": "Progress Card",
+  "zh": "传输进度卡",
+  "desc": "三张缩略图收拢在进度条旁，暂停、取消和重试都有即时反馈。",
+  "hint": "暂停进度或取消，点回转箭头重试",
+  "prompt": "构建 motion-progress-card 原生 Web Component。白色圆角面板、1px 浅灰描边、三张错叠旅拍照片、柔和灰色百分比、暂停与取消按钮。5px 炭黑水平进度条，完成转绿，暂停变灰。状态标题从下方 4px 处渐入，按钮图标轻微缩放。通过 requestAnimationFrame 计时。外部设置 value 切换为暂停显示，可用于同步宿主进度。支持暂停、继续、取消、重试、窄屏、减少动态和 ARIA 进度语义。仅演示进度，不发起请求。百分比用固定宽度和等宽数字，跨过整十时轻移 2px，不要让相邻元素跳动。字间距统一为 0。\n\n组件接口需要支持 value（number，默认 32）、label（string，默认 Uploading）、duration（number，默认 8400）。使用可冒泡且允许穿过 Shadow DOM 的 CustomEvent。progress-state 回调中，detail 包含 state（run、pause、cancel、complete）及 value。进度演示不上传文件。\n\n鼠标点击或触控操作时不出现额外焦点框，保留键盘导航的焦点提示。界面描边使用 20% 不透明度，内容与图标不受影响。",
+  "props": [
+   [
+    "value",
+    "number",
+    "32",
+    "省略时自动演示，显式赋值时暂停并同步为 0 到 100 的百分比"
+   ],
+   [
+    "label",
+    "string",
+    "Uploading",
+    "进行中的状态文字"
+   ],
+   [
+    "duration",
+    "number",
+    "8400",
+    "完整进度的模拟时长，单位 ms，最少 500"
+   ]
+  ],
+  "events": [
+   [
+    "progress-state",
+    "detail 包含 state（run、pause、cancel、complete）及 value。进度演示不上传文件。"
+   ]
+  ],
+  "example": "<motion-progress-card duration=\"8400\"></motion-progress-card>",
+  "slug": "progress-card",
+  "group": "卡片与媒体"
+ },
+ {
+  "title": "Edition Picker",
+  "zh": "印刷版画",
+  "desc": "切换相框材质，按 A 系列纸张比例预览海岸摄影。",
+  "hint": "选择相框色样，点选或横向拖动纸张规格。",
+  "prompt": "编写独立的原生 Web Component <motion-edition-picker>，使用开放 Shadow DOM，最大宽度 366px。半暖灰的展墙上悬挂一张海岸照片，真实哑光裱边和环境光，光影仅贴合相框与玻璃。下方标题与乌木、橡木、白漆三种材质样本同排，下面三个尺寸使用可拖动分段滑块。手指松开时滑块带速度吸附，画框按照 A4、A3、A2 之间的平方根比例轻微回弹。 使用 Inter Tight，保留系统字体回退。支持触屏、鼠标、键盘和窄屏，减少动态偏好下跳过位移动画。支持动态属性 name，默认值 Amalfi。交互时派发可冒泡、可穿过 Shadow DOM 的 edition-change 事件，detail 为 { name, frame, size }。字间距统一为 0。\n\n鼠标点击或触控操作时不出现额外焦点框，保留键盘导航的焦点提示。界面描边使用 20% 不透明度，内容与图标不受影响。",
+  "props": [
+   [
+    "name",
+    "string",
+    "Amalfi",
+    "作品名称"
+   ]
+  ],
+  "events": [
+   [
+    "edition-change",
+    "detail 为 { name, frame, size }"
+   ]
+  ],
+  "example": "<motion-edition-picker name=\"Amalfi\"></motion-edition-picker>",
+  "group": "卡片与媒体",
+  "origin": "Cue Design",
+  "icon": "Frame",
+  "slug": "edition-picker"
+ },
+ {
+  "title": "File Fan",
+  "zh": "文件扇面",
+  "group": "卡片与媒体",
+  "origin": "BeUI",
+  "icon": "Files",
+  "desc": "一叠摄影样张，拖动选片并查看对应文件。",
+  "hint": "拖动或点选封面，点箭头收拢或展开。",
+  "prompt": "编写独立的原生 Web Component <motion-file-fan>，使用开放 Shadow DOM，最大宽度 378px。白底文件卡，三张不同的摄影封面带细白边与纸张接触阴影。以底部 85% 为轴展开，左右各旋转 15°。选中上浮，悬停轻提。横向拖动可拨动整叠相纸，抬手根据速度与距离选择，轻微回弹。下方显示文件名、大小和收合箭头。 使用 Inter Tight，保留系统字体回退。支持触屏、鼠标、键盘和窄屏，减少动态偏好下跳过位移动画。支持动态属性 selected，默认值 1。交互时派发可冒泡、可穿过 Shadow DOM 的 file-select 事件，detail.name 和 detail.index 是文件名和序号。字间距统一为 0。\n\n鼠标点击或触控操作时不出现额外焦点框，保留键盘导航的焦点提示。界面描边使用 20% 不透明度，内容与图标不受影响。",
+  "props": [
+   [
+    "selected",
+    "number",
+    "1",
+    "初始文档索引 0 至 2"
+   ]
+  ],
+  "events": [
+   [
+    "file-select",
+    "detail.name 和 detail.index 是文件名和序号"
+   ]
+  ],
+  "example": "<motion-file-fan selected=\"1\"></motion-file-fan>",
+  "slug": "file-fan"
  },
  {
   "title": "Recipe Scale",

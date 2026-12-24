@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ArrowDownToLine, ArrowLeft, ArrowUp, ArrowUpRight, BookOpen, Bookmark, Braces, Check, ChevronLeft, ChevronRight, CodeXml, Contrast, Copy, Download, Heart, LayoutGrid, Maximize, Minimize, MousePointer2, PackageOpen, PanelLeft, RotateCcw, Search, Shuffle, SlidersHorizontal, Sparkles, X } from 'lucide-vue-next'
+import { ArrowDownToLine, ArrowLeft, ArrowUp, ArrowUpRight, BookOpen, Bookmark, Braces, Check, ChevronLeft, ChevronRight, CodeXml, Contrast, Copy, Download, Heart, LayoutGrid, Maximize, Minimize, MousePointer2, PackageOpen, PanelLeft, RotateCcw, Search, Shuffle, SlidersHorizontal, Sparkles, X, Image, Palette, Type, ToggleLeft, LayoutPanelLeft } from 'lucide-vue-next'
 import { moseDefaultIcons, moseIconPaths } from './mose-icons'
 import { GlassSearch, GlassTabs } from '../components'
 
@@ -14,7 +14,9 @@ const props = defineProps<{ embedded?: boolean }>()
 const items = ref<MoseItem[]>([]); const loadError = ref('')
 const query = ref(''); const group = ref('全部'); const sideQuery = ref('')
 const collapsed = ref(false); const stageSwap = ref(false); const stageFull = ref(false); const tab = ref<'usage' | 'source' | 'prompt' | 'mcp' | 'api'>('prompt'); const mode = ref<'html' | 'react'>('html')
-const sort = ref<'hand' | 'new' | 'az'>('hand'); const origin = ref(''); const likesOnly = ref(false); const savedOnly = ref(false); const filterOpen = ref(false)
+const sort = ref<'hand' | 'new' | 'az'>('hand'); const origin = ref(''); const likesOnly = ref(false); const savedOnly = ref(false); const filterOpen = ref(false); const sortOpen = ref(false)
+const sortOptions = [{ value: 'hand', label: '精选' }, { value: 'new', label: '最新' }, { value: 'az', label: 'A–Z' }] as const
+function closeMenus(event: PointerEvent) { if (!(event.target as HTMLElement).closest('.mose-filter-wrap,.mose-sort-wrap')) { filterOpen.value = false; sortOpen.value = false } }
 const sourceText = ref(''); const downloading = ref(false); const paramsOpen = ref(false); const paramValues = ref<Record<string, string>>({})
 const custom = ref<Record<string, { example: string; prompt: string }>>({})
 const copied = ref(''); const stage = ref<HTMLElement>(); const host = ref<HTMLElement>(); const stageLoading = ref(false); const pending = ref<MoseItem>()
@@ -22,13 +24,12 @@ const visibleCount = ref(24); const sentinel = ref<HTMLElement>(); let sentinelO
 const likes = ref<Set<string>>(new Set(JSON.parse(localStorage.getItem('suasm:mose-likes') || '[]')))
 const saves = ref<Set<string>>(new Set(JSON.parse(localStorage.getItem('suasm:mose-saves') || '[]')))
 const categoryOrder = ['卡片与媒体', '动效与交互', '按钮与控件', '视觉背景', '文字与排版', '工具与面板']
-const prefix = (g: string) => String.fromCharCode(65 + categoryOrder.indexOf(g))
+const categoryIcons: Record<string, unknown> = { '卡片与媒体': Image, '动效与交互': Sparkles, '按钮与控件': ToggleLeft, '视觉背景': Palette, '文字与排版': Type, '工具与面板': LayoutPanelLeft }
 const groups = computed(() => ['全部', ...categoryOrder.filter(g => items.value.some(i => i.group === g))])
 const groupOptions = computed(() => groups.value.map(g => ({ value: g, label: g })))
 const searchLayers = computed(() => [{ value: 'interaction', label: '交互组件', items: items.value.map(i => ({ value: i.slug, label: i.zh, description: i.title, keywords: [i.title, i.slug, i.group] })) }])
 const origins = computed(() => [...new Set(items.value.map(i => i.origin).filter(Boolean))].sort() as string[])
-const picks = 'file-pocket sound-island scene-lens market-candles city-ride iris-lock task-card prism-curtain photo-deck halo-vinyl venue-map drift-voice studio-index sky-forecast split-bill drop-zone grain-pass cart-burst pixel-lens season-split recipe-scale card-mockup spine-shelf pixel-garden file-fan edition-picker invoice-fold magnetic-point gate-pass pulse-area issue-reader poster-fold toast-stack ink-register action-cluster vinyl-shelf tide-slider radial-tools aureole gel-switch film-tickets orbit-cards spectrum-drop tide-silk glass-star month-ribbon'.split(' ')
-const ordered = computed(() => { const sel = [...new Set(picks)].map(k => items.value.find(d => d.slug === k)).filter(Boolean) as MoseItem[]; return [...sel, ...items.value.filter(d => !sel.includes(d))] })
+const ordered = computed(() => categoryOrder.flatMap(g => items.value.filter(i => i.group === g)))
 const iconOf = (i: MoseItem) => moseIconPaths[i.icon || moseDefaultIcons[i.slug] || ''] || []
 const exampleOf = (i: MoseItem) => custom.value[i.slug]?.example || i.example
 const promptOf = (i: MoseItem) => custom.value[i.slug]?.prompt || i.prompt
@@ -46,7 +47,7 @@ const hintZh = (hint: string) => hint
   .replace('点击 Build prompt', '点击「生成提示词」')
 const typeZh = (type: string) => ({ string: '文本', number: '数字', boolean: '布尔', JSON: '数据' } as Record<string, string>)[type] || type
 const filtered = computed(() => { const base = sort.value === 'new' ? [...items.value].reverse() : ordered.value; const list = base.filter(i => (group.value === '全部' || i.group === group.value) && (!likesOnly.value || likes.value.has(i.slug)) && (!savedOnly.value || saves.value.has(i.slug)) && (!origin.value || origin.value === (i.origin || 'Mose')) && query.value.trim().toLowerCase().split(/\s+/).every(w => [i.title, i.zh, i.slug, i.group, i.origin, i.hint, i.desc].join(' ').toLowerCase().includes(w))); return sort.value === 'az' ? list.sort((a, b) => a.title.localeCompare(b.title)) : list })
-function resetFilters() { group.value = '全部'; query.value = ''; likesOnly.value = false; savedOnly.value = false; sort.value = 'hand'; origin.value = ''; filterOpen.value = false }
+function resetFilters() { group.value = '全部'; query.value = ''; likesOnly.value = false; savedOnly.value = false; sort.value = 'hand'; origin.value = ''; filterOpen.value = false; sortOpen.value = false }
 const sideGroups = computed(() => categoryOrder.map(g => ({ g, list: items.value.filter(i => i.group === g && match(i, sideQuery.value)) })).filter(x => x.list.length))
 const current = computed(() => items.value.find(i => i.slug === route.params.slug) || (pending.value?.slug === route.params.slug ? pending.value : undefined))
 const visible = computed(() => filtered.value.slice(0, visibleCount.value))
@@ -91,7 +92,7 @@ const loaded = new Map<string, Promise<void>>()
 function loadComponent(slug: string) {
   if (customElements.get('motion-' + slug)) return Promise.resolve()
   if (!loaded.has(slug)) loaded.set(slug, new Promise((resolve, reject) => {
-    const s = document.createElement('script'); s.src = `/mose/components/${slug}.js`
+    const s = document.createElement('script'); s.src = `/mose/components/${slug}.js?v=20261225`
     s.onload = () => resolve(); s.onerror = () => reject(new Error(slug)); document.head.append(s)
   }))
   return loaded.get(slug)!
@@ -244,12 +245,12 @@ watch(sentinel, el => {
   }, { rootMargin: '600px' })
   sentinelObserver.observe(el)
 })
-onBeforeUnmount(() => { sentinelObserver?.disconnect(); clearTimeout(toastTimer); document.body.style.overflow = ''; window.removeEventListener('keydown', onKeydown) })
+onBeforeUnmount(() => { sentinelObserver?.disconnect(); clearTimeout(toastTimer); document.body.style.overflow = ''; window.removeEventListener('keydown', onKeydown); document.removeEventListener('pointerdown', closeMenus) })
 onMounted(async () => {
   try {
     const res = await fetch('/mose/catalog.json'); if (!res.ok) throw new Error(String(res.status))
     items.value = await res.json(); void mount()
-    window.addEventListener('keydown', onKeydown)
+    window.addEventListener('keydown', onKeydown); document.addEventListener('pointerdown', closeMenus)
     if (!current.value) { try { const back = JSON.parse(sessionStorage.getItem('suasm:mose-return') || 'null'); if (back) requestAnimationFrame(() => scrollTo(0, back.y || 0)) } catch {} }
   } catch { loadError.value = '组件目录加载失败，请刷新重试。' }
 })
@@ -261,19 +262,26 @@ onMounted(async () => {
     <template v-if="!current">
       <div class="mose-tools mose-topbar" @pointermove="followEyes" @pointerleave="pupils && (pupils.style.transform = '')">
         <div class="mose-top-row">
-          <GlassTabs v-model="group" :options="groupOptions" label="交互组件分类" class="mose-category-tabs" />
+          <div class="mose-category-tabs" role="tablist" aria-label="交互组件分类">
+            <button v-for="g in groups" :key="g" role="tab" :aria-selected="group === g" :class="{ on: group === g }" @click="group = g"><span v-if="categoryIcons[g]" class="mose-cat-icon"><component :is="categoryIcons[g]" :size="14" :stroke-width="1.7" /></span>{{ g }}</button>
+          </div>
           <GlassSearch v-model="query" :layers="searchLayers" label="按名称筛选组件" placeholder="按名称筛选" empty="没有找到匹配的组件" class="mose-catalog-search" :on-action="item => router.push('/interaction/' + item.value)" />
         </div>
         <div class="mose-top-row mose-top-sub">
           <div class="mose-filter-wrap">
-            <button class="mose-filter-btn" :class="{ on: likesOnly || !!origin }" :aria-expanded="filterOpen" @click="filterOpen = !filterOpen"><SlidersHorizontal :size="15" /> 筛选</button>
+            <button class="mose-filter-btn" :class="{ on: likesOnly || !!origin }" :aria-expanded="filterOpen" @click="filterOpen = !filterOpen; sortOpen = false"><svg class="mose-filter-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg> 筛选</button>
             <div v-if="filterOpen" class="mose-filter-pop">
               <label>灵感来源<select v-model="origin"><option value="">全部系列</option><option value="Mose">Mose</option><option v-for="o in origins" :key="o" :value="o">{{ o }}</option></select></label>
               <label class="mose-check"><input v-model="likesOnly" type="checkbox" /> 只看我喜欢的</label>
               <button @click="resetFilters">恢复默认</button>
             </div>
           </div>
-          <label class="mose-sort"><select v-model="sort" aria-label="浏览顺序"><option value="hand">精选</option><option value="new">最新</option><option value="az">A–Z</option></select></label>
+          <div class="mose-sort-wrap">
+            <button class="mose-sort-btn" :aria-expanded="sortOpen" aria-label="浏览顺序" @click="sortOpen = !sortOpen; filterOpen = false">{{ sortOptions.find(o => o.value === sort)?.label }}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+            <div v-if="sortOpen" class="mose-sort-pop" role="menu">
+              <button v-for="o in sortOptions" :key="o.value" :class="{ on: sort === o.value }" @click="sort = o.value; sortOpen = false">{{ o.label }}<Check v-if="sort === o.value" :size="14" /></button>
+            </div>
+          </div>
           <div class="mose-browse-actions">
             <button :class="{ on: savedOnly }" @click="savedOnly = !savedOnly; likesOnly = false"><Bookmark :size="15" /> 收藏夹<small v-if="saves.size">{{ saves.size }}</small></button>
             <button :class="{ on: likesOnly }" @click="likesOnly = !likesOnly; savedOnly = false"><Heart :size="15" /> 我的喜欢</button>
@@ -296,7 +304,7 @@ onMounted(async () => {
         <article v-for="i in visible" :key="i.slug" class="mose-card" @pointerenter="preload(i)" @touchstart.passive="preload(i)" @focusin="preload(i)" @click="openCard(i, $event)">
           <div class="mose-thumb" :data-slug="i.slug">
             <RouterLink :to="'/interaction/' + i.slug" :aria-label="i.zh + ' · ' + i.title" @click="rememberCard(i)">
-              <img :src="'/mose/thumbs/' + i.slug + '.webp'" :alt="i.zh" loading="lazy" decoding="async" fetchpriority="low" />
+              <img :src="'/mose/thumbs/' + i.slug + '.webp?v=20261225'" :alt="i.zh" loading="lazy" decoding="async" fetchpriority="low" />
               <span v-if="i.slug === 'drift-voice'" class="mose-fresh">新</span>
             </RouterLink>
             <button class="mose-expand" title="放大体验" :aria-label="'放大体验 ' + i.zh" @click="openPeek(i)"><svg data-kubai="Expand" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M10.5 10.5L4 4M4 9.657L4 4L9.657 4" data-part="a1"/><path d="M13.5 13.5L20 20M20 14.343L20 20L14.343 20" data-part="a2"/></svg></button>
@@ -321,7 +329,7 @@ onMounted(async () => {
           <label class="mose-search"><Search :size="16" /><input v-model="sideQuery" type="search" placeholder="搜索组件" aria-label="搜索组件" /></label>
           <nav>
             <template v-for="{ g, list } in sideGroups" :key="g">
-              <h2><b>{{ prefix(g) }}</b>{{ g }}<span>{{ list.length }}</span></h2>
+              <h2><span class="mose-cat-icon"><component :is="categoryIcons[g]" :size="14" :stroke-width="1.7" /></span>{{ g }}<span>{{ list.length }}</span></h2>
               <RouterLink v-for="i in list" :key="i.slug" :to="'/interaction/' + i.slug" :class="{ on: i.slug === current.slug }" :title="i.title" @pointerenter="preload(i)">
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><component :is="tag" v-for="([tag, attrs], j) in iconOf(i)" :key="j" v-bind="attrs" /></svg>{{ i.zh }}
               </RouterLink>
@@ -416,7 +424,7 @@ onMounted(async () => {
     <div v-if="randomOpen && randomItem" class="mose-modal-overlay" role="dialog" aria-modal="true" :aria-label="'随机体验 ' + randomItem.zh" @click.self="closeRandom" @keydown.esc="closeRandom">
       <div class="mose-modal" :class="{ artwork: isArtwork(randomItem) }">
         <header class="mose-modal-head">
-          <div><p>{{ prefix(randomItem.group) }}&nbsp;&nbsp;&nbsp;{{ randomItem.group }}</p><h2>{{ randomItem.zh }}</h2></div>
+          <div><p>{{ randomItem.group }}</p><h2>{{ randomItem.zh }}</h2></div>
           <div class="mose-modal-marks">
             <template v-if="modalMode === 'peek'">
               <button class="mose-modal-close" title="上一项" aria-label="上一项" @click="peekStep(-1)"><ChevronLeft :size="18" /></button>
@@ -462,7 +470,12 @@ onMounted(async () => {
 .mose-listing{padding-top:20px}
 .mose-topbar{margin:0 0 20px;display:grid;gap:12px}
 .mose-top-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-.mose-category-tabs{max-width:100%;overflow-x:auto;scrollbar-width:none}
+.mose-category-tabs{display:flex;gap:2px;max-width:100%;overflow-x:auto;scrollbar-width:none;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.mose-category-tabs button{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--quiet);font-size:14.5px;font-weight:580;white-space:nowrap;cursor:pointer}
+.mose-category-tabs button.on{background:var(--panel);color:var(--ink);box-shadow:inset 0 1px 1px #ffffff45,0 1px 4px rgb(30 50 90/.08)}
+.mose-cat-icon{display:inline-grid;place-items:center;width:22px;height:22px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--panel) 78%,transparent);backdrop-filter:blur(8px) saturate(1.4);color:var(--quiet);flex:none}
+.mose-category-tabs button.on .mose-cat-icon{color:var(--ink)}
+.mose-side h2{display:flex;align-items:center;gap:8px}
 .mose-category-tabs::-webkit-scrollbar{display:none}
 .mose-catalog-search{width:240px;flex:none;margin-left:auto}
 .mose-top-sub{justify-content:flex-start;padding-top:14px}
@@ -585,18 +598,22 @@ onMounted(async () => {
 
 /* 全面对照原站补齐 */
 .mose-browse-actions{display:flex;gap:8px;flex-wrap:wrap}
-.mose-browse-actions button,.mose-filter-btn,.mose-sort select{height:35px;padding:0 14px;border:1px solid var(--glass-line);border-radius:22px;background:color-mix(in srgb,var(--panel) 82%,transparent);color:var(--ink);font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.mose-browse-actions button,.mose-filter-btn,.mose-sort-btn{height:35px;padding:0 14px;border:1px solid var(--glass-line);border-radius:22px;background:color-mix(in srgb,var(--panel) 82%,transparent);color:var(--ink);font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
 .mose-browse-actions button.on,.mose-filter-btn.on{background:var(--ink);color:var(--page)}
 .mose-browse-actions small{opacity:.6}
 .mose-search kbd{font-size:12px;border:1px solid var(--glass-line);border-radius:5px;padding:2px 6px;opacity:.6}
 .mose-chips button b{font-weight:550;font-size:12px;opacity:.5}
 .mose-chips button.on b{opacity:.72}
 .mose-filter-wrap{position:relative}
-.mose-filter-pop{position:absolute;z-index:20;top:calc(100% + 8px);left:0;width:min(230px,calc(100vw - 32px));box-sizing:border-box;display:grid;gap:12px;padding:16px;border:1px solid var(--glass-line);border-radius:18px;background:linear-gradient(160deg,color-mix(in srgb,#fff 30%,transparent),transparent 40%),var(--glass);backdrop-filter:blur(14px) saturate(1.6);-webkit-backdrop-filter:blur(14px) saturate(1.6);box-shadow:var(--glass-hi);font-size:13.5px}
-.mose-filter-pop label{display:grid;gap:7px;min-width:0}.mose-filter-pop select{width:100%;min-width:0;box-sizing:border-box;height:34px;border:1px solid var(--glass-line);border-radius:10px;background:var(--page);color:var(--ink);padding:0 10px}
+.mose-filter-pop{position:absolute;z-index:20;top:calc(100% + 8px);left:0;width:min(230px,calc(100vw - 32px));box-sizing:border-box;display:grid;gap:12px;padding:16px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--panel) 97%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:inset 0 1px 1px #ffffff45,0 12px 32px rgb(30 50 90/.12);font-size:13.5px}
+.mose-filter-pop label{display:grid;gap:7px;min-width:0}.mose-filter-pop select{width:100%;min-width:0;box-sizing:border-box;height:36px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);padding:0 14px;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-position:calc(100% - 14px) 50%;background-size:12px;background-repeat:no-repeat}
 .mose-filter-pop .mose-check{display:flex;align-items:center;gap:8px}
 .mose-filter-pop>button{border:0;background:none;color:var(--ink);cursor:pointer;text-align:left;padding:0;opacity:.7}
-.mose-sort select{appearance:none}
+.mose-filter-icon{flex:none}
+.mose-sort-wrap{position:relative}
+.mose-sort-pop{position:absolute;z-index:20;top:calc(100% + 8px);left:0;width:132px;box-sizing:border-box;display:grid;gap:2px;padding:6px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--panel) 97%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:inset 0 1px 1px #ffffff45,0 12px 32px rgb(30 50 90/.12)}
+.mose-sort-pop button{display:flex;align-items:center;justify-content:space-between;height:34px;padding:0 12px;border:0;border-radius:10px;background:none;color:var(--ink);font-size:13.5px;cursor:pointer;text-align:left}
+.mose-sort-pop button:hover,.mose-sort-pop button.on{background:var(--surface)}
 .mose-fresh{position:absolute;z-index:2;top:10px;left:10px;height:29px;padding:0 12px;border-radius:30px;color:#19191b;background:rgba(255,255,255,.96);box-shadow:0 1px 4px #12131717;display:grid;place-items:center;font-size:12px;font-weight:500}
 .mose-thumb::after{background:none;box-shadow:inset 0 0 0 1px rgb(120 125 140/.14)}
 .mose-mini{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1;animation:mose-frame-in .18s ease-out}

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from 'vue'
+import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { Pause, Play, Volume2, VolumeX } from 'lucide-vue-next'
 import { GlassActionButton, GlassButton, GlassButtonGroup, GlassCard, GlassCheckbox, GlassThinkingOrbs, GlassSlider, GlassSwitch, GlassTabs } from '../components'
 import { t } from './locale'
@@ -28,7 +28,13 @@ const phases = [
 const volume = ref(68)
 const period = ref<string | null>('day')
 const checked = ref(true)
-const names = ['Switch', 'Tabs', 'Button', 'Checkbox', 'Card', 'Slider', 'Action Button', 'Button Group', 'Thinking orbs']
+const names = ['Switch', 'Tabs', '昼夜果冻开关', 'Checkbox', 'Card', 'Slider', '动态点赞', 'Button Group', 'Thinking orbs']
+function loadInteraction(slug: string) {
+  if (customElements.get('motion-' + slug)) return
+  const script = document.createElement('script')
+  script.src = `/mose/components/${slug}.js?v=20261225`
+  document.head.append(script)
+}
 const save = () => new Promise<void>(resolve => setTimeout(resolve, 650))
 let cleanup: (() => void) | undefined
 
@@ -135,6 +141,7 @@ onMounted(() => {
     stopOrbit()
   }
 })
+watch(ready, value => { if (value) { loadInteraction('gel-switch'); loadInteraction('like-counter') } }, { immediate: true })
 onUnmounted(() => cleanup?.())
 </script>
 
@@ -153,9 +160,10 @@ onUnmounted(() => cleanup?.())
               <GlassSwitch v-if="i === 0" v-model="notifications" :label="t('通知', 'Alerts')" />
               <GlassTabs v-else-if="i === 1" v-model="period" :label="t('周期', 'Period')"
                 :options="[{ value: 'day', label: t('日', 'Day') }, { value: 'week', label: t('周', 'Week') }]" />
-              <GlassButton v-else-if="i === 2" :aria-pressed="playing" @click="playing = !playing">
-                <template #icon><component :is="playing ? Pause : Play" /></template>{{ playing ? t('暂停', 'Pause') : t('播放', 'Play') }}
-              </GlassButton>
+              <div v-else-if="i === 2" class="interaction-tile">
+                <motion-gel-switch night="false"></motion-gel-switch>
+                <RouterLink to="/interaction/gel-switch">{{ t('实玩详情', 'Play & details') }} →</RouterLink>
+              </div>
               <GlassCheckbox v-else-if="i === 3" v-model="checked" :label="t('已完成', 'Done')" />
               <template v-else-if="i === 4">
                 <div class="card-colors" aria-hidden="true">
@@ -168,7 +176,10 @@ onUnmounted(() => cleanup?.())
                 </GlassCard>
               </template>
               <div v-else-if="i === 5" class="range"><GlassSlider v-model="volume" :label="t('音量', 'Volume')" roll-value /></div>
-              <GlassActionButton v-else-if="i === 6" :label="t('保存', 'Save')" :action="save" :pending-label="t('保存中', 'Saving')" :success-label="t('已保存', 'Saved')" />
+              <div v-else-if="i === 6" class="interaction-tile">
+                <motion-like-counter count="23"></motion-like-counter>
+                <RouterLink to="/interaction/like-counter">{{ t('实玩详情', 'Play & details') }} →</RouterLink>
+              </div>
               <GlassButtonGroup v-else-if="i === 7" :label="t('调整音量', 'Adjust volume')"
                 :options="[{ value: '-10', label: '−10' }, { value: '10', label: '+10' }]"
                 @select="volume = Math.max(0, Math.min(100, volume + Number($event)))" />
@@ -206,6 +217,9 @@ h2 { font-size: clamp(23px,4vw,48px); letter-spacing: -.045em; text-align: cente
 @keyframes band-flow { to { transform: translateX(-50%); } }
 .volume-card { display: flex; align-items: center; justify-content: center; gap: 12px; width: min(152px, 88%); padding: 13px 0; font-size: 12px; font-weight: 550; }
 .volume-card strong { display: block; font-size: 24px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.interaction-tile { display: grid; justify-items: center; gap: 8px; }
+.interaction-tile a { color: var(--accent); font-size: 12px; font-weight: 620; }
+.interaction-tile a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .orb-toggle { cursor: pointer; padding: 0; border: 0; border-radius: 999px; background: none; font-size: 14px; }
 .emblem { pointer-events: none; position: absolute; inset: 0; display: grid; place-items: center; opacity: var(--mark,1); }
 .emblem::before { content: ''; position: absolute; inset: -20%; background: radial-gradient(ellipse,#8490ff45,transparent 61%); }

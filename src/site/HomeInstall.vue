@@ -37,6 +37,14 @@ onUnmounted(() => observer?.disconnect())
           </div>
           <CodeBlock class="home-install-example" :code="toolbarExample" :language="highlight ? 'vue' : 'text'" label="Toolbar.vue" icon-only />
         </div>
+        <div class="home-install-interaction">
+          <div>
+            <h3>{{ t('交互组件下载与 AI 提示词', 'Interaction downloads & AI prompts') }}</h3>
+            <p>{{ t('102 个交互组件可单个或全部下载，每个都带可复制的 AI 提示词。', 'Download any of the 102 interaction components, each with a copyable AI prompt.') }}</p>
+          </div>
+          <RouterLink to="/interaction">{{ t('下载交互组件', 'Download interaction components') }} <ArrowRight :size="15" aria-hidden="true" /></RouterLink>
+          <RouterLink to="/interaction/gel-switch">{{ t('复制 AI 提示词', 'Copy an AI prompt') }} <ArrowRight :size="15" aria-hidden="true" /></RouterLink>
+        </div>
       </div>
     </div>
   </section>
