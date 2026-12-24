@@ -99,7 +99,7 @@ function sweep(event: MouseEvent) {
       <button v-if="slideDone" class="demo-reset" type="button" @click="slide?.reset(); slideDone = false">{{ t('还原演示', 'Reset demo') }}</button>
     </div>
     <div v-else-if="slug === 'action-button'" class="demo-stack">
-      <GlassActionButton ref="action" :label="t('提交更改', 'Submit changes')" :pending-label="t('正在提交', 'Submitting')" :success-label="t('已完成', 'Done')" :action="saveAction" @success="actionDone = true" />
+      <GlassActionButton ref="action" :label="t('部署到生产环境', 'Deploy to production')" :pending-label="t('正在部署', 'Deploying')" :success-label="t('部署完成', 'Deployed')" :action="saveAction" @success="actionDone = true" />
       <button v-if="actionDone" class="demo-reset" type="button" @click="action?.reset(); actionDone = false">{{ t('还原演示', 'Reset demo') }}</button>
     </div>
     <BadgeExample v-else-if="slug === 'badge'" />

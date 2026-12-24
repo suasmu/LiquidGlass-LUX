@@ -184,16 +184,31 @@ const colorRows = [
 
 .color-row { display: flex; width: max(200%, 950px); }
 .color-cycle { display: flex; flex: 0 0 50%; gap: 13px; padding-inline-end: 13px; box-sizing: border-box; }
-.color-cycle span { flex: 1; height: clamp(34px, 5vw, 48px); border-radius: 99px; }
+.color-cycle span {
+  flex: 1; height: clamp(34px, 5vw, 48px); border-radius: 99px;
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 45%), transparent 45%, rgb(0 0 0 / 18%));
+  box-shadow: inset 0 1px 2px rgb(255 255 255 / 65%), inset 0 -6px 12px rgb(0 0 0 / 18%), 0 6px 18px rgb(0 0 0 / 12%);
+  filter: saturate(1.25);
+}
 .color-cycle span:nth-child(3n + 1) { flex-grow: 0.6; }
 .color-cycle span:nth-child(3n + 2) { flex-grow: 1.45; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .color-row { animation: color-flow 23s -2s linear infinite; }
-  .color-row + .color-row { animation: color-flow 28s -1s linear infinite reverse; }
+  .color-row { animation: color-flow 18s -2s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+  .color-row + .color-row { animation: color-flow 22s -1s cubic-bezier(.45, 0, .55, 1) infinite alternate-reverse; }
+  .color-cycle span { animation: capsule-breathe 3.6s ease-in-out infinite alternate; }
+  .color-cycle span:nth-child(2n) { animation-delay: -1.2s; }
+  .color-cycle span:nth-child(3n) { animation-delay: -2.4s; }
 }
 
-@keyframes color-flow { to { transform: translateX(-50%); } }
+@keyframes color-flow {
+  from { transform: translateX(0) skewX(-2deg); }
+  to { transform: translateX(-50%) skewX(2deg); }
+}
+@keyframes capsule-breathe {
+  from { transform: scaleY(.92); filter: saturate(1.1) brightness(.96); }
+  to { transform: scaleY(1.06); filter: saturate(1.45) brightness(1.08); }
+}
 
 .sample-cards {
   width: min(100%, 407px);

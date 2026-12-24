@@ -47,7 +47,7 @@ function triggerLabel(slug: ComponentSlug) {
     <span class="preview-pill px-5"><Sparkles :size="16" />{{ t('点亮灵感', 'Spark an idea') }}<ArrowUpRight :size="16" /></span>
   </div>
   <div v-else-if="slug === 'action-button'" class="catalog-demo-preview flex gap-2" aria-hidden="true">
-    <span class="preview-pill px-5">{{ t('提交更改', 'Submit changes') }}</span>
+    <span class="preview-pill px-5">{{ t('部署到生产环境', 'Deploy to production') }}</span>
     <span class="preview-pill"><ArrowRight :size="16" /></span>
   </div>
   <div v-else-if="slug === 'tab-bar'" class="catalog-demo-preview catalog-tab-preview w-full max-w-sm justify-around items-center h-16" aria-hidden="true">
