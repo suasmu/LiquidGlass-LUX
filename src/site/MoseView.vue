@@ -592,8 +592,8 @@ onMounted(async () => {
 .mose-chips button b{font-weight:550;font-size:12px;opacity:.5}
 .mose-chips button.on b{opacity:.72}
 .mose-filter-wrap{position:relative}
-.mose-filter-pop{position:absolute;z-index:20;top:calc(100% + 8px);right:0;width:230px;display:grid;gap:12px;padding:16px;border:1px solid var(--glass-line);border-radius:18px;background:var(--panel);box-shadow:0 18px 44px rgb(0 0 0/.14);font-size:13.5px}
-.mose-filter-pop label{display:grid;gap:7px}.mose-filter-pop select{height:34px;border:1px solid var(--glass-line);border-radius:10px;background:var(--page);color:var(--ink);padding:0 10px}
+.mose-filter-pop{position:absolute;z-index:20;top:calc(100% + 8px);left:0;width:min(230px,calc(100vw - 32px));box-sizing:border-box;display:grid;gap:12px;padding:16px;border:1px solid var(--glass-line);border-radius:18px;background:linear-gradient(160deg,color-mix(in srgb,#fff 30%,transparent),transparent 40%),var(--glass);backdrop-filter:blur(14px) saturate(1.6);-webkit-backdrop-filter:blur(14px) saturate(1.6);box-shadow:var(--glass-hi);font-size:13.5px}
+.mose-filter-pop label{display:grid;gap:7px;min-width:0}.mose-filter-pop select{width:100%;min-width:0;box-sizing:border-box;height:34px;border:1px solid var(--glass-line);border-radius:10px;background:var(--page);color:var(--ink);padding:0 10px}
 .mose-filter-pop .mose-check{display:flex;align-items:center;gap:8px}
 .mose-filter-pop>button{border:0;background:none;color:var(--ink);cursor:pointer;text-align:left;padding:0;opacity:.7}
 .mose-sort select{appearance:none}
