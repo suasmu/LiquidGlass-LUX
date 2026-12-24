@@ -588,10 +588,13 @@ onMounted(async () => {
 @keyframes mose-shimmer{to{background-position:-200% 0}}
 @media(prefers-reduced-motion:reduce){.mose-skeleton span{animation:none}}
 
-/* 原站尺寸规则：artwork 满宽、scalable 按视口 zoom、特殊组件单独规则 */
-.mose-stage.artwork,.mose-modal-stage.artwork{--motion-width:100%;--motion-radius:0px;min-height:0;padding:0}
-.mose-stage.artwork .mose-host,.mose-modal-stage.artwork .mose-host{width:100%}
-.mose-modal.artwork{width:min(1150px,94vw,max(330px,calc((94dvh - 165px)*1.6 + 28px)))}
+/* 演示尺寸统一：大图类与其它分类同演示区，组件 contain 居中不撑满、不放大（原默认上限 620，8/5 比例） */
+.mose-stage.artwork,.mose-modal-stage.artwork{--motion-width:min(620px,100%,max(320px,calc((100dvh - 240px)*1.6)));--motion-radius:22px}
+.mose-stage.artwork .mose-host,.mose-modal-stage.artwork .mose-host{width:100%;justify-items:center}
+.mose-stage.artwork .mose-host>*,.mose-modal-stage.artwork .mose-host>*{width:var(--motion-width);max-width:620px;margin-inline:auto}
+.mose-stage.artwork[data-widget=scene-lens] .mose-host>*,.mose-modal-stage.artwork[data-widget=scene-lens] .mose-host>*{width:min(580px,var(--motion-width));max-width:580px}
+.mose-stage.full.artwork{--motion-width:min(1100px,100%,max(320px,calc((100dvh - 160px)*1.6)))}
+.mose-stage.full.artwork .mose-host>*{width:var(--motion-width);max-width:1100px}
 .mose-stage[data-widget=filter-chip]{min-height:515px}
 .mose-modal-stage[data-widget=filter-chip]{min-height:510px}
 .mose-stage[data-widget=action-cluster] .mose-host{padding:6px 0}
@@ -713,4 +716,12 @@ onMounted(async () => {
 .mose-side nav a{height:34px;gap:10px;margin:1px 0}
 .mose-side nav a svg{width:15px;height:15px;stroke-width:1.5}
 .mose-stage .mose-host>motion-photo-deck,.mose-modal-stage .mose-host>motion-photo-deck{width:min(100%,420px) !important;max-width:420px !important;margin-inline:auto}
+/* 左列表细透明玻璃滚动条：平时隐形，悬停才显 */
+.mose-side{scrollbar-width:thin;scrollbar-color:transparent transparent}
+.mose-side:hover{scrollbar-color:color-mix(in srgb,var(--ink) 22%,transparent) transparent}
+.mose-side::-webkit-scrollbar{width:6px;height:6px}
+.mose-side::-webkit-scrollbar-track{background:transparent}
+.mose-side::-webkit-scrollbar-thumb{background:transparent;border-radius:999px;box-shadow:inset 0 0 0 1px transparent}
+.mose-side:hover::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--ink) 18%,transparent);box-shadow:inset 0 1px 0 rgb(255 255 255/.55),inset 0 0 0 1px rgb(255 255 255/.35)}
+.mose-side::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--ink) 30%,transparent)}
 </style>
