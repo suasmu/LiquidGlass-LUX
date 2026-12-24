@@ -11,7 +11,6 @@ import ChangelogView from './ChangelogView.vue'
 import PerfView from './PerfView.vue'
 import DocsLayout from './DocsLayout.vue'
 import { catalog } from './catalog'
-import { canvasEffects } from './canvas-catalog'
 import { locale, t } from './locale'
 import '../components/upstream-utilities.css'
 import './site.css'
@@ -34,7 +33,6 @@ const router = createRouter({
     { path: '/', component: HomeView },
     { path: '/playground', component: () => import('./PlaygroundView.vue'), meta: { title: '玻璃实验室', titleEn: 'Glass Playground', section: 'playground' } },
     { path: '/components/agent-orb', redirect: '/components/thinking-orbs' },
-    { path: '/canvas/:slug?', component: () => import('./CanvasView.vue'), meta: { title: '画布效果', titleEn: 'Canvas effects', section: 'canvas' } },
     { path: '/components', component: ComponentsView, meta: { title: '组件', titleEn: 'Components', section: 'components' } },
     { path: '/perf', component: PerfView, meta: { title: '测试', titleEn: 'Tests', section: 'perf' } },
     {
@@ -59,7 +57,7 @@ const router = createRouter({
 })
 
 watch([router.currentRoute, locale], ([route]) => {
-  const entry = catalog.find(item => item.slug === route.params.slug) ?? canvasEffects.find(item => item.slug === route.params.slug)
+  const entry = catalog.find(item => item.slug === route.params.slug)
   const title = entry ? t(entry.name, entry.englishName) : locale.value === 'en' ? route.meta.titleEn : route.meta.title
   document.title = title ? title + ' · SUASM' : t(
     'SUASM · LUX 液态玻璃组件库',
