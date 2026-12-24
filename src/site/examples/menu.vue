@@ -3,17 +3,17 @@ import { ref } from 'vue'
 import { Download, Ellipsis, FolderInput, Heart, Share2, Trash2 } from 'lucide-vue-next'
 import {
   GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuSeparator,
-  GlassMenuSub, GlassMenuSubContent, GlassMenuSubTrigger, GlassMenuTrigger, type GlassSurface,
+  GlassMenuSub, GlassMenuSubContent, GlassMenuSubTrigger, GlassMenuTrigger,
 } from '../../components'
 import { t } from '../locale'
 
-withDefaults(defineProps<{ quick?: boolean; surface?: GlassSurface }>(), { surface: 'hybrid', quick: false })
+defineProps<{ quick?: boolean }>()
 const action = ref('')
 </script>
 
 <template>
   <div class="grid min-h-64 place-content-center justify-items-center gap-5">
-    <GlassMenu :surface="surface" :tempo="quick ? 'quick' : 'default'">
+    <GlassMenu :tempo="quick ? 'quick' : 'default'">
       <GlassMenuTrigger :aria-label="t('更多操作', 'More actions')" class="w-12 px-0">
         <Ellipsis aria-hidden="true" />
       </GlassMenuTrigger>

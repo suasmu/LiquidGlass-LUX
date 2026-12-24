@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type { GlassSurface } from './upstream/glass-surface'
 // Liquid Glass UI, MIT. Original grow and stretch/morph mode from glass-menu.tsx and glass-dropdown-menu.tsx.
 import type { MenuData } from '@ui-sdk/core/menu'
 import { Menu, MenuContent, MenuTrigger } from '@ui-sdk/vue/menu'
@@ -15,7 +14,6 @@ import { OVER_CENTER, OVER_EDGE, useGlassPopup } from './upstream/popup'
 
 defineOptions({ inheritAttrs: false })
 const props = withDefaults(defineProps<{
-  surface?: GlassSurface
   label?: string
   items?: GlassMenuEntry[] | MenuData
   mode?: 'grow' | 'dropdown'
@@ -28,10 +26,9 @@ const props = withDefaults(defineProps<{
 }>(), { mode: 'grow', from: 'top', side: 'bottom' })
 const emit = defineEmits<{ select: [value: string] }>()
 const popup = useGlassPopup(() => ({
-  surface: props.surface,
   opening: props.mode === 'grow' ? 'grow' : props.over ? 'morph' : 'stretch',
   from: props.from,
-  tempo: props.tempo,
+  get tempo() { return props.tempo },
 }))
 provide(menuPopupKey, popup)
 </script>

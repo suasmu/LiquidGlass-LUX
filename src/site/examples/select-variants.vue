@@ -2,9 +2,7 @@
 import { t } from '../locale'
 import { ref } from 'vue'
 import { X } from 'lucide-vue-next'
-import { GlassButton, GlassSelect, type GlassSurface } from '../../components'
-
-withDefaults(defineProps<{ surface?: GlassSurface }>(), { surface: 'hybrid' })
+import { GlassButton, GlassSelect } from '../../components'
 
 const theme = ref<string | null>(null)
 const field = ref<HTMLElement>()
@@ -23,10 +21,10 @@ function clearSelection() {
 <template>
   <div class="flex w-full max-w-xs items-end gap-2">
     <div ref="field" class="min-w-0 flex-1">
-      <GlassSelect :surface="surface" v-model="theme" :label="t('主题选项', 'Theme options')" :options="options" :placeholder="t('请选择', 'Select a theme')" />
+      <GlassSelect v-model="theme" :label="t('主题选项', 'Theme options')" :options="options" :placeholder="t('请选择', 'Select a theme')" />
     </div>
     <div class="size-12 shrink-0">
-      <GlassButton surface="hybrid" v-if="theme !== null" size="lg" class="w-12 px-0!" :aria-label="t('清空选择', 'Clear selection')" @click="clearSelection">
+      <GlassButton v-if="theme !== null" size="lg" class="w-12 px-0!" :aria-label="t('清空选择', 'Clear selection')" @click="clearSelection">
         <X aria-hidden="true" />
       </GlassButton>
     </div>

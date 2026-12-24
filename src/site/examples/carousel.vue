@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { t } from '../locale'
-import { GlassCarousel, GlassSurfaceProvider, type GlassSurface } from '../../components'
-
-withDefaults(defineProps<{ surface?: GlassSurface }>(), { surface: 'hybrid' })
+import { GlassCarousel } from '../../components'
 
 const page = ref(2)
 const slides = computed(() => [
@@ -24,15 +22,13 @@ const labels = computed(() => ({
 
 <template>
   <div class="carousel-sample">
-    <GlassSurfaceProvider :surface="surface">
-      <GlassCarousel v-model="page" :items="slides" :label="t('渐变色轮播', 'Gradient carousel')" :labels="labels" :interval="4200" bend loop>
-        <template #default="{ item }">
-          <div class="color-slide" :style="{ '--deep': item.color, '--bright': item.light }">
-            <strong>{{ item.label }}</strong>
-          </div>
-        </template>
-      </GlassCarousel>
-    </GlassSurfaceProvider>
+    <GlassCarousel v-model="page" :items="slides" :label="t('渐变色轮播', 'Gradient carousel')" :labels="labels" :interval="4200" bend loop>
+      <template #default="{ item }">
+        <div class="color-slide" :style="{ '--deep': item.color, '--bright': item.light }">
+          <strong>{{ item.label }}</strong>
+        </div>
+      </template>
+    </GlassCarousel>
   </div>
 </template>
 

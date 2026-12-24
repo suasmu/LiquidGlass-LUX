@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { t } from '../locale'
-import { GlassThinkingOrbs, type ThinkingOrbState, GlassSurfaceProvider, type GlassSurface } from '../../components'
-
-withDefaults(defineProps<{ surface?: GlassSurface }>(), { surface: 'hybrid' })
+import { GlassThinkingOrbs, type ThinkingOrbState } from '../../components'
 
 const phases = {
   idle: t('等待指令', 'Idle'),
@@ -21,9 +19,7 @@ const state = ref<ThinkingOrbState>('thinking')
 
 <template>
   <div class="orb-demo">
-    <GlassSurfaceProvider :surface="surface">
-      <GlassThinkingOrbs :state="state" :size="60" :label="phases[state] + '…'" />
-    </GlassSurfaceProvider>
+    <GlassThinkingOrbs :state="state" :size="60" :label="phases[state] + '…'" />
     <div class="orb-options">
       <button v-for="(label, key) in phases" :key="key" type="button"
         :aria-pressed="key === state" @click="state = key">

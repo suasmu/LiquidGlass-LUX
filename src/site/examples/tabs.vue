@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { t } from '../locale'
-import { GlassCounter, GlassTabs, type GlassSurface } from '../../components'
+import { GlassCounter, GlassTabs } from '../../components'
 import { computed, ref } from 'vue'
-
-withDefaults(defineProps<{ surface?: GlassSurface }>(), { surface: 'hybrid' })
 
 const ranges = [
   { value: 'day', label: t('日', 'Day'), distance: 7.4 },
@@ -22,6 +20,6 @@ const format = { useGrouping: false, maximumFractionDigits: 1 }
       <template v-if="distance !== undefined"><GlassCounter :value="distance" :format="format" follow /> km</template>
     </strong>
     <p>{{ t('距离统计', 'Distance') }}</p>
-    <GlassTabs :surface="surface" v-model="view" :options="ranges" :label="t('距离统计周期', 'Distance period')" />
+    <GlassTabs v-model="view" :options="ranges" :label="t('距离统计周期', 'Distance period')" />
   </div>
 </template>

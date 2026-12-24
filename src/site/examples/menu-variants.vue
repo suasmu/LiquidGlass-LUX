@@ -14,7 +14,7 @@ const sort = ref('name')
 </script>
 
 <template>
-  <GlassMenu surface="hybrid">
+  <GlassMenu>
     <GlassMenuTrigger><SlidersHorizontal aria-hidden="true" /> {{ t('视图', 'View') }}</GlassMenuTrigger>
     <GlassMenuContent align="center" class="min-w-56">
       <GlassMenuGroup>

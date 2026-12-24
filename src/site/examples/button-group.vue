@@ -1,15 +1,12 @@
 <script setup lang="ts">
 import { ArrowLeft } from 'lucide-vue-next'
 import { t } from '../locale'
-import { GlassButtonGroup, type GlassSurface } from '../../components'
+import { GlassButtonGroup } from '../../components'
 import { ref } from 'vue'
-
-withDefaults(defineProps<{ surface?: GlassSurface }>(), { surface: 'hybrid' })
-
 const actions = [
   { value: t('归档', 'Archive'), label: t('归档', 'Archive') },
   { value: t('举报', 'Report'), label: t('举报', 'Report') },
-  { value: t('稍后提醒', 'Snooze'), label: t('稍后提醒', 'Snooze'), separator: true },
+  { value: t('稍后提醒', 'Remind me later'), label: t('稍后提醒', 'Remind me later'), separator: true },
 ]
 const selected = ref('')
 </script>
@@ -25,7 +22,7 @@ const selected = ref('')
       >
         <template #icon><ArrowLeft aria-hidden="true" /></template>
       </GlassButtonGroup>
-      <GlassButtonGroup :surface="surface" :label="t('邮件操作', 'Email actions')" :options="actions" @select="selected = $event" />
+      <GlassButtonGroup :label="t('邮件操作', 'Email actions')" :options="actions" @select="selected = $event" />
     </div>
     <p v-if="selected" role="status">{{ t('已选择', 'Selected') }} {{ selected }}</p>
   </div>

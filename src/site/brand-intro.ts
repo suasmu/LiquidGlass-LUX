@@ -1,8 +1,6 @@
 import { ref } from 'vue'
 
 export const heroCovered = ref(false)
-export const heroVisible = ref(false)
-export const heroMoving = ref(false)
 
 // Animate the header itself so the last frame always matches its resting position.
 export function playBrandIntro(brand: HTMLElement, curtain: HTMLElement) {
@@ -68,7 +66,7 @@ export function playBrandIntro(brand: HTMLElement, curtain: HTMLElement) {
       document.querySelectorAll(selector).forEach((node, i) => reveal(node, start + i * step, 510, blur))
     }
     stagger('.site-nav', 1430, 0, 6)
-    stagger('.site-nav .bar-label, .header-actions > *', 1480, 50, 6)
+    stagger('.site-nav-label, .header-actions > *', 1480, 50, 6)
     const revealAt = 1630
     stagger('.hero-glass', revealAt, 0, 0)
     uncover = window.setTimeout(() => { heroCovered.value = false }, revealAt)

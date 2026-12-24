@@ -1,10 +1,7 @@
 <script setup lang="ts">
 import { t } from '../locale'
-import { GlassAccordion, GlassSurfaceProvider, type GlassSurface } from '../../components'
+import { GlassAccordion } from '../../components'
 import { ref } from 'vue'
-
-withDefaults(defineProps<{ surface?: GlassSurface }>(), { surface: 'hybrid' })
-
 const opened = ref<string[]>([])
 const items = [
   { value: 'delivery', title: t('配送需要多久？', 'How long does shipping take?'), content: t('标准配送通常需要三到五个工作日。', 'Standard shipping usually takes three to five business days.') },
@@ -13,9 +10,5 @@ const items = [
 </script>
 
 <template>
-  <div class="w-full max-w-sm [&:lang(zh)]:max-w-xs">
-    <GlassSurfaceProvider :surface="surface">
-      <GlassAccordion v-model="opened" :items="items" />
-    </GlassSurfaceProvider>
-  </div>
+  <div class="w-full max-w-sm [&:lang(zh)]:max-w-xs"><GlassAccordion v-model="opened" :items="items" /></div>
 </template>

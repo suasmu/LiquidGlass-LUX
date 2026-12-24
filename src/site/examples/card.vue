@@ -50,9 +50,9 @@ function loadWeather(): Promise<LuoyangWeather> {
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { t } from '../locale'
-import { GlassCard, type GlassSurface } from '../../components'
+import { GlassCard } from '../../components'
 
-withDefaults(defineProps<{ compact?: boolean; surface?: GlassSurface }>(), { surface: 'hybrid' })
+defineProps<{ compact?: boolean }>()
 
 const scene = ref<HTMLElement>()
 const weather = ref<LuoyangWeather>()
@@ -133,7 +133,7 @@ const colorRows = [
       </div>
     </div>
     <div class="sample-cards">
-      <GlassCard :surface="surface" class="sample-card weather" role="group" :aria-label="t('香港天气', 'Hong Kong weather')" live>
+      <GlassCard class="sample-card weather" role="group" :aria-label="t('香港天气', 'Luoyang weather')" live>
         <strong>{{ t('香港', 'Hong Kong') }}</strong>
         <div v-if="weather" class="weather-reading" role="status">
           <span class="temperature">{{ Math.round(weather.temperature) }}°</span>
@@ -144,7 +144,7 @@ const colorRows = [
         <p v-else role="status">{{ weatherFailed ? t('天气暂不可用', 'Weather unavailable') : t('正在更新天气…', 'Loading weather…') }}</p>
         <a class="weather-source" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
       </GlassCard>
-      <GlassCard :surface="surface" v-if="!compact" class="sample-card schedule" role="group" :aria-label="t('今日行程', 'Schedule today')" live>
+      <GlassCard v-if="!compact" class="sample-card schedule" role="group" :aria-label="t('今日行程', 'Schedule today')" live>
         <strong>{{ t('今日行程', 'Schedule today') }}</strong>
         <ul>
           <li><time datetime="10:00">10:00</time> {{ t('设计评审', 'Design review') }}</li>
