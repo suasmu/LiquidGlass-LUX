@@ -21,6 +21,7 @@ let stopIntro: (() => void) | undefined
 const navItems = [
   { section: 'home', to: '/', label: '首页', labelEn: 'Home' },
   { section: 'components', to: '/components', label: '组件', labelEn: 'Components' },
+  { section: 'interaction', to: '/interaction', label: '交互', labelEn: 'Interaction' },
   { section: 'guide', to: '/guide', label: '快速开始', labelEn: 'Quick start' },
   { section: 'playground', to: '/playground', label: '实验室', labelEn: 'Playground' },
 ]
@@ -156,7 +157,7 @@ onUnmounted(() => {
         <GlassLens :value="activeNav" orientation="horizontal" :disabled="mobileOpen" />
         <RouterLink v-for="item in navItems" :key="item.section" :to="item.to" custom v-slot="{ href, navigate, isExactActive }">
           <a :href="href" :aria-current="activeNav === item.section ? (isExactActive ? 'page' : 'location') : undefined"
-            @click="navigate" @pointerenter="item.section === 'components' && preloadMose()" @touchstart.passive="item.section === 'components' && preloadMose()" @focus="item.section === 'components' && preloadMose()">
+            @click="navigate" @pointerenter="(item.section === 'components' || item.section === 'interaction') && preloadMose()" @touchstart.passive="(item.section === 'components' || item.section === 'interaction') && preloadMose()" @focus="(item.section === 'components' || item.section === 'interaction') && preloadMose()">
             <span v-if="activeNav === item.section" class="site-nav-highlight" data-glass-highlight aria-hidden="true" />
             <span class="site-nav-label" data-glass-lens-skip>{{ t(item.label, item.labelEn) }}</span>
           </a>
@@ -193,7 +194,7 @@ onUnmounted(() => {
     </div>
   </header>
 
-  <SiteLight v-if="activeNav === 'home' || activeNav === 'components' || activeNav === 'guide'"
+  <SiteLight v-if="activeNav === 'home' || activeNav === 'components' || activeNav === 'interaction' || activeNav === 'guide'"
     :class="{ 'site-light-still': activeNav !== 'home' }" />
   <main id="main" tabindex="-1"><RouterView /></main>
 
