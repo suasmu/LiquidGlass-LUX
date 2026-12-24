@@ -36,6 +36,9 @@ const current = computed(() => items.value.find(i => i.slug === route.params.slu
 const visible = computed(() => filtered.value.slice(0, visibleCount.value))
 const codeText = computed(() => current.value ? `<script src="/mose/components/${current.value.slug}.js"><\/script>\n${current.value.example}` + (current.value.events[0] ? `\n\n<script>\n  document.querySelector("motion-${current.value.slug}")\n    .addEventListener("${current.value.events[0][0]}", (event) => {\n      console.log(event.detail);\n    });\n<\/script>` : '') : '')
 const mcpText = computed(() => current.value ? JSON.stringify({ component: current.value.zh, slug: current.value.slug, tag: 'motion-' + current.value.slug, group: current.value.group, description: current.value.desc, example: current.value.example, props: current.value.props, events: current.value.events, prompt: current.value.prompt }, null, 2) : '')
+const isArtwork = (i?: MoseItem) => !!i && (i.slug === 'scene-lens' || ['Grainient', 'Horizon X', 'Unslop'].includes(i.origin || ''))
+const isScalable = (i?: MoseItem) => !!i && !isArtwork(i) && !['卡片与媒体', '工具与面板'].includes(i.group) && !['card-mockup', 'cart-burst', 'split-bill', 'studio-booking', 'plan-meter', 'origin-picker', 'tide-slider', 'month-ribbon', 'spectrum-drop', 'color-pour'].includes(i.slug)
+const stageClass = (i?: MoseItem) => ({ artwork: isArtwork(i), scalable: isScalable(i) })
 const tabText = computed(() => tab.value === 'prompt' ? current.value?.prompt || '' : tab.value === 'mcp' ? mcpText.value : codeText.value)
 
 function toggle(set: Set<string>, key: string, slug: string) {
@@ -226,9 +229,9 @@ onMounted(async () => {
         </aside>
         <section class="mose-main">
           <button v-if="collapsed" class="mose-back" @click="collapsed = false">展开组件列表</button>
-          <div ref="stage" class="mose-stage" :class="{ dark: stageDark }">
+          <div ref="stage" class="mose-stage" :class="{ dark: stageDark, ...stageClass(current) }" :data-widget="current.slug">
             <div v-if="stageLoading" class="mose-skeleton" role="status" aria-label="组件加载中"><span /><p>组件加载中…</p></div>
-            <div v-show="!stageLoading" ref="host" class="mose-host" />
+            <div ref="host" class="mose-host" />
             <p class="mose-hint">{{ hintZh(current.hint) }}</p>
           </div>
           <h1>{{ current.zh }} <small>{{ current.group }}</small></h1>
@@ -255,17 +258,16 @@ onMounted(async () => {
       </div>
     </template>
     <div v-if="randomOpen && randomItem" class="mose-modal-overlay" role="dialog" aria-modal="true" :aria-label="'随机体验 ' + randomItem.zh" @click.self="closeRandom" @keydown.esc="closeRandom">
-      <div class="mose-modal">
+      <div class="mose-modal" :class="{ artwork: isArtwork(randomItem) }">
         <header class="mose-modal-head">
           <div><h2>{{ randomItem.zh }}</h2><p>{{ randomItem.group }}</p></div>
           <button class="mose-modal-close" aria-label="关闭" title="关闭" @click="closeRandom"><X :size="18" /></button>
         </header>
-        <div class="mose-modal-stage">
+        <div class="mose-modal-stage" :class="stageClass(randomItem)" :data-widget="randomItem.slug">
           <div v-if="randomLoading" class="mose-skeleton" role="status" aria-label="组件加载中"><span /><p>组件加载中…</p></div>
-          <div v-show="!randomLoading" ref="randomHost" class="mose-host" />
-          <p class="mose-hint">{{ hintZh(randomItem.hint) }}</p>
+          <div ref="randomHost" class="mose-host" />
         </div>
-        <footer class="mose-modal-actions">
+        <footer class="mose-modal-actions"><p class="mose-modal-hint">{{ hintZh(randomItem.hint) }}</p>
           <button @click="randomPick"><Shuffle :size="15" /> 换一个随机</button>
           <button @click="viewRandomDetail">查看详情</button>
           <button @click="copyRandomPrompt"><Check v-if="randomCopied" :size="15" /><Copy v-else :size="15" /> {{ randomCopied ? '已复制' : '复制 AI 提示词' }}</button>
@@ -298,12 +300,12 @@ onMounted(async () => {
 .mose-chips button:hover,.mose-tabs button:hover{transform:translateY(-1px)}
 .mose-chips button span{opacity:.55;margin-left:6px;font-size:12px}
 .mose-chips button.on,.mose-tabs button.on{background:var(--ink);color:var(--page)}
-.mose-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+.mose-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 22px}
 .mose-card{border:1px solid var(--glass-line);border-radius:26px;padding:14px;background:linear-gradient(145deg,color-mix(in srgb,#fff 34%,transparent),transparent 42%),color-mix(in srgb,var(--panel) 86%,transparent);box-shadow:inset 0 1px 0 rgb(255 255 255/.55),0 8px 24px rgb(30 50 90/.08);transition:transform .3s;content-visibility:auto;contain-intrinsic-size:auto 340px}
 .mose-card:hover{transform:translateY(-3px)}
 .mose-thumb{position:relative;display:block;border-radius:18px;overflow:hidden;background:#eef0f3;box-shadow:inset 0 0 0 1px rgb(255 255 255/.5),inset 0 1px 0 rgb(255 255 255/.7)}
 .mose-thumb::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,rgb(255 255 255/.28),transparent 38%)}
-.mose-thumb img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.mose-thumb img{width:100%;aspect-ratio:8/5;object-fit:cover;display:block}
 .mose-expand{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;background:#fff;color:#222;display:grid;place-items:center}
 .mose-meta{display:flex;align-items:center;gap:8px;padding:14px 4px 4px}
 .mose-meta div{flex:1;display:grid}.mose-meta a{color:var(--ink);font-weight:650;text-decoration:none}
@@ -324,14 +326,13 @@ onMounted(async () => {
 .mose-side h2{font-size:13px;opacity:.6;display:flex;justify-content:space-between;margin:18px 4px 6px}
 .mose-side nav a{display:block;padding:8px 10px;border-radius:10px;color:var(--ink);text-decoration:none}
 .mose-side nav a:hover{background:var(--surface)}.mose-side nav a.on{background:var(--ink);color:var(--page);font-weight:650}
-.mose-stage{position:relative;border:1px solid var(--glass-line);border-radius:30px;background:linear-gradient(150deg,rgb(255 255 255/.55),transparent 42%),#e9edf3;color:#222;padding:34px 28px 22px;display:grid;justify-items:center;gap:18px;overflow:hidden;box-shadow:var(--glass-hi)}
-.mose-stage::before{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(115deg,rgb(255 255 255/.35),transparent 34%,transparent 72%,rgb(160 200 255/.16));box-shadow:inset 0 1px 0 rgb(255 255 255/.8),inset 0 0 0 1px rgb(255 255 255/.35)}
-.mose-stage.dark{background:#151517;color:#f1f1f3}
+.mose-stage{position:relative;border:1px solid var(--glass-line);border-radius:19px;background:#f2f2f1;color:#19191b;padding:64px 16px 58px;min-height:clamp(460px,55vh,562px);display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:clip;box-shadow:var(--glass-hi)}
+.mose-stage.dark{background:#1e1f20;color:#f7f7fa}
 .mose-stage:fullscreen{border-radius:0;align-content:center}
 .mose-stage-tools{position:absolute;top:16px;right:16px;z-index:2;display:flex;gap:4px;background:rgb(255 255 255/.55);backdrop-filter:blur(16px) saturate(1.8);border:1px solid rgb(255 255 255/.65);border-radius:999px;padding:5px;box-shadow:inset 0 1px 0 rgb(255 255 255/.9),0 8px 24px rgb(30 50 90/.14)}
 .mose-stage-tools button{border:0;background:transparent;width:34px;height:34px;border-radius:50%;cursor:pointer;display:grid;place-items:center;color:#222}
-.mose-host{display:grid;justify-items:center;width:100%}.mose-host>*{max-width:100%}
-.mose-hint{opacity:.65;margin:0;text-align:center}
+.mose-host{display:flex;align-items:center;justify-content:center;position:relative;width:100%;min-width:0;font:14px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif}.mose-host>*{flex:none;max-width:100%}
+.mose-hint{position:absolute;left:12px;right:12px;bottom:17px;opacity:.65;margin:0;text-align:center;pointer-events:none;font-size:12.5px}
 .mose-main h1{margin:24px 0 6px}.mose-main h1 small{font-size:15px;opacity:.6;font-weight:500}
 .mose-panel{border:1px solid var(--glass-line);border-radius:24px;margin-top:20px;background:linear-gradient(160deg,color-mix(in srgb,#fff 28%,transparent),transparent 38%),var(--glass);backdrop-filter:blur(14px) saturate(1.6);box-shadow:var(--glass-hi);overflow:hidden}
 .mose-tabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px;border-bottom:1px solid var(--line)}
@@ -339,18 +340,35 @@ onMounted(async () => {
 .mose-panel pre{white-space:pre-wrap;word-break:break-word;padding:20px;margin:0;font:14px/1.75 ui-monospace,monospace;max-height:520px;overflow:auto}
 .mose-api{padding:6px 20px 20px;overflow:auto}.mose-api table{border-collapse:collapse;width:100%;margin-bottom:18px}
 .mose-api th,.mose-api td{border-bottom:1px solid var(--line);text-align:left;padding:8px;font-size:14px}
-.mose-modal-overlay{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;background:rgb(20 28 44/.32);backdrop-filter:blur(18px) saturate(1.5);overflow:auto}
-.mose-modal{width:min(760px,100%);border:1px solid var(--glass-line);border-radius:30px;padding:22px;background:linear-gradient(155deg,color-mix(in srgb,#fff 42%,transparent),transparent 45%),var(--glass);backdrop-filter:blur(22px) saturate(1.8);box-shadow:var(--glass-hi),0 30px 80px rgb(20 40 80/.28);color:var(--ink)}
-.mose-modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}.mose-modal-head h2{margin:0;font-size:26px}.mose-modal-head p{margin:4px 0 0;opacity:.6}
+.mose-modal-overlay{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:0;background:rgb(0 0 0/.47);backdrop-filter:blur(4px);overflow:auto}
+.mose-modal{width:min(940px,94vw);max-height:94svh;overflow:auto;border:1px solid var(--glass-line);border-radius:24px;padding:14px;background:var(--panel);box-shadow:0 20px 100px rgb(0 0 0/.13);color:var(--ink);animation:mose-appear .23s ease-out}
+.mose-modal-head{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:4px 10px 16px 12px}.mose-modal-head h2{margin:4px 0 0;font-size:21px;font-weight:520;line-height:1.3}.mose-modal-head p{margin:0;font-size:12px;opacity:.6}
 .mose-modal-close{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--glass-line);background:color-mix(in srgb,var(--panel) 78%,transparent);color:var(--ink);cursor:pointer;display:grid;place-items:center}
-.mose-modal-stage{margin-top:18px;border:1px solid var(--glass-line);border-radius:24px;background:linear-gradient(150deg,rgb(255 255 255/.55),transparent 42%),#e9edf3;color:#222;padding:34px 24px 20px;display:grid;justify-items:center;gap:16px;overflow:hidden;box-shadow:inset 0 1px 0 rgb(255 255 255/.8)}
-.mose-modal-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.mose-modal-actions button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--glass-line);background:color-mix(in srgb,var(--panel) 82%,transparent);box-shadow:inset 0 1px 0 rgb(255 255 255/.5);color:var(--ink);border-radius:999px;padding:9px 16px;cursor:pointer;font-size:14px}.mose-modal-actions button:hover{transform:translateY(-1px)}
+.mose-modal-stage{margin-top:0;border:0;border-radius:15px;background:#f1f1f0;color:#19191b;padding:28px 12px;min-height:clamp(280px,58dvh,620px);display:flex;flex-direction:column;justify-content:center;align-items:center;position:relative;overflow:clip}
+.mose-modal-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:16px 10px 2px 12px}.mose-modal-hint{flex:1 1 220px;margin:0;font-size:13px;opacity:.65;line-height:1.55}.mose-modal-actions button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--glass-line);background:color-mix(in srgb,var(--panel) 82%,transparent);box-shadow:inset 0 1px 0 rgb(255 255 255/.5);color:var(--ink);border-radius:999px;padding:9px 16px;cursor:pointer;font-size:14px}.mose-modal-actions button:hover{transform:translateY(-1px)}
 .mose-credit{text-align:center;opacity:.6;font-size:13px;margin-top:36px}.mose-credit a{color:inherit}
 .mose-sentinel{text-align:center;opacity:.6;padding:22px;font-size:13px}
-.mose-skeleton{display:grid;justify-items:center;gap:14px;width:min(520px,100%);padding:28px 0;color:inherit;opacity:.75}
+.mose-skeleton{position:absolute;inset:0;z-index:3;display:grid;place-content:center;justify-items:center;gap:14px;padding:28px;color:inherit;opacity:.9;pointer-events:none}.mose-skeleton span{width:min(520px,80vw)}
 .mose-skeleton span{width:100%;height:180px;border-radius:22px;background:linear-gradient(100deg,rgb(120 140 170/.16) 40%,rgb(255 255 255/.55) 50%,rgb(120 140 170/.16) 60%);background-size:200% 100%;animation:mose-shimmer 1.2s linear infinite}
 .mose-skeleton p{margin:0;font-size:14px}
+@keyframes mose-appear{from{opacity:0;transform:translateY(6px) scale(.99)}}
 @keyframes mose-shimmer{to{background-position:-200% 0}}
 @media(prefers-reduced-motion:reduce){.mose-skeleton span{animation:none}}
+
+/* 原站尺寸规则：artwork 满宽、scalable 按视口 zoom、特殊组件单独规则 */
+.mose-stage.artwork,.mose-modal-stage.artwork{--motion-width:100%;--motion-radius:0px;min-height:0;padding:0}
+.mose-stage.artwork .mose-host,.mose-modal-stage.artwork .mose-host{width:100%}
+.mose-modal.artwork{width:min(1150px,94vw,max(330px,calc((94dvh - 165px)*1.6 + 28px)))}
+.mose-stage[data-widget=filter-chip]{min-height:515px}
+.mose-modal-stage[data-widget=filter-chip]{min-height:510px}
+.mose-stage[data-widget=action-cluster] .mose-host{padding:6px 0}
+.mose-host[data-widget=file-pocket]>*{zoom:1}
+.mose-stage.dark .mose-host,.mose-modal-stage .mose-host{--ink-stream-color:white}
+.mose-stage[data-widget=ink-stream] .mose-host,.mose-modal-stage[data-widget=ink-stream] .mose-host{width:100%}
+@media(min-width:800px) and (min-height:650px){.mose-stage.scalable .mose-host>*,.mose-modal-stage.scalable .mose-host>*{zoom:1.16}.mose-stage:fullscreen.scalable .mose-host>*{zoom:1.4}}
+@media(min-width:1180px) and (min-height:810px){.mose-stage.scalable .mose-host>*,.mose-modal-stage.scalable .mose-host>*{zoom:1.36}.mose-stage:fullscreen.scalable .mose-host>*{zoom:1.7}}
+@media(max-height:820px) and (min-width:761px){.mose-stage{min-height:425px;padding:26px 16px 48px}.mose-stage:not(:fullscreen) .mose-host>motion-photo-deck{max-width:635px}}
+@media(max-width:1180px){.mose-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.mose-grid{grid-template-columns:minmax(0,1fr)}.mose-stage{min-height:380px;padding:64px 12px}.mose-modal-stage{margin-top:0;border:0;border-radius:15px;background:#f1f1f0;color:#19191b;padding:28px 12px;min-height:clamp(280px,58dvh,620px);display:flex;flex-direction:column;justify-content:center;align-items:center;position:relative;overflow:clip}}
 @media(max-width:820px){.mose-detail{grid-template-columns:1fr}.mose-side{position:static;max-height:320px}}
 </style>
