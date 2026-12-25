@@ -21,12 +21,12 @@ onMounted(() => {
   <div class="bend-shell">
     <Bend
       class="bend-host"
-      :zone="128"
+      :zone="200"
       :angle="76"
       :rounding="108"
       :perspective="760"
-      :blur="0"
-      :fade="0.85"
+      :blur="0.5"
+      :fade="0.9"
       direction="in"
       :ease="1"
       :smoothing="0.18"
