@@ -10,7 +10,6 @@ import {
   GlassSheet, GlassTabs, sweepFrom, sweepPage, toast,
 } from '../components'
 import BadgeExample from './examples/badge.vue'
-import ButtonGroupDemo from './ButtonGroupDemo.vue'
 const GlassSurfaceExample = defineAsyncComponent(() => import('./examples/glass-surface.vue'))
 const GroupedSearchExample = defineAsyncComponent(() => import('./examples/grouped-search.vue'))
 const ElasticTabBarExample = defineAsyncComponent(() => import('./examples/elastic-tab-bar.vue'))
@@ -114,7 +113,10 @@ function sweep(event: MouseEvent) {
     <GlassRadioGroup v-else-if="slug === 'radio'" v-model="repeat" orientation="horizontal" :label="t('循环播放', 'Repeat')"
       :options="[{ value: 'off', label: t('关闭', 'Off') }, { value: 'all', label: t('列表', 'All') }]" />
     <GlassSelect v-else-if="slug === 'select'" v-model="selected" :options="options(t('夜色', 'Night'), t('日光', 'Daylight'), t('跟随系统', 'System'))" :label="t('显示主题', 'Display theme')" />
-    <ButtonGroupDemo v-else-if="slug === 'button-group'" />
+    <div v-else-if="slug === 'button-group'" class="demo-stack">
+      <GlassButtonGroup :options="options(t('撤销', 'Undo'), t('重做', 'Redo'), t('复制', 'Copy'))" :label="t('编辑工具栏', 'Edit toolbar')" @select="picked = $event" />
+      <span v-if="picked" class="demo-state" aria-live="polite">{{ t('已选择', 'Selected') }} {{ picked }}</span>
+    </div>
     <div v-else-if="slug === 'dropdown-menu'" class="demo-stack">
       <GlassDropdownMenu :items="options(t('分享链接', 'Share link'), t('添加收藏', 'Add to favorites'), t('创建副本', 'Duplicate'))" :label="t('更多操作', 'More actions')" @select="picked = $event" />
       <span v-if="picked" class="demo-state" aria-live="polite">{{ t('已选择', 'Selected') }} {{ picked }}</span>
