@@ -11,5 +11,5 @@ const items = [
 ]
 </script>
 <template>
-  <GlassTabBar surface="hybrid" v-model="selected" :items="items" :label="t('弹性底部导航', 'Elastic tab bar')" />
+  <GlassTabBar inline surface="hybrid" v-model="selected" :items="items" :label="t('弹性底部导航', 'Elastic tab bar')" />
 </template>
