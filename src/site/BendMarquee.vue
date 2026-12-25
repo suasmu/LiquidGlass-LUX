@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { defineAsyncComponent, onMounted, ref, type Component } from 'vue'
+import { defineAsyncComponent, onBeforeUnmount, onMounted, ref, type Component } from 'vue'
 
 // CanvasUI Bend (David Haz, MIT + Commons Clause) used as part of this
 // website's homepage only — not a catalog component, no source download.
@@ -18,19 +18,27 @@ const vendorLoader = Object.values(vendorModules)[0] as
 const Bend = vendorLoader ? defineAsyncComponent(vendorLoader) : null
 
 const spacer = ref<HTMLElement>()
+// 手机窄屏禁用 Bend：128px 卷曲区占满屏宽会整排糊掉，改清晰滑动。
+const isMobile = ref(false)
+let mobileQuery: MediaQueryList | undefined
+const syncMobile = () => { isMobile.value = !!mobileQuery?.matches }
 onMounted(() => {
+  mobileQuery = window.matchMedia('(max-width: 720px)')
+  syncMobile()
+  mobileQuery.addEventListener('change', syncMobile)
   requestAnimationFrame(() => {
     const parent = spacer.value?.parentElement
     if (parent) parent.scrollTop = (parent.scrollHeight - parent.clientHeight) / 2
   })
 })
+onBeforeUnmount(() => mobileQuery?.removeEventListener('change', syncMobile))
 </script>
 
 <template>
   <div class="bend-shell">
     <component
       :is="Bend"
-      v-if="Bend"
+      v-if="Bend && !isMobile"
       class="bend-host"
       :zone="128"
       :angle="76"
@@ -101,5 +109,9 @@ onMounted(() => {
 }
 @media (max-width: 720px) {
   .bend-shell { --bend-h: 432px; }
+  .bend-fallback {
+    mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+  }
 }
 </style>
