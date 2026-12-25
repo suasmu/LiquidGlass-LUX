@@ -173,7 +173,7 @@ let curlRaf = 0
 function fallbackCurl() {
   // CSS 兜底：按同一圆弧折叠模型逐卡变换——卡中心弧长 u 决定折角与深度，
   // rotateY 折向观察者、scaleY 透视外扩、柔焦淡出，尽量接近真 Bend。
-  const zone = 128, rounding = 108, theta = 76 * Math.PI / 180, persp = 760
+  const zone = 280, rounding = 190, theta = 76 * Math.PI / 180, persp = 620
   const r = rounding / theta
   const step = () => {
     curlRaf = requestAnimationFrame(step)
@@ -195,9 +195,9 @@ function fallbackCurl() {
       const side = center < box.left + box.width / 2 ? 1 : -1
       const scaleY = persp / (persp - zm)
       li.style.transformOrigin = side > 0 ? 'right center' : 'left center'
-      li.style.transform = `perspective(${persp}px) rotateY(${side * ang * 180 / Math.PI * 0.62}deg) scaleY(${scaleY.toFixed(3)})`
-      li.style.filter = `blur(${(depth * depth * 4.5).toFixed(2)}px) drop-shadow(${(-side * depth * 10).toFixed(1)}px 0 ${(depth * 5).toFixed(1)}px rgba(60,70,90,${(depth * 0.16).toFixed(3)}))`
-      li.style.opacity = String(1 - 0.45 * depth * depth)
+      li.style.transform = `perspective(${persp}px) rotateY(${side * ang * 180 / Math.PI * 0.78}deg) scaleY(${(1 + (scaleY - 1) * 1.7).toFixed(3)})`
+      li.style.filter = `blur(${(depth * depth * 7).toFixed(2)}px) drop-shadow(${(-side * depth * 14).toFixed(1)}px 0 ${(depth * 7).toFixed(1)}px rgba(60,70,90,${(depth * 0.22).toFixed(3)}))`
+      li.style.opacity = String(1 - 0.62 * depth * depth)
     })
   }
   curlRaf = requestAnimationFrame(step)
@@ -205,7 +205,10 @@ function fallbackCurl() {
 
 onMounted(() => {
   if (!root.value) return
-  if (!supportsHtmlInCanvas() || matchMedia('(prefers-reduced-motion: reduce)').matches) { fallbackCurl(); return }
+  // 原生 HTML-in-Canvas 在真实 Chrome 强刷后无可见变化（drawElementImage
+  // 绘制时机/可见性不可靠），统一走逐卡 3D 卷曲，保证所有浏览器一致可见。
+  const useNative = false
+  if (!useNative || !supportsHtmlInCanvas() || matchMedia('(prefers-reduced-motion: reduce)').matches) { fallbackCurl(); return }
   height.value = root.value.getBoundingClientRect().height
   native.value = true
   requestAnimationFrame(() => {

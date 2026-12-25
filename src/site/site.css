@@ -110,7 +110,7 @@ html[lang="en"] .hero h1 { font-size: clamp(42px, 5vw, 68px); }
 .footer-nav a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
 .home-index .home-index-all { margin-top: 24px; color: var(--ink); font-weight: 650; }
 .home-index nav .bend-marquee { margin-inline: calc(-1 * var(--index-pad)); }
-.home-index-marquee { position: relative; display: grid; gap: 16px; margin: clamp(20px, 3.5vw, 34px) 0 0; padding-block: 22px; overflow: hidden; perspective: 760px; }
+.home-index-marquee { position: relative; display: grid; gap: 16px; margin: clamp(20px, 3.5vw, 34px) 0 0; padding-block: 26px; overflow: hidden; perspective: 620px; mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent); }
 .home-index-row { overflow: visible; }
 .home-index-track { display: flex; width: max-content; animation: home-interaction-scroll 75.6s linear infinite; will-change: transform; }
 .home-index-row.reverse .home-index-track { animation-duration: 75.6s; animation-direction: reverse; }
