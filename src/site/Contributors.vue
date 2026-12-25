@@ -2,25 +2,27 @@
 import { ArrowRight } from 'lucide-vue-next'
 import { t } from './locale'
 import ownerAvatar from './contributors/TuDouPn.jpg'
+import moseAvatar from './contributors/hemoouren.jpg'
 import radioAvatar from './contributors/zhl2360074342.png'
 
 // Keep the avatars available when visitors cannot reach GitHub.
 const contributors = [
-  { login: 'TuDouPn', name: 'TheGW', avatar: ownerAvatar, title: () => t('项目贡献者', 'Contributors') },
-  { login: 'zhl2360074342', name: '十万', avatar: radioAvatar, title: () => t('个人贡献者', 'Individual contributors') },
+  { login: 'TuDouPn', name: 'TheGW', avatar: ownerAvatar, individual: false, title: () => t('项目贡献者', 'Contributors') },
+  { login: 'hemoouren', name: 'hemoouren', avatar: moseAvatar, individual: false, title: () => t('Mose 作者', 'Mose author') },
+  { login: 'zhl2360074342', name: '十万', avatar: radioAvatar, individual: true, title: () => t('个人贡献者', 'Individual contributors') },
 ]
 </script>
 
 <template>
   <section class="contributors">
-    <a v-for="(person, index) in contributors" :key="person.login" class="card" :class="{ individual: index > 0 }"
+    <a v-for="person in contributors" :key="person.login" class="card" :class="{ individual: person.individual }"
       :href="'https://github.com/' + person.login" target="_blank" rel="noopener noreferrer"
       :title="'GitHub · @' + person.login" :aria-label="person.name + ' · GitHub @' + person.login">
       <span class="head"><span>{{ person.title() }}</span><ArrowRight :size="14" aria-hidden="true" /></span>
       <span class="body">
         <span class="person">
           <img :src="person.avatar" alt="" width="28" height="28" />
-          <strong>{{ person.name }}</strong>
+          <strong :class="{ long: person.name.length > 6 }">{{ person.name }}</strong>
         </span>
       </span>
     </a>
@@ -46,7 +48,8 @@ const contributors = [
 .body { display: flex; height: 56px; align-items: center; justify-content: center; padding: 0 12px; }
 .person { display: flex; align-items: center; justify-content: center; gap: 10px; }
 img { flex: none; width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
-strong { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+strong { font-size: 17px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
+strong.long { font-size: 14px; }
 .individual .body { height: auto; padding: 8px; }
 .individual .person { height: 36px; gap: 8px; padding: 0 8px; border-radius: 6px; color: var(--quiet); }
 .individual img { width: 24px; height: 24px; }
