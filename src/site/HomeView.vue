@@ -122,7 +122,7 @@ function explore() {
 
   <HomeOrbit />
 
-  <section class="home-section" aria-labelledby="home-index-title">
+  <section class="home-section home-index-section" aria-labelledby="home-index-title">
     <div class="page-wrap home-index">
       <h2 id="home-index-title">{{ t('组件一览', 'Component index') }}<span>{{ t('。每个组件各司其职，从按钮到页面过渡。', '. From buttons to page transitions.') }}</span></h2>
       <nav :aria-label="t('首页组件索引', 'Homepage component index')">
