@@ -34,9 +34,7 @@ const action = ref<InstanceType<typeof GlassActionButton>>()
 const slide = ref<InstanceType<typeof GlassSlideToConfirm>>()
 const slideDone = ref(false)
 const actionDone = ref(false)
-const saveAction = () => new Promise<void>(resolve => setTimeout(resolve, 1400))
-const actionRun = ref(0)
-const BLUE = ['#0b3fb8', '#0a6cff', '#5aa9ff', '#d6e9ff']
+const saveAction = () => new Promise<void>(resolve => setTimeout(resolve, 700))
 const picked = ref('')
 const query = ref('')
 const email = ref('')
@@ -105,8 +103,8 @@ function sweep(event: MouseEvent) {
       <button v-if="slideDone" class="demo-reset" type="button" @click="slide?.reset(); slideDone = false">{{ t('还原演示', 'Reset demo') }}</button>
     </div>
     <div v-else-if="slug === 'action-button'" class="demo-stack">
-      <GlassActionButton ref="action" :reset-key="actionRun" size="lg" material="tinted" class="deploy-btn bg-[#0a6cff] text-white" :label="t('部署到生产', 'Deploy to production')" :pending-label="t('部署中', 'Deploying')" :success-label="t('已部署', 'Deployed')" :action="saveAction" :sweep="{ from: 'center', colors: BLUE }" @success="actionDone = true" />
-      <button class="demo-reset" type="button" @click="actionRun++; actionDone = false">{{ t('重来', 'Start over') }}</button>
+      <GlassActionButton ref="action" :label="t('提交更改', 'Submit changes')" :pending-label="t('正在提交', 'Submitting')" :success-label="t('已完成', 'Done')" :action="saveAction" @success="actionDone = true" />
+      <button v-if="actionDone" class="demo-reset" type="button" @click="action?.reset(); actionDone = false">{{ t('还原演示', 'Reset demo') }}</button>
     </div>
     <BadgeExample v-else-if="slug === 'badge'" />
     <GlassThinkingOrbs v-else-if="slug === 'thinking-orbs'" :size="44" :label="t('正在思考…', 'Thinking…')" />

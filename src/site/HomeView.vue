@@ -10,6 +10,7 @@ import HeroGlass from './HeroGlass.vue'
 import HomeOrbit from './HomeOrbit.vue'
 import { siteSweep } from './site-sweep'
 import HomeInstall from './HomeInstall.vue'
+import { Bell, LayoutGrid, MousePointerClick, SlidersHorizontal } from 'lucide-vue-next'
 
 const router = useRouter()
 const entrance = ref<HTMLElement>()
@@ -38,6 +39,14 @@ const interactionPreview = ref([
   { slug: 'studio-index', name: '作品索引' },
 ])
 const interactionRows = computed(() => [interactionPreview.value.slice(0, 9), interactionPreview.value.slice(9, 18)])
+const categoryIcons = { '操作': MousePointerClick, '展示': LayoutGrid, '表单': SlidersHorizontal, '反馈': Bell }
+const indexPreview = ref([...catalog].slice(0, 18))
+const indexRows = computed(() => [indexPreview.value.slice(0, 9), indexPreview.value.slice(9, 18)])
+function shuffleIndexPreview() {
+  const pool = [...catalog]
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]] }
+  indexPreview.value = pool.slice(0, 18)
+}
 // 首页交互组件每次刷新随机抽十八张，两排各九张、互不重复
 async function shuffleInteractionPreview() {
   try {
@@ -63,6 +72,7 @@ function sliderElement() {
 }
 
 onMounted(() => {
+  shuffleIndexPreview()
   void shuffleInteractionPreview()
   const slider = sliderElement()
   if (slider) stopPull = pullPage(slider, sweepOrigin)
@@ -116,14 +126,21 @@ function explore() {
     <div class="page-wrap home-index">
       <h2 id="home-index-title">{{ t('组件一览', 'Component index') }}<span>{{ t('。每个组件各司其职，从按钮到页面过渡。', '. From buttons to page transitions.') }}</span></h2>
       <nav :aria-label="t('首页组件索引', 'Homepage component index')">
-        <ul>
-          <li v-for="entry in catalog" :key="entry.slug">
-            <RouterLink :to="'/components/' + entry.slug">{{ t(entry.name, entry.englishName) }}</RouterLink>
-          </li>
-          <li>
-            <RouterLink class="glass-pill-link home-index-all" to="/components">{{ t('全部组件', 'All components') }}</RouterLink>
-          </li>
-        </ul>
+        <div class="home-index-marquee">
+          <div v-for="(row, rowIndex) in indexRows" :key="rowIndex" class="home-index-row" :class="{ reverse: rowIndex === 1 }">
+            <div class="home-index-track">
+              <ul v-for="copy in 2" :key="copy" :aria-hidden="copy === 2 || undefined">
+                <li v-for="entry in row" :key="entry.slug">
+                  <RouterLink :to="'/components/' + entry.slug" :tabindex="copy === 2 ? -1 : undefined">
+                    <component :is="categoryIcons[entry.category]" :size="18" :stroke-width="1.6" aria-hidden="true" />
+                    <span class="home-index-card-text"><strong>{{ t(entry.name, entry.englishName) }}</strong><small>{{ t(entry.description, entry.descriptionEn) }}</small></span>
+                  </RouterLink>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <RouterLink class="glass-pill-link home-index-all" to="/components">{{ t('全部组件', 'All components') }}</RouterLink>
       </nav>
     </div>
   </section>
