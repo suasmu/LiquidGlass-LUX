@@ -50,7 +50,7 @@ const contributors = [
 img { flex: none; width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
 strong { font-size: 17px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
 strong.long { font-size: 14px; }
-.individual .body { height: auto; padding: 8px; }
+.individual .body { height: 56px; padding: 10px 8px; }
 .individual .person { height: 36px; gap: 8px; padding: 0 8px; border-radius: 6px; color: var(--quiet); }
 .individual img { width: 24px; height: 24px; }
 .individual strong { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 400; }
@@ -59,6 +59,9 @@ strong.long { font-size: 14px; }
   .head { border-bottom-color: rgba(255,255,255,.075); }
 }
 @media (max-width: 1100px) {
-  .contributors { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .contributors { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 820px) {
+  .contributors { grid-template-columns: minmax(0, 1fr); }
 }
 </style>
