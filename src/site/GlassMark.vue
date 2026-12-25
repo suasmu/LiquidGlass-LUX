@@ -4,34 +4,31 @@ const id = useId()
 </script>
 
 <template>
-  <!-- LUX 棱镜：独立品牌标志。玻璃三角棱镜，白光入射、彩光折射而出，与水滴形变标志完全不同。 -->
-  <svg aria-hidden="true" viewBox="0 0 260 220">
+  <!-- SUASM 双生融合滴：两颗液态玻璃滴融合，暖橙小滴呼应，独立品牌标志。 -->
+  <svg aria-hidden="true" viewBox="42 22 270 210">
     <defs>
-      <linearGradient :id="`${id}-left`" x1="0" y1="0" x2="1" y2="1">
-        <stop stop-color="#7ee7ff"/><stop offset=".55" stop-color="#3d9bff"/><stop offset="1" stop-color="#2b5cff"/>
+      <linearGradient :id="`${id}-body`" x1="0" y1="0" x2="1" y2="1">
+        <stop stop-color="#5eead4"/><stop offset=".42" stop-color="#38bdf8"/>
+        <stop offset=".78" stop-color="#818cf8"/><stop offset="1" stop-color="#c084fc"/>
       </linearGradient>
-      <linearGradient :id="`${id}-right`" x1="0" y1="0" x2="1" y2="1">
-        <stop stop-color="#b18cff"/><stop offset=".55" stop-color="#7a4dff"/><stop offset="1" stop-color="#4a2bd6"/>
+      <linearGradient :id="`${id}-warm`" x1="0" y1="0" x2="1" y2="1">
+        <stop stop-color="#fde68a"/><stop offset="1" stop-color="#fb7185"/>
       </linearGradient>
-      <linearGradient :id="`${id}-base`" x1="0" x2="1">
-        <stop stop-color="#35d6ff"/><stop offset=".5" stop-color="#6a7cff"/><stop offset="1" stop-color="#a55cff"/>
-      </linearGradient>
+      <radialGradient :id="`${id}-highlight`" cx=".32" cy=".24" r=".85">
+        <stop stop-color="#fff" stop-opacity=".95"/>
+        <stop offset=".45" stop-color="#fff" stop-opacity=".28"/>
+        <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+      </radialGradient>
+      <path :id="`${id}-shape`" d="M88 62 C108 44 138 52 152 74 C186 54 238 72 250 116 C262 160 232 202 186 206 C146 222 98 204 86 164 C58 146 52 104 70 82 C74 74 80 66 88 62 Z"/>
     </defs>
-    <!-- 入射白光 -->
-    <path d="M6 122 L88 132" stroke="#fff" stroke-width="11" stroke-linecap="round" opacity=".95"/>
-    <path d="M6 122 L88 132" stroke="#ffe9a8" stroke-width="2.5" stroke-linecap="round"/>
-    <!-- 折射彩光 -->
-    <path d="M158 126 L252 88" stroke="#ff5f6d" stroke-width="10" stroke-linecap="round"/>
-    <path d="M160 134 L254 122" stroke="#ffb84d" stroke-width="10" stroke-linecap="round"/>
-    <path d="M158 142 L250 158" stroke="#3ddc84" stroke-width="10" stroke-linecap="round"/>
-    <path d="M152 150 L238 190" stroke="#4da3ff" stroke-width="10" stroke-linecap="round"/>
-    <!-- 棱镜本体 -->
-    <path d="M130 14 L218 192 L130 192 Z"  :fill="`url(#${id}-right)`" stroke="rgba(255,255,255,.85)" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M130 14 L42 192 L130 192 Z"  :fill="`url(#${id}-left)`" stroke="rgba(255,255,255,.85)" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M42 192 L218 192 L206 210 L54 210 Z"  :fill="`url(#${id}-base)`" opacity=".9"/>
-    <!-- 玻璃高光 -->
-    <path d="M130 40 L86 168" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"/>
-    <path d="M130 40 L168 150" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".35"/>
-    <circle cx="130" cy="14" r="5" fill="#fff"/>
+    <use :href="`#${id}-shape`" :fill="`url(#${id}-body)`"/>
+    <use :href="`#${id}-shape`" :fill="`url(#${id}-highlight)`"/>
+    <use :href="`#${id}-shape`" fill="none" stroke="#fff" stroke-width="2.6" stroke-opacity=".85"/>
+    <circle cx="272" cy="66" r="19" :fill="`url(#${id}-warm)`"/>
+    <circle cx="272" cy="66" r="19" :fill="`url(#${id}-highlight)`"/>
+    <circle cx="296" cy="38" r="8" :fill="`url(#${id}-warm)`" opacity=".9"/>
+    <path d="M96 92 C112 70 142 62 168 70" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".9"/>
+    <path d="M104 188 C138 204 186 202 216 180" fill="none" stroke="#fbbf24" stroke-width="5" stroke-linecap="round" opacity=".75"/>
+    <ellipse cx="126" cy="112" rx="34" ry="17" fill="#fff" opacity=".5" transform="rotate(-24 126 112)"/>
   </svg>
 </template>
