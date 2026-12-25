@@ -8,6 +8,7 @@ import { ArrowUpRight } from 'lucide-vue-next'
 import type { catalog } from './catalog'
 import CatalogDemoPreview from './CatalogDemoPreview.vue'
 import ComponentDemo from './ComponentDemo.vue'
+import ColorPills from './ColorPills.vue'
 import { locale, t } from './locale'
 
 defineProps<{ entry: (typeof catalog)[number]; featured?: boolean; showDemo: boolean; showAllPreviews?: boolean }>()
@@ -28,7 +29,7 @@ defineProps<{ entry: (typeof catalog)[number]; featured?: boolean; showDemo: boo
     </div>
     <div class="demo-stage" :data-stage="entry.slug"
       :data-deferred-preview="!showDemo && !showAllPreviews && !firstPreviews.has(entry.slug) || undefined">
-      <div class="demo-backdrop" aria-hidden="true"></div>
+      <div class="demo-backdrop" aria-hidden="true"><ColorPills v-if="entry.slug === 'card'" /></div>
       <CatalogDemoPreview v-if="showDemo ? asyncPreviews.has(entry.slug) : showAllPreviews || firstPreviews.has(entry.slug)" :slug="entry.slug" />
       <ComponentDemo v-if="showDemo" :key="locale" :slug="entry.slug" />
     </div>

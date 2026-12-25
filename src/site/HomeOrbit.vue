@@ -5,6 +5,7 @@ import { Pause, Play, Volume2, VolumeX } from 'lucide-vue-next'
 import { GlassActionButton, GlassButton, GlassButtonGroup, GlassCard, GlassCheckbox, GlassLayer, GlassThinkingOrbs, GlassSlider, GlassSwitch, GlassTabs } from '../components'
 import { t } from './locale'
 import GlassMark from './GlassMark.vue'
+import ColorPills from './ColorPills.vue'
 
 const router = useRouter()
 function openTile(i: number, e: MouseEvent) { if ((e.target as HTMLElement).closest('motion-gel-switch,motion-like-counter')) return; if (i === 2) void router.push('/interaction/gel-switch'); if (i === 6) void router.push('/interaction/like-counter') }
@@ -180,10 +181,7 @@ onUnmounted(() => cleanup?.())
               </div>
               <GlassCheckbox v-else-if="i === 3" v-model="checked" :label="t('已完成', 'Done')" />
               <template v-else-if="i === 4">
-                <div class="card-colors" aria-hidden="true">
-                  <div class="color-band"><span></span><span></span></div>
-                  <div class="color-band"><span></span><span></span></div>
-                </div>
+                <ColorPills class="home-card-pills" />
                 <GlassCard class="volume-card rounded-[20px]" :live="animateColors">
                   <component :is="volume ? Volume2 : VolumeX" :size="24" aria-hidden="true" />
                   <div>{{ t('音量', 'Volume') }}<strong>{{ volume }}%</strong></div>
@@ -221,20 +219,9 @@ h2 { font-size: clamp(23px,4vw,48px); letter-spacing: -.045em; text-align: cente
 .tile { position: relative; display: grid; grid-template-columns: minmax(0,1fr); place-items: center; padding: 18px 10px 8px; border: 1px solid var(--line); border-radius: 19px; background: color-mix(in srgb,var(--panel) 90%,transparent); box-shadow: inset 0 1px 1px #ffffff45,0 6px 22px #32457409; }
 .tile small { position: absolute; top: 12px; left: 16px; color: var(--quiet); font-size: 12px; font-weight: 560; }
 .tile { --stage-w: min(168px, 86%); }
-.tile > :not(small):not(.card-colors) { max-width: var(--stage-w); }
+.tile > :not(small):not(.color-pills) { max-width: var(--stage-w); }
 .range { width: var(--stage-w); }
-.card-colors {
-  position: absolute; inset: 22px 0 0; pointer-events: none;
-  display: flex; flex-direction: column; justify-content: center; gap: 6px; overflow: hidden;
-}
-.color-band { display: flex; width: 200%; }
-.color-band span { flex: 0 0 50%; height: 22px; background: linear-gradient(115deg, #438de5 15%, #e79a62 15% 36%, #6fbeaf 36% 59%, #9d83dd 59% 89%, #438de5 89%); }
-.color-band + .color-band span { background: linear-gradient(115deg, #9d83dd 12%, #75baef 12% 38%, #e68698 38% 58%, #eac275 58% 90%, #9d83dd 90%); }
-@media (prefers-reduced-motion: no-preference) {
-  .color-band { animation: band-flow 8s linear infinite; }
-  .color-band + .color-band { animation-duration: 10s; animation-direction: reverse; }
-}
-@keyframes band-flow { to { transform: translateX(-50%); } }
+.home-card-pills { top: 22px; }
 .volume-card { display: flex; align-items: center; justify-content: center; gap: 12px; width: var(--stage-w); height: 64px; padding: 0; font-size: 12px; font-weight: 550; }
 .volume-card strong { display: block; font-size: 24px; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .interaction-tile, .capsule-stage { display: grid; place-items: center; width: var(--stage-w); height: 64px; border: 0; border-radius: 999px; background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
