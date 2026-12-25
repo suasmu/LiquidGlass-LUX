@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ArrowDownToLine, ArrowLeft, ArrowUp, ArrowUpRight, BookOpen, Bookmark, Braces, Check, ChevronLeft, ChevronRight, CodeXml, Contrast, Copy, Download, Heart, LayoutGrid, Maximize, Minimize, MousePointer2, PackageOpen, PanelLeft, RotateCcw, Search, Shuffle, SlidersHorizontal, Sparkles, X } from 'lucide-vue-next'
+import { ArrowDownToLine, ArrowLeft, ArrowUp, BookOpen, Bookmark, Braces, Check, ChevronLeft, ChevronRight, CodeXml, Contrast, Copy, Download, Heart, LayoutGrid, Maximize, Minimize, MousePointer2, PackageOpen, PanelLeft, RotateCcw, Search, Shuffle, SlidersHorizontal, Sparkles, X } from 'lucide-vue-next'
 import { moseDefaultIcons, moseIconPaths } from './mose-icons'
 import { GlassSearch, GlassTabs } from '../components'
 
@@ -644,7 +644,7 @@ onMounted(async () => {
             <button class="mose-dual-cta" @click="copyRandomPrompt"><Check v-if="randomCopied" :size="16" /><Copy v-else :size="16" /> {{ randomCopied ? '已复制' : modalTab === 'mcp' ? '复制 MCP 指令' : '复制 AI 提示词' }}</button>
             <div class="mose-dual-sub">
               <button v-if="modalMode === 'random'" @click="randomPick"><Shuffle :size="15" /> 换一个随机</button>
-              <button @click="viewRandomDetail">查看完整详情 <ArrowUpRight :size="15" /></button>
+              <button @click="viewRandomDetail">查看完整详情</button>
             </div>
           </div>
         </aside>
@@ -893,15 +893,16 @@ onMounted(async () => {
 .mose-prompt p{margin:0 0 8px}.mose-prompt p:last-child{margin:0}
 .mose-note{padding:14px 24px;opacity:.68;font-size:12.5px;line-height:1.6;border-top:1px solid var(--line);margin:0}
 /* 参数弹窗 */
-.mose-params{width:min(560px,94vw);max-height:94svh;overflow:auto;border-radius:24px;padding:20px;background:var(--panel);color:var(--ink);border:1px solid var(--glass-line);box-shadow:0 20px 100px rgb(0 0 0/.16);animation:mose-appear .23s ease-out}
-.mose-params header{display:flex;justify-content:space-between;align-items:center}
-.mose-params h2{font-size:19px;margin:0}
-.mose-params header button{border:0;background:none;color:var(--ink);cursor:pointer}
-.mose-fields{display:grid;gap:14px;margin:18px 0}
-.mose-fields label{display:grid;gap:5px}.mose-fields strong{font-size:13px}.mose-fields small{opacity:.6}
-.mose-fields input,.mose-fields select,.mose-fields textarea{border:1px solid var(--glass-line);border-radius:12px;background:var(--page);color:var(--ink);padding:10px 12px;font:inherit}.mose-fields select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-position:calc(100% - 14px) 50%;background-size:14px;background-repeat:no-repeat}
+.mose-params{width:min(560px,94vw);max-width:94vw;max-height:94svh;overflow-y:auto;overflow-x:hidden;border-radius:24px;padding:20px;background:var(--panel);color:var(--ink);border:1px solid var(--glass-line);box-shadow:0 20px 100px rgb(0 0 0/.16);animation:mose-appear .23s ease-out}
+.mose-params header{display:flex;justify-content:space-between;align-items:center;gap:12px;min-width:0}
+.mose-params h2{font-size:19px;margin:0;min-width:0;overflow-wrap:anywhere}
+.mose-params header button{border:0;background:none;color:var(--ink);cursor:pointer;flex:none}
+.mose-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin:18px 0;min-width:0}
+.mose-fields label{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;min-width:0}.mose-fields strong{font-size:13px;overflow-wrap:anywhere}.mose-fields small{opacity:.6;overflow-wrap:anywhere}
+.mose-fields input,.mose-fields select,.mose-fields textarea{width:100%;min-width:0;max-width:100%;border:1px solid var(--glass-line);border-radius:12px;background:var(--page);color:var(--ink);padding:10px 12px;font:inherit}
+.mose-fields textarea{resize:vertical;max-height:40svh}.mose-fields select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-position:calc(100% - 14px) 50%;background-size:14px;background-repeat:no-repeat}
 .mose-sort-btn svg{transition:transform .25s ease}.mose-sort-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
-.mose-params footer{display:flex;justify-content:space-between;gap:10px}
+.mose-params footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .mose-params footer button{border:1px solid var(--glass-line);background:var(--page);color:var(--ink);border-radius:999px;padding:10px 18px;cursor:pointer;display:inline-flex;gap:7px;align-items:center}
 .mose-params footer .mose-apply{background:var(--ink);color:var(--page)}
 @media(max-width:760px){.mose-catalog-search{width:min(320px,100%);margin-left:0}.mose-topbar .mose-browse-actions{margin-left:0}.mose-tabs{padding:0 12px;gap:16px;overflow:auto;flex-wrap:nowrap}.mose-tabs>button{white-space:nowrap}.mose-intro{padding-bottom:16px}}
