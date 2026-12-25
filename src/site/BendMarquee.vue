@@ -2,8 +2,8 @@
 import { onMounted, onUnmounted, ref } from 'vue'
 
 // 自研 Bend：支持 HTML-in-Canvas 的 Chrome 把真实 DOM 画进 canvas，
-// WebGL 在左右 128px 区域做卷曲、模糊与渐隐，中间保持平整；
-// 不支持时原样渲染，走现有 CSS 边缘效果。
+// WebGL 在左右约 190px 区域做整列几何卷曲（横向压缩、纵向外扩）、
+// 渐进拖影与淡出，中间保持平整；不支持时用逐卡 3D 变换做同样的卷曲。
 const root = ref<HTMLElement>()
 const source = ref<HTMLCanvasElement>()
 const content = ref<HTMLElement>()
@@ -30,25 +30,27 @@ function supportsHtmlInCanvas() {
 
 const VERT = `attribute vec2 p; varying vec2 v; void main(){ v=p*0.5+0.5; gl_Position=vec4(p,0.,1.); }`
 const FRAG = `
-precision highp float; varying vec2 v; uniform sampler2D tex; uniform vec2 res;
+precision highp float; varying vec2 v; uniform sampler2D tex; uniform vec2 res; uniform float dpr;
 void main(){
   vec2 px = v * res;
+  float zone = 190.0 * dpr;
   float edge = min(px.x, res.x - px.x);
-  float zone = 128.0;
   float t = clamp(1.0 - edge / zone, 0.0, 1.0);
   float bend = t * t * (3.0 - 2.0 * t);
   float side = px.x < res.x * 0.5 ? -1.0 : 1.0;
   vec2 src = px;
-  src.x += side * bend * zone * 0.38;
-  src.y += (v.y - 0.5) * bend * 108.0 * 0.22;
-  float blur = bend * 7.0;
-  vec4 c = texture2D(tex, src / res) * 0.4;
-  c += texture2D(tex, (src + vec2(blur, 0.0)) / res) * 0.2;
-  c += texture2D(tex, (src - vec2(blur, 0.0)) / res) * 0.2;
-  c += texture2D(tex, (src + vec2(0.0, blur * 0.6)) / res) * 0.1;
-  c += texture2D(tex, (src - vec2(0.0, blur * 0.6)) / res) * 0.1;
-  c.rgb *= 1.0 - bend * 0.08;
-  c.a *= smoothstep(0.0, zone * 0.62, edge);
+  // 横向压缩：边缘整列向内收，卡片像纸一样卷起
+  src.x += side * bend * zone * 0.34;
+  // 纵向外扩：以所在行中心为轴放大，上下各外扩约 6-7px
+  float rowH = res.y * 0.5;
+  float rc = (floor(px.y / rowH) + 0.5) * rowH;
+  src.y = rc + (px.y - rc) / (1.0 + bend * 0.085);
+  // 单向渐进拖影：只沿横向少量采样，不叠双重残影
+  float blur = bend * 1.7 * dpr;
+  vec4 c = texture2D(tex, src / res) * 0.55;
+  c += texture2D(tex, (src + vec2(blur, 0.0)) / res) * 0.225;
+  c += texture2D(tex, (src - vec2(blur, 0.0)) / res) * 0.225;
+  c.a *= 1.0 - bend * 0.52;
   gl_FragColor = c;
 }`
 
@@ -108,15 +110,45 @@ function frame(now = 0) {
   gl.bindTexture(gl.TEXTURE_2D, texture)
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source.value)
   gl.uniform2f(gl.getUniformLocation(program, 'res'), w, h)
+  gl.uniform1f(gl.getUniformLocation(program, 'dpr'), dpr)
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
 }
 
+let curlRaf = 0
+function fallbackCurl() {
+  // CSS 兜底：逐卡按距边缘距离做整卡 3D 卷曲，与真 Bend 同几何
+  const zone = 190
+  const step = () => {
+    curlRaf = requestAnimationFrame(step)
+    if (!root.value || native.value) return
+    const box = root.value.getBoundingClientRect()
+    if (box.bottom < 0 || box.top > innerHeight) return
+    root.value.querySelectorAll<HTMLElement>('.home-index-marquee li').forEach(li => {
+      const r = li.getBoundingClientRect()
+      const center = r.left + r.width / 2
+      const dist = Math.min(center - box.left, box.right - center)
+      const t = Math.max(0, Math.min(1, 1 - dist / zone))
+      if (t <= 0.001) {
+        if (li.style.transform) { li.style.transform = ''; li.style.filter = ''; li.style.opacity = '' }
+        return
+      }
+      const bend = t * t * (3 - 2 * t)
+      const side = center < box.left + box.width / 2 ? 1 : -1
+      li.style.transform = `perspective(760px) rotateY(${side * bend * 40}deg) scaleX(${1 - bend * 0.16}) scaleY(${1 + bend * 0.075})`
+      li.style.filter = `blur(${(bend * 3.2).toFixed(2)}px)`
+      li.style.opacity = String(1 - bend * 0.52)
+    })
+  }
+  curlRaf = requestAnimationFrame(step)
+}
+
 onMounted(() => {
-  if (!root.value || !supportsHtmlInCanvas()) return
+  if (!root.value) return
+  if (!supportsHtmlInCanvas() || matchMedia('(prefers-reduced-motion: reduce)').matches) { fallbackCurl(); return }
   height.value = root.value.getBoundingClientRect().height
   native.value = true
   requestAnimationFrame(() => {
-    if (!setupGl()) { native.value = false; height.value = undefined; return }
+    if (!setupGl()) { native.value = false; height.value = undefined; fallbackCurl(); return }
     observer = new IntersectionObserver(entries => { visible = entries[0]?.isIntersecting ?? true })
     if (root.value) observer.observe(root.value)
     resize = new ResizeObserver(() => {
@@ -127,7 +159,7 @@ onMounted(() => {
     raf = requestAnimationFrame(frame)
   })
 })
-onUnmounted(() => { cancelAnimationFrame(raf); observer?.disconnect(); resize?.disconnect() })
+onUnmounted(() => { cancelAnimationFrame(raf); cancelAnimationFrame(curlRaf); observer?.disconnect(); resize?.disconnect() })
 </script>
 
 <template>
@@ -142,7 +174,7 @@ onUnmounted(() => { cancelAnimationFrame(raf); observer?.disconnect(); resize?.d
 
 <style scoped>
 .bend-marquee { position: relative; }
-.bend-source { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bend-source { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
 .bend-content { position: relative; width: 100%; height: 100%; overflow: hidden; }
 .bend-output { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 </style>
