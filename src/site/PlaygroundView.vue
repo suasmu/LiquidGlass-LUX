@@ -3,6 +3,7 @@ import { computed, onUnmounted, ref, watch } from 'vue'
 import { ImagePlus, Move, RotateCcw, X } from 'lucide-vue-next'
 import { GlassCard, GlassSlider } from '../components'
 import { t } from './locale'
+import AstryxCompare from './AstryxCompare.vue'
 import PlaygroundBackdrop from './PlaygroundBackdrop.vue'
 import { controls, materials, opticsOf } from './playground'
 
@@ -142,6 +143,7 @@ function nudge(event: KeyboardEvent) {
         </div>
       </div>
     </div>
+    <AstryxCompare />
   </section>
 </template>
 
