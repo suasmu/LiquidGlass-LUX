@@ -1,0 +1,1 @@
+<script setup lang="ts">import {GlassDropzone} from '../../components';import {t} from '../locale'</script><template><GlassDropzone :label="t('把文件拖到这里','Drop files here')" :hint="t('或点击选择文件','or click to choose files')"/></template>

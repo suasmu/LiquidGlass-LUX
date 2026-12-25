@@ -1,0 +1,1 @@
+<script setup lang="ts">import {computed,ref} from 'vue';import {GlassSortableList} from '../../components';import {t} from '../locale';const items=ref(['Design','Build','Review','Ship']);const labels=computed({get:()=>items.value,set:v=>items.value=v})</script><template><GlassSortableList v-model="labels" :label="t('拖拽排序','Drag to sort')"/></template>

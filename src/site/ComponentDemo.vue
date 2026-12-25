@@ -14,6 +14,14 @@ const GlassSurfaceExample = defineAsyncComponent(() => import('./examples/glass-
 const GroupedSearchExample = defineAsyncComponent(() => import('./examples/grouped-search.vue'))
 const ElasticTabBarExample = defineAsyncComponent(() => import('./examples/elastic-tab-bar.vue'))
 const HeroSceneExample = defineAsyncComponent(() => import('./examples/hero-scene.vue'))
+const SonnerExample = defineAsyncComponent(() => import('./examples/sonner.vue'))
+const OtpExample = defineAsyncComponent(() => import('./examples/input-otp.vue'))
+const NumberFlowExample = defineAsyncComponent(() => import('./examples/number-flow.vue'))
+const SortableExample = defineAsyncComponent(() => import('./examples/sortable-list.vue'))
+const DayPickerExample = defineAsyncComponent(() => import('./examples/day-picker.vue'))
+const DropzoneExample = defineAsyncComponent(() => import('./examples/dropzone.vue'))
+const DataTableExample = defineAsyncComponent(() => import('./examples/data-table.vue'))
+const FloatingExample = defineAsyncComponent(() => import('./examples/floating-ui.vue'))
 import { catalogDemos } from './catalog-demos'
 
 const TabBarExample = catalogDemos.tabBar.component
@@ -167,6 +175,14 @@ function sweep(event: MouseEvent) {
     <GroupedSearchExample v-else-if="slug === 'grouped-search'" />
     <ElasticTabBarExample v-else-if="slug === 'elastic-tab-bar'" />
     <HeroSceneExample v-else-if="slug === 'hero-scene'" />
+    <SonnerExample v-else-if="slug === 'sonner'" />
+    <OtpExample v-else-if="slug === 'input-otp'" />
+    <NumberFlowExample v-else-if="slug === 'number-flow'" />
+    <SortableExample v-else-if="slug === 'sortable-list'" />
+    <DayPickerExample v-else-if="slug === 'day-picker'" />
+    <DropzoneExample v-else-if="slug === 'dropzone'" />
+    <DataTableExample v-else-if="slug === 'data-table'" />
+    <FloatingExample v-else-if="slug === 'floating-ui'" />
     <div v-else-if="slug === 'sweep'" class="demo-stack">
       <GlassButton :disabled="sweeping" @click="sweep">{{ t('切换场景', 'Switch scene') }}</GlassButton>
       <span class="demo-state" aria-live="polite">{{ alternate ? t('场景二 · 黎明', 'Scene 2 · Dawn') : t('场景一 · 夜色', 'Scene 1 · Night') }}</span>

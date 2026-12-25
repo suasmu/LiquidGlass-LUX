@@ -1,0 +1,1 @@
+<script setup lang="ts">import {GlassSonner} from '../../components';import {t} from '../locale'</script><template><GlassSonner :label="t('显示消息','Show message')" :messages="[t('已保存','Saved'),t('已同步','Synced'),t('已归档','Archived')]"/></template>

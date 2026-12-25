@@ -43,6 +43,14 @@ export const catalog = [
   { slug: 'grouped-search', englishName: 'Grouped Search', name: '分组搜索', component: 'GlassSearch', category: '表单', description: '按应用、文件等分组展开搜索结果。', descriptionEn: 'Search results grouped by category such as apps and files.' },
   { slug: 'elastic-tab-bar', englishName: 'Elastic Tab Bar', name: '弹性底部导航', component: 'GlassTabBar', category: '操作', description: '弹性透镜在底部导航项之间滑动切换。', descriptionEn: 'An elastic lens slides between bottom navigation items.' },
   { slug: 'hero-scene', englishName: 'Rotating Landscapes', name: '旋转风景', component: 'HeroScene', category: '展示', description: '风景照片自动轮换，玻璃控件实时采样背景。', descriptionEn: 'Landscape photos rotate while glass controls sample the live background.' },
+  { slug: 'sonner', englishName: 'Sonner', name: '消息弹窗', component: 'GlassSonner', category: '反馈', description: '堆叠的消息通知，自动收起，也可手动关闭。', descriptionEn: 'Stacked notifications that dismiss automatically or manually.' },
+  { slug: 'input-otp', englishName: 'Input OTP', name: '验证码输入框', component: 'GlassOtpInput', category: '表单', description: '分格输入验证码，支持粘贴与自动跳格。', descriptionEn: 'Segmented one-time-code input with paste and auto-advance.' },
+  { slug: 'number-flow', englishName: 'Number Flow', name: '数字滚动动画', component: 'GlassNumberFlow', category: '展示', description: '数值变化时平滑滚动到新数字。', descriptionEn: 'Numbers animate smoothly when the value changes.' },
+  { slug: 'sortable-list', englishName: 'Sortable List', name: '拖拽排序', component: 'GlassSortableList', category: '操作', description: '拖动列表项排序，也可用按钮上下移动。', descriptionEn: 'Drag items to reorder, with button controls as a fallback.' },
+  { slug: 'day-picker', englishName: 'Day Picker', name: '日历日期选择', component: 'GlassDayPicker', category: '表单', description: '月历选日期，左右切换月份。', descriptionEn: 'Pick a date from a monthly calendar.' },
+  { slug: 'dropzone', englishName: 'Dropzone', name: '文件拖拽上传区', component: 'GlassDropzone', category: '表单', description: '拖放或点击选择文件，并列出文件名。', descriptionEn: 'Drop or choose files and list their names.' },
+  { slug: 'data-table', englishName: 'Data Table', name: '高级数据表格', component: 'GlassDataTable', category: '展示', description: '可搜索、可按列排序的数据表格。', descriptionEn: 'A searchable data table with sortable columns.' },
+  { slug: 'floating-ui', englishName: 'Floating UI', name: '气泡提示浮层', component: 'GlassFloatingTip', category: '展示', description: '悬停或聚焦时贴合触发按钮的气泡提示。', descriptionEn: 'A tooltip that stays attached to its trigger on hover or focus.' },
 ] as const satisfies readonly Entry[]
 
 export type ComponentSlug = (typeof catalog)[number]['slug']

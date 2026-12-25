@@ -1,0 +1,1 @@
+<script setup lang="ts">import {ref} from 'vue';import {GlassDayPicker} from '../../components';import {t} from '../locale';const date=ref('2026-12-25')</script><template><div class="grid justify-items-center gap-3"><GlassDayPicker v-model="date" :locale="t('zh-CN','en-US')"/><span aria-live="polite">{{t('已选择','Selected')}} {{date}}</span></div></template>

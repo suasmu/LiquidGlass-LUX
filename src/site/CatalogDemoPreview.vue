@@ -16,6 +16,10 @@ const triggerLabels: Partial<Record<ComponentSlug, [string, string]>> = {
   sheet: ['打开抽屉', 'Open sheet'],
   toast: ['显示提示', 'Show toast'],
   sweep: ['切换场景', 'Switch scene'],
+  sonner: ['显示消息', 'Show message'], 'input-otp': ['1 2 3 4 5 6', '1 2 3 4 5 6'],
+  'number-flow': ['1,280', '1,280'], 'sortable-list': ['拖拽排序', 'Drag to sort'],
+  'day-picker': ['2026-12-25', '2026-12-25'], dropzone: ['拖放文件', 'Drop files'],
+  'data-table': ['数据表格', 'Data table'], 'floating-ui': ['悬停提示', 'Hover tip'],
 }
 
 function triggerLabel(slug: ComponentSlug) {

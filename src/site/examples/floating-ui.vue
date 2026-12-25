@@ -1,0 +1,1 @@
+<script setup lang="ts">import {GlassFloatingTip} from '../../components';import {t} from '../locale'</script><template><GlassFloatingTip :label="t('悬停查看提示','Hover for tip')" :text="t('浮层会自动贴合触发按钮，并保持在可视区域内。','The floating tip stays attached to its trigger.')"/></template>
