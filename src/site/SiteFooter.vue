@@ -46,6 +46,6 @@ const moreComponents = catalog.filter(entry => more.includes(entry.slug))
         </div>
       </nav>
     </div>
-      <p style="text-align:center;padding:0 0 28px;font-size:13px;opacity:.65">© 2026 SUASM · LiquidGlass-Vue by TuDouPn &amp; Liquid Glass UI by Bilal Abdullah Gürşen，<a href="/LICENSE-liquidglass-vue.txt">MIT License</a> · <a href="/LICENSE-liquid-glass-upstream.txt">Upstream MIT</a></p>
+      <p style="text-align:center;padding:0 18px 28px;font-size:13px;opacity:.65">© 2026 SUASM · LiquidGlass-Vue by TuDouPn &amp; Liquid Glass UI by Bilal Abdullah Gürşen，<a href="/LICENSE-liquidglass-vue.txt">MIT License</a> · <a href="/LICENSE-liquid-glass-upstream.txt">Upstream MIT</a></p>
   </footer>
 </template>

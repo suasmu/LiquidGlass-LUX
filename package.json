@@ -6,11 +6,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/suasmu/LiquidGlass-SUASM.git"
+    "url": "git+https://github.com/suasmu/LiquidGlass-LUX.git"
   },
   "homepage": "https://suasm.com",
   "bugs": {
-    "url": "https://github.com/suasmu/LiquidGlass-SUASM/issues"
+    "url": "https://github.com/suasmu/LiquidGlass-LUX/issues"
   },
   "files": [
     "dist-lib",

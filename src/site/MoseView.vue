@@ -719,4 +719,19 @@ onMounted(async () => {
 /* 左列表彻底隐藏滚动条，仍可滚动 */
 .mose-side{scrollbar-width:none;-ms-overflow-style:none}
 .mose-side::-webkit-scrollbar{display:none;width:0;height:0}
+/* 手机端：顶部两行与详情主栏不得被内容 min-content 撑出视口 */
+@media(max-width:760px){
+.mose-topbar>*{min-width:0}
+.mose-top-row{min-width:0}
+.mose-category-tabs{flex:1 1 100%;min-width:0;box-sizing:border-box}
+.mose-catalog-search{flex:1 1 100%;width:100%;box-sizing:border-box}
+.mose-top-sub>*{min-width:0}
+.mose-detail{grid-template-columns:minmax(0,1fr)}
+.mose-detail>*{min-width:0}
+.mose-main{min-width:0}
+.mose-stage,.mose-panel{max-width:100%;box-sizing:border-box}
+.mose-host{max-width:100%}
+.mose-modal{box-sizing:border-box;max-width:calc(100vw - 16px)}
+.mose-modal-stage{box-sizing:border-box;max-width:100%}
+}
 </style>
