@@ -5,3 +5,6 @@ dist-lib
 .DS_Store
 perf/results
 perf/out
+
+# CanvasUI Bend (MIT+Commons Clause, site use only, not redistributed)
+src/site/vendor-canvasui/

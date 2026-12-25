@@ -170,3 +170,5 @@ function attachGlass(view: GlassView) {
 LiquidGlass-Vue 是 Bilal Abdullah Gürşen 的 Liquid Glass UI 的 Vue 3 移植版，基于上游提交 `476bd84`。[上游仓库](https://github.com/bilalgursen/liquid-glass) · [移植基线](https://github.com/bilalgursen/liquid-glass/commit/476bd84cf60d344ce76c76625bfde2ece43bfe4b)
 
 本项目采用 MIT 许可，并随源码和安装包保留上游的版权声明与许可。交互组件来自 Mose（© 2026 Motion Kit contributors，MIT），署名与许可证随站保留。[项目许可](LICENSE) · [上游许可](LICENSE.upstream)
+
+首页组件一览的边缘卷曲使用 CanvasUI Bend（© 2026 David Haz，MIT + Commons Clause），仅作为本站的一部分使用，不作为组件再分发；其源码不随本仓库提供。
