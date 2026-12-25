@@ -389,6 +389,11 @@ html[lang="en"] .hero h1 { font-size: clamp(42px, 5vw, 68px); }
 .showcase-card > .demo-stage[data-stage='glass-surface'] .material-panel { width: min(340px, 100%); padding: 10px 14px 8px; gap: 7px; border-radius: 20px; zoom: .84; }
 .showcase-card > .demo-stage[data-stage='hero-scene'] .hero-scene { padding-bottom: 12px; border-radius: 14px; }
 .showcase-card > .demo-stage:is([data-stage='glass-surface'], [data-stage='grouped-search'], [data-stage='elastic-tab-bar'], [data-stage='hero-scene']) .demo-content { height: 100%; grid-template-rows: minmax(0, 1fr); align-items: center; }
+/* 新增八组件磁贴预览严格裁剪在舞台内，高演示缩放适配，详情页不受影响 */
+.showcase-card > .demo-stage:is([data-stage='sonner'], [data-stage='input-otp'], [data-stage='number-flow'], [data-stage='sortable-list'], [data-stage='day-picker'], [data-stage='dropzone'], [data-stage='data-table'], [data-stage='floating-ui']) { overflow: hidden; }
+.showcase-card > .demo-stage[data-stage='sortable-list'] .demo-content { zoom: .7; }
+.showcase-card > .demo-stage[data-stage='day-picker'] .demo-content { zoom: .6; }
+.showcase-card > .demo-stage[data-stage='data-table'] .demo-content { zoom: .72; }
 /* Keep the still visible until the asynchronous example has rendered its content. */
 .showcase-card > .demo-stage:has(> .demo-content:not(:empty)) > .catalog-demo-preview { display: none; }
 .demo-content { width: 100%; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; font-size: 14px; }
