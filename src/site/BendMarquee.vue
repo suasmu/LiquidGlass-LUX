@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue'
 
-// 自研 Bend：支持 HTML-in-Canvas 的 Chrome 把真实 DOM 画进 canvas，
-// WebGL 在左右约 190px 区域做整列几何卷曲（横向压缩、纵向外扩）、
-// 渐进拖影与淡出，中间保持平整；不支持时用逐卡 3D 变换做同样的卷曲。
+// 自研 Bend（参照 CanvasUI Bend 参数 zone/angle/perspective 的思路）：
+// 支持 HTML-in-Canvas 的 Chrome 把真实 DOM 画进 canvas，WebGL 在左右
+// 180px 区域做整列平滑卷曲——上下边凹曲线外扩约 16px/边、渐进柔焦
+// 淡出并带偏移双像，中间保持平整；不支持时逐卡 3D 变换做同样的卷曲。
 const root = ref<HTMLElement>()
 const source = ref<HTMLCanvasElement>()
 const content = ref<HTMLElement>()
@@ -31,26 +32,32 @@ function supportsHtmlInCanvas() {
 const VERT = `attribute vec2 p; varying vec2 v; void main(){ v=p*0.5+0.5; gl_Position=vec4(p,0.,1.); }`
 const FRAG = `
 precision highp float; varying vec2 v; uniform sampler2D tex; uniform vec2 res; uniform float dpr;
+vec4 tap(vec2 px){ return texture2D(tex, px / res); }
 void main(){
   vec2 px = v * res;
-  float zone = 190.0 * dpr;
+  float zone = 180.0 * dpr;
   float edge = min(px.x, res.x - px.x);
   float t = clamp(1.0 - edge / zone, 0.0, 1.0);
-  float bend = t * t * (3.0 - 2.0 * t);
+  // smootherstep：边缘凹曲线平滑进出，无折角
+  float bend = t * t * t * (t * (t * 6.0 - 15.0) + 10.0);
   float side = px.x < res.x * 0.5 ? -1.0 : 1.0;
   vec2 src = px;
-  // 横向压缩：边缘整列向内收，卡片像纸一样卷起
-  src.x += side * bend * zone * 0.34;
-  // 纵向外扩：以所在行中心为轴放大，上下各外扩约 6-7px
-  float rowH = res.y * 0.5;
-  float rc = (floor(px.y / rowH) + 0.5) * rowH;
-  src.y = rc + (px.y - rc) / (1.0 + bend * 0.085);
-  // 单向渐进拖影：只沿横向少量采样，不叠双重残影
-  float blur = bend * 1.7 * dpr;
-  vec4 c = texture2D(tex, src / res) * 0.55;
-  c += texture2D(tex, (src + vec2(blur, 0.0)) / res) * 0.225;
-  c += texture2D(tex, (src - vec2(blur, 0.0)) / res) * 0.225;
-  c.a *= 1.0 - bend * 0.52;
+  // 横向轻压缩：整列向内收，像纸卷起（幅度克制，避免条纹拉伸）
+  src.x += side * bend * zone * 0.20;
+  // 纵向外扩：以所在行中心为轴，卡高 172 时上下各外扩约 16px
+  float rc = (px.y < res.y * 0.5 ? 0.2673 : 0.7327) * res.y;
+  src.y = rc + (px.y - rc) / (1.0 + bend * 0.19);
+  // 二维渐进柔焦：3x3 高斯式采样，半径随 bend 增大
+  float r = bend * 7.0 * dpr;
+  vec4 c = tap(src) * 0.28;
+  c += (tap(src + vec2(r, 0.0)) + tap(src - vec2(r, 0.0))
+      + tap(src + vec2(0.0, r)) + tap(src - vec2(0.0, r))) * 0.11;
+  c += (tap(src + vec2(r, r)) + tap(src + vec2(-r, r))
+      + tap(src + vec2(r, -r)) + tap(src - vec2(r, r))) * 0.07;
+  // 偏移双像：向外侧错开的低权重残影
+  vec4 ghost = tap(src - vec2(side * bend * 12.0 * dpr, 0.0));
+  c = c * (1.0 - bend * 0.22) + ghost * bend * 0.22;
+  c.a *= 1.0 - bend * 0.62;
   gl_FragColor = c;
 }`
 
@@ -117,7 +124,7 @@ function frame(now = 0) {
 let curlRaf = 0
 function fallbackCurl() {
   // CSS 兜底：逐卡按距边缘距离做整卡 3D 卷曲，与真 Bend 同几何
-  const zone = 190
+  const zone = 180
   const step = () => {
     curlRaf = requestAnimationFrame(step)
     if (!root.value || native.value) return
@@ -132,11 +139,11 @@ function fallbackCurl() {
         if (li.style.transform) { li.style.transform = ''; li.style.filter = ''; li.style.opacity = '' }
         return
       }
-      const bend = t * t * (3 - 2 * t)
+      const bend = t * t * t * (t * (t * 6 - 15) + 10)
       const side = center < box.left + box.width / 2 ? 1 : -1
-      li.style.transform = `perspective(760px) rotateY(${side * bend * 40}deg) scaleX(${1 - bend * 0.16}) scaleY(${1 + bend * 0.075})`
-      li.style.filter = `blur(${(bend * 3.2).toFixed(2)}px)`
-      li.style.opacity = String(1 - bend * 0.52)
+      li.style.transform = `perspective(760px) rotateY(${side * bend * 34}deg) scaleX(${1 - bend * 0.14}) scaleY(${1 + bend * 0.19})`
+      li.style.filter = `blur(${(bend * 5).toFixed(2)}px) drop-shadow(${(-side * bend * 12).toFixed(1)}px 0 ${(bend * 6).toFixed(1)}px rgba(60,70,90,${(bend * 0.18).toFixed(3)}))`
+      li.style.opacity = String(1 - bend * 0.62)
     })
   }
   curlRaf = requestAnimationFrame(step)

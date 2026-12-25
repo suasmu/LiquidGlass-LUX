@@ -110,14 +110,14 @@ html[lang="en"] .hero h1 { font-size: clamp(42px, 5vw, 68px); }
 .footer-nav a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
 .home-index .home-index-all { margin-top: 24px; color: var(--ink); font-weight: 650; }
 .home-index nav .bend-marquee { margin-inline: calc(-1 * var(--index-pad)); }
-.home-index-marquee { position: relative; display: grid; gap: 16px; margin: clamp(20px, 3.5vw, 34px) 0 0; padding-block: 16px; overflow: hidden; perspective: 760px; }
+.home-index-marquee { position: relative; display: grid; gap: 16px; margin: clamp(20px, 3.5vw, 34px) 0 0; padding-block: 22px; overflow: hidden; perspective: 760px; }
 .home-index-row { overflow: visible; }
-.home-index-track { display: flex; width: max-content; animation: home-interaction-scroll 37.8s linear infinite; will-change: transform; }
-.home-index-row.reverse .home-index-track { animation-duration: 37.8s; animation-direction: reverse; }
+.home-index-track { display: flex; width: max-content; animation: home-interaction-scroll 75.6s linear infinite; will-change: transform; }
+.home-index-row.reverse .home-index-track { animation-duration: 75.6s; animation-direction: reverse; }
 .home-index-marquee:hover .home-index-track, .home-index-marquee:focus-within .home-index-track { animation-play-state: paused; }
 .home-index-marquee ul { display: flex; gap: 16px; padding: 0 16px 0 0; margin: 0; }
 .home-index-marquee li { flex: none; width: 320px; }
-.home-index-marquee li a { display: block; height: 176px; padding: 8px; border: 1px solid color-mix(in srgb, var(--line-strong) 38%, var(--panel)); border-radius: 24px; background: color-mix(in srgb, var(--line) 62%, var(--panel)); color: var(--ink); text-align: left; text-decoration: none; transition: background-color .3s ease; }
+.home-index-marquee li a { display: block; height: 172px; padding: 8px; border: 1px solid color-mix(in srgb, var(--line-strong) 38%, var(--panel)); border-radius: 24px; background: color-mix(in srgb, var(--line) 62%, var(--panel)); color: var(--ink); text-align: left; text-decoration: none; transition: background-color .3s ease; }
 .home-index-marquee li a:hover, .home-index-marquee li a:focus-visible { background: color-mix(in srgb, var(--line-strong) 30%, var(--panel)); }
 .home-index-card-inner { display: flex; flex-direction: column; height: 100%; padding: 16px; border-radius: 16px; background: var(--panel); }
 .home-index-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
@@ -208,7 +208,7 @@ html[lang="en"] .hero h1 { font-size: clamp(42px, 5vw, 68px); }
 .home-interaction-import p, .home-install-interaction p { margin-top: 6px; color: var(--quiet); font-size: 14px; line-height: 1.6; }
 .home-interaction-import code { padding: 10px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 13px; overflow-wrap: anywhere; }
 
-@media (max-width: 700px) { .home-interaction-marquee li { width: 240px; } .home-index-marquee li { width: 288px; } }
+@media (max-width: 700px) { .home-interaction-marquee li { width: 240px; } .home-index-marquee li { width: 288px; } .home-index-track, .home-index-row.reverse .home-index-track { animation-duration: 68.4s; } }
 @media (prefers-reduced-motion: reduce) {
   .home-interaction-marquee, .home-index-marquee { overflow-x: auto; mask-image: none; -webkit-mask-image: none; }
   .home-interaction-track, .home-index-track { animation: none; }
