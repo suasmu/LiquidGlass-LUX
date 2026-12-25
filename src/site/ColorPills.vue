@@ -25,7 +25,7 @@ const rows = [0, 3].map(shift =>
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 12px;
+  gap: 8px;
   overflow: hidden;
   pointer-events: none;
   /* Edge fade: clear at the sides, solid from 10% in (the demo's SVG ramp). */
@@ -38,8 +38,8 @@ const rows = [0, 3].map(shift =>
   -webkit-mask-repeat: no-repeat;
 }
 .color-pills-row { display: flex; width: max-content; }
-.color-pills-half { display: flex; gap: 12px; padding-right: 12px; }
-.color-pills-half span { flex: none; width: 96px; height: 48px; border-radius: 999px; }
+.color-pills-half { display: flex; gap: 8px; padding-right: 8px; }
+.color-pills-half span { flex: none; width: 56px; height: 24px; border-radius: 999px; }
 @media (prefers-reduced-motion: no-preference) {
   .color-pills-row { animation: color-pills-flow 40s linear infinite; }
   .color-pills-row + .color-pills-row { animation-duration: 48s; animation-direction: reverse; }
