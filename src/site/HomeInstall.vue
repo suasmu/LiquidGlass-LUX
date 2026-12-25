@@ -25,7 +25,7 @@ onUnmounted(() => observer?.disconnect())
       <div class="home-install-surface">
         <header>
           <h2 id="home-install-title">{{ t('安装并开始使用', 'Install and get started') }}</h2>
-          <p>{{ t('在 Vue 3.5 项目中安装组件库，再导入组件和样式。', 'Install the library in Vue 3.5, then import the components and styles.') }}</p>
+          <p>{{ t('安装 SUASM 组件库（需 Vue 3.5），再导入组件和样式。', 'Install SUASM (requires Vue 3.5), then import the components and styles.') }}</p>
         </header>
         <div class="home-install-columns">
           <div class="home-install-command">

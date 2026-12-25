@@ -19,8 +19,8 @@ const prompt = computed(() => t(
       <div class="breadcrumb">{{ t('开始使用', 'Getting started') }}</div>
       <h1>{{ t('AI 接入', 'For AI') }}</h1>
       <p>{{ t(
-        '把文档索引或技能文件交给 Coding Agent，让它按实际 API 把 LiquidGlass-Vue 用到你的项目里。',
-        'Give your coding agent the documentation index or skill so it can use LiquidGlass-Vue with the right APIs.',
+        '把文档索引或技能文件交给 Coding Agent，让它按实际 API 把 SUASM 用到你的项目里。',
+        'Give your coding agent the documentation index or skill so it can use SUASM with the right APIs.',
       ) }}</p>
     </header>
 
