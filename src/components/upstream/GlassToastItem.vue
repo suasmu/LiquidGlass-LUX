@@ -110,7 +110,7 @@ const stroke = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', str
           <ToastTitle class="leading-snug font-semibold" /><ToastDescription class="leading-snug opacity-70" />
         </div>
         <ToastClose v-if="data.cancel" data-glass-pick="" :action="data.cancel.onCancel"
-          class="glass-native -mx-1.5 px-2.5 opacity-70 hover:opacity-100" :class="BUTTON">{{ data.cancel.label }}</ToastClose>
+          class="glass-native -mx-1.5 pl-2.5 pr-2.5 opacity-70 hover:opacity-100" :class="BUTTON">{{ data.cancel.label }}</ToastClose>
         <ToastAction data-glass-pick="" class="glass-native bg-current/10 hover:bg-current/15" :class="BUTTON" />
       </slot>
     </div>

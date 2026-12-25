@@ -18,10 +18,10 @@ const attrs = useAttrs()
 const material = computed(() => props.material ?? props.variant ?? 'clear')
 
 const sizes: Record<GlassButtonSize, string> = {
-  sm: 'h-8 gap-1.5 px-4 text-[13px] [&_svg]:size-3.5',
-  md: 'h-10 gap-2 px-5 text-sm [&_svg]:size-4',
-  lg: 'h-12 gap-2 px-6 text-[15px] [&_svg]:size-[18px]',
-  xl: 'h-16 gap-2.5 px-8 text-lg [&_svg]:size-5',
+  sm: 'h-8 gap-1.5 pl-4 pr-4 text-[13px] [&_svg]:size-3.5',
+  md: 'h-10 gap-2 pl-5 pr-5 text-sm [&_svg]:size-4',
+  lg: 'h-12 gap-2 pl-6 pr-6 text-[15px] [&_svg]:size-[18px]',
+  xl: 'h-16 gap-2.5 pl-8 pr-8 text-lg [&_svg]:size-5',
 }
 
 // The look before the glass draws (first paint, and the permanent look without WebGL2).

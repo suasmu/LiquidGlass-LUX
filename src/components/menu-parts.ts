@@ -58,8 +58,8 @@ export const GlassMenuTrigger = defineComponent({
     const label = (children: VNodeChild) => h('span', { class: 'inline-flex items-center gap-[inherit]' }, children == null ? [] : [children])
     return () => {
       if (!props.asChild) {
-        const ownPadding = /(^|\s)!?px-/.test(normalizeClass(attrs.class))
-        return h(MenuTrigger, mergeProps({ class: [trigger, !ownPadding && 'px-5'], 'data-glass-host': '' }, attrs), {
+        const ownPadding = /(^|\s)!?(px|pl|pr)-/.test(normalizeClass(attrs.class))
+        return h(MenuTrigger, mergeProps({ class: [trigger, !ownPadding && 'pl-5 pr-5'], 'data-glass-host': '' }, attrs), {
           default: (scope: PartState) => [
             popup && h(GlassPopupAnchor, { popup: popup.value }),
             label(slots.default?.(scope)),

@@ -25,9 +25,9 @@ const bodies: Record<GlassButtonGroupSize, { pad: string; stacked: string }> = {
 const rules: Record<GlassButtonGroupSize, string> = { sm: 'h-3.5', md: 'h-4', lg: 'h-5' }
 
 const items: Record<GlassButtonGroupSize, string> = {
-  sm: 'h-7 min-w-7 gap-1.5 px-3 text-[13px] [&_svg]:size-3.5',
-  md: 'h-8 min-w-8 gap-2 px-3.5 text-sm [&_svg]:size-4',
-  lg: 'h-10 min-w-10 gap-2 px-4.5 text-[15px] [&_svg]:size-[18px]',
+  sm: 'h-7 min-w-7 gap-1.5 pl-3 pr-3 text-[13px] [&_svg]:size-3.5',
+  md: 'h-8 min-w-8 gap-2 pl-3.5 pr-3.5 text-sm [&_svg]:size-4',
+  lg: 'h-10 min-w-10 gap-2 pl-4.5 pr-4.5 text-[15px] [&_svg]:size-[18px]',
 }
 
 // An item's padding at each end (px), as `items` has it: an item with `reveal` goes between none and this.
