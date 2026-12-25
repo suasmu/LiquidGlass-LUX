@@ -492,7 +492,7 @@ onMounted(async () => {
 .mose-topbar .mose-browse-actions{margin-left:auto}
 .mose-topbar .mose-random{margin:0 10px 0 0}
 .mose-search{display:flex;align-items:center;gap:8px;height:38px;box-sizing:border-box;border:1px solid var(--glass-line);border-radius:30px;padding:0 14px;background:color-mix(in srgb,var(--panel) 82%,transparent);box-shadow:inset 0 1px 0 rgb(255 255 255/.5)}
-.mose-search input{border:0;outline:0;background:transparent;color:var(--ink);font-size:15px}
+.mose-search input{border:0;outline:0;background:transparent;color:var(--ink);font-size:16px;min-width:0;width:100%}
 .mose-chips{display:flex;flex-wrap:wrap;gap:8px}
 .mose-chips button,.mose-tabs button{border:1px solid var(--glass-line);background:color-mix(in srgb,var(--panel) 82%,transparent);box-shadow:inset 0 1px 0 rgb(255 255 255/.5);color:var(--ink);border-radius:999px;padding:8px 14px;cursor:pointer;transition:transform .25s,background .25s}
 .mose-chips button{height:35px;padding:0 14px;font-size:13.5px;border-radius:22px}

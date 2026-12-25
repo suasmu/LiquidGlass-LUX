@@ -35,8 +35,14 @@
   --grid-ink: #f2f2ff27;
 }
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-padding-top: var(--header-height); }
-body { margin: 0; }
+html { scroll-padding-top: var(--header-height); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* Responsive guard: glass-engine canvases bleed past their element; clip (not
+   hidden) keeps position:sticky working and stops whole-page sideways scroll
+   at every viewport width, phone through desktop. */
+html, body { overflow-x: clip; }
+body { margin: 0; overflow-wrap: break-word; -webkit-tap-highlight-color: transparent; }
+img, video, iframe { max-width: 100%; }
+img, video { height: auto; }
 a { color: inherit; text-decoration: none; }
 :where(button, input):not(.glass-native) { font: inherit; }
 :where(button):not(.glass-native) { color: inherit; }
@@ -614,3 +620,31 @@ kbd { font-size: 11px; padding: 2px 4px; border: 1px solid var(--line-strong); b
 
 .home-index-mini { filter: grayscale(.85); transform: scale(1); transition: filter .45s ease, transform .45s ease; }
 .home-index-marquee li a:hover .home-index-mini, .home-index-marquee li a:focus-visible .home-index-mini { filter: grayscale(0); transform: scale(1.05); }
+
+/* ---- Responsive hardening: every screen size adapts, layout stays crisp ---- */
+/* Notched phones / tablets: keep chrome clear of the safe areas. */
+.site-header { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
+.site-footer { padding-bottom: env(safe-area-inset-bottom); }
+.mobile-nav { padding-inline: max(18px, env(safe-area-inset-left)) max(18px, env(safe-area-inset-right)); }
+/* Tablet portrait: three feature columns get cramped before the phone break. */
+@media (min-width: 476px) and (max-width: 820px) {
+  .home-features ul { gap: clamp(12px, 3vw, 28px); }
+  .home-feature-value { font-size: clamp(36px, 7vw, 56px); }
+  .home-features p { font-size: 15px; }
+  .footer-inner { grid-template-columns: minmax(140px, 1fr) minmax(0, 2.2fr); }
+}
+/* Short landscape phones: hero must not push the fold a full screen away. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .hero { min-height: 0; }
+  .hero-inner { padding-block: 28px; }
+  .hero h1, html[lang="en"] .hero h1 { font-size: clamp(30px, 6vh, 44px); }
+  .listing { padding-block: 32px 44px; }
+}
+/* Very narrow screens (foldables, small phones): nothing may force width. */
+@media (max-width: 360px) {
+  .page-wrap { width: calc(100% - 28px); }
+  .home-interaction-marquee li { width: 216px; }
+  .home-index-marquee li { width: 256px; }
+  .catalog-search { width: 100%; }
+  .docs-neighbors { flex-wrap: wrap; }
+}
