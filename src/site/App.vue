@@ -3,7 +3,8 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { Box, Check, ChevronDown, Languages, Menu, Moon, Search, Sun, X } from 'lucide-vue-next'
 import { Select, SelectContent, SelectItem, SelectLabel, SelectList, SelectTrigger, SelectValue } from '@ui-sdk/vue/select'
 import { useRoute, useRouter } from 'vue-router'
-import { GlassLens, GlassToaster, sweepFrom, sweepPage } from '../components'
+import { GlassToaster, sweepFrom, sweepPage } from '../components'
+import GlassTabBar from '../components-v09/GlassTabBar.vue'
 import { catalog, matchesComponent } from './catalog'
 import GitHubLink from './GitHubLink.vue'
 import { locale, t } from './locale'
@@ -12,6 +13,7 @@ import GlassMark from './GlassMark.vue'
 import SiteLight from './SiteLight.vue'
 import { playBrandIntro } from './brand-intro'
 import { siteSweep } from './site-sweep'
+import './material-lab'
 
 const router = useRouter()
 const route = useRoute()
@@ -32,9 +34,26 @@ function preloadMose() {
   void fetch('/mose/catalog.json').catch(() => { mosePreloaded = false })
 }
 const activeNav = computed(() => navItems.find(item => item.section === (route.path === '/' ? 'home' : route.meta.section))?.section ?? null)
+const tabItems = computed(() => navItems.map(item => ({ value: item.to, label: t(item.label, item.labelEn) })))
+const currentTab = computed(() => navItems.find(item => item.section === activeNav.value)?.to ?? null)
+const mobileOpen = ref(false)
+const compactNav = ref(false)
+watch(locale, (lang, _, cleanup) => {
+  const narrow = window.matchMedia(lang === 'en' ? '(max-width: 1080px)' : '(max-width: 994px)')
+  const sync = () => { compactNav.value = narrow.matches; mobileOpen.value = false }
+  sync()
+  narrow.addEventListener('change', sync)
+  cleanup(() => narrow.removeEventListener('change', sync))
+}, { immediate: true })
+// GlassTabBar only emits changes; re-selecting a section from a detail page opens its index.
+function openSectionIndex(event: MouseEvent) {
+  const path = currentTab.value
+  if (!path || route.fullPath === path || !(event.currentTarget instanceof HTMLElement)) return
+  const current = event.currentTarget.querySelector('button[aria-current]')
+  if (current && (event.target === current || document.activeElement === current)) void router.push(path)
+}
 const searchDialog = ref<HTMLDialogElement>()
 const searchInput = ref<HTMLInputElement>()
-const mobileOpen = ref(false)
 const query = ref('')
 const highlighted = ref(0)
 const languageOptions = [
@@ -153,14 +172,15 @@ onUnmounted(() => {
           </span>
         </span>
       </RouterLink>
-      <nav class="site-nav" :aria-label="t('主导航', 'Main navigation')" :data-open="mobileOpen">
-        <GlassLens :value="activeNav" orientation="horizontal" :disabled="mobileOpen" />
+      <GlassTabBar v-if="!compactNav" class="site-nav" inline mode="text" :collapse-on-scroll="false"
+        surface="frosted" :items="tabItems" :model-value="currentTab" :label="t('主导航', 'Main navigation')"
+        @update:model-value="router.push($event)" @click="openSectionIndex"
+        @pointerenter="preloadMose" @focusin="preloadMose" />
+      <nav v-else class="mobile-nav" :aria-label="t('主导航', 'Main navigation')" :data-open="mobileOpen">
         <RouterLink v-for="item in navItems" :key="item.section" :to="item.to" custom v-slot="{ href, navigate, isExactActive }">
           <a :href="href" :aria-current="activeNav === item.section ? (isExactActive ? 'page' : 'location') : undefined"
-            @click="navigate" @pointerenter="(item.section === 'components' || item.section === 'interaction') && preloadMose()" @touchstart.passive="(item.section === 'components' || item.section === 'interaction') && preloadMose()" @focus="(item.section === 'components' || item.section === 'interaction') && preloadMose()">
-            <span v-if="activeNav === item.section" class="site-nav-highlight" data-glass-highlight aria-hidden="true" />
-            <span class="site-nav-label" data-glass-lens-skip>{{ t(item.label, item.labelEn) }}</span>
-          </a>
+            @click="mobileOpen = false; navigate($event)"
+            @pointerenter="(item.section === 'components' || item.section === 'interaction') && preloadMose()">{{ t(item.label, item.labelEn) }}</a>
         </RouterLink>
       </nav>
       <div class="header-actions">
@@ -187,7 +207,7 @@ onUnmounted(() => {
           <Moon v-if="dark" :size="18" aria-hidden="true" /><Sun v-else :size="18" aria-hidden="true" />
         </button>
         <GitHubLink />
-        <button class="header-button mobile-menu" type="button" :aria-expanded="mobileOpen" :aria-label="mobileOpen ? t('关闭导航', 'Close navigation') : t('打开导航', 'Open navigation')" @click="mobileOpen = !mobileOpen">
+        <button v-if="compactNav" class="header-button mobile-menu" type="button" :aria-expanded="mobileOpen" :aria-label="mobileOpen ? t('关闭导航', 'Close navigation') : t('打开导航', 'Open navigation')" @click="mobileOpen = !mobileOpen">
           <X v-if="mobileOpen" :size="21" aria-hidden="true" /><Menu v-else :size="21" aria-hidden="true" />
         </button>
       </div>

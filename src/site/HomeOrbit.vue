@@ -216,7 +216,7 @@ onUnmounted(() => cleanup?.())
 h2 { font-size: clamp(23px,4vw,48px); letter-spacing: -.045em; text-align: center; margin-bottom: min(3svh,40px); }
 .scene { position: relative; width: min(84vw,940px,116svh); height: min(64svh,570px); }
 .tiles { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); grid-template-rows: repeat(3,1fr); gap: 14px; }
-.tile { position: relative; display: grid; grid-template-columns: minmax(0,1fr); place-items: center; padding: 18px 10px 8px; border: 1px solid var(--line); border-radius: 19px; background: color-mix(in srgb,var(--panel) 90%,transparent); box-shadow: inset 0 1px 1px #ffffff45,0 6px 22px #32457409; }
+.tile { position: relative; display: grid; grid-template-columns: minmax(0,1fr); place-items: center; padding: 18px 10px 8px; border: 1px solid var(--line); border-radius: 19px; background: color-mix(in srgb,var(--panel) calc(var(--lab-tile-alpha, .9) * 100%),transparent); -webkit-backdrop-filter: blur(var(--lab-tile-blur, 0px)) saturate(1.4); backdrop-filter: blur(var(--lab-tile-blur, 0px)) saturate(1.4); box-shadow: inset 0 1px 1px #ffffff45,0 6px 22px #32457409; }
 .tile small { position: absolute; top: 12px; left: 16px; color: var(--quiet); font-size: 12px; font-weight: 560; }
 .tile { --stage-w: min(168px, 86%); }
 .tile > :not(small):not(.color-pills) { max-width: var(--stage-w); }
