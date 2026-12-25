@@ -4,7 +4,7 @@ import { t } from '../locale'
 import { GlassCarousel } from '../../components'
 
 // Landscape photos from Pexels (free to use and modify; see public/carousel/SOURCES.md).
-const page = ref(0)
+const page = ref(1)
 const slides = computed(() => [
   { id: 'alpine-lake', label: t('雪山湖泊', 'Alpine Lake'), caption: 'Alpine Lake', image: '/carousel/alpine-lake.webp' },
   { id: 'desert-sunset', label: t('沙漠落日', 'Desert Sunset'), caption: 'Desert Sunset', image: '/carousel/desert-sunset.webp' },
@@ -28,9 +28,9 @@ function rememberPointer(event: PointerEvent) {
 }
 
 function selectSide(index: number, event: MouseEvent) {
-  if (index === page.value) return
+  if (index === page.value - 1) return
   if (pointerStartX !== undefined && Math.abs(event.clientX - pointerStartX) > 6) return
-  page.value = index
+  page.value = index + 1
 }
 
 
@@ -46,7 +46,7 @@ onMounted(() => {
   <div class="carousel-sample" @pointerdown="rememberPointer">
     <GlassCarousel v-model="page" :items="slides" :label="t('风景照片轮播', 'Landscape photo carousel')" :labels="labels" :interval="4500" :autoplay="true" bend loop>
       <template #default="{ item, index }">
-        <figure class="photo-slide" :class="{ 'is-active': index === page }" @click="selectSide(index, $event)">
+        <figure class="photo-slide" :class="{ 'is-active': index === page - 1 }" @click="selectSide(index, $event)">
           <img :src="item.image" :alt="item.label" width="1200" height="675" decoding="async" draggable="false">
           <figcaption>
             <strong>{{ item.label }}</strong>

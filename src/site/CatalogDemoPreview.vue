@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { Bookmark, Compass, House, UserRound, ArrowRight, ArrowUpRight, AudioLines, ChevronDown, ChevronLeft, ChevronRight, Ellipsis, Mail, Package, Play, Search, Sparkles } from 'lucide-vue-next'
+import { Bookmark, Compass, House, UserRound, ArrowRight, ArrowUpRight, AudioLines, ChevronDown, Ellipsis, Mail, Package, Search, Sparkles } from 'lucide-vue-next'
 import { t } from './locale'
 import type { ComponentSlug } from './catalog'
 import { GlassThinkingOrbs } from '../components'
+import CarouselExample from './examples/carousel.vue'
 
 defineProps<{ slug: ComponentSlug }>()
 
@@ -26,18 +27,8 @@ function triggerLabel(slug: ComponentSlug) {
   <div v-if="slug === 'thinking-orbs'" class="catalog-demo-preview" aria-hidden="true">
     <GlassThinkingOrbs paused :size="44" :label="t('正在思考…', 'Thinking…')" />
   </div>
-  <div v-else-if="slug === 'carousel'" class="catalog-demo-preview carousel-preview" aria-hidden="true">
-    <div class="carousel-preview-frame">
-      <div class="carousel-preview-slides">
-        <span /><strong>{{ t('极光紫', 'Aurora violet') }}</strong><span />
-      </div>
-      <span class="preview-pill carousel-preview-arrow"><ChevronLeft :size="20" /></span>
-      <span class="preview-pill carousel-preview-arrow"><ChevronRight :size="20" /></span>
-    </div>
-    <div class="carousel-preview-controls">
-      <span class="preview-pill"><Play :size="17" /></span>
-      <span class="preview-pill carousel-preview-dots"><i v-for="dot in 4" :key="dot" /></span>
-    </div>
+  <div v-else-if="slug === 'carousel'" class="catalog-demo-preview carousel-preview">
+    <CarouselExample />
   </div>
   <div v-else-if="slug === 'button'" class="catalog-demo-preview" aria-hidden="true">
     <span class="preview-pill px-5"><Sparkles :size="16" />{{ t('点亮灵感', 'Spark an idea') }}<ArrowUpRight :size="16" /></span>
@@ -215,41 +206,4 @@ function triggerLabel(slug: ComponentSlug) {
 .preview-date { display: flex; gap: 8px; }
 .preview-date .preview-pill { min-width: 44px; padding-inline: 8px; border-radius: 14px; }
 .carousel-preview { width: min(100%, 590px); }
-.carousel-preview-frame { position: relative; }
-.carousel-preview-slides {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  overflow: hidden;
-  gap: 12px;
-}
-.carousel-preview-slides > * {
-  flex: 0 0 72%;
-  height: var(--carousel-slide-height);
-  border-radius: 22px;
-}
-.carousel-preview-slides > span { height: calc(var(--carousel-slide-height) * .94); }
-.carousel-preview-slides > span:first-child { background: linear-gradient(to right, transparent 84%, #092f52); }
-.carousel-preview-slides > strong {
-  background:
-    linear-gradient(0deg, rgb(0 0 0 / 58%), transparent 48%),
-    radial-gradient(ellipse at 76% 9%, #cda8ff, transparent 62%),
-    #231348;
-  display: grid;
-  align-items: end;
-  padding: clamp(16px, 3vw, 28px);
-  color: white;
-  font-size: clamp(21px, 4vw, 38px);
-  line-height: 1.1;
-  font-weight: 650;
-}
-.carousel-preview-slides > span:last-child { background: linear-gradient(to left, transparent 84%, #522333); }
-.carousel-preview .preview-pill { min-width: 44px; height: 44px; }
-.carousel-preview-arrow { position: absolute; top: 50%; translate: 0 -50%; }
-.carousel-preview-arrow:last-child { inset-inline-end: 0; }
-.carousel-preview-controls { display: flex; justify-content: center; gap: 8px; padding-top: 14px; }
-.carousel-preview-dots { gap: 0; padding-inline: 7px; }
-.carousel-preview-dots i { display: grid; place-items: center; width: 30px; }
-.carousel-preview-dots i::after { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .43; }
-.carousel-preview-dots i:nth-child(2)::after { opacity: 1; }
 </style>

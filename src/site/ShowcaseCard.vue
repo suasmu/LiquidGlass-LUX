@@ -31,7 +31,7 @@ defineProps<{ entry: (typeof catalog)[number]; featured?: boolean; showDemo: boo
       :data-deferred-preview="!showDemo && !showAllPreviews && !firstPreviews.has(entry.slug) || undefined">
       <div class="demo-backdrop" aria-hidden="true"><ColorPills v-if="entry.slug === 'card'" /></div>
       <CatalogDemoPreview v-if="showDemo ? asyncPreviews.has(entry.slug) : showAllPreviews || firstPreviews.has(entry.slug)" :slug="entry.slug" />
-      <ComponentDemo v-if="showDemo" :key="locale" :slug="entry.slug" />
+      <ComponentDemo v-if="showDemo && entry.slug !== 'carousel'" :key="locale" :slug="entry.slug" />
     </div>
   </article>
 </template>

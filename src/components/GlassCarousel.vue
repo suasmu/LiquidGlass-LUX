@@ -66,8 +66,8 @@ watch(rotation, enabled => {
 })
 watch(() => props.autoplay, enabled => { playing.value = enabled })
 
-function onPlayingChange(value: boolean, details: { reason?: string }) {
-  if (!value && details.reason === 'focus-in') playing.value = false
+function onPlayingChange(value: boolean) {
+  playing.value = value
 }
 
 function revealControls() {
@@ -162,7 +162,7 @@ onUnmounted(() => {
       <div class="glass-carousel-control-shell">
         <CarouselPlayToggle v-if="rotation" :aria-label="playing ? (labels?.pause ?? 'Pause slideshow') : (labels?.play ?? 'Play slideshow')">
           <template #render="{ props: playProps }">
-            <GlassButton v-bind="playProps" class="glass-carousel-play glass-carousel-chrome" @click="playing = !playing">
+            <GlassButton v-bind="playProps" class="glass-carousel-play glass-carousel-chrome">
               <svg v-if="playing" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
                 <path d="M9 6v12m6-12v12" />
               </svg>
