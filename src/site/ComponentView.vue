@@ -177,7 +177,7 @@ onBeforeUnmount(() => {
       </section>
       <section id="installation" class="docs-section">
         <h2>{{ t('安装', 'Installation') }}</h2>
-        <p>{{ t('运行以下命令安装 SUASM。', 'Run this command to install SUASM.') }}</p>
+        <p>{{ t('在 Vue 项目中运行以下命令安装 LiquidGlass-Vue。', 'Run this command in your Vue project to install LiquidGlass-Vue.') }}</p>
         <InstallCommand />
       </section>
       <section id="usage" class="docs-section">

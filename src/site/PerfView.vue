@@ -57,7 +57,7 @@ function showResults() {
     <header class="perf-hero">
       <div class="perf-intro">
         <h1>{{ t('交互测试', 'Interaction tests') }}</h1>
-        <p>{{ t('拖动滑杆、打开菜单、滑动轮播，看看 SUASM 在这些操作中的画面表现。', 'See how SUASM responds as you drag a slider, open a menu, or swipe a carousel.') }}</p>
+        <p>{{ t('拖动滑杆、打开菜单、滑动轮播，看看 LiquidGlass-Vue 在这些操作中的画面表现。', 'See how LiquidGlass-Vue responds as you drag a slider, open a menu, or swipe a carousel.') }}</p>
         <button v-if="measured.length" type="button" class="perf-jump" @click="showResults">
           {{ t('查看测试结果', 'See the results') }} <ArrowDown :size="17" aria-hidden="true" />
         </button>
@@ -162,7 +162,7 @@ function showResults() {
       <summary>{{ t('测试怎么做？', 'How were the tests run?') }} <ChevronDown :size="17" aria-hidden="true" /></summary>
       <div>
         <p>{{ t('脚本在浏览器里执行每个示例的操作，再记录画面更新时间。例如，搜索测试会输入 cal，并确认结果中出现 Calendar。', 'A script performs each example’s interaction in the browser and records screen update times. The Search test, for example, types cal and checks that Calendar appears.') }}</p>
-        <p>{{ t('在仓库根目录运行下面的命令，就能重新测量 SUASM 项目并生成这页的数据。', 'Run this command from the repository root to measure the SUASM project again and generate this page’s data.') }}</p>
+        <p>{{ t('在仓库根目录运行下面的命令，就能重新测量 Vue 项目并生成这页的数据。', 'Run this command from the repository root to measure the Vue project again and generate this page’s data.') }}</p>
         <pre><code>npm run perf</code></pre>
       </div>
     </details>

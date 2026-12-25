@@ -29,15 +29,15 @@ const languages = [
 
 function indexMarkdown() {
   const lines = [
-    '# SUASM LUX',
+    '# LiquidGlass-Vue',
     '',
-    `> A LUX 3 liquid glass component library with WebGL2 refraction and CSS fallbacks. The npm package is \`${packageName}\` and requires LUX \`${peerDependencies.vue}\`.`,
+    `> A Vue 3 liquid glass component library with WebGL2 refraction and CSS fallbacks. The npm package is \`${packageName}\` and requires Vue \`${peerDependencies.vue}\`.`,
     '',
     `Install with \`npm install ${packageName}\`. Import named components from \`${packageName}\` and import \`${packageName}/style.css\` once in the app entry point.`,
     '',
     '## Coding agents',
     '',
-    `- [SUASM LUX SKILL.md](${skillPath}): Instructions for installing the library, choosing components, and checking APIs against the installed version.`,
+    `- [LiquidGlass-Vue SKILL.md](${skillPath}): Instructions for installing the library, choosing components, and checking APIs against the installed version.`,
   ]
   for (const language of languages) {
     lines.push('', `## ${language.heading}`, '')
@@ -90,7 +90,7 @@ function componentMarkdown(entry: Entry, language: (typeof languages)[number], d
     const code = formatExample(readFileSync(source, 'utf8'), language.english)
     lines.push('', `## ${title}`, '')
     if (code.includes('lucide-vue-next')) lines.push(language.icons, '')
-    lines.push('```lux', code, '```')
+    lines.push('```vue', code, '```')
   }
   return lines.join('\n') + '\n'
 }

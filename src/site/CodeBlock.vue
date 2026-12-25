@@ -10,7 +10,7 @@ const props = withDefaults(defineProps<{
   label?: string
   iconOnly?: boolean
 }>(), { language: 'vue' })
-const labels = { vue: 'LUX', typescript: 'TypeScript' }
+const labels = { vue: 'Vue', typescript: 'TypeScript' }
 const status = ref<'idle' | 'copied' | 'failed'>('idle')
 const tokens = shallowRef<HighlightedToken[]>()
 let timer: ReturnType<typeof setTimeout> | undefined

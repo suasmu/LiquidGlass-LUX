@@ -9,7 +9,7 @@
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#f8f8f9" />
     <script>
-      // Match the system before the stylesheet and app load.
+      // Match the system before the stylesheet and Vue app load.
       if (matchMedia('(prefers-color-scheme: dark)').matches) {
         document.documentElement.classList.add('dark')
         document.querySelector('meta[name="theme-color"]').content = '#111112'

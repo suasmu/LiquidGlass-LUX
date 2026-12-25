@@ -162,7 +162,7 @@ if (enteringWithSweep) {
     <div class="page-wrap">
       <header class="page-head catalog-head">
         <h1 id="catalog-title">{{ t('组件', 'Components') }}</h1>
-        <p>{{ t('在这里体验液态玻璃组件，打开组件文档查看 SUASM 用法。', 'Try the liquid glass components here, then open their docs for SUASM usage.') }}</p>
+        <p>{{ t('在这里体验液态玻璃组件，打开组件文档查看 Vue 用法。', 'Try the liquid glass components here, then open their docs for Vue examples.') }}</p>
       </header>
       <div v-if="toolsReady" class="catalog-tools">
         <GlassTabs v-model="category" :options="categoryOptions" :label="t('组件分类', 'Component categories')" class="category-tabs" />

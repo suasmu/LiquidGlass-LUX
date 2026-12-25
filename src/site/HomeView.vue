@@ -62,7 +62,7 @@ async function shuffleInteractionPreview() {
   } catch { /* 目录加载失败时保留默认十八张 */ }
 }
 const features = computed(() => [
-  { value: 'UI SDK', title: t('键盘与焦点管理', 'Keyboard and focus'), description: t('SUASM 版 UI SDK 为控件提供键盘操作、焦点管理和 ARIA 语义。', 'The SUASM UI SDK handles keyboard interaction, focus, and ARIA semantics.') },
+  { value: 'UI SDK', title: t('键盘与焦点管理', 'Keyboard and focus'), description: t('Vue 版 UI SDK 为控件提供键盘操作、焦点管理和 ARIA 语义。', 'The Vue UI SDK handles keyboard interaction, focus, and ARIA semantics.') },
   { value: '1', title: t('共享 WebGL2 上下文', 'Shared WebGL2 context'), description: t('页面上的玻璃组件共享渲染器，只在画面需要更新时绘制。', 'Glass components share a renderer that draws when the scene changes.') },
   { value: 'CSS', title: t('在更多浏览器中使用', 'Works in more browsers'), description: t('浏览器无法使用 WebGL2 时，组件会以 CSS 样式显示，依然可以操作。', 'Components fall back to interactive CSS styles when WebGL2 is unavailable.') },
 ])
@@ -102,7 +102,7 @@ function explore() {
     <HeroGlass />
     <div class="page-wrap hero-inner">
       <h1 id="hero-title" :aria-label="headline"><span v-for="(part, i) in parts" :key="i">{{ part }}</span></h1>
-      <p>{{ t('LUX 3 液态玻璃组件，实时折射背景。', 'Liquid glass components for LUX 3 with real-time refraction.') }}</p>
+      <p>{{ t('Vue 3 液态玻璃组件，实时折射背景。', 'Liquid glass components for Vue 3 with real-time refraction.') }}</p>
       <div ref="entrance" class="hero-entrance" @pointerdown.once.passive="preloadCatalogDemos" @focusin.once="preloadCatalogDemos">
         <div data-sweep-keep>
           <GlassSlideToConfirm
@@ -177,7 +177,7 @@ function explore() {
 
   <section class="home-section" aria-labelledby="home-features-title">
     <div class="page-wrap home-features">
-      <h2 id="home-features-title">{{ t('轻量接入 SUASM', 'Easy to add SUASM') }}</h2>
+      <h2 id="home-features-title">{{ t('轻量接入 Vue 项目', 'Easy to add to Vue') }}</h2>
       <ul>
         <li v-for="feature in features" :key="feature.value">
           <span class="home-feature-value">{{ feature.value }}</span>
