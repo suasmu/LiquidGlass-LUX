@@ -183,9 +183,10 @@ function toTop() { window.scrollTo({ top: 0, behavior: 'smooth' }) }
 function rememberCard(item: MoseItem) { sessionStorage.setItem('suasm:mose-return', JSON.stringify({ slug: item.slug, y: scrollY })) }
 function openCard(item: MoseItem, e: MouseEvent) { if ((e.target as HTMLElement).closest('button,a')) return; rememberCard(item); openPeek(item) }
 function openBySlug(slug: string) { const i = items.value.find(x => x.slug === slug); if (i) openPeek(i); else void router.push('/interaction/' + slug) }
+const mcpConnectOpen = ref(false); const mcpClosing = ref(false); const mcpAddrCopied = ref(false)
 function onKeydown(e: KeyboardEvent) {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && !current.value) { e.preventDefault(); document.querySelector<HTMLInputElement>('.mose-topbar input')?.focus() }
-  if (e.key === 'Escape') { if (paramsOpen.value) paramsOpen.value = false; else if (modalFull.value) modalFull.value = false; else if (randomOpen.value) closeRandom(); else if (stageFull.value) fullscreen() }
+  if (e.key === 'Escape') { if (mcpConnectOpen.value) closeMcpConnect(); else if (paramsOpen.value) paramsOpen.value = false; else if (modalFull.value) modalFull.value = false; else if (randomOpen.value) closeRandom(); else if (stageFull.value) fullscreen() }
 }
 let lastPick = ''
 let randomSeq = 0
@@ -209,10 +210,46 @@ async function mountRandom() {
 }
 const modalMode = ref<'random' | 'peek'>('random'); const modalClosing = ref(false)
 const modalTab = ref<'prompt' | 'mcp' | 'scene'>('prompt'); const modalSwap = ref(false); const modalFull = ref(false)
-const modalMcp = computed(() => randomItem.value ? JSON.stringify({ component: randomItem.value.zh, slug: randomItem.value.slug, tag: 'motion-' + randomItem.value.slug, group: randomItem.value.group, description: randomItem.value.desc, example: exampleOf(randomItem.value), props: randomItem.value.props, events: randomItem.value.events, prompt: promptOf(randomItem.value) }, null, 2) : '')
+const mcpEndpoint = computed(() => randomItem.value ? 'https://suasm.com/api/mcp/' + randomItem.value.slug : '')
+const modalMcpConfig = computed(() => randomItem.value ? JSON.stringify({ mcpServers: { ['suasm-' + randomItem.value.slug]: { url: mcpEndpoint.value } } }, null, 2) : '')
+// AI 提示词页色值：从组件源码实测提取（前景 / 强调 / 两档灰），与 Mose 编号文档的 tone 代码块同位
+const modalTones = ref<string[]>(['#17181a', '#3869b8', '#939397', '#83848a'])
+const toneCache = new Map<string, string[]>()
+function extractTones(source: string) {
+  const counts = new Map<string, number>()
+  for (const m of source.matchAll(/#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-fA-F])/g)) {
+    let h = m[1].toLowerCase(); if (h.length === 3) h = [...h].map(c => c + c).join('')
+    counts.set('#' + h, (counts.get('#' + h) || 0) + 1)
+  }
+  const rgb = (h: string) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255)
+  const lum = (h: string) => { const [r, g, b] = rgb(h); return .2126 * r + .7152 * g + .0722 * b }
+  const sat = (h: string) => { const v = rgb(h); return Math.max(...v) - Math.min(...v) }
+  const all = [...counts.keys()].filter(h => h !== '#000000' && h !== '#ffffff')
+  const dark = all.filter(h => lum(h) < .28).sort((a, b) => lum(a) - lum(b))[0] || '#17181a'
+  const accent = all.includes('#3869b8') ? '#3869b8' : all.filter(h => sat(h) > .18 && lum(h) > .08 && lum(h) < .85).sort((a, b) => (counts.get(b)! - counts.get(a)!) || sat(b) - sat(a))[0] || '#3869b8'
+  const greys = all.filter(h => sat(h) < .09 && lum(h) >= .28 && lum(h) <= .72 && h !== dark).sort((a, b) => lum(b) - lum(a))
+  return [dark, accent, greys[0] || '#939397', greys[1] || greys[0] || '#83848a']
+}
+async function loadTones(item: MoseItem) {
+  const hit = toneCache.get(item.slug); if (hit) { modalTones.value = hit; return }
+  try {
+    const text = await (await fetch('/mose/components/' + item.slug + '.js')).text()
+    const tones = extractTones(text); toneCache.set(item.slug, tones)
+    if (randomItem.value?.slug === item.slug) modalTones.value = tones
+  } catch { /* 取不到源码时保留默认色值 */ }
+}
+function openMcpConnect() { mcpAddrCopied.value = false; mcpClosing.value = false; mcpConnectOpen.value = true }
+function closeMcpConnect() {
+  if (!mcpConnectOpen.value || mcpClosing.value) return
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { mcpConnectOpen.value = false; return }
+  mcpClosing.value = true; setTimeout(() => { mcpConnectOpen.value = false; mcpClosing.value = false }, 240)
+}
+async function copyMcpAddress() {
+  try { await navigator.clipboard.writeText(mcpEndpoint.value); mcpAddrCopied.value = true; showToast('已复制 MCP 地址'); setTimeout(() => mcpAddrCopied.value = false, 1600) } catch { mcpAddrCopied.value = false }
+}
 function resetModalStage() { void mountRandom(); showToast('已复位') }
 function openPeek(item: MoseItem) {
-  modalMode.value = 'peek'; modalTab.value = 'prompt'; randomItem.value = item; randomCopied.value = false
+  modalMode.value = 'peek'; modalTab.value = 'prompt'; randomItem.value = item; randomCopied.value = false; mcpConnectOpen.value = false; void loadTones(item)
   modalClosing.value = false; if (!randomOpen.value) { randomOpen.value = true; document.body.style.overflow = 'hidden'; document.documentElement.style.overflow = 'hidden' }
   void mountRandom()
 }
@@ -220,7 +257,7 @@ function peekStep(dir: number) {
   const list = filtered.value.length ? filtered.value : items.value
   if (!randomItem.value || list.length < 2) return
   const idx = list.findIndex(i => i.slug === randomItem.value!.slug)
-  randomItem.value = list[(idx + dir + list.length) % list.length]; randomCopied.value = false; void mountRandom()
+  randomItem.value = list[(idx + dir + list.length) % list.length]; randomCopied.value = false; mcpConnectOpen.value = false; void loadTones(randomItem.value); void mountRandom()
 }
 function randomPick() {
   modalMode.value = 'random'
@@ -228,20 +265,20 @@ function randomPick() {
   const choices = pool.filter(i => i.slug !== lastPick)
   const item = (choices.length ? choices : pool)[Math.floor(Math.random() * (choices.length ? choices.length : pool.length))]
   if (!item) return
-  lastPick = item.slug; modalTab.value = 'prompt'; randomItem.value = item; randomCopied.value = false
+  lastPick = item.slug; modalTab.value = 'prompt'; randomItem.value = item; randomCopied.value = false; mcpConnectOpen.value = false; void loadTones(item)
   modalClosing.value = false; if (!randomOpen.value) { randomOpen.value = true; document.body.style.overflow = 'hidden'; document.documentElement.style.overflow = 'hidden' }
   void mountRandom()
 }
 function closeRandom(instant = false) {
   if (!randomOpen.value || modalClosing.value) return
-  const finish = () => { randomOpen.value = false; randomLoading.value = false; modalFull.value = false; modalClosing.value = false; randomHost.value?.replaceChildren(); document.body.style.overflow = ''; document.documentElement.style.overflow = '' }
+  const finish = () => { mcpConnectOpen.value = false; randomOpen.value = false; randomLoading.value = false; modalFull.value = false; modalClosing.value = false; randomHost.value?.replaceChildren(); document.body.style.overflow = ''; document.documentElement.style.overflow = '' }
   if (instant || matchMedia('(prefers-reduced-motion: reduce)').matches) { finish(); return }
   modalClosing.value = true; setTimeout(finish, 320)
 }
 async function copyRandomPrompt() {
   if (!randomItem.value) return
   const isMcp = modalTab.value === 'mcp'
-  try { await navigator.clipboard.writeText(isMcp ? modalMcp.value : promptOf(randomItem.value)); randomCopied.value = true; showToast(isMcp ? '已复制 MCP 数据' : '已复制 AI 提示词'); setTimeout(() => randomCopied.value = false, 1600) } catch { randomCopied.value = false }
+  try { await navigator.clipboard.writeText(isMcp ? modalMcpConfig.value : promptOf(randomItem.value)); randomCopied.value = true; showToast(isMcp ? '已复制 MCP 配置' : '已复制 AI 提示词'); setTimeout(() => randomCopied.value = false, 1600) } catch { randomCopied.value = false }
 }
 function viewRandomDetail() {
   if (!randomItem.value) return
@@ -478,36 +515,74 @@ onMounted(async () => {
             <template v-if="modalTab === 'prompt'">
               <h3><span>01</span>设计目标</h3><p>{{ randomItem.desc }}</p>
               <h3><span>02</span>基础与布局</h3>
-              <p v-for="(line, j) in promptOf(randomItem).split('\n').filter(Boolean)" :key="j">{{ line }}</p>
-              <h3><span>03</span>使用示例</h3><pre class="mose-dual-code">{{ exampleOf(randomItem) }}</pre>
-              <template v-if="randomItem.props.length"><h3><span>04</span>可配置参数</h3>
-              <p v-for="pr in randomItem.props" :key="pr[0]"><code>{{ pr[0] }}</code> {{ pr[3] }}<template v-if="pr[2]">（默认 {{ pr[2] }}）</template></p></template>
-              <template v-if="randomItem.events.length"><h3><span>{{ randomItem.props.length ? '05' : '04' }}</span>事件与资源</h3>
-              <p v-for="ev in randomItem.events" :key="ev[0]"><code>{{ ev[0] }}</code> {{ ev[1] }}</p></template>
+              <p>使用原生 HTML、CSS 和 JavaScript，注册 <code>motion-{{ randomItem.slug }}</code>，通过开放式 Shadow DOM 隔离局部样式。以宿主宽度控制布局，320px 宽屏幕也要保留完整操作区域。</p>
+              <p>从以下色值提取局部 CSS 变量，区分背景、前景和强调色。</p>
+              <pre class="mose-dual-code mose-tone-code">:host {
+  --tone-1: {{ modalTones[0] }};
+  --tone-2: {{ modalTones[1] }};
+  --tone-3: {{ modalTones[2] }};
+  --tone-4: {{ modalTones[3] }};
+}</pre>
+              <h3><span>03</span>交互与状态</h3><p>{{ hintZh(randomItem.hint) }}</p>
+              <h3><span>04</span>动画与反馈</h3>
+              <p v-for="(line, j) in promptOf(randomItem).split('\n\n')[0].split('\n').filter(Boolean)" :key="j">{{ line }}</p>
+              <h3><span>05</span>可配置参数</h3>
+              <template v-if="randomItem.props.length"><p v-for="pr in randomItem.props" :key="pr[0]"><code>{{ pr[0] }}</code> {{ pr[3] }}<template v-if="pr[2]">（默认 {{ pr[2] }}）</template></p></template>
+              <p v-else>无可配置参数，放入页面即可使用。</p>
+              <h3><span>06</span>事件与资源</h3>
+              <template v-if="randomItem.events.length"><p v-for="ev in randomItem.events" :key="ev[0]"><code>{{ ev[0] }}</code> {{ ev[1] }}</p></template>
+              <p v-else>不派发自定义事件，状态在组件内部完成。</p>
+              <h3><span>07</span>集成与验收</h3>
+              <pre class="mose-dual-code">{{ exampleOf(randomItem) }}</pre>
+              <p v-for="(line, j) in promptOf(randomItem).split('\n\n').slice(1).filter(Boolean)" :key="'rest' + j">{{ line }}</p>
+              <p>在窄屏、触屏、键盘与减少动态效果偏好下逐项验收，确认无横向溢出、焦点可见。</p>
             </template>
             <template v-else-if="modalTab === 'mcp'">
-              <h3><span>01</span>复制组件数据</h3><p>点底部按钮复制本组件的 MCP 数据，含标签 <code>motion-{{ randomItem.slug }}</code>、示例、属性、事件与完整提示词。</p>
-              <h3><span>02</span>交给编辑器或 AI</h3><p>把数据粘贴到支持 MCP 的编辑器或 AI 对话里，让它按接口生成接入代码。</p>
-              <h3><span>03</span>数据预览</h3><pre class="mose-dual-code">{{ modalMcp }}</pre>
+              <h3 class="mose-mcp-h">MCP 服务器</h3>
+              <p>把这个组件作为远程 MCP 服务器接入你的 AI 工具，AI 可以读取它的实现提示词与使用说明。</p>
+              <pre class="mose-dual-code mose-mcp-endpoint">{{ mcpEndpoint }}</pre>
+              <button class="mose-mcp-connect" @click="openMcpConnect">连接 MCP</button>
+              <h3 class="mose-mcp-h">它会提供什么</h3>
+              <div class="mose-mcp-tools">
+                <p><code>get_component</code><span>获取组件的完整实现提示词</span></p>
+                <p><code>get_prompt</code><span>获取可直接粘贴的 AI 提示词</span></p>
+                <p><code>get_usage</code><span>获取使用场景与集成说明</span></p>
+              </div>
+              <h3 class="mose-mcp-h">适合谁</h3>
+              <p>在 Cursor、Claude Code 等 AI 工具里开发，想让 AI 直接按规范生成这个组件的人。</p>
             </template>
             <template v-else>
-              <h3><span>01</span>适合放在哪里</h3>
+              <h3><span>01</span>产品界面</h3>
               <p>{{ randomItem.desc }}</p>
               <h3><span>02</span>怎么操作</h3>
               <p>{{ hintZh(randomItem.hint) }}</p>
-              <h3><span>03</span>分类与接口</h3>
-              <p>{{ randomItem.group }}<template v-if="randomItem.props.length"> · 可调参数 {{ randomItem.props.length }} 个</template><template v-if="randomItem.events.length"> · 事件 {{ randomItem.events.map(e => e[0]).join('、') }}</template></p>
-              <p class="mose-dual-note">需要源码、用法与参数说明时，打开完整详情页查看。</p>
+              <h3><span>03</span>动效原型</h3>
+              <p>{{ randomItem.group }}<template v-if="randomItem.props.length"> · 可调参数 {{ randomItem.props.length }} 个</template><template v-if="randomItem.events.length"> · 事件 {{ randomItem.events.map(e => e[0]).join('、') }}</template>。先复制 AI 提示词或连接 MCP，让 AI 按规范生成，再对照左侧预览验收。</p>
+              <p class="mose-dual-note">提示词与 MCP 是交付方式；需要源码、用法与参数说明时，打开完整详情页查看。</p>
             </template>
           </div>
           <div class="mose-dual-foot">
-            <button class="mose-dual-cta" @click="copyRandomPrompt"><Check v-if="randomCopied" :size="16" /><Copy v-else :size="16" /> {{ randomCopied ? '已复制' : modalTab === 'mcp' ? '复制 MCP 数据' : '复制 AI 提示词' }}</button>
+            <button class="mose-dual-cta" @click="copyRandomPrompt"><Check v-if="randomCopied" :size="16" /><Copy v-else :size="16" /> {{ randomCopied ? '已复制' : modalTab === 'mcp' ? '复制 MCP 配置' : '复制 AI 提示词' }}</button>
             <div class="mose-dual-sub">
               <button v-if="modalMode === 'random'" @click="randomPick"><Shuffle :size="15" /> 换一个随机</button>
               <button @click="viewRandomDetail">查看完整详情 <ArrowUpRight :size="15" /></button>
             </div>
           </div>
         </aside>
+      </div>
+    </div>
+    <div v-if="mcpConnectOpen && randomItem" class="mose-mcp-overlay" :class="{ closing: mcpClosing }" role="dialog" aria-modal="true" :aria-label="'连接 ' + randomItem.title + ' MCP'" @click.self="closeMcpConnect">
+      <div class="mose-mcp-card">
+        <button class="mose-mcp-close" title="关闭" aria-label="关闭" @click="closeMcpConnect"><X :size="17" /></button>
+        <h2>连接 {{ randomItem.title }} MCP</h2>
+        <p>在 AI 工具的 MCP 设置中添加远程服务器，选择 Streamable HTTP，填入下方地址。</p>
+        <div class="mose-mcp-address">
+          <span>{{ mcpEndpoint }}</span>
+          <button @click="copyMcpAddress"><Check v-if="mcpAddrCopied" :size="14" />{{ mcpAddrCopied ? '已复制' : '复制地址' }}</button>
+        </div>
+        <h3>连接后就可以这样问</h3>
+        <p>调用 get_component，将 {{ randomItem.title }} 加到我的页面。</p>
+        <p class="mose-mcp-note">此地址仅可读取当前组件，无需登录。</p>
       </div>
     </div>
     <div class="mose-toast" :class="{ show: toastShow }" role="status" aria-live="polite">{{ toast }}</div>
@@ -561,7 +636,7 @@ onMounted(async () => {
 @media(prefers-reduced-motion:reduce){.mose-expand svg path{transition:none}.mose-expand:hover svg path{translate:0 0}}
 .mose-peek-detail{background:var(--ink)!important;color:var(--page)!important;border-color:transparent!important}
 .mose-modal-stage{animation:mose-peek-in .26s ease-out}
-@keyframes mose-peek-in{from{opacity:.12;transform:translateY(5px)}}
+@keyframes mose-peek-in{0%{opacity:.12;transform:translateY(10px) scale(.965)}60%{opacity:1;transform:translateY(-2px) scale(1.006)}100%{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.mose-modal-stage{animation:none}}
 .mose-meta{display:flex;align-items:flex-start;gap:8px;padding:14px 8px 4px;min-height:76px;box-sizing:border-box}
 .mose-meta div{flex:1;display:grid;gap:10px}.mose-meta a{color:var(--ink);font-size:16.5px;font-weight:510;line-height:1.25;text-decoration:none}
@@ -835,18 +910,55 @@ onMounted(async () => {
 .mose-dual-sub button:active{scale:.985}
 :root.dark .mose-dual-sub button{border-color:rgb(255 255 255/.10);background:#2a2b2e;color:#f5f5f7}
 :root.dark .mose-dual-sub button:hover{background:#343539}
+/* MCP 页与连接弹窗（照 Mose 实测）：端点框、黑胶囊连接、三工具清单、居中小卡叠毛玻璃 */
+.mose-dual-body h3.mose-mcp-h{margin:28px 0 12px}
+.mose-dual-body h3.mose-mcp-h:first-child{margin-top:0}
+.mose-mcp-endpoint{margin:0 0 14px}
+.mose-mcp-connect{width:100%;height:52px;border:0;border-radius:999px;background:#17181a;color:#fff;font-size:15.5px;font-weight:600;cursor:pointer;transition:transform .2s}
+.mose-mcp-connect:hover{transform:translateY(-1px)}
+.mose-mcp-connect:active{scale:.985}
+:root.dark .mose-mcp-connect{background:#f5f5f7;color:#17181a}
+.mose-mcp-tools p{display:flex;flex-direction:column;gap:2px;margin:0 0 14px}
+.mose-mcp-tools code{align-self:flex-start}
+.mose-mcp-tools span{color:#8a8b90;font-size:14px}
+:root.dark .mose-mcp-tools span{color:#9a9ba0}
+.mose-mcp-overlay{position:fixed;inset:0;z-index:96;display:grid;place-items:center;padding:20px;background:rgb(110 111 115/.45);backdrop-filter:blur(18px) saturate(1.1);-webkit-backdrop-filter:blur(16px) saturate(1.1);animation:mose-dual-backdrop-in .32s cubic-bezier(.32,.72,0,1)}
+.mose-mcp-overlay.closing{animation:mose-dual-backdrop-out .24s cubic-bezier(.32,.72,0,1) forwards;pointer-events:none}
+.mose-mcp-card{position:relative;width:min(450px,100%);border-radius:28px;padding:34px;background:#fff;color:#17181a;box-shadow:0 24px 80px rgb(0 0 0/.20);animation:mose-dual-card-in .5s cubic-bezier(.22,1.2,.36,1)}
+.mose-mcp-overlay.closing .mose-mcp-card{animation:mose-dual-card-out .24s cubic-bezier(.32,.72,0,1) forwards}
+:root.dark .mose-mcp-card{background:#1c1d1f;color:#f5f5f7}
+.mose-mcp-card h2{margin:0 44px 14px 0;font-size:24px;font-weight:650;line-height:1.3;letter-spacing:-.01em}
+.mose-mcp-card p{margin:0 0 14px;font-size:15px;line-height:1.72;color:#55565a}
+:root.dark .mose-mcp-card p{color:#b9b9bf}
+.mose-mcp-card h3{margin:24px 0 10px;font-size:16px;font-weight:650}
+.mose-mcp-close{position:absolute;top:20px;right:20px;width:36px;height:36px;border:0;border-radius:50%;background:#f0f0f1;color:#17181a;cursor:pointer;display:grid;place-items:center}
+:root.dark .mose-mcp-close{background:#2a2b2e;color:#f5f5f7}
+.mose-mcp-address{display:flex;align-items:center;gap:12px;border-radius:16px;background:#f4f4f5;padding:12px 8px 12px 18px}
+:root.dark .mose-mcp-address{background:#26272a}
+.mose-mcp-address span{flex:1;min-width:0;font:13.5px/1.6 ui-monospace,Menlo,monospace;word-break:break-all;color:#3c3d41}
+:root.dark .mose-mcp-address span{color:#d8d8dc}
+.mose-mcp-address button{flex:none;height:44px;padding:0 18px;border:0;border-radius:999px;background:#17181a;color:#fff;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.mose-mcp-address button:active{scale:.97}
+:root.dark .mose-mcp-address button{background:#f5f5f7;color:#17181a}
+.mose-mcp-card p.mose-mcp-note{margin:18px 0 0;font-size:13px;color:#9a9ba0}
+@media(max-width:900px){
+.mose-mcp-card{padding:26px 22px;border-radius:24px}
+.mose-mcp-address{flex-direction:column;align-items:stretch;padding:14px}
+.mose-mcp-address button{justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){.mose-mcp-overlay,.mose-mcp-card{animation:none}}
 /* 苹果式开关：iOS 弹簧曲线，整卡从下方缩放浮起，关闭反向收回 */
 @keyframes mose-dual-backdrop-in{from{opacity:0}}
-@keyframes mose-dual-card-in{from{opacity:0;transform:translateY(36px) scale(.90);filter:blur(6px)}60%{opacity:1}to{opacity:1;transform:none;filter:none}}
-@keyframes mose-dual-info-in{from{opacity:0;transform:translateY(36px) scale(.90);filter:blur(6px)}60%{opacity:1}to{opacity:1;transform:none;filter:none}}
+@keyframes mose-dual-card-in{0%{opacity:0;transform:translateY(48px) scale(.84);filter:blur(8px)}55%{opacity:1;transform:translateY(-7px) scale(1.016);filter:blur(0)}76%{transform:translateY(3px) scale(.996)}100%{opacity:1;transform:none;filter:none}}
+@keyframes mose-dual-info-in{0%{opacity:0;transform:translateY(48px) scale(.84);filter:blur(8px)}55%{opacity:1;transform:translateY(-7px) scale(1.016);filter:blur(0)}76%{transform:translateY(3px) scale(.996)}100%{opacity:1;transform:none;filter:none}}
 @keyframes mose-dual-backdrop-out{to{opacity:0}}
-@keyframes mose-dual-card-out{to{opacity:0;transform:translateY(24px) scale(.94);filter:blur(4px)}}
-@keyframes mose-dual-info-out{to{opacity:0;transform:translateY(24px) scale(.94);filter:blur(4px)}}
+@keyframes mose-dual-card-out{30%{opacity:1;transform:translateY(-4px) scale(1.008)}100%{opacity:0;transform:translateY(36px) scale(.88);filter:blur(6px)}}
+@keyframes mose-dual-info-out{30%{opacity:1;transform:translateY(-4px) scale(1.008)}100%{opacity:0;transform:translateY(36px) scale(.88);filter:blur(6px)}}
 @keyframes mose-dual-body-in{from{opacity:0;transform:translateY(6px)}}
 .mose-dual-overlay{animation:mose-dual-backdrop-in .4s cubic-bezier(.32,.72,0,1)}
 .mose-dual{animation:none}
-.mose-dual-preview{transform-origin:50% 60%;will-change:transform,opacity;animation:mose-dual-card-in .52s cubic-bezier(.32,.72,0,1)}
-.mose-dual-info{transform-origin:50% 60%;will-change:transform,opacity;animation:mose-dual-info-in .52s cubic-bezier(.32,.72,0,1) .04s backwards}
+.mose-dual-preview{transform-origin:50% 60%;will-change:transform,opacity;animation:mose-dual-card-in .58s cubic-bezier(.22,1.2,.36,1)}
+.mose-dual-info{transform-origin:50% 60%;will-change:transform,opacity;animation:mose-dual-info-in .58s cubic-bezier(.22,1.2,.36,1) .05s backwards}
 .mose-dual-overlay.closing{animation:mose-dual-backdrop-out .32s cubic-bezier(.32,.72,0,1) forwards;pointer-events:none}
 .mose-dual-overlay.closing .mose-dual-preview{animation:mose-dual-card-out .32s cubic-bezier(.32,.72,0,1) forwards}
 .mose-dual-overlay.closing .mose-dual-info{animation:mose-dual-info-out .32s cubic-bezier(.32,.72,0,1) forwards}
@@ -857,7 +969,7 @@ onMounted(async () => {
 @media(prefers-reduced-motion:reduce){.mose-dual-overlay,.mose-dual-preview,.mose-dual-info,.mose-dual-body,.mose-dual-preview .mose-modal-stage{animation:none}}
 @media(max-width:900px){
 .mose-dual-overlay{padding:10px}
-.mose-dual{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(320px,54svh) minmax(0,1fr);gap:12px;height:calc(100svh - 20px);align-items:stretch}
+.mose-dual{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(280px,40svh) minmax(0,1fr);gap:12px;height:calc(100svh - 20px);align-items:stretch}
 .mose-dual-preview{height:auto;border-radius:22px}
 .mose-dual-preview .mose-modal-stage{border-radius:22px;padding:56px 12px 20px}
 .mose-dual-preview .mose-hint{bottom:8px;left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:5px 12px;border-radius:999px;background:rgb(243 245 248/.88);backdrop-filter:blur(10px);font-size:12px;line-height:1.45;text-align:center;z-index:3}
