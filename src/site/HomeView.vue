@@ -20,12 +20,25 @@ let stopPull: (() => void) | undefined
 const interactionPreview = ref([
   { slug: 'drift-voice', name: '潮汐语音球' },
   { slug: 'photo-deck', name: '层叠相册' },
+  { slug: 'task-card', name: '折叠任务卡片' },
   { slug: 'sound-island', name: '灵动音乐岛' },
+  { slug: 'drop-zone', name: '拖拽导入' },
+  { slug: 'toast-stack', name: '层叠通知' },
   { slug: 'city-ride', name: '折叠城市地图' },
-  { slug: 'aureole', name: '星环折光' },
-  { slug: 'ink-pool', name: '果冻熔池' },
+  { slug: 'gate-pass', name: '登机牌' },
+  { slug: 'grain-pass', name: '颗粒入场券' },
+  { slug: 'invoice-fold', name: '折叠收据' },
+  { slug: 'progress-card', name: '传输进度卡' },
+  { slug: 'edition-picker', name: '印刷版画' },
+  { slug: 'file-fan', name: '文件扇面' },
+  { slug: 'recipe-scale', name: '配方换算' },
+  { slug: 'season-split', name: '晨昏对照' },
+  { slug: 'sky-forecast', name: '分时天空' },
+  { slug: 'spine-shelf', name: '书脊书架' },
+  { slug: 'studio-index', name: '作品索引' },
 ])
-// 首页交互组件每次刷新随机展示六张，六张互不重复
+const interactionRows = computed(() => [interactionPreview.value.slice(0, 9), interactionPreview.value.slice(9, 18)])
+// 首页交互组件每次刷新随机抽十八张，两排各九张、互不重复
 async function shuffleInteractionPreview() {
   try {
     const res = await fetch('/mose/catalog.json')
@@ -36,8 +49,8 @@ async function shuffleInteractionPreview() {
       const j = Math.floor(Math.random() * (i + 1))
       ;[pool[i], pool[j]] = [pool[j], pool[i]]
     }
-    interactionPreview.value = pool.slice(0, 6).map(item => ({ slug: item.slug, name: item.zh }))
-  } catch { /* 目录加载失败时保留默认六张 */ }
+    interactionPreview.value = pool.slice(0, 18).map(item => ({ slug: item.slug, name: item.zh }))
+  } catch { /* 目录加载失败时保留默认十八张 */ }
 }
 const features = computed(() => [
   { value: 'UI SDK', title: t('键盘与焦点管理', 'Keyboard and focus'), description: t('Vue 版 UI SDK 为控件提供键盘操作、焦点管理和 ARIA 语义。', 'The Vue UI SDK handles keyboard interaction, focus, and ARIA semantics.') },
@@ -119,14 +132,20 @@ function explore() {
   <section class="home-section" aria-labelledby="home-interaction-title">
     <div class="page-wrap home-interaction">
       <h2 id="home-interaction-title">{{ t('交互组件', 'Interaction components') }}<span>{{ t('。102 个可实玩的交互组件，点开就能体验。', '. 102 playable interaction components.') }}</span></h2>
-      <ul>
-        <li v-for="item in interactionPreview" :key="item.slug">
-          <RouterLink :to="'/interaction/' + item.slug">
-            <img :src="'/mose/thumbs/' + item.slug + '.webp?v=20261225'" :alt="item.name" loading="lazy" decoding="async">
-            <span>{{ item.name }}</span>
-          </RouterLink>
-        </li>
-      </ul>
+      <div class="home-interaction-marquee">
+        <div v-for="(row, rowIndex) in interactionRows" :key="rowIndex" class="home-interaction-row" :class="{ reverse: rowIndex === 1 }">
+          <div class="home-interaction-track">
+            <ul v-for="copy in 2" :key="copy" :aria-hidden="copy === 2 || undefined">
+              <li v-for="item in row" :key="item.slug">
+                <RouterLink :to="'/interaction/' + item.slug" :tabindex="copy === 2 ? -1 : undefined">
+                  <img :src="'/mose/thumbs/' + item.slug + '.webp?v=20261225'" :alt="copy === 2 ? '' : item.name" loading="lazy" decoding="async">
+                  <span>{{ item.name }}</span>
+                </RouterLink>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
       <RouterLink class="glass-pill-link home-interaction-all" to="/interaction">{{ t('查看全部 102 个交互组件', 'View all 102 interaction components') }}</RouterLink>
     </div>
   </section>
