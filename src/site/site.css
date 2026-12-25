@@ -547,3 +547,11 @@ kbd { font-size: 11px; padding: 2px 4px; border: 1px solid var(--line-strong); b
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+.deploy-btn{box-shadow:0 10px 28px rgb(10 108 255/.28),inset 0 1px 0 rgb(255 255 255/.45);transition:transform .35s cubic-bezier(.2,.9,.25,1.4),box-shadow .45s ease,filter .45s ease}
+.deploy-btn:hover{transform:translateY(-1px)}
+.deploy-btn:active{transform:scale(.98)}
+.deploy-btn[data-state="idle"]{animation:deploy-breathe 3.2s ease-in-out infinite}
+.deploy-btn[data-state="pending"]{filter:saturate(1.15) brightness(1.04);box-shadow:0 10px 30px rgb(10 108 255/.38),0 0 0 6px rgb(90 169 255/.14)}
+.deploy-btn[data-state="success"]{box-shadow:0 12px 36px rgb(10 108 255/.32),0 0 0 8px rgb(90 169 255/.16),inset 0 1px 0 rgb(255 255 255/.55)}
+@keyframes deploy-breathe{0%,100%{box-shadow:0 10px 28px rgb(10 108 255/.24),inset 0 1px 0 rgb(255 255 255/.45)}50%{box-shadow:0 12px 32px rgb(10 108 255/.34),inset 0 1px 0 rgb(255 255 255/.5)}}
+@media (prefers-reduced-motion:reduce){.deploy-btn{animation:none;transition:none}}
