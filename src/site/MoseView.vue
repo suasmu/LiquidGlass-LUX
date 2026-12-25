@@ -893,18 +893,21 @@ onMounted(async () => {
 .mose-prompt p{margin:0 0 8px}.mose-prompt p:last-child{margin:0}
 .mose-note{padding:14px 24px;opacity:.68;font-size:12.5px;line-height:1.6;border-top:1px solid var(--line);margin:0}
 /* 参数弹窗 */
-.mose-params{width:min(560px,94vw);max-width:94vw;max-height:94svh;overflow-y:auto;overflow-x:hidden;border-radius:24px;padding:20px;background:var(--panel);color:var(--ink);border:1px solid var(--glass-line);box-shadow:0 20px 100px rgb(0 0 0/.16);animation:mose-appear .23s ease-out}
-.mose-params header{display:flex;justify-content:space-between;align-items:center;gap:12px;min-width:0}
-.mose-params h2{font-size:19px;margin:0;min-width:0;overflow-wrap:anywhere}
-.mose-params header button{border:0;background:none;color:var(--ink);cursor:pointer;flex:none}
-.mose-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin:18px 0;min-width:0}
-.mose-fields label{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;min-width:0}.mose-fields strong{font-size:13px;overflow-wrap:anywhere}.mose-fields small{opacity:.6;overflow-wrap:anywhere}
-.mose-fields input,.mose-fields select,.mose-fields textarea{width:100%;min-width:0;max-width:100%;border:1px solid var(--glass-line);border-radius:12px;background:var(--page);color:var(--ink);padding:10px 12px;font:inherit}
+.mose-params{width:min(440px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:min(86svh,760px);overflow-y:auto;overflow-x:hidden;border-radius:20px;padding:0;background:var(--panel);color:var(--ink);border:1px solid var(--glass-line);box-shadow:0 20px 80px rgb(0 0 0/.16);animation:mose-appear .23s ease-out}
+.mose-params header{display:flex;justify-content:space-between;align-items:center;gap:12px;min-width:0;padding:16px 20px 14px;border-bottom:1px solid var(--glass-line)}
+.mose-params h2{font-size:17px;line-height:1.35;margin:0;min-width:0;overflow-wrap:anywhere}
+.mose-params header button{border:0;background:none;color:var(--ink);cursor:pointer;flex:none;display:grid;place-items:center;width:30px;height:30px;margin:-4px -6px -4px 0;border-radius:50%}
+.mose-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin:0;padding:16px 20px 18px;min-width:0}
+.mose-fields label{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;min-width:0}.mose-fields strong{font-size:13px;line-height:1.35;overflow-wrap:anywhere}.mose-fields small{font-size:12.5px;line-height:1.5;opacity:.6;overflow-wrap:anywhere}
+.mose-fields input,.mose-fields select,.mose-fields textarea{width:100%;min-width:0;max-width:100%;border:1px solid var(--glass-line);border-radius:10px;background:var(--page);color:var(--ink);padding:9px 12px;font:inherit;font-size:14px;line-height:1.4}
+.mose-fields input,.mose-fields select{height:42px}
 .mose-fields textarea{resize:vertical;max-height:40svh}.mose-fields select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-position:calc(100% - 14px) 50%;background-size:14px;background-repeat:no-repeat}
 .mose-sort-btn svg{transition:transform .25s ease}.mose-sort-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
-.mose-params footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.mose-params footer button{border:1px solid var(--glass-line);background:var(--page);color:var(--ink);border-radius:999px;padding:10px 18px;cursor:pointer;display:inline-flex;gap:7px;align-items:center}
-.mose-params footer .mose-apply{background:var(--ink);color:var(--page)}
+.mose-params footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 20px 14px;border-top:1px solid var(--glass-line)}
+.mose-params footer button{border:0;background:none;color:var(--ink);border-radius:999px;min-height:40px;padding:8px 4px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;font:inherit;font-size:14px}
+.mose-params footer .mose-apply{background:#333;color:#fff;padding:8px 20px}
+:root.dark .mose-params footer .mose-apply{background:#f5f5f7;color:#17181a}
+@media(max-width:760px){.mose-params{width:calc(100vw - 28px);max-width:calc(100vw - 28px);max-height:88svh;border-radius:18px}.mose-params header{padding:14px 16px 12px}.mose-fields{padding:14px 16px 16px;gap:12px}.mose-params footer{padding:10px 16px 12px}}
 @media(max-width:760px){.mose-catalog-search{width:min(320px,100%);margin-left:0}.mose-topbar .mose-browse-actions{margin-left:0}.mose-tabs{padding:0 12px;gap:16px;overflow:auto;flex-wrap:nowrap}.mose-tabs>button{white-space:nowrap}.mose-intro{padding-bottom:16px}}
 
 .mose-intro-actions{display:flex;align-items:flex-start;gap:12px;flex:none}
