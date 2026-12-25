@@ -207,13 +207,13 @@ async function mountRandom() {
   } catch { if (randomHost.value) randomHost.value.textContent = '组件加载失败，请换一个试试。' }
   finally { if (randomItem.value?.slug === slug) randomLoading.value = false }
 }
-const modalMode = ref<'random' | 'peek'>('random')
+const modalMode = ref<'random' | 'peek'>('random'); const modalClosing = ref(false)
 const modalTab = ref<'prompt' | 'mcp' | 'scene'>('prompt'); const modalSwap = ref(false); const modalFull = ref(false)
 const modalMcp = computed(() => randomItem.value ? JSON.stringify({ component: randomItem.value.zh, slug: randomItem.value.slug, tag: 'motion-' + randomItem.value.slug, group: randomItem.value.group, description: randomItem.value.desc, example: exampleOf(randomItem.value), props: randomItem.value.props, events: randomItem.value.events, prompt: promptOf(randomItem.value) }, null, 2) : '')
 function resetModalStage() { void mountRandom(); showToast('已复位') }
 function openPeek(item: MoseItem) {
   modalMode.value = 'peek'; modalTab.value = 'prompt'; randomItem.value = item; randomCopied.value = false
-  if (!randomOpen.value) { randomOpen.value = true; document.body.style.overflow = 'hidden' }
+  modalClosing.value = false; if (!randomOpen.value) { randomOpen.value = true; document.body.style.overflow = 'hidden'; document.documentElement.style.overflow = 'hidden' }
   void mountRandom()
 }
 function peekStep(dir: number) {
@@ -229,12 +229,14 @@ function randomPick() {
   const item = (choices.length ? choices : pool)[Math.floor(Math.random() * (choices.length ? choices.length : pool.length))]
   if (!item) return
   lastPick = item.slug; modalTab.value = 'prompt'; randomItem.value = item; randomCopied.value = false
-  if (!randomOpen.value) { randomOpen.value = true; document.body.style.overflow = 'hidden' }
+  modalClosing.value = false; if (!randomOpen.value) { randomOpen.value = true; document.body.style.overflow = 'hidden'; document.documentElement.style.overflow = 'hidden' }
   void mountRandom()
 }
-function closeRandom() {
-  randomOpen.value = false; randomLoading.value = false; modalFull.value = false
-  randomHost.value?.replaceChildren(); document.body.style.overflow = ''
+function closeRandom(instant = false) {
+  if (!randomOpen.value || modalClosing.value) return
+  const finish = () => { randomOpen.value = false; randomLoading.value = false; modalFull.value = false; modalClosing.value = false; randomHost.value?.replaceChildren(); document.body.style.overflow = ''; document.documentElement.style.overflow = '' }
+  if (instant || matchMedia('(prefers-reduced-motion: reduce)').matches) { finish(); return }
+  modalClosing.value = true; setTimeout(finish, 235)
 }
 async function copyRandomPrompt() {
   if (!randomItem.value) return
@@ -243,7 +245,7 @@ async function copyRandomPrompt() {
 }
 function viewRandomDetail() {
   if (!randomItem.value) return
-  const slug = randomItem.value.slug; closeRandom(); void router.push('/interaction/' + slug)
+  const slug = randomItem.value.slug; closeRandom(true); void router.push('/interaction/' + slug)
 }
 const randomItem = ref<MoseItem>(); const randomOpen = ref(false); const randomLoading = ref(false); const randomHost = ref<HTMLElement>(); const randomCopied = ref(false)
 const pupils = ref<SVGGElement>(); const sprite = ref<SVGSVGElement>()
@@ -439,55 +441,60 @@ onMounted(async () => {
         <footer><button type="button" @click="restoreParams"><RotateCcw :size="15" />恢复示例值</button><button type="submit" class="mose-apply">应用参数</button></footer>
       </form>
     </div>
-    <div v-if="randomOpen && randomItem" class="mose-modal-overlay mose-dual-overlay" role="dialog" aria-modal="true" :aria-label="randomItem.zh + ' ' + randomItem.title" @click.self="closeRandom">
+    <div v-if="randomOpen && randomItem" class="mose-modal-overlay mose-dual-overlay" :class="{ closing: modalClosing }" role="dialog" aria-modal="true" :aria-label="randomItem.zh + ' ' + randomItem.title" @click.self="closeRandom()">
       <div class="mose-dual">
         <section class="mose-dual-preview" :class="{ full: modalFull }">
           <div :key="randomItem.slug" class="mose-modal-stage" :class="{ swap: modalSwap, ...stageClass(randomItem) }" :data-widget="randomItem.slug">
             <div class="mose-stage-tools">
-              <button v-if="randomItem.props.length" :class="{ custom: !!custom[randomItem.slug] }" title="调整参数" aria-label="调整参数" @click="openParams(randomItem)"><SlidersHorizontal :size="17" /></button>
-              <button title="复位组件" aria-label="复位组件" @click="resetModalStage"><RotateCcw :size="17" /></button>
-              <button title="切换预览背景" aria-label="切换预览背景" @click="modalSwap = !modalSwap"><Contrast :size="17" /></button>
-              <button :title="modalFull ? '退出放大 (Esc)' : '放大预览'" :aria-label="modalFull ? '退出放大' : '放大预览'" @click="modalFull = !modalFull"><Minimize v-if="modalFull" :size="17" /><Maximize v-else :size="17" /></button>
+              <button v-if="randomItem.props.length" :class="{ custom: !!custom[randomItem.slug] }" title="调整参数" aria-label="调整参数" @click="openParams(randomItem)"><SlidersHorizontal :size="19" /></button>
+              <button title="复位组件" aria-label="复位组件" @click="resetModalStage"><RotateCcw :size="19" /></button>
+              <button title="切换预览背景" aria-label="切换预览背景" @click="modalSwap = !modalSwap"><Contrast :size="19" /></button>
+              <button :title="modalFull ? '退出放大 (Esc)' : '放大预览'" :aria-label="modalFull ? '退出放大' : '放大预览'" @click="modalFull = !modalFull"><Minimize v-if="modalFull" :size="19" /><Maximize v-else :size="19" /></button>
             </div>
             <div v-if="randomLoading" class="mose-skeleton" role="status" aria-label="组件加载中"><span /><p>组件加载中…</p></div>
             <div ref="randomHost" class="mose-host" />
-            <p class="mose-hint mose-dual-hint"><MousePointer2 :size="14" />{{ hintZh(randomItem.hint).replace(/。$/, '') }}</p>
           </div>
         </section>
         <aside class="mose-dual-info">
           <div class="mose-dual-top">
             <div class="mose-dual-marks">
-              <button class="mose-like mose-detail-mark" :aria-label="'喜欢 ' + randomItem.zh" :aria-pressed="likes.has(randomItem.slug)" :title="likes.has(randomItem.slug) ? '取消喜欢' : '喜欢'" :class="{ on: likes.has(randomItem.slug) }" @click="toggleLike(randomItem)"><Heart :size="20" :stroke-width="1.85" /></button>
-              <button class="mose-bookmark mose-detail-mark" :aria-label="(saves.has(randomItem.slug) ? '取消收藏 ' : '收藏 ') + randomItem.zh" :aria-pressed="saves.has(randomItem.slug)" :title="(saves.has(randomItem.slug) ? '取消收藏 ' : '收藏 ') + randomItem.zh" :class="{ on: saves.has(randomItem.slug) }" @click="toggleSave(randomItem)"><Bookmark :size="20" :stroke-width="1.85" /></button>
+              <button class="mose-bookmark mose-detail-mark" :aria-label="(saves.has(randomItem.slug) ? '取消收藏 ' : '收藏 ') + randomItem.zh" :aria-pressed="saves.has(randomItem.slug)" :title="(saves.has(randomItem.slug) ? '取消收藏 ' : '收藏 ') + randomItem.zh" :class="{ on: saves.has(randomItem.slug) }" @click="toggleSave(randomItem)"><Bookmark :size="20" :stroke-width="1.85" /></button><span class="mose-dual-save-count">{{ saves.has(randomItem.slug) ? 1 : 0 }}</span>
             </div>
             <div class="mose-dual-nav">
               <button title="上一个组件" aria-label="上一个组件" @click="peekStep(-1)"><ChevronLeft :size="18" /></button>
               <button title="下一个组件" aria-label="下一个组件" @click="peekStep(1)"><ChevronRight :size="18" /></button>
-              <button title="关闭" aria-label="关闭" @click="closeRandom"><X :size="18" /></button>
+              <button title="关闭" aria-label="关闭" @click="closeRandom()"><X :size="18" /></button>
             </div>
           </div>
           <span class="mose-dual-group">{{ randomItem.group }}</span>
           <h2>{{ randomItem.zh }} <small>{{ randomItem.title }}</small></h2>
-          <p class="mose-dual-desc">{{ randomItem.desc }}</p>
           <div class="mose-dual-tabs" role="tablist" aria-label="交付方式">
             <button role="tab" :aria-selected="modalTab === 'prompt'" :class="{ on: modalTab === 'prompt' }" @click="modalTab = 'prompt'">AI 提示词</button>
             <button role="tab" :aria-selected="modalTab === 'mcp'" :class="{ on: modalTab === 'mcp' }" @click="modalTab = 'mcp'">MCP</button>
             <button role="tab" :aria-selected="modalTab === 'scene'" :class="{ on: modalTab === 'scene' }" @click="modalTab = 'scene'">使用场景</button>
           </div>
-          <div class="mose-dual-body">
+          <div class="mose-dual-body" :key="randomItem.slug + modalTab">
             <template v-if="modalTab === 'prompt'">
-              <p v-for="(line, j) in promptOf(randomItem).split('\n')" :key="j">{{ line }}</p>
+              <h3><span>01</span>设计目标</h3><p>{{ randomItem.desc }}</p>
+              <h3><span>02</span>基础与布局</h3>
+              <p v-for="(line, j) in promptOf(randomItem).split('\n').filter(Boolean)" :key="j">{{ line }}</p>
+              <h3><span>03</span>使用示例</h3><pre class="mose-dual-code">{{ exampleOf(randomItem) }}</pre>
+              <template v-if="randomItem.props.length"><h3><span>04</span>可配置参数</h3>
+              <p v-for="pr in randomItem.props" :key="pr[0]"><code>{{ pr[0] }}</code> {{ pr[3] }}<template v-if="pr[2]">（默认 {{ pr[2] }}）</template></p></template>
+              <template v-if="randomItem.events.length"><h3><span>{{ randomItem.props.length ? '05' : '04' }}</span>事件与资源</h3>
+              <p v-for="ev in randomItem.events" :key="ev[0]"><code>{{ ev[0] }}</code> {{ ev[1] }}</p></template>
             </template>
             <template v-else-if="modalTab === 'mcp'">
-              <p>把下面的组件数据交给支持 MCP 的编辑器或 AI，它就能按接口生成接入代码：组件标签 <code>motion-{{ randomItem.slug }}</code>，含示例、属性、事件与完整提示词。</p>
-              <pre class="mose-dual-code">{{ modalMcp }}</pre>
+              <h3><span>01</span>复制组件数据</h3><p>点底部按钮复制本组件的 MCP 数据，含标签 <code>motion-{{ randomItem.slug }}</code>、示例、属性、事件与完整提示词。</p>
+              <h3><span>02</span>交给编辑器或 AI</h3><p>把数据粘贴到支持 MCP 的编辑器或 AI 对话里，让它按接口生成接入代码。</p>
+              <h3><span>03</span>数据预览</h3><pre class="mose-dual-code">{{ modalMcp }}</pre>
             </template>
             <template v-else>
-              <h3>适合放在哪里</h3>
+              <h3><span>01</span>适合放在哪里</h3>
               <p>{{ randomItem.desc }}</p>
-              <h3>怎么操作</h3>
+              <h3><span>02</span>怎么操作</h3>
               <p>{{ hintZh(randomItem.hint) }}</p>
-              <h3>分类</h3>
+              <h3><span>03</span>分类与接口</h3>
               <p>{{ randomItem.group }}<template v-if="randomItem.props.length"> · 可调参数 {{ randomItem.props.length }} 个</template><template v-if="randomItem.events.length"> · 事件 {{ randomItem.events.map(e => e[0]).join('、') }}</template></p>
               <p class="mose-dual-note">需要源码、用法与参数说明时，打开完整详情页查看。</p>
             </template>
@@ -773,52 +780,89 @@ onMounted(async () => {
 .mose-modal-stage{box-sizing:border-box;max-width:100%}
 }
 
-/* 双栏弹窗（照 Mose 新版）：左大预览 + 右窄信息栏，详情页保留 */
-.mose-dual-overlay{padding:22px;background:rgb(18 20 26/.42);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3)}
+/* 双栏弹窗（照 Mose 新版实测）：左大预览内缩、右窄信息栏纯白，详情页保留 */
+.mose-dual-overlay{padding:24px 32px;background:rgb(110 111 115/.48);backdrop-filter:blur(20px) saturate(1.15);-webkit-backdrop-filter:blur(18px) saturate(1.15)}
 .mose-params-overlay{z-index:95}
-.mose-dual{display:grid;grid-template-columns:minmax(0,1fr) 392px;gap:24px;width:min(1680px,100%);height:min(860px,calc(100svh - 44px));animation:mose-appear .23s ease-out}
-.mose-dual-preview{min-width:0;min-height:0;border-radius:26px;overflow:hidden;background:#f2f2f1;box-shadow:0 24px 80px rgb(0 0 0/.18)}
-.mose-dual-preview .mose-modal-stage{height:100%;min-height:0;border-radius:26px;padding:56px 20px 52px;animation:none}
+.mose-dual{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:28px;align-items:center;width:min(1856px,100%);height:min(880px,calc(100svh - 48px));animation:mose-appear .23s ease-out}
+.mose-dual-preview{min-width:0;height:calc(100% - 80px);min-height:0;border-radius:28px;overflow:hidden;background:#f3f5f8;box-shadow:0 24px 80px rgb(0 0 0/.16)}
+.mose-dual-preview .mose-modal-stage{height:100%;min-height:0;border-radius:28px;padding:64px 24px;background:#f3f5f8;animation:none}
+.mose-dual-preview .mose-stage-tools{top:24px;right:24px;padding:6px;gap:6px;background:#fff;border:0;border-radius:999px;box-shadow:0 2px 14px rgb(0 0 0/.06)}
+.mose-dual-preview .mose-stage-tools button{width:40px;height:40px;border-radius:50%}
 .mose-dual-preview .mose-modal-stage.swap{background:#1e1f20;color:#f7f7fa}
 :root.dark .mose-dual-preview{background:#1e1f20}
 :root.dark .mose-dual-preview .mose-modal-stage{background:#1e1f20;color:#f7f7fa}
-:root.dark .mose-dual-preview .mose-modal-stage.swap{background:#f2f2f1;color:#19191b}
-.mose-dual-preview.full{position:fixed;inset:0;z-index:85;border-radius:0}
+:root.dark .mose-dual-preview .mose-modal-stage.swap{background:#f3f5f8;color:#19191b}
+.mose-dual-preview.full{position:fixed;inset:0;height:auto;z-index:85;border-radius:0}
 .mose-dual-preview.full .mose-modal-stage{border-radius:0}
-.mose-dual-hint{opacity:.6;transform:none;display:flex;justify-content:center;align-items:center;gap:8px}
-.mose-dual-info{display:flex;flex-direction:column;min-height:0;border:1px solid var(--glass-line);border-radius:26px;padding:20px 22px 18px;background:linear-gradient(160deg,color-mix(in srgb,#fff 34%,transparent),transparent 42%),color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);box-shadow:var(--glass-hi);color:var(--ink)}
-.mose-dual-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-.mose-dual-marks,.mose-dual-nav{display:flex;align-items:center;gap:4px}
-.mose-dual-nav button{width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:var(--ink);cursor:pointer;display:grid;place-items:center}
-.mose-dual-nav button:hover{background:var(--surface)}
-.mose-dual-group{align-self:flex-start;font-size:12.5px;padding:5px 12px;border-radius:999px;background:var(--surface);color:color-mix(in srgb,var(--ink) 72%,transparent)}
-.mose-dual-info h2{margin:14px 0 0;font-size:27px;font-weight:600;line-height:1.2}
-.mose-dual-info h2 small{font-size:14px;font-weight:500;opacity:.5;margin-left:6px}
-.mose-dual-desc{margin:10px 0 0;font-size:14px;line-height:1.65;opacity:.7}
-.mose-dual-tabs{display:flex;gap:2px;margin:18px 0 4px;padding:3px;border-radius:999px;background:var(--surface)}
-.mose-dual-tabs button{flex:1;height:36px;border:0;border-radius:999px;background:transparent;color:color-mix(in srgb,var(--ink) 66%,transparent);font-size:13.5px;font-weight:560;cursor:pointer;white-space:nowrap}
-.mose-dual-tabs button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 5px rgb(30 50 90/.12)}
-.mose-dual-body{flex:1;min-height:0;overflow:auto;padding:14px 2px 18px;font-size:13.5px;line-height:1.85;color:color-mix(in srgb,var(--ink) 82%,transparent);scrollbar-width:thin}
-.mose-dual-body p{margin:0 0 10px}
-.mose-dual-body h3{margin:16px 0 6px;font-size:14px;color:var(--ink)}
+.mose-dual-info{display:flex;flex-direction:column;height:100%;min-height:0;border:0;border-radius:28px;padding:26px 34px 24px;background:#fff;box-shadow:0 24px 80px rgb(0 0 0/.16);color:#17181a}
+:root.dark .mose-dual-info{background:#1c1d1f;color:#f5f5f7}
+.mose-dual-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}
+.mose-dual-marks,.mose-dual-nav{display:flex;align-items:center;gap:6px}
+.mose-dual-save-count{font-size:14px;color:#8a8b90;margin-left:-2px}
+.mose-dual-nav button{width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer;display:grid;place-items:center}
+.mose-dual-nav button:hover{background:#f0f0f1}
+:root.dark .mose-dual-nav button:hover{background:#2a2b2e}
+.mose-dual-group{align-self:flex-start;font-size:13px;padding:7px 14px;border-radius:999px;background:#f0f0f1;color:#55565a}
+:root.dark .mose-dual-group{background:#2a2b2e;color:#c9c9ce}
+.mose-dual-info h2{margin:18px 0 0;font-size:28px;font-weight:650;line-height:1.2;letter-spacing:-.01em}
+.mose-dual-info h2 small{font-size:15px;font-weight:500;color:#9a9ba0;margin-left:8px}
+.mose-dual-tabs{display:flex;gap:2px;margin:24px 0 0;padding:4px;border-radius:999px;background:#f0f0f1}
+:root.dark .mose-dual-tabs{background:#2a2b2e}
+.mose-dual-tabs button{flex:1;height:44px;border:0;border-radius:999px;background:transparent;color:#55565a;font-size:15px;font-weight:560;cursor:pointer;white-space:nowrap}
+:root.dark .mose-dual-tabs button{color:#c9c9ce}
+.mose-dual-tabs button.on{background:#fff;color:#17181a;box-shadow:0 1px 6px rgb(0 0 0/.10)}
+:root.dark .mose-dual-tabs button.on{background:#3a3b3f;color:#fff}
+.mose-dual-body{flex:1;min-height:0;overflow:auto;padding:24px 0 20px;font-size:15px;line-height:1.78;color:#55565a;scrollbar-width:none}
+.mose-dual-body::-webkit-scrollbar{display:none}
+:root.dark .mose-dual-body{color:#b9b9bf}
+.mose-dual-body p{margin:0 0 14px}
+.mose-dual-body h3{margin:26px 0 10px;font-size:16px;font-weight:650;color:#17181a;display:flex;align-items:baseline;gap:10px}
+:root.dark .mose-dual-body h3{color:#f5f5f7}
 .mose-dual-body h3:first-child{margin-top:0}
-.mose-dual-body code{font:12.5px ui-monospace,Menlo,monospace;background:var(--surface);border-radius:6px;padding:1px 6px}
-.mose-dual-code{white-space:pre-wrap;word-break:break-word;font:12px/1.7 ui-monospace,Menlo,monospace;background:var(--surface);border-radius:14px;padding:14px;margin:0}
-.mose-dual-note{opacity:.65;font-size:12.5px}
-.mose-dual-foot{display:grid;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
-.mose-dual-cta{height:50px;border:0;border-radius:999px;background:var(--ink);color:var(--page);font-size:15px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.mose-dual-body h3 span{font-size:12.5px;font-weight:500;color:#a3a4a9;font-variant-numeric:tabular-nums}
+.mose-dual-body code{font:13px ui-monospace,Menlo,monospace;background:#f0f0f1;color:#333;border-radius:7px;padding:2px 7px}
+:root.dark .mose-dual-body code{background:#2a2b2e;color:#e8e8ea}
+.mose-dual-code{white-space:pre-wrap;word-break:break-word;font:13px/1.75 ui-monospace,Menlo,monospace;background:#f4f4f5;color:#3c3d41;border-radius:16px;padding:16px 18px;margin:0 0 14px}
+:root.dark .mose-dual-code{background:#26272a;color:#d8d8dc}
+.mose-dual-note{color:#9a9ba0;font-size:13px}
+.mose-dual-foot{display:grid;gap:6px;padding-top:14px}
+.mose-dual-cta{height:56px;border:0;border-radius:999px;background:#17181a;color:#fff;font-size:16px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:9px}
+:root.dark .mose-dual-cta{background:#f5f5f7;color:#17181a}
 .mose-dual-cta:active{scale:.985}
-.mose-dual-sub{display:flex;gap:8px}
-.mose-dual-sub button{flex:1;height:40px;border:1px solid var(--glass-line);border-radius:999px;background:color-mix(in srgb,var(--panel) 82%,transparent);color:var(--ink);font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.mose-dual-sub{display:flex;gap:8px;justify-content:center}
+.mose-dual-sub button{height:30px;border:0;background:transparent;color:#8a8b90;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 10px}
+.mose-dual-sub button:hover{color:#17181a}
+:root.dark .mose-dual-sub button:hover{color:#fff}
+@keyframes mose-dual-backdrop-in{from{opacity:0}}
+@keyframes mose-dual-card-in{from{opacity:0;transform:translateY(16px) scale(.985)}}
+@keyframes mose-dual-info-in{from{opacity:0;transform:translateX(20px) scale(.99)}}
+@keyframes mose-dual-backdrop-out{to{opacity:0}}
+@keyframes mose-dual-card-out{to{opacity:0;transform:translateY(12px) scale(.988)}}
+@keyframes mose-dual-info-out{to{opacity:0;transform:translateX(16px) scale(.992)}}
+@keyframes mose-dual-body-in{from{opacity:0;transform:translateY(6px)}}
+.mose-dual-overlay{animation:mose-dual-backdrop-in .28s ease-out}
+.mose-dual{animation:none}
+.mose-dual-preview{animation:mose-dual-card-in .34s cubic-bezier(.22,1,.36,1)}
+.mose-dual-info{animation:mose-dual-info-in .34s cubic-bezier(.22,1,.36,1)}
+.mose-dual-overlay.closing{animation:mose-dual-backdrop-out .235s ease-in forwards;pointer-events:none}
+.mose-dual-overlay.closing .mose-dual-preview{animation:mose-dual-card-out .235s ease-in forwards}
+.mose-dual-overlay.closing .mose-dual-info{animation:mose-dual-info-out .235s ease-in forwards}
+.mose-dual-preview .mose-modal-stage{animation:mose-peek-in .26s ease-out}
+.mose-dual-body{animation:mose-dual-body-in .2s ease-out}
+.mose-dual-tabs button{transition:background .22s,color .22s,box-shadow .22s}
+.mose-dual-preview.full{animation:mose-dual-backdrop-in .24s ease-out}
+@media(prefers-reduced-motion:reduce){.mose-dual-overlay,.mose-dual-preview,.mose-dual-info,.mose-dual-body,.mose-dual-preview .mose-modal-stage{animation:none}}
 @media(max-width:900px){
 .mose-dual-overlay{padding:10px}
-.mose-dual{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(340px,54svh) minmax(0,1fr);gap:12px;height:calc(100svh - 20px)}
-.mose-dual-preview,.mose-dual-preview .mose-modal-stage{border-radius:20px}
-.mose-dual-preview .mose-modal-stage{padding:48px 12px 16px}
-.mose-dual-hint{display:none}
-.mose-dual-info{border-radius:20px;padding:14px 16px 14px}
-.mose-dual-info h2{font-size:22px}
-.mose-dual-desc{display:none}
-.mose-dual-tabs{margin-top:12px}
+.mose-dual{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(320px,50svh) minmax(0,1fr);gap:12px;height:calc(100svh - 20px)}
+.mose-dual-preview{height:auto;border-radius:22px}
+.mose-dual-preview .mose-modal-stage{border-radius:22px;padding:56px 12px 20px}
+.mose-dual-preview .mose-stage-tools{top:14px;right:14px}
+.mose-dual-info{border-radius:22px;padding:18px 20px 16px}
+.mose-dual-top{margin-bottom:16px}
+.mose-dual-info h2{font-size:23px}
+.mose-dual-tabs{margin-top:16px}
+.mose-dual-tabs button{height:40px;font-size:14px}
+.mose-dual-body{padding-top:18px;font-size:14px}
 }
 </style>
