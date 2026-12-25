@@ -5,6 +5,7 @@ import type { ComponentSlug } from './catalog'
 import { GlassThinkingOrbs } from '../components'
 import CarouselExample from './examples/carousel.vue'
 import GlassSurfaceExample from './examples/glass-surface.vue'
+import ButtonGroupDemo from './ButtonGroupDemo.vue'
 
 defineProps<{ slug: ComponentSlug }>()
 
@@ -92,8 +93,8 @@ function triggerLabel(slug: ComponentSlug) {
   <div v-else-if="slug === 'checkbox'" class="catalog-demo-preview preview-checkbox" aria-hidden="true">
     <span class="preview-surface" />{{ t('记住此设备', 'Remember this device') }}
   </div>
-  <div v-else-if="slug === 'button-group'" class="catalog-demo-preview preview-pill gap-3 px-4" aria-hidden="true">
-    <span>{{ t('撤销', 'Undo') }}</span><span>{{ t('重做', 'Redo') }}</span><span>{{ t('复制', 'Copy') }}</span>
+  <div v-else-if="slug === 'button-group'" class="catalog-demo-preview w-full px-2">
+    <ButtonGroupDemo compact />
   </div>
   <div v-else-if="slug === 'menu'" class="catalog-demo-preview preview-pill w-12" aria-hidden="true">
     <Ellipsis :size="19" />

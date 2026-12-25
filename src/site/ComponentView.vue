@@ -50,6 +50,10 @@ const examples = computed(() => {
     variant,
     { slug: 'menu-toolbar', title: t('从按钮组展开', 'Open from a button group') },
   ]
+  if (slug === 'tabs') return [
+    variant,
+    { slug: 'live-tabs', title: t('实时采样变体', 'Live sampling variant') },
+  ]
   if (slug === 'slider') return [
     variant,
     { slug: 'slider-counter', title: t('独立数字滚轮', 'Standalone number reel') },

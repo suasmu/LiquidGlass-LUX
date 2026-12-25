@@ -33,6 +33,7 @@ const router = createRouter({
     { path: '/', component: HomeView },
     { path: '/playground', component: () => import('./PlaygroundView.vue'), meta: { title: '玻璃实验室', titleEn: 'Glass Playground', section: 'playground' } },
     { path: '/components/agent-orb', redirect: '/components/thinking-orbs' },
+    { path: '/components/live-tabs', redirect: '/components/tabs' },
     { path: '/components/mose', redirect: '/interaction' },
     { path: '/components/mose/:slug', redirect: to => '/interaction/' + String(to.params.slug) },
     { path: '/interaction', component: () => import('./MoseView.vue'), meta: { title: '交互组件', titleEn: 'Interactive Components', section: 'interaction' } },

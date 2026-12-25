@@ -91,6 +91,7 @@ export const getComponentDocs = (t: (chinese: string, english: string) => string
       ['label / name', 'string', t('组的可访问名称及表单字段名。', 'Accessible group name and form field name.')],
       ['orientation / size', "'horizontal' | 'vertical' / sm | md | lg", t('方向和尺寸，默认 horizontal、md。', 'Orientation and size. Defaults to horizontal and md.')],
       ['highlightClassName', 'string', t('静止时选中背景的样式类。', 'CSS class for the selected background at rest.')],
+      ['live / surface', "boolean / 'liquid' | 'frosted' | 'hybrid'", t('实时采样背景与玻璃表面，见下方实时采样变体。', 'Live background sampling and glass surface; see the live variant below.')],
     ],
   },
   'thinking-orbs': {
@@ -405,7 +406,6 @@ export const getComponentDocs = (t: (chinese: string, english: string) => string
     ],
   },
   'glass-surface': { use: t('液态、磨砂、混合三种玻璃表面。', 'Liquid, frosted and hybrid glass surfaces.'), accessibility: [t('材质不承载信息，文字对比度需单独保证。', 'Material carries no information; keep text contrast sufficient.')], api: [['surface', "'liquid' | 'frosted' | 'hybrid'", t('玻璃表面类型。', 'Glass surface type.')]] },
-  'live-tabs': { use: t('分段控件实时采样背景。', 'Tabs sample the live background.'), accessibility: [t('用 label 命名控件，方向键切换。', 'Name the control with label; arrow keys switch.')], api: [['live', 'boolean', t('实时采样背景。', 'Sample the background live.')], ['surface', 'GlassSurface', t('玻璃表面。', 'Glass surface.')]] },
   'grouped-search': { use: t('按分组展开搜索结果。', 'Grouped search results.'), accessibility: [t('用 label 命名搜索框。', 'Name the search field with label.')], api: [['layers', 'GlassSearchLayer[]', t('分组与条目。', 'Groups and items.')]] },
   'elastic-tab-bar': { use: t('弹性透镜底部导航。', 'Elastic lens tab bar.'), accessibility: [t('用 label 命名导航。', 'Name the navigation with label.')], api: [['items', 'array', t('导航项。', 'Navigation items.')]] },
   'hero-scene': { use: t('风景照片自动轮换，玻璃控件实时采样。', 'Rotating landscapes with live glass sampling.'), accessibility: [t('减少动态效果时不自动轮换。', 'No auto-rotation with reduced motion.')], api: [['scene', 'string', t('当前风景。', 'Current scene.')]] },
