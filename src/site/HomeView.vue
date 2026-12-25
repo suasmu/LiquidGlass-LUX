@@ -10,6 +10,7 @@ import HeroGlass from './HeroGlass.vue'
 import HomeOrbit from './HomeOrbit.vue'
 import { siteSweep } from './site-sweep'
 import HomeInstall from './HomeInstall.vue'
+import BendMarquee from './BendMarquee.vue'
 import { Quote } from 'lucide-vue-next'
 
 const router = useRouter()
@@ -125,7 +126,7 @@ function explore() {
     <div class="page-wrap home-index">
       <h2 id="home-index-title">{{ t('组件一览', 'Component index') }}<span>{{ t('。每个组件各司其职，从按钮到页面过渡。', '. From buttons to page transitions.') }}</span></h2>
       <nav :aria-label="t('首页组件索引', 'Homepage component index')">
-        <div class="home-index-marquee">
+        <BendMarquee><div class="home-index-marquee">
           <div v-for="(row, rowIndex) in indexRows" :key="rowIndex" class="home-index-row" :class="{ reverse: rowIndex === 1 }">
             <div class="home-index-track">
               <ul v-for="copy in 2" :key="copy" :aria-hidden="copy === 2 || undefined">
@@ -146,7 +147,7 @@ function explore() {
               </ul>
             </div>
           </div>
-        </div>
+        </div></BendMarquee>
         <RouterLink class="glass-pill-link home-index-all" to="/components">{{ t('全部组件', 'All components') }}</RouterLink>
       </nav>
     </div>
