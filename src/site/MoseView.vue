@@ -132,16 +132,17 @@ function stepDetail(dir: number) { if (!current.value) return; const at = seq.va
 async function loadSource() { if (!current.value) return; sourceText.value = '源码加载中…'; try { sourceText.value = await (await fetch('/mose/components/' + current.value.slug + '.js')).text() } catch { sourceText.value = '源码加载失败，请刷新重试。' } }
 // 参数调整（原站 tune/settings）
 function parseAttrs(html: string) { const t = document.createElement('template'); t.innerHTML = html; return Object.fromEntries(Array.from(t.content.firstElementChild?.attributes || [], a => [a.name, a.value])) }
-function openParams() { if (!current.value) return; const attrs = parseAttrs(exampleOf(current.value)); paramValues.value = Object.fromEntries(current.value.props.map(([k, , v]) => [k, attrs[k] ?? v])); paramsOpen.value = true }
+const paramItem = ref<MoseItem>()
+function openParams(item?: MoseItem) { const i = item || current.value; if (!i) return; paramItem.value = i; const attrs = parseAttrs(exampleOf(i)); paramValues.value = Object.fromEntries(i.props.map(([k, , v]) => [k, attrs[k] ?? v])); paramsOpen.value = true }
 function applyParams() {
-  const i = current.value; if (!i) return; const attrs = parseAttrs(exampleOf(i))
+  const i = paramItem.value; if (!i) return; const attrs = parseAttrs(exampleOf(i))
   for (const [k] of i.props) { const v = (paramValues.value[k] || '').trim(); if (v) attrs[k] = v; else delete attrs[k] }
   const tag = 'motion-' + i.slug
   const example = '<' + tag + Object.entries(attrs).map(([k, v]) => ' ' + k + '="' + v.replaceAll('"', '&quot;') + '"').join('') + '></' + tag + '>'
   custom.value = { ...custom.value, [i.slug]: { example, prompt: i.prompt + (example === i.example ? '' : '\n\n请按这个实例的配置输出可运行示例。\n' + example) } }
-  paramsOpen.value = false; void mount(); showToast('已更新预览和用法')
+  paramsOpen.value = false; if (randomOpen.value && randomItem.value?.slug === i.slug) void mountRandom(); else void mount(); showToast('已更新预览和用法')
 }
-function restoreParams() { if (!current.value) return; const next = { ...custom.value }; delete next[current.value.slug]; custom.value = next; paramsOpen.value = false; void mount(); showToast('已恢复示例参数') }
+function restoreParams() { const i = paramItem.value; if (!i) return; const next = { ...custom.value }; delete next[i.slug]; custom.value = next; paramsOpen.value = false; if (randomOpen.value && randomItem.value?.slug === i.slug) void mountRandom(); else void mount(); showToast('已恢复示例参数') }
 // 下载组件包（zip store，无压缩）
 const crcTable = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0 })
 function crc32(data: Uint8Array) { let c = 0xffffffff; for (const b of data) c = crcTable[(c ^ b) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0 }
@@ -180,10 +181,11 @@ async function downloadItems(list: MoseItem[], filename: string) {
 }
 function toTop() { window.scrollTo({ top: 0, behavior: 'smooth' }) }
 function rememberCard(item: MoseItem) { sessionStorage.setItem('suasm:mose-return', JSON.stringify({ slug: item.slug, y: scrollY })) }
-function openCard(item: MoseItem, e: MouseEvent) { if ((e.target as HTMLElement).closest('button,a')) return; rememberCard(item); void router.push('/interaction/' + item.slug) }
+function openCard(item: MoseItem, e: MouseEvent) { if ((e.target as HTMLElement).closest('button,a')) return; rememberCard(item); openPeek(item) }
+function openBySlug(slug: string) { const i = items.value.find(x => x.slug === slug); if (i) openPeek(i); else void router.push('/interaction/' + slug) }
 function onKeydown(e: KeyboardEvent) {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && !current.value) { e.preventDefault(); document.querySelector<HTMLInputElement>('.mose-topbar input')?.focus() }
-  if (e.key === 'Escape') { if (randomOpen.value) closeRandom(); else if (stageFull.value) fullscreen(); else if (paramsOpen.value) paramsOpen.value = false }
+  if (e.key === 'Escape') { if (paramsOpen.value) paramsOpen.value = false; else if (modalFull.value) modalFull.value = false; else if (randomOpen.value) closeRandom(); else if (stageFull.value) fullscreen() }
 }
 let lastPick = ''
 let randomSeq = 0
@@ -206,8 +208,11 @@ async function mountRandom() {
   finally { if (randomItem.value?.slug === slug) randomLoading.value = false }
 }
 const modalMode = ref<'random' | 'peek'>('random')
+const modalTab = ref<'prompt' | 'mcp' | 'scene'>('prompt'); const modalSwap = ref(false); const modalFull = ref(false)
+const modalMcp = computed(() => randomItem.value ? JSON.stringify({ component: randomItem.value.zh, slug: randomItem.value.slug, tag: 'motion-' + randomItem.value.slug, group: randomItem.value.group, description: randomItem.value.desc, example: exampleOf(randomItem.value), props: randomItem.value.props, events: randomItem.value.events, prompt: promptOf(randomItem.value) }, null, 2) : '')
+function resetModalStage() { void mountRandom(); showToast('已复位') }
 function openPeek(item: MoseItem) {
-  modalMode.value = 'peek'; randomItem.value = item; randomCopied.value = false
+  modalMode.value = 'peek'; modalTab.value = 'prompt'; randomItem.value = item; randomCopied.value = false
   if (!randomOpen.value) { randomOpen.value = true; document.body.style.overflow = 'hidden' }
   void mountRandom()
 }
@@ -215,7 +220,7 @@ function peekStep(dir: number) {
   const list = filtered.value.length ? filtered.value : items.value
   if (!randomItem.value || list.length < 2) return
   const idx = list.findIndex(i => i.slug === randomItem.value!.slug)
-  openPeek(list[(idx + dir + list.length) % list.length])
+  randomItem.value = list[(idx + dir + list.length) % list.length]; randomCopied.value = false; void mountRandom()
 }
 function randomPick() {
   modalMode.value = 'random'
@@ -223,17 +228,18 @@ function randomPick() {
   const choices = pool.filter(i => i.slug !== lastPick)
   const item = (choices.length ? choices : pool)[Math.floor(Math.random() * (choices.length ? choices.length : pool.length))]
   if (!item) return
-  lastPick = item.slug; randomItem.value = item; randomCopied.value = false
+  lastPick = item.slug; modalTab.value = 'prompt'; randomItem.value = item; randomCopied.value = false
   if (!randomOpen.value) { randomOpen.value = true; document.body.style.overflow = 'hidden' }
   void mountRandom()
 }
 function closeRandom() {
-  randomOpen.value = false; randomLoading.value = false
+  randomOpen.value = false; randomLoading.value = false; modalFull.value = false
   randomHost.value?.replaceChildren(); document.body.style.overflow = ''
 }
 async function copyRandomPrompt() {
   if (!randomItem.value) return
-  try { await navigator.clipboard.writeText(promptOf(randomItem.value)); randomCopied.value = true; showToast('已复制 AI 提示词'); setTimeout(() => randomCopied.value = false, 1600) } catch { randomCopied.value = false }
+  const isMcp = modalTab.value === 'mcp'
+  try { await navigator.clipboard.writeText(isMcp ? modalMcp.value : promptOf(randomItem.value)); randomCopied.value = true; showToast(isMcp ? '已复制 MCP 数据' : '已复制 AI 提示词'); setTimeout(() => randomCopied.value = false, 1600) } catch { randomCopied.value = false }
 }
 function viewRandomDetail() {
   if (!randomItem.value) return
@@ -277,7 +283,7 @@ onMounted(async () => {
           <div class="mose-category-tabs" role="tablist" aria-label="交互组件分类">
             <button v-for="g in groups" :key="g" role="tab" :aria-selected="group === g" :class="{ on: group === g }" @click="group = g">{{ g }}</button>
           </div>
-          <GlassSearch v-model="query" :layers="searchLayers" label="按名称筛选组件" placeholder="按名称筛选" empty="没有找到匹配的组件" class="mose-catalog-search" :on-action="item => router.push('/interaction/' + item.value)" />
+          <GlassSearch v-model="query" :layers="searchLayers" label="按名称筛选组件" placeholder="按名称筛选" empty="没有找到匹配的组件" class="mose-catalog-search" :on-action="item => openBySlug(item.value)" />
         </div>
         <div class="mose-top-row mose-top-sub">
           <div class="mose-filter-wrap">
@@ -315,14 +321,14 @@ onMounted(async () => {
       <div class="mose-grid">
         <article v-for="i in visible" :key="i.slug" class="mose-card" @pointerenter="preload(i)" @touchstart.passive="preload(i)" @focusin="preload(i)" @click="openCard(i, $event)">
           <div class="mose-thumb" :data-slug="i.slug">
-            <RouterLink :to="'/interaction/' + i.slug" :aria-label="i.zh + ' · ' + i.title" @click="rememberCard(i)">
+            <a :href="'/interaction/' + i.slug" :aria-label="i.zh + ' · ' + i.title" @click.prevent="rememberCard(i); openPeek(i)">
               <img :src="'/mose/thumbs/' + i.slug + '.webp?v=20261225'" :alt="i.zh" loading="lazy" decoding="async" fetchpriority="low" />
               <span v-if="i.slug === 'drift-voice'" class="mose-fresh">新</span>
-            </RouterLink>
+            </a>
             <button class="mose-expand" title="放大体验" :aria-label="'放大体验 ' + i.zh" @click="openPeek(i)"><svg data-kubai="Expand" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M10.5 10.5L4 4M4 9.657L4 4L9.657 4" data-part="a1"/><path d="M13.5 13.5L20 20M20 14.343L20 20L14.343 20" data-part="a2"/></svg></button>
           </div>
           <div class="mose-meta">
-            <div><RouterLink :to="'/interaction/' + i.slug">{{ i.zh }}</RouterLink><small>{{ i.group }}</small></div>
+            <div><a :href="'/interaction/' + i.slug" @click.prevent="openPeek(i)">{{ i.zh }}</a><small>{{ i.group }}</small></div>
             <button class="mose-like" :aria-label="'喜欢 ' + i.zh" :aria-pressed="likes.has(i.slug)" :title="likes.has(i.slug) ? '取消喜欢' : '喜欢'" :class="{ on: likes.has(i.slug) }" @click="toggleLike(i)"><Heart :size="18" :stroke-width="1.85" /></button>
             <button class="mose-bookmark" :aria-label="(saves.has(i.slug) ? '取消收藏 ' : '收藏 ') + i.zh" :aria-pressed="saves.has(i.slug)" :title="(saves.has(i.slug) ? '取消收藏 ' : '收藏 ') + i.zh" :class="{ on: saves.has(i.slug) }" @click="toggleSave(i)"><Bookmark :size="18" :stroke-width="1.85" /></button>
           </div>
@@ -383,7 +389,7 @@ onMounted(async () => {
           </div>
           <div ref="stage" class="mose-stage" :class="{ swap: stageSwap, full: stageFull, ...stageClass(current) }" :data-widget="current.slug" tabindex="-1" aria-label="交互预览">
             <div class="mose-stage-tools">
-              <button :class="{ custom: !!custom[current.slug] }" title="调整参数" aria-label="调整参数" @click="openParams"><SlidersHorizontal :size="17" /></button>
+              <button :class="{ custom: !!custom[current.slug] }" title="调整参数" aria-label="调整参数" @click="openParams()"><SlidersHorizontal :size="17" /></button>
               <button title="复位组件" aria-label="复位组件" @click="resetStage"><RotateCcw :size="17" /></button>
               <button title="切换预览背景" aria-label="切换预览背景" @click="stageSwap = !stageSwap"><Contrast :size="17" /></button>
               <button :title="stageFull ? '退出放大 (Esc)' : '放大预览'" :aria-label="stageFull ? '退出放大' : '放大预览'" @click="fullscreen"><Minimize v-if="stageFull" :size="17" /><Maximize v-else :size="17" /></button>
@@ -420,11 +426,11 @@ onMounted(async () => {
         </section>
       </div>
     </template>
-    <div v-if="paramsOpen && current" class="mose-modal-overlay" role="dialog" aria-modal="true" :aria-label="current.zh + ' 参数'" @click.self="paramsOpen = false">
+    <div v-if="paramsOpen && paramItem" class="mose-modal-overlay mose-params-overlay" role="dialog" aria-modal="true" :aria-label="paramItem.zh + ' 参数'" @click.self="paramsOpen = false">
       <form class="mose-params" @submit.prevent="applyParams">
-        <header><h2>{{ current.zh }} 参数</h2><button type="button" aria-label="关闭参数设置" @click="paramsOpen = false"><X :size="18" /></button></header>
+        <header><h2>{{ paramItem.zh }} 参数</h2><button type="button" aria-label="关闭参数设置" @click="paramsOpen = false"><X :size="18" /></button></header>
         <div class="mose-fields">
-          <label v-for="[k, type, initial, help] in current.props" :key="k"><strong>{{ k }}</strong><small>{{ help }}</small>
+          <label v-for="[k, type, initial, help] in paramItem.props" :key="k"><strong>{{ k }}</strong><small>{{ help }}</small>
             <select v-if="type === 'boolean' || initial === 'true' || initial === 'false'" v-model="paramValues[k]"><option value="true">true</option><option value="false">false</option></select>
             <textarea v-else-if="type === 'JSON'" v-model="paramValues[k]" rows="3" :placeholder="initial || 'JSON'" />
             <input v-else v-model="paramValues[k]" :type="type === 'number' ? 'number' : k === 'date' ? 'date' : 'text'" :placeholder="initial || '选填'" />
@@ -433,35 +439,67 @@ onMounted(async () => {
         <footer><button type="button" @click="restoreParams"><RotateCcw :size="15" />恢复示例值</button><button type="submit" class="mose-apply">应用参数</button></footer>
       </form>
     </div>
-    <div v-if="randomOpen && randomItem" class="mose-modal-overlay" role="dialog" aria-modal="true" :aria-label="'随机体验 ' + randomItem.zh" @click.self="closeRandom" @keydown.esc="closeRandom">
-      <div class="mose-modal" :class="{ artwork: isArtwork(randomItem) }">
-        <header class="mose-modal-head">
-          <div><p>{{ randomItem.group }}</p><h2>{{ randomItem.zh }}</h2></div>
-          <div class="mose-modal-marks">
-            <template v-if="modalMode === 'peek'">
-              <button class="mose-modal-close" title="上一项" aria-label="上一项" @click="peekStep(-1)"><ChevronLeft :size="18" /></button>
-              <button class="mose-modal-close" title="下一项" aria-label="下一项" @click="peekStep(1)"><ChevronRight :size="18" /></button>
-            </template>
-            <button class="mose-like mose-detail-mark" :aria-label="'喜欢 ' + randomItem.zh" :aria-pressed="likes.has(randomItem.slug)" :title="likes.has(randomItem.slug) ? '取消喜欢' : '喜欢'" :class="{ on: likes.has(randomItem.slug) }" @click="toggleLike(randomItem)"><Heart :size="21" :stroke-width="1.85" /></button>
-            <button class="mose-bookmark mose-detail-mark" :aria-label="(saves.has(randomItem.slug) ? '取消收藏 ' : '收藏 ') + randomItem.zh" :aria-pressed="saves.has(randomItem.slug)" :title="(saves.has(randomItem.slug) ? '取消收藏 ' : '收藏 ') + randomItem.zh" :class="{ on: saves.has(randomItem.slug) }" @click="toggleSave(randomItem)"><Bookmark :size="21" :stroke-width="1.85" /></button>
-            <button class="mose-modal-close" aria-label="关闭" title="关闭" @click="closeRandom"><X :size="18" /></button>
+    <div v-if="randomOpen && randomItem" class="mose-modal-overlay mose-dual-overlay" role="dialog" aria-modal="true" :aria-label="randomItem.zh + ' ' + randomItem.title" @click.self="closeRandom">
+      <div class="mose-dual">
+        <section class="mose-dual-preview" :class="{ full: modalFull }">
+          <div :key="randomItem.slug" class="mose-modal-stage" :class="{ swap: modalSwap, ...stageClass(randomItem) }" :data-widget="randomItem.slug">
+            <div class="mose-stage-tools">
+              <button v-if="randomItem.props.length" :class="{ custom: !!custom[randomItem.slug] }" title="调整参数" aria-label="调整参数" @click="openParams(randomItem)"><SlidersHorizontal :size="17" /></button>
+              <button title="复位组件" aria-label="复位组件" @click="resetModalStage"><RotateCcw :size="17" /></button>
+              <button title="切换预览背景" aria-label="切换预览背景" @click="modalSwap = !modalSwap"><Contrast :size="17" /></button>
+              <button :title="modalFull ? '退出放大 (Esc)' : '放大预览'" :aria-label="modalFull ? '退出放大' : '放大预览'" @click="modalFull = !modalFull"><Minimize v-if="modalFull" :size="17" /><Maximize v-else :size="17" /></button>
+            </div>
+            <div v-if="randomLoading" class="mose-skeleton" role="status" aria-label="组件加载中"><span /><p>组件加载中…</p></div>
+            <div ref="randomHost" class="mose-host" />
+            <p class="mose-hint mose-dual-hint"><MousePointer2 :size="14" />{{ hintZh(randomItem.hint).replace(/。$/, '') }}</p>
           </div>
-        </header>
-        <div :key="randomItem.slug" class="mose-modal-stage" :class="stageClass(randomItem)" :data-widget="randomItem.slug">
-          <div v-if="randomLoading" class="mose-skeleton" role="status" aria-label="组件加载中"><span /><p>组件加载中…</p></div>
-          <div ref="randomHost" class="mose-host" />
-        </div>
-        <footer class="mose-modal-actions"><p class="mose-modal-hint">{{ hintZh(randomItem.hint) }}</p>
-          <template v-if="modalMode === 'peek'">
-            <button class="mose-peek-detail" @click="viewRandomDetail">查看详情 <ArrowUpRight :size="15" /></button>
-          </template>
-          <template v-else>
-            <button @click="randomPick"><Shuffle :size="15" /> 换一个随机</button>
-            <button @click="viewRandomDetail">查看详情</button>
-            <button @click="copyRandomPrompt"><Check v-if="randomCopied" :size="15" /><Copy v-else :size="15" /> {{ randomCopied ? '已复制' : '复制 AI 提示词' }}</button>
-            <button @click="closeRandom">关闭</button>
-          </template>
-        </footer>
+        </section>
+        <aside class="mose-dual-info">
+          <div class="mose-dual-top">
+            <div class="mose-dual-marks">
+              <button class="mose-like mose-detail-mark" :aria-label="'喜欢 ' + randomItem.zh" :aria-pressed="likes.has(randomItem.slug)" :title="likes.has(randomItem.slug) ? '取消喜欢' : '喜欢'" :class="{ on: likes.has(randomItem.slug) }" @click="toggleLike(randomItem)"><Heart :size="20" :stroke-width="1.85" /></button>
+              <button class="mose-bookmark mose-detail-mark" :aria-label="(saves.has(randomItem.slug) ? '取消收藏 ' : '收藏 ') + randomItem.zh" :aria-pressed="saves.has(randomItem.slug)" :title="(saves.has(randomItem.slug) ? '取消收藏 ' : '收藏 ') + randomItem.zh" :class="{ on: saves.has(randomItem.slug) }" @click="toggleSave(randomItem)"><Bookmark :size="20" :stroke-width="1.85" /></button>
+            </div>
+            <div class="mose-dual-nav">
+              <button title="上一个组件" aria-label="上一个组件" @click="peekStep(-1)"><ChevronLeft :size="18" /></button>
+              <button title="下一个组件" aria-label="下一个组件" @click="peekStep(1)"><ChevronRight :size="18" /></button>
+              <button title="关闭" aria-label="关闭" @click="closeRandom"><X :size="18" /></button>
+            </div>
+          </div>
+          <span class="mose-dual-group">{{ randomItem.group }}</span>
+          <h2>{{ randomItem.zh }} <small>{{ randomItem.title }}</small></h2>
+          <p class="mose-dual-desc">{{ randomItem.desc }}</p>
+          <div class="mose-dual-tabs" role="tablist" aria-label="交付方式">
+            <button role="tab" :aria-selected="modalTab === 'prompt'" :class="{ on: modalTab === 'prompt' }" @click="modalTab = 'prompt'">AI 提示词</button>
+            <button role="tab" :aria-selected="modalTab === 'mcp'" :class="{ on: modalTab === 'mcp' }" @click="modalTab = 'mcp'">MCP</button>
+            <button role="tab" :aria-selected="modalTab === 'scene'" :class="{ on: modalTab === 'scene' }" @click="modalTab = 'scene'">使用场景</button>
+          </div>
+          <div class="mose-dual-body">
+            <template v-if="modalTab === 'prompt'">
+              <p v-for="(line, j) in promptOf(randomItem).split('\n')" :key="j">{{ line }}</p>
+            </template>
+            <template v-else-if="modalTab === 'mcp'">
+              <p>把下面的组件数据交给支持 MCP 的编辑器或 AI，它就能按接口生成接入代码：组件标签 <code>motion-{{ randomItem.slug }}</code>，含示例、属性、事件与完整提示词。</p>
+              <pre class="mose-dual-code">{{ modalMcp }}</pre>
+            </template>
+            <template v-else>
+              <h3>适合放在哪里</h3>
+              <p>{{ randomItem.desc }}</p>
+              <h3>怎么操作</h3>
+              <p>{{ hintZh(randomItem.hint) }}</p>
+              <h3>分类</h3>
+              <p>{{ randomItem.group }}<template v-if="randomItem.props.length"> · 可调参数 {{ randomItem.props.length }} 个</template><template v-if="randomItem.events.length"> · 事件 {{ randomItem.events.map(e => e[0]).join('、') }}</template></p>
+              <p class="mose-dual-note">需要源码、用法与参数说明时，打开完整详情页查看。</p>
+            </template>
+          </div>
+          <div class="mose-dual-foot">
+            <button v-if="modalTab !== 'scene'" class="mose-dual-cta" @click="copyRandomPrompt"><Check v-if="randomCopied" :size="16" /><Copy v-else :size="16" /> {{ randomCopied ? '已复制' : modalTab === 'mcp' ? '复制 MCP 数据' : '复制 AI 提示词' }}</button>
+            <div class="mose-dual-sub">
+              <button v-if="modalMode === 'random'" @click="randomPick"><Shuffle :size="15" /> 换一个随机</button>
+              <button @click="viewRandomDetail">查看完整详情 <ArrowUpRight :size="15" /></button>
+            </div>
+          </div>
+        </aside>
       </div>
     </div>
     <div class="mose-toast" :class="{ show: toastShow }" role="status" aria-live="polite">{{ toast }}</div>
@@ -733,5 +771,54 @@ onMounted(async () => {
 .mose-host{max-width:100%}
 .mose-modal{box-sizing:border-box;max-width:calc(100vw - 16px)}
 .mose-modal-stage{box-sizing:border-box;max-width:100%}
+}
+
+/* 双栏弹窗（照 Mose 新版）：左大预览 + 右窄信息栏，详情页保留 */
+.mose-dual-overlay{padding:22px;background:rgb(18 20 26/.42);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3)}
+.mose-params-overlay{z-index:95}
+.mose-dual{display:grid;grid-template-columns:minmax(0,1fr) 392px;gap:24px;width:min(1680px,100%);height:min(860px,calc(100svh - 44px));animation:mose-appear .23s ease-out}
+.mose-dual-preview{min-width:0;min-height:0;border-radius:26px;overflow:hidden;background:#f2f2f1;box-shadow:0 24px 80px rgb(0 0 0/.18)}
+.mose-dual-preview .mose-modal-stage{height:100%;min-height:0;border-radius:26px;padding:56px 20px 52px;animation:none}
+.mose-dual-preview .mose-modal-stage.swap{background:#1e1f20;color:#f7f7fa}
+:root.dark .mose-dual-preview{background:#1e1f20}
+:root.dark .mose-dual-preview .mose-modal-stage{background:#1e1f20;color:#f7f7fa}
+:root.dark .mose-dual-preview .mose-modal-stage.swap{background:#f2f2f1;color:#19191b}
+.mose-dual-preview.full{position:fixed;inset:0;z-index:85;border-radius:0}
+.mose-dual-preview.full .mose-modal-stage{border-radius:0}
+.mose-dual-hint{opacity:.6;transform:none;display:flex;justify-content:center;align-items:center;gap:8px}
+.mose-dual-info{display:flex;flex-direction:column;min-height:0;border:1px solid var(--glass-line);border-radius:26px;padding:20px 22px 18px;background:linear-gradient(160deg,color-mix(in srgb,#fff 34%,transparent),transparent 42%),color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);box-shadow:var(--glass-hi);color:var(--ink)}
+.mose-dual-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.mose-dual-marks,.mose-dual-nav{display:flex;align-items:center;gap:4px}
+.mose-dual-nav button{width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.mose-dual-nav button:hover{background:var(--surface)}
+.mose-dual-group{align-self:flex-start;font-size:12.5px;padding:5px 12px;border-radius:999px;background:var(--surface);color:color-mix(in srgb,var(--ink) 72%,transparent)}
+.mose-dual-info h2{margin:14px 0 0;font-size:27px;font-weight:600;line-height:1.2}
+.mose-dual-info h2 small{font-size:14px;font-weight:500;opacity:.5;margin-left:6px}
+.mose-dual-desc{margin:10px 0 0;font-size:14px;line-height:1.65;opacity:.7}
+.mose-dual-tabs{display:flex;gap:2px;margin:18px 0 4px;padding:3px;border-radius:999px;background:var(--surface)}
+.mose-dual-tabs button{flex:1;height:36px;border:0;border-radius:999px;background:transparent;color:color-mix(in srgb,var(--ink) 66%,transparent);font-size:13.5px;font-weight:560;cursor:pointer;white-space:nowrap}
+.mose-dual-tabs button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 5px rgb(30 50 90/.12)}
+.mose-dual-body{flex:1;min-height:0;overflow:auto;padding:14px 2px 18px;font-size:13.5px;line-height:1.85;color:color-mix(in srgb,var(--ink) 82%,transparent);scrollbar-width:thin}
+.mose-dual-body p{margin:0 0 10px}
+.mose-dual-body h3{margin:16px 0 6px;font-size:14px;color:var(--ink)}
+.mose-dual-body h3:first-child{margin-top:0}
+.mose-dual-body code{font:12.5px ui-monospace,Menlo,monospace;background:var(--surface);border-radius:6px;padding:1px 6px}
+.mose-dual-code{white-space:pre-wrap;word-break:break-word;font:12px/1.7 ui-monospace,Menlo,monospace;background:var(--surface);border-radius:14px;padding:14px;margin:0}
+.mose-dual-note{opacity:.65;font-size:12.5px}
+.mose-dual-foot{display:grid;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
+.mose-dual-cta{height:50px;border:0;border-radius:999px;background:var(--ink);color:var(--page);font-size:15px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.mose-dual-cta:active{scale:.985}
+.mose-dual-sub{display:flex;gap:8px}
+.mose-dual-sub button{flex:1;height:40px;border:1px solid var(--glass-line);border-radius:999px;background:color-mix(in srgb,var(--panel) 82%,transparent);color:var(--ink);font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+@media(max-width:900px){
+.mose-dual-overlay{padding:10px}
+.mose-dual{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(340px,54svh) minmax(0,1fr);gap:12px;height:calc(100svh - 20px)}
+.mose-dual-preview,.mose-dual-preview .mose-modal-stage{border-radius:20px}
+.mose-dual-preview .mose-modal-stage{padding:48px 12px 16px}
+.mose-dual-hint{display:none}
+.mose-dual-info{border-radius:20px;padding:14px 16px 14px}
+.mose-dual-info h2{font-size:22px}
+.mose-dual-desc{display:none}
+.mose-dual-tabs{margin-top:12px}
 }
 </style>
