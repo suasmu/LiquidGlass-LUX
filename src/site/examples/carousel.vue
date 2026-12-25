@@ -21,16 +21,33 @@ const labels = computed(() => ({
   pause: t('暂停轮播', 'Pause slideshow'),
 }))
 
-let pointerStartX: number | undefined
+let pointerStart: { x: number; y: number } | undefined
 
 function rememberPointer(event: PointerEvent) {
-  pointerStartX = event.clientX
+  pointerStart = { x: event.clientX, y: event.clientY }
 }
 
 function selectSide(index: number, event: MouseEvent) {
   if (index === page.value - 1) return
-  if (pointerStartX !== undefined && Math.abs(event.clientX - pointerStartX) > 6) return
+  if (pointerStart && Math.abs(event.clientX - pointerStart.x) > 6) return
   page.value = index + 1
+}
+
+// The drag layer captures the pointer, so a plain click on a peeking side
+// slide never reaches the figure. Judge the tap on the wrapper instead:
+// a near-stationary press outside the active slide selects that side.
+function tapSide(event: PointerEvent) {
+  if (!pointerStart) return
+  const moved = Math.hypot(event.clientX - pointerStart.x, event.clientY - pointerStart.y)
+  pointerStart = undefined
+  if (moved > 6) return
+  if ((event.target as HTMLElement).closest('button')) return
+  const active = (event.currentTarget as HTMLElement).querySelector('.photo-slide.is-active')
+  if (!active) return
+  const rect = active.getBoundingClientRect()
+  if (event.clientY < rect.top || event.clientY > rect.bottom) return
+  if (event.clientX < rect.left) page.value = page.value === 1 ? slides.value.length : page.value - 1
+  else if (event.clientX > rect.right) page.value = page.value === slides.value.length ? 1 : page.value + 1
 }
 
 
@@ -43,8 +60,8 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="carousel-sample" @pointerdown="rememberPointer">
-    <GlassCarousel v-model="page" :items="slides" :label="t('风景照片轮播', 'Landscape photo carousel')" :labels="labels" :interval="4500" :autoplay="true" bend loop>
+  <div class="carousel-sample" @pointerdown.capture="rememberPointer" @pointerup.capture="tapSide">
+    <GlassCarousel v-model="page" :items="slides" :label="t('风景照片轮播', 'Landscape photo carousel')" :labels="labels" :interval="4500" :autoplay="true" resume-after-interaction bend loop>
       <template #default="{ item, index }">
         <figure class="photo-slide" :class="{ 'is-active': index === page - 1 }" @click="selectSide(index, $event)">
           <img :src="item.image" :alt="item.label" width="1200" height="675" decoding="async" draggable="false">
@@ -70,6 +87,7 @@ onMounted(() => {
   cursor: grab;
 }
 .photo-slide:active { cursor: grabbing; }
+.photo-slide:not(.is-active) { cursor: pointer; }
 .photo-slide img {
   position: absolute;
   inset: 0;

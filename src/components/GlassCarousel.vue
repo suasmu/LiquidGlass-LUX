@@ -20,6 +20,7 @@ const props = withDefaults(defineProps<{
   bend?: boolean
   interval?: number
   autoplay?: boolean
+  resumeAfterInteraction?: boolean
   labels?: { previous?: string; next?: string; pages?: string; page?: string; play?: string; pause?: string }
 }>(), {
   orientation: 'horizontal',
@@ -66,7 +67,13 @@ watch(rotation, enabled => {
 })
 watch(() => props.autoplay, enabled => { playing.value = enabled })
 
-function onPlayingChange(value: boolean) {
+function onPlayingChange(value: boolean, details: { reason?: string; cancel: () => void }) {
+  // With resumeAfterInteraction, only the play/pause toggle (and keyboard focus
+  // entering) stops rotation; arrows, dots, side clicks and drags are temporary.
+  if (props.resumeAfterInteraction && !value && details.reason !== 'toggle-press' && details.reason !== 'focus-in') {
+    details.cancel()
+    return
+  }
   playing.value = value
 }
 
