@@ -31,7 +31,6 @@ const router = createRouter({
   history: createWebHistory('/'),
   routes: [
     { path: '/', component: HomeView },
-    { path: '/astryx', component: () => import('./AstryxView.vue'), meta: { title: 'Astryx', titleEn: 'Astryx', section: 'astryx' } },
     { path: '/playground', component: () => import('./PlaygroundView.vue'), meta: { title: '玻璃实验室', titleEn: 'Glass Playground', section: 'playground' } },
     { path: '/components/agent-orb', redirect: '/components/thinking-orbs' },
     { path: '/components/live-tabs', redirect: '/components/tabs' },

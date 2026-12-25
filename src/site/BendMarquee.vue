@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { defineAsyncComponent, onBeforeUnmount, onMounted, ref, type Component } from 'vue'
+import { defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watch, type Component } from 'vue'
 
 // CanvasUI Bend (David Haz, MIT + Commons Clause) used as part of this
 // website's homepage only — not a catalog component, no source download.
@@ -18,6 +18,22 @@ const vendorLoader = Object.values(vendorModules)[0] as
 const Bend = vendorLoader ? defineAsyncComponent(vendorLoader) : null
 
 const spacer = ref<HTMLElement>()
+// Bend 是异步组件：spacer 在它加载完才存在，居中必须等 ref 出现后再跑，
+// 否则旋转坐标系里内容横向偏移，左边缘整卡洗白、右边缘硬切。
+function centerBend() {
+  const parent = spacer.value?.parentElement
+  if (parent && parent.scrollHeight > parent.clientHeight) {
+    parent.scrollTop = (parent.scrollHeight - parent.clientHeight) / 2
+  }
+}
+watch(spacer, async el => {
+  if (!el) return
+  await nextTick()
+  requestAnimationFrame(centerBend)
+  // Bend 内部画布就绪后尺寸可能再变，补两次居中（幂等）。
+  setTimeout(centerBend, 300)
+  setTimeout(centerBend, 1200)
+})
 // 手机窄屏禁用 Bend：128px 卷曲区占满屏宽会整排糊掉，改清晰滑动。
 const isMobile = ref(false)
 let mobileQuery: MediaQueryList | undefined
@@ -26,10 +42,7 @@ onMounted(() => {
   mobileQuery = window.matchMedia('(max-width: 720px)')
   syncMobile()
   mobileQuery.addEventListener('change', syncMobile)
-  requestAnimationFrame(() => {
-    const parent = spacer.value?.parentElement
-    if (parent) parent.scrollTop = (parent.scrollHeight - parent.clientHeight) / 2
-  })
+  requestAnimationFrame(centerBend)
 })
 onBeforeUnmount(() => mobileQuery?.removeEventListener('change', syncMobile))
 </script>

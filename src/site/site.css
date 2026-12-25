@@ -69,7 +69,7 @@ code, kbd, pre { font-family: var(--mono); }
   background: radial-gradient(ellipse 25vmin 18vmin at center, #78abff2b, transparent), var(--page);
 }
 .brand-curtain.is-active + .wordmark { position: relative; z-index: 21; pointer-events: none; }
-.site-header .site-nav.glass-tab-bar[data-mode="text"] { --bar-height: 44px; --tab-bar-accent: var(--ink); width: 472px; color: var(--quiet); }
+.site-header .site-nav.glass-tab-bar[data-mode="text"] { --bar-height: 44px; --tab-bar-accent: var(--ink); width: 400px; color: var(--quiet); }
 html[lang="en"] .site-header .site-nav.glass-tab-bar { width: 560px; }
 .site-nav .bar-item .bar-label { font-size: 15px; line-height: 20px; font-weight: 500; }
 .site-nav .bar-item:hover { color: var(--ink); }
