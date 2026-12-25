@@ -21,10 +21,12 @@ onMounted(() => {
   <div class="bend-shell">
     <Bend
       class="bend-host"
-      :zone="190"
+      :zone="128"
       :angle="76"
       :rounding="108"
       :perspective="760"
+      :blur="0"
+      :fade="0.85"
       direction="in"
       :ease="1"
       :smoothing="0.18"
@@ -56,6 +58,9 @@ onMounted(() => {
   width: var(--bend-h);
   height: 100cqw;
   transform: translate(-50%, -50%) rotate(-90deg);
+}
+.bend-host :deep(canvas[layoutsubtree]) {
+  opacity: 0;
 }
 .bend-host :deep(> div),
 .bend-host :deep([data-canvasui-content]) {
