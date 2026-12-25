@@ -18,8 +18,8 @@ const sizes = ['sm', 'md', 'lg', 'xl'] as const
     </dd>
     <dt><code>tint</code></dt>
     <dd class="m-0 flex flex-wrap items-center gap-2.5">
-      <span v-for="tint in tints" :key="tint" class="relative inline-grid min-h-16 place-items-center">
-        <span aria-hidden="true" class="pointer-events-none absolute size-16 rounded-full bg-[#ff642f]"></span>
+      <span v-for="tint in tints" :key="tint" class="relative inline-grid min-h-12 place-items-center">
+        <span aria-hidden="true" class="pointer-events-none absolute h-12 w-[4.5rem] rounded-full bg-[#ff642f]"></span>
         <GlassButton :tint="tint" :aria-label="t('色罩强度 ', 'Tint strength ') + tint">{{ tint }}</GlassButton>
       </span>
     </dd>
