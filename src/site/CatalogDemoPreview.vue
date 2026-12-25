@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Bookmark, Compass, House, UserRound, ArrowRight, ArrowUpRight, AudioLines, ChevronDown, Ellipsis, Mail, Package, Search, Sparkles } from 'lucide-vue-next'
+import { ArrowLeft, Bookmark, Compass, House, UserRound, ArrowRight, ArrowUpRight, AudioLines, ChevronDown, Clock, Ellipsis, Mail, Package, Search, Sparkles } from 'lucide-vue-next'
 import { t } from './locale'
 import type { ComponentSlug } from './catalog'
 import { GlassThinkingOrbs } from '../components'
@@ -92,8 +92,14 @@ function triggerLabel(slug: ComponentSlug) {
   <div v-else-if="slug === 'checkbox'" class="catalog-demo-preview preview-checkbox" aria-hidden="true">
     <span class="preview-surface" />{{ t('记住此设备', 'Remember this device') }}
   </div>
-  <div v-else-if="slug === 'button-group'" class="catalog-demo-preview preview-pill gap-3 px-4" aria-hidden="true">
-    <span>{{ t('撤销', 'Undo') }}</span><span>{{ t('重做', 'Redo') }}</span><span>{{ t('复制', 'Copy') }}</span>
+  <div v-else-if="slug === 'button-group'" class="catalog-demo-preview flex items-center gap-2.5" aria-hidden="true">
+    <span class="preview-pill !bg-[#8fd0b2] !text-[#0b3d2c] w-10 !px-0"><ArrowLeft :size="16" /></span>
+    <span class="preview-pill gap-1 px-2">
+      <span class="rounded-full bg-[#a8d6ff]/70 px-3 py-1">{{ t('归档', 'Archive') }}</span>
+      <span class="px-2">{{ t('举报', 'Report') }}</span>
+    </span>
+    <span class="preview-pill w-10 !px-0 text-[#d97706]"><Clock :size="16" /></span>
+    <span class="preview-pill w-10 !px-0"><Ellipsis :size="16" /></span>
   </div>
   <div v-else-if="slug === 'menu'" class="catalog-demo-preview preview-pill w-12" aria-hidden="true">
     <Ellipsis :size="19" />
