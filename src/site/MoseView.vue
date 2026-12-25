@@ -269,20 +269,20 @@ async function flipIn() {
     : 'translateY(18px) scale(.985)'
   const ease = 'cubic-bezier(.22,1,.36,1)'
   preview.animate([
-    { transform: from, opacity: o ? .92 : 0, borderRadius: '20px' },
+    { transform: from, opacity: 1, borderRadius: '20px' },
     { transform: 'none', opacity: 1, borderRadius: '28px' },
-  ], { duration: 400, easing: ease })
+  ], { duration: 380, easing: ease })
   // 舞台反向缩放：预览框在放大，组件本体保持原尺寸居中，不被拉伸
   const stageEl = preview.querySelector('.mose-modal-stage') as HTMLElement | null
   if (o && stageEl) stageEl.animate([
-    { transform: `scale(${1 / sx},${1 / sy})` },
+    { transform: `scale(${Math.min(1 / sx, 2.4)},${Math.min(1 / sy, 2.4)})` },
     { transform: 'none' },
-  ], { duration: 400, easing: ease })
+  ], { duration: 380, easing: ease })
   const mobile = matchMedia('(max-width: 760px)').matches
   info.animate([
-    { transform: mobile ? 'translateY(28px)' : 'translateX(56px) scale(.985)', opacity: 0 },
+    { transform: mobile ? 'translateY(28px)' : 'translateX(44px)', opacity: 0 },
     { transform: 'none', opacity: 1 },
-  ], { duration: 400, delay: 30, easing: ease, fill: 'backwards' })
+  ], { duration: 380, delay: 40, easing: ease, fill: 'backwards' })
 }
 function openPeek(item: MoseItem, e?: Event) {
   captureOrigin(e)
@@ -324,13 +324,13 @@ function closeRandom(instant = false) {
       const to = `translate(${o.x + o.w / 2 - (r.left + r.width / 2)}px,${o.y + o.h / 2 - (r.top + r.height / 2)}px) scale(${sx},${sy})`
       preview.animate([
         { transform: 'none', opacity: 1, borderRadius: '28px' },
-        { transform: to, opacity: .92, borderRadius: '20px' },
-      ], { duration: 360, easing: ease, fill: 'forwards' })
+        { transform: to, opacity: 1, borderRadius: '20px' },
+      ], { duration: 340, easing: ease, fill: 'forwards' })
       const stageEl = preview.querySelector('.mose-modal-stage') as HTMLElement | null
       if (stageEl) stageEl.animate([
         { transform: 'none' },
-        { transform: `scale(${1 / sx},${1 / sy})` },
-      ], { duration: 360, easing: ease, fill: 'forwards' })
+        { transform: `scale(${Math.min(1 / sx, 2.4)},${Math.min(1 / sy, 2.4)})` },
+      ], { duration: 340, easing: ease, fill: 'forwards' })
     } else {
       preview.animate([
         { transform: 'none', opacity: 1 },
@@ -340,9 +340,9 @@ function closeRandom(instant = false) {
     const mobile = matchMedia('(max-width: 760px)').matches
     info.animate([
       { transform: 'none', opacity: 1 },
-      { transform: mobile ? 'translateY(28px)' : 'translateX(56px) scale(.985)', opacity: 0 },
+      { transform: mobile ? 'translateY(28px)' : 'translateX(44px)', opacity: 0 },
     ], { duration: 340, easing: ease, fill: 'forwards' })
-    setTimeout(finish, 360)
+    setTimeout(finish, 340)
   } else setTimeout(finish, 320)
 }
 async function copyRandomPrompt() {
@@ -1028,12 +1028,15 @@ onMounted(async () => {
 @keyframes mose-dual-card-out{to{opacity:0;transform:translateY(12px) scale(.985)}}
 @keyframes mose-dual-info-out{to{opacity:0;transform:translateX(56px)}}
 @keyframes mose-dual-body-in{from{opacity:0;transform:translateY(6px)}}
-.mose-dual-overlay{animation:mose-dual-backdrop-in .4s cubic-bezier(.32,.72,0,1)}
+.mose-dual-overlay{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+.mose-dual-overlay::before{content:"";position:absolute;inset:0;background:rgb(110 111 115/.48);backdrop-filter:blur(20px) saturate(1.15);-webkit-backdrop-filter:blur(18px) saturate(1.15);animation:mose-dual-backdrop-in .38s cubic-bezier(.22,1,.36,1)}
+.mose-dual{position:relative;z-index:1}
 .mose-dual{animation:none}
 .mose-dual{transform-origin:50% 50%;will-change:transform,opacity}
 .mose-dual-preview{transform-origin:50% 50%;will-change:transform,opacity}
 .mose-dual-info{will-change:transform,opacity}
-.mose-dual-overlay.closing{animation:mose-dual-backdrop-out .36s cubic-bezier(.22,1,.36,1) forwards;pointer-events:none}
+.mose-dual-overlay.closing{pointer-events:none}
+.mose-dual-overlay.closing::before{animation:mose-dual-backdrop-out .34s cubic-bezier(.22,1,.36,1) forwards}
 .mose-dual-overlay.closing .mose-dual-preview{animation:none}
 .mose-dual-overlay.closing .mose-dual-info{animation:none}
 .mose-dual-preview .mose-modal-stage{transform-origin:50% 50%}

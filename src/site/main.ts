@@ -66,8 +66,8 @@ watch([router.currentRoute, locale], ([route]) => {
   const entry = catalog.find(item => item.slug === route.params.slug)
   const title = entry ? t(entry.name, entry.englishName) : locale.value === 'en' ? route.meta.titleEn : route.meta.title
   document.title = title ? title + ' · SUASM' : t(
-    'SUASM · LUX 液态玻璃组件库',
-    'SUASM · LUX liquid glass components',
+    'SUASM · LUX 3.5 液态玻璃组件库',
+    'SUASM · LUX 3.5 liquid glass components',
   )
 }, { immediate: true })
 

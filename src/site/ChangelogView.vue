@@ -243,8 +243,8 @@ const updates = [
     date: '2026-12-11',
     title: ['新增 AI 接入指南', 'Coding agent guide'],
     description: [
-      '新增 llms.txt、SKILL.md 和中英文组件文档。复制提示词给 Coding Agent，即可让它查阅组件 API 和 Vue 示例。',
-      'The guide includes llms.txt, SKILL.md, and bilingual component documentation. Copy the prompt to give your coding agent a starting point for APIs and Vue examples.',
+      '新增 llms.txt、SKILL.md 和中英文组件文档。复制提示词给 Coding Agent，即可让它查阅组件 API 和 LUX 3.5 示例。',
+      'The guide includes llms.txt, SKILL.md, and bilingual component documentation. Copy the prompt to give your coding agent a starting point for APIs and LUX 3.5 examples.',
     ],
     link: { path: '/guide/ai', label: ['查看 AI 接入', 'View the AI guide'] },
   },
