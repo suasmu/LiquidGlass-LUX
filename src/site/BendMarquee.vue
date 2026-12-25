@@ -95,7 +95,7 @@ void main(){
     depth = clamp(ang / theta, 0.0, 1.0);
   }
   // 深度柔焦：半径随折角渐进（blur 0.3 * 24px 上限）
-  float blurR = 7.2 * dpr * pow(depth, 1.5);
+  float blurR = 3.0 * dpr * pow(depth, 1.5);
   vec4 c = tap(src) * 0.30;
   c += (tap(src + vec2(blurR, 0.0)) + tap(src - vec2(blurR, 0.0))
       + tap(src + vec2(0.0, blurR)) + tap(src - vec2(0.0, blurR))) * 0.11;
@@ -105,7 +105,7 @@ void main(){
   vec4 ghost = tap(src - vec2(side * depth * 10.0 * dpr, 0.0));
   c = c * (1.0 - depth * 0.20) + ghost * depth * 0.20;
   // 深度淡出（fade）+ 投影外淡出
-  c.a *= alpha * (1.0 - 0.45 * depth * depth);
+  c.a *= alpha * (1.0 - 0.25 * depth * depth);
   gl_FragColor = c;
 }`
 
@@ -173,7 +173,7 @@ let curlRaf = 0
 function fallbackCurl() {
   // CSS 兜底：按同一圆弧折叠模型逐卡变换——卡中心弧长 u 决定折角与深度，
   // rotateY 折向观察者、scaleY 透视外扩、柔焦淡出，尽量接近真 Bend。
-  const zone = 280, rounding = 190, theta = 76 * Math.PI / 180, persp = 620
+  const zone = 160, rounding = 108, theta = 76 * Math.PI / 180, persp = 620
   const r = rounding / theta
   const step = () => {
     curlRaf = requestAnimationFrame(step)
@@ -183,9 +183,9 @@ function fallbackCurl() {
     root.value.querySelectorAll<HTMLElement>('.home-index-marquee li').forEach(li => {
       const rect = li.getBoundingClientRect()
       const center = rect.left + rect.width / 2
-      const dist = Math.min(center - box.left, box.right - center)
-      const u = Math.max(0, Math.min(zone, zone - dist + rect.width / 4))
-      if (dist > zone + rect.width / 4) {
+      const edgeDist = Math.min(rect.left - box.left, box.right - rect.right)
+      const u = Math.max(0, Math.min(zone, zone - edgeDist))
+      if (edgeDist >= zone) {
         if (li.style.transform) { li.style.transform = ''; li.style.filter = ''; li.style.opacity = '' }
         return
       }
@@ -195,9 +195,9 @@ function fallbackCurl() {
       const side = center < box.left + box.width / 2 ? 1 : -1
       const scaleY = persp / (persp - zm)
       li.style.transformOrigin = side > 0 ? 'right center' : 'left center'
-      li.style.transform = `perspective(${persp}px) rotateY(${side * ang * 180 / Math.PI * 0.78}deg) scaleY(${(1 + (scaleY - 1) * 1.7).toFixed(3)})`
-      li.style.filter = `blur(${(depth * depth * 7).toFixed(2)}px) drop-shadow(${(-side * depth * 14).toFixed(1)}px 0 ${(depth * 7).toFixed(1)}px rgba(60,70,90,${(depth * 0.22).toFixed(3)}))`
-      li.style.opacity = String(1 - 0.62 * depth * depth)
+      li.style.transform = `perspective(${persp}px) rotateY(${side * ang * 180 / Math.PI * 0.42}deg) scaleY(${(1 + (scaleY - 1) * 1.25).toFixed(3)})`
+      li.style.filter = `blur(${(depth * depth * 1.8).toFixed(2)}px) drop-shadow(${(-side * depth * 8).toFixed(1)}px 0 ${(depth * 3).toFixed(1)}px rgba(60,70,90,${(depth * 0.12).toFixed(3)}))`
+      li.style.opacity = String(1 - 0.25 * depth * depth)
     })
   }
   curlRaf = requestAnimationFrame(step)
