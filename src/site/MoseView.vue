@@ -249,27 +249,40 @@ async function copyMcpAddress() {
 }
 function resetModalStage() { void mountRandom(); showToast('已复位') }
 const modalOrigin = ref<{ x: number; y: number; w: number; h: number } | null>(null)
-const dualEl = ref<HTMLElement>()
+const dualEl = ref<HTMLElement>(); const previewEl = ref<HTMLElement>(); const infoEl = ref<HTMLElement>()
 function captureOrigin(e?: Event) {
   const t = e?.currentTarget as HTMLElement | undefined
   const card = t?.closest('.mose-card') as HTMLElement | null
-  const r = (card || t)?.getBoundingClientRect()
+  const thumb = card?.querySelector('.mose-thumb') as HTMLElement | null
+  const r = (thumb || card || t)?.getBoundingClientRect()
   modalOrigin.value = r ? { x: r.left, y: r.top, w: r.width, h: r.height } : null
 }
 async function flipIn() {
   await nextTick()
-  const el = dualEl.value, o = modalOrigin.value
-  if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  const r = el.getBoundingClientRect()
+  const preview = previewEl.value, info = infoEl.value, o = modalOrigin.value
+  if (!preview || !info || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const r = preview.getBoundingClientRect()
+  const sx = o ? Math.max(o.w / r.width, .04) : .985
+  const sy = o ? Math.max(o.h / r.height, .04) : .985
   const from = o
-    ? `translate(${o.x + o.w / 2 - (r.left + r.width / 2)}px,${o.y + o.h / 2 - (r.top + r.height / 2)}px) scale(${Math.max(o.w / r.width, .04)},${Math.max(o.h / r.height, .04)})`
-    : 'translateY(36px) scale(.88)'
-  el.animate([
-    { transform: from, opacity: .35, filter: 'blur(6px)', borderRadius: '28px' },
-    { transform: 'translateY(-6px) scale(1.012)', opacity: 1, filter: 'blur(0)', offset: .62 },
-    { transform: 'translateY(2px) scale(.998)', offset: .82 },
-    { transform: 'none', opacity: 1, filter: 'none' },
-  ], { duration: 580, easing: 'cubic-bezier(.22,1.18,.36,1)' })
+    ? `translate(${o.x + o.w / 2 - (r.left + r.width / 2)}px,${o.y + o.h / 2 - (r.top + r.height / 2)}px) scale(${sx},${sy})`
+    : 'translateY(18px) scale(.985)'
+  const ease = 'cubic-bezier(.22,1,.36,1)'
+  preview.animate([
+    { transform: from, opacity: o ? .92 : 0, borderRadius: '20px' },
+    { transform: 'none', opacity: 1, borderRadius: '28px' },
+  ], { duration: 400, easing: ease })
+  // 舞台反向缩放：预览框在放大，组件本体保持原尺寸居中，不被拉伸
+  const stageEl = preview.querySelector('.mose-modal-stage') as HTMLElement | null
+  if (o && stageEl) stageEl.animate([
+    { transform: `scale(${1 / sx},${1 / sy})` },
+    { transform: 'none' },
+  ], { duration: 400, easing: ease })
+  const mobile = matchMedia('(max-width: 760px)').matches
+  info.animate([
+    { transform: mobile ? 'translateY(28px)' : 'translateX(56px) scale(.985)', opacity: 0 },
+    { transform: 'none', opacity: 1 },
+  ], { duration: 400, delay: 30, easing: ease, fill: 'backwards' })
 }
 function openPeek(item: MoseItem, e?: Event) {
   captureOrigin(e)
@@ -299,25 +312,43 @@ function closeRandom(instant = false) {
   const finish = () => { mcpConnectOpen.value = false; randomOpen.value = false; randomLoading.value = false; modalFull.value = false; modalClosing.value = false; randomHost.value?.replaceChildren(); document.body.style.overflow = ''; document.documentElement.style.overflow = '' }
   if (instant || matchMedia('(prefers-reduced-motion: reduce)').matches) { finish(); return }
   modalClosing.value = true
-  const el = dualEl.value
-  const card = randomItem.value ? document.querySelector<HTMLElement>(`.mose-thumb[data-slug="${randomItem.value.slug}"]`)?.closest('.mose-card') as HTMLElement | null : null
-  const cr = card?.getBoundingClientRect()
+  const preview = previewEl.value, info = infoEl.value
+  const thumb = randomItem.value ? document.querySelector<HTMLElement>(`.mose-thumb[data-slug="${randomItem.value.slug}"]`) : null
+  const cr = thumb?.getBoundingClientRect()
   const o = cr ? { x: cr.left, y: cr.top, w: cr.width, h: cr.height } : modalOrigin.value
-  if (el && o) {
-    const r = el.getBoundingClientRect()
-    const to = `translate(${o.x + o.w / 2 - (r.left + r.width / 2)}px,${o.y + o.h / 2 - (r.top + r.height / 2)}px) scale(${Math.max(o.w / r.width, .04)},${Math.max(o.h / r.height, .04)})`
-    el.animate([
-      { transform: 'none', opacity: 1, filter: 'none' },
-      { transform: 'translateY(-4px) scale(1.008)', opacity: 1, offset: .22 },
-      { transform: to, opacity: .25, filter: 'blur(5px)' },
-    ], { duration: 440, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' })
-    setTimeout(finish, 440)
+  if (preview && info) {
+    const ease = 'cubic-bezier(.22,1,.36,1)'
+    if (o) {
+      const r = preview.getBoundingClientRect()
+      const sx = Math.max(o.w / r.width, .04), sy = Math.max(o.h / r.height, .04)
+      const to = `translate(${o.x + o.w / 2 - (r.left + r.width / 2)}px,${o.y + o.h / 2 - (r.top + r.height / 2)}px) scale(${sx},${sy})`
+      preview.animate([
+        { transform: 'none', opacity: 1, borderRadius: '28px' },
+        { transform: to, opacity: .92, borderRadius: '20px' },
+      ], { duration: 360, easing: ease, fill: 'forwards' })
+      const stageEl = preview.querySelector('.mose-modal-stage') as HTMLElement | null
+      if (stageEl) stageEl.animate([
+        { transform: 'none' },
+        { transform: `scale(${1 / sx},${1 / sy})` },
+      ], { duration: 360, easing: ease, fill: 'forwards' })
+    } else {
+      preview.animate([
+        { transform: 'none', opacity: 1 },
+        { transform: 'translateY(18px) scale(.985)', opacity: 0 },
+      ], { duration: 320, easing: ease, fill: 'forwards' })
+    }
+    const mobile = matchMedia('(max-width: 760px)').matches
+    info.animate([
+      { transform: 'none', opacity: 1 },
+      { transform: mobile ? 'translateY(28px)' : 'translateX(56px) scale(.985)', opacity: 0 },
+    ], { duration: 340, easing: ease, fill: 'forwards' })
+    setTimeout(finish, 360)
   } else setTimeout(finish, 320)
 }
 async function copyRandomPrompt() {
   if (!randomItem.value) return
   const isMcp = modalTab.value === 'mcp'
-  try { await navigator.clipboard.writeText(isMcp ? modalMcpConfig.value : promptOf(randomItem.value)); randomCopied.value = true; showToast(isMcp ? '已复制 MCP 配置' : '已复制 AI 提示词'); setTimeout(() => randomCopied.value = false, 1600) } catch { randomCopied.value = false }
+  try { await navigator.clipboard.writeText(isMcp ? modalMcpConfig.value : promptOf(randomItem.value)); randomCopied.value = true; showToast(isMcp ? '已复制 MCP 指令' : '已复制 AI 提示词'); setTimeout(() => randomCopied.value = false, 1600) } catch { randomCopied.value = false }
 }
 function viewRandomDetail() {
   if (!randomItem.value) return
@@ -519,7 +550,7 @@ onMounted(async () => {
     </div>
     <div v-if="randomOpen && randomItem" class="mose-modal-overlay mose-dual-overlay" :class="{ closing: modalClosing }" role="dialog" aria-modal="true" :aria-label="randomItem.zh + ' ' + randomItem.title" @click.self="closeRandom()">
       <div ref="dualEl" class="mose-dual">
-        <section class="mose-dual-preview" :class="{ full: modalFull }">
+        <section ref="previewEl" class="mose-dual-preview" :class="{ full: modalFull }">
           <div :key="randomItem.slug" class="mose-modal-stage" :class="{ swap: modalSwap, ...stageClass(randomItem) }" :data-widget="randomItem.slug">
             <div class="mose-stage-tools">
               <button v-if="randomItem.props.length" :class="{ custom: !!custom[randomItem.slug] }" title="调整参数" aria-label="调整参数" @click="openParams(randomItem)"><SlidersHorizontal :size="19" /></button>
@@ -532,7 +563,7 @@ onMounted(async () => {
             <p class="mose-hint"><MousePointer2 :size="14" />{{ hintZh(randomItem.hint).replace(/。$/, '') }}</p>
           </div>
         </section>
-        <aside class="mose-dual-info">
+        <aside ref="infoEl" class="mose-dual-info">
           <div class="mose-dual-top">
             <div class="mose-dual-marks">
               <button class="mose-bookmark mose-detail-mark" :aria-label="(saves.has(randomItem.slug) ? '取消收藏 ' : '收藏 ') + randomItem.zh" :aria-pressed="saves.has(randomItem.slug)" :title="(saves.has(randomItem.slug) ? '取消收藏 ' : '收藏 ') + randomItem.zh" :class="{ on: saves.has(randomItem.slug) }" @click="toggleSave(randomItem)"><Bookmark :size="20" :stroke-width="1.85" /></button><span class="mose-dual-save-count">{{ saves.has(randomItem.slug) ? 1 : 0 }}</span>
@@ -601,7 +632,7 @@ onMounted(async () => {
             </template>
           </div>
           <div class="mose-dual-foot">
-            <button class="mose-dual-cta" @click="copyRandomPrompt"><Check v-if="randomCopied" :size="16" /><Copy v-else :size="16" /> {{ randomCopied ? '已复制' : modalTab === 'mcp' ? '复制 MCP 配置' : '复制 AI 提示词' }}</button>
+            <button class="mose-dual-cta" @click="copyRandomPrompt"><Check v-if="randomCopied" :size="16" /><Copy v-else :size="16" /> {{ randomCopied ? '已复制' : modalTab === 'mcp' ? '复制 MCP 指令' : '复制 AI 提示词' }}</button>
             <div class="mose-dual-sub">
               <button v-if="modalMode === 'random'" @click="randomPick"><Shuffle :size="15" /> 换一个随机</button>
               <button @click="viewRandomDetail">查看完整详情 <ArrowUpRight :size="15" /></button>
@@ -940,11 +971,11 @@ onMounted(async () => {
 :root.dark .mose-dual-code{background:#26272a;color:#d8d8dc}
 .mose-dual-note{color:#9a9ba0;font-size:13px}
 .mose-dual-foot{display:grid;gap:8px;padding-top:14px}
-.mose-dual-cta{height:48px;border:0;border-radius:999px;background:#17181a;color:#fff;font-size:15px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.mose-dual-cta{height:52px;border:0;border-radius:999px;background:#333;color:#fff;font-size:16px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 :root.dark .mose-dual-cta{background:#f5f5f7;color:#17181a}
 .mose-dual-cta:active{scale:.985}
 .mose-dual-sub{display:flex;gap:8px}
-.mose-dual-sub button{flex:1;height:40px;border:1px solid rgb(0 0 0/.10);border-radius:999px;background:#f0f0f1;color:#17181a;font-size:13.5px;font-weight:560;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;transition:background .2s,transform .2s}
+.mose-dual-sub button{flex:1;height:44px;border:1px solid rgb(0 0 0/.10);border-radius:999px;background:#f0f0f1;color:#17181a;font-size:14.5px;font-weight:560;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;transition:background .2s,transform .2s}
 .mose-dual-sub button:hover{background:#e6e6e8;transform:translateY(-1px)}
 .mose-dual-sub button:active{scale:.985}
 :root.dark .mose-dual-sub button{border-color:rgb(255 255 255/.10);background:#2a2b2e;color:#f5f5f7}
@@ -953,7 +984,7 @@ onMounted(async () => {
 .mose-dual-body h3.mose-mcp-h{margin:28px 0 12px}
 .mose-dual-body h3.mose-mcp-h:first-child{margin-top:0}
 .mose-mcp-endpoint{margin:0 0 14px}
-.mose-mcp-connect{width:100%;height:48px;border:0;border-radius:999px;background:#17181a;color:#fff;font-size:15px;font-weight:600;cursor:pointer;transition:transform .2s}
+.mose-mcp-connect{width:100%;height:52px;border:0;border-radius:999px;background:#333;color:#fff;font-size:16px;font-weight:600;cursor:pointer;transition:transform .2s}
 .mose-mcp-connect:hover{transform:translateY(-1px)}
 .mose-mcp-connect:active{scale:.985}
 :root.dark .mose-mcp-connect{background:#f5f5f7;color:#17181a}
@@ -963,7 +994,7 @@ onMounted(async () => {
 :root.dark .mose-mcp-tools span{color:#9a9ba0}
 .mose-mcp-overlay{position:fixed;inset:0;z-index:96;display:grid;place-items:center;padding:20px;background:rgb(110 111 115/.45);backdrop-filter:blur(18px) saturate(1.1);-webkit-backdrop-filter:blur(16px) saturate(1.1);animation:mose-dual-backdrop-in .32s cubic-bezier(.32,.72,0,1)}
 .mose-mcp-overlay.closing{animation:mose-dual-backdrop-out .24s cubic-bezier(.32,.72,0,1) forwards;pointer-events:none}
-.mose-mcp-card{position:relative;width:min(450px,100%);border-radius:28px;padding:34px;background:#fff;color:#17181a;box-shadow:0 24px 80px rgb(0 0 0/.20);animation:mose-dual-card-in .5s cubic-bezier(.22,1.2,.36,1)}
+.mose-mcp-card{position:relative;width:min(450px,100%);border-radius:28px;padding:34px;background:#fff;color:#17181a;box-shadow:0 24px 80px rgb(0 0 0/.20);animation:mose-dual-card-in .32s cubic-bezier(.22,1,.36,1)}
 .mose-mcp-overlay.closing .mose-mcp-card{animation:mose-dual-card-out .24s cubic-bezier(.32,.72,0,1) forwards}
 :root.dark .mose-mcp-card{background:#1c1d1f;color:#f5f5f7}
 .mose-mcp-card h2{margin:0 44px 14px 0;font-size:24px;font-weight:650;line-height:1.3;letter-spacing:-.01em}
@@ -976,7 +1007,7 @@ onMounted(async () => {
 :root.dark .mose-mcp-address{background:#26272a}
 .mose-mcp-address span{flex:1;min-width:0;font:13.5px/1.6 ui-monospace,Menlo,monospace;word-break:break-all;color:#3c3d41}
 :root.dark .mose-mcp-address span{color:#d8d8dc}
-.mose-mcp-address button{flex:none;height:40px;padding:0 18px;border:0;border-radius:999px;background:#17181a;color:#fff;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.mose-mcp-address button{flex:none;height:44px;padding:0 18px;border:0;border-radius:999px;background:#17181a;color:#fff;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .mose-mcp-address button:active{scale:.97}
 :root.dark .mose-mcp-address button{background:#f5f5f7;color:#17181a}
 .mose-mcp-card p.mose-mcp-note{margin:18px 0 0;font-size:13px;color:#9a9ba0}
@@ -988,21 +1019,21 @@ onMounted(async () => {
 @media(prefers-reduced-motion:reduce){.mose-mcp-overlay,.mose-mcp-card{animation:none}}
 /* 苹果式开关：iOS 弹簧曲线，整卡从下方缩放浮起，关闭反向收回 */
 @keyframes mose-dual-backdrop-in{from{opacity:0}}
-@keyframes mose-dual-card-in{0%{opacity:0;transform:translateY(48px) scale(.84);filter:blur(8px)}55%{opacity:1;transform:translateY(-7px) scale(1.016);filter:blur(0)}76%{transform:translateY(3px) scale(.996)}100%{opacity:1;transform:none;filter:none}}
-@keyframes mose-dual-info-in{0%{opacity:0;transform:translateY(48px) scale(.84);filter:blur(8px)}55%{opacity:1;transform:translateY(-7px) scale(1.016);filter:blur(0)}76%{transform:translateY(3px) scale(.996)}100%{opacity:1;transform:none;filter:none}}
+@keyframes mose-dual-card-in{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes mose-dual-info-in{from{opacity:0;transform:translateX(56px)}to{opacity:1;transform:none}}
 @keyframes mose-dual-backdrop-out{to{opacity:0}}
-@keyframes mose-dual-card-out{30%{opacity:1;transform:translateY(-4px) scale(1.008)}100%{opacity:0;transform:translateY(36px) scale(.88);filter:blur(6px)}}
-@keyframes mose-dual-info-out{30%{opacity:1;transform:translateY(-4px) scale(1.008)}100%{opacity:0;transform:translateY(36px) scale(.88);filter:blur(6px)}}
+@keyframes mose-dual-card-out{to{opacity:0;transform:translateY(12px) scale(.985)}}
+@keyframes mose-dual-info-out{to{opacity:0;transform:translateX(56px)}}
 @keyframes mose-dual-body-in{from{opacity:0;transform:translateY(6px)}}
 .mose-dual-overlay{animation:mose-dual-backdrop-in .4s cubic-bezier(.32,.72,0,1)}
 .mose-dual{animation:none}
 .mose-dual{transform-origin:50% 50%;will-change:transform,opacity}
-.mose-dual-preview{animation:mose-dual-body-in .34s cubic-bezier(.32,.72,0,1)}
-.mose-dual-info{animation:mose-dual-body-in .34s cubic-bezier(.32,.72,0,1) .04s backwards}
-.mose-dual-overlay.closing{animation:mose-dual-backdrop-out .32s cubic-bezier(.32,.72,0,1) forwards;pointer-events:none}
+.mose-dual-preview{transform-origin:50% 50%;will-change:transform,opacity}
+.mose-dual-info{will-change:transform,opacity}
+.mose-dual-overlay.closing{animation:mose-dual-backdrop-out .36s cubic-bezier(.22,1,.36,1) forwards;pointer-events:none}
 .mose-dual-overlay.closing .mose-dual-preview{animation:none}
 .mose-dual-overlay.closing .mose-dual-info{animation:none}
-.mose-dual-preview .mose-modal-stage{animation:mose-peek-in .38s cubic-bezier(.32,.72,0,1)}
+.mose-dual-preview .mose-modal-stage{transform-origin:50% 50%}
 .mose-dual-body{animation:mose-dual-body-in .28s cubic-bezier(.32,.72,0,1)}
 .mose-dual-tabs button{transition:background .22s,color .22s,box-shadow .22s}
 .mose-dual-preview.full{animation:mose-dual-backdrop-in .24s ease-out}
@@ -1021,11 +1052,11 @@ onMounted(async () => {
 .mose-dual-top{margin-bottom:10px}
 .mose-dual-info h2{margin-top:10px;font-size:23px}
 .mose-dual-tabs{margin-top:12px}
-.mose-dual-tabs button{height:38px;font-size:14px}
+.mose-dual-tabs button{height:40px;font-size:14.5px}
 .mose-dual-body{padding:12px 0 10px;font-size:14px}
 .mose-dual-foot{gap:8px;padding-top:10px}
-.mose-dual-cta{height:48px}
-.mose-dual-sub button{height:38px}
+.mose-dual-cta{height:52px}
+.mose-dual-sub button{height:44px}
 }
 .mose-card:active{transform:scale(.982)}
 @media(prefers-reduced-motion:reduce){.mose-card{transition:none}.mose-card:active{transform:none}}
