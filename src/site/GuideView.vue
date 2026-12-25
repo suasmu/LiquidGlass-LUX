@@ -19,7 +19,7 @@ import { GlassButton } from '${packageName}'
     <header class="page-head">
       <div class="breadcrumb">{{ t('开始使用', 'Getting started') }}</div>
       <h1>{{ t('安装与引入', 'Installation') }}</h1>
-      <p>{{ t('安装 SUASM（需 Vue 3.5 项目），并引入第一个组件。', 'Install SUASM (requires a Vue 3.5 project) and import your first component.') }}</p>
+      <p>{{ t('安装 SUASM LUX（需 LUX 3.5），并引入第一个组件。', 'Install SUASM LUX (requires LUX 3.5) and import your first component.') }}</p>
     </header>
     <section class="docs-section">
       <h2>{{ t('安装并引入样式', 'Install and import styles') }}</h2>

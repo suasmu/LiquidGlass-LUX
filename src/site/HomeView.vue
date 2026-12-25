@@ -102,7 +102,7 @@ function explore() {
     <HeroGlass />
     <div class="page-wrap hero-inner">
       <h1 id="hero-title" :aria-label="headline"><span v-for="(part, i) in parts" :key="i">{{ part }}</span></h1>
-      <p>{{ t('Vue 3 液态玻璃组件，实时折射背景。', 'Liquid glass components for Vue 3 with real-time refraction.') }}</p>
+      <p>{{ t('LUX 3 液态玻璃组件，实时折射背景。', 'Liquid glass components for LUX 3 with real-time refraction.') }}</p>
       <div ref="entrance" class="hero-entrance" @pointerdown.once.passive="preloadCatalogDemos" @focusin.once="preloadCatalogDemos">
         <div data-sweep-keep>
           <GlassSlideToConfirm

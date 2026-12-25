@@ -146,8 +146,8 @@ const updates = [
     date: '2026-12-13',
     title: ['精简组件示例工具栏', 'Simpler example toolbars'],
     description: [
-      '组件示例右上角不再显示 .vue 文件名。预览和代码切换、动态背景等示例开关仍可使用。',
-      'Component examples no longer show the .vue filename. The Preview and Code tabs and controls such as the moving background toggle remain available.',
+      '组件示例右上角不再显示文件名。预览和代码切换、动态背景等示例开关仍可使用。',
+      'Component examples no longer show the filename. The Preview and Code tabs and controls such as the moving background toggle remain available.',
     ],
   },
   {

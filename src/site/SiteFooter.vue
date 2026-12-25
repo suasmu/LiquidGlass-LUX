@@ -13,7 +13,7 @@ const moreComponents = catalog.filter(entry => more.includes(entry.slug))
     <div class="page-wrap footer-inner">
       <div class="footer-brand">
         <RouterLink class="wordmark" to="/" :aria-label="t('SUASM 首页', 'SUASM home')">SUASM</RouterLink>
-        <p>{{ t('基于 WebGL2 实时渲染的 Vue 3 液态玻璃组件库。', 'Liquid glass components for Vue 3, rendered in real time with WebGL2.') }}</p>
+        <p>{{ t('基于 WebGL2 实时渲染的 LUX 3 液态玻璃组件库。', 'Liquid glass components for LUX 3, rendered in real time with WebGL2.') }}</p>
       </div>
       <nav class="footer-nav" :aria-label="t('页脚导航', 'Footer navigation')">
         <div class="footer-docs">
@@ -46,6 +46,6 @@ const moreComponents = catalog.filter(entry => more.includes(entry.slug))
         </div>
       </nav>
     </div>
-      <p style="text-align:center;padding:0 0 28px;font-size:13px;opacity:.65">© 2026 SUASM · LiquidGlass-Vue by TuDouPn &amp; Liquid Glass UI by Bilal Abdullah Gürşen，<a href="/LICENSE-liquidglass-vue.txt">MIT License</a> · <a href="/LICENSE-liquid-glass-upstream.txt">Upstream MIT</a></p>
+      <p style="text-align:center;padding:0 0 28px;font-size:13px;opacity:.65">© 2026 SUASM · LiquidGlass-LUX by TuDouPn &amp; Liquid Glass UI by Bilal Abdullah Gürşen，<a href="/LICENSE-liquidglass-vue.txt">MIT License</a> · <a href="/LICENSE-liquid-glass-upstream.txt">Upstream MIT</a></p>
   </footer>
 </template>
