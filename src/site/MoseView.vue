@@ -133,10 +133,18 @@ async function loadSource() { if (!current.value) return; sourceText.value = '�
 // 参数调整（原站 tune/settings）
 function parseAttrs(html: string) { const t = document.createElement('template'); t.innerHTML = html; return Object.fromEntries(Array.from(t.content.firstElementChild?.attributes || [], a => [a.name, a.value])) }
 const paramItem = ref<MoseItem>()
-function openParams(item?: MoseItem) { const i = item || current.value; if (!i) return; paramItem.value = i; const attrs = parseAttrs(exampleOf(i)); paramValues.value = Object.fromEntries(i.props.map(([k, , v]) => [k, attrs[k] ?? v])); paramsOpen.value = true }
+// 目录里「内置六张 / 内置 MP3」这类是占位说明，不是真值，绝不能写进组件属性
+const isPlaceholderValue = (type: string, initial: string) => initial.startsWith('内置') || (type === 'JSON' && !!initial && !/^[[{]/.test(initial.trim()))
+function openParams(item?: MoseItem) { const i = item || current.value; if (!i) return; paramItem.value = i; const attrs = parseAttrs(exampleOf(i)); paramValues.value = Object.fromEntries(i.props.map(([k, type, v]) => [k, attrs[k] ?? (isPlaceholderValue(type, v) ? '' : v)])); paramsOpen.value = true }
 function applyParams() {
   const i = paramItem.value; if (!i) return; const attrs = parseAttrs(exampleOf(i))
-  for (const [k] of i.props) { const v = (paramValues.value[k] || '').trim(); if (v) attrs[k] = v; else delete attrs[k] }
+  for (const [k, type, initial] of i.props) {
+    const v = String(paramValues.value[k] ?? '').trim() // number 输入 v-model 会转成数字，必须先转字符串
+    if (!v || isPlaceholderValue(type, v) || v === initial && isPlaceholderValue(type, initial)) { delete attrs[k]; continue }
+    if (type === 'JSON') { try { JSON.parse(v) } catch { showToast(k + ' 不是有效的 JSON，未应用'); return } }
+    if (type === 'number' && Number.isNaN(Number(v))) { showToast(k + ' 需要填写数字，未应用'); return }
+    attrs[k] = v
+  }
   const tag = 'motion-' + i.slug
   const example = '<' + tag + Object.entries(attrs).map(([k, v]) => ' ' + k + '="' + v.replaceAll('"', '&quot;') + '"').join('') + '></' + tag + '>'
   custom.value = { ...custom.value, [i.slug]: { example, prompt: i.prompt + (example === i.example ? '' : '\n\n请按这个实例的配置输出可运行示例。\n' + example) } }
@@ -811,7 +819,7 @@ onMounted(async () => {
 .mose-chips button.on b{opacity:.72}
 .mose-filter-wrap{position:relative}
 .mose-filter-pop{position:absolute;z-index:20;top:calc(100% + 8px);left:0;width:min(230px,calc(100vw - 32px));box-sizing:border-box;display:grid;gap:12px;padding:16px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--panel) 97%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:inset 0 1px 1px #ffffff45,0 12px 32px rgb(30 50 90/.12);font-size:13.5px}
-.mose-filter-pop label{display:grid;gap:7px;min-width:0}.mose-filter-pop select{width:100%;min-width:0;box-sizing:border-box;height:36px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);padding:0 14px;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-position:calc(100% - 14px) 50%;background-size:12px;background-repeat:no-repeat}
+.mose-filter-pop label{display:grid;gap:7px;min-width:0}.mose-filter-pop select{width:100%;min-width:0;box-sizing:border-box;height:36px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);padding:0 36px 0 14px;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-position:calc(100% - 14px) 50%;background-size:12px;background-repeat:no-repeat}
 .mose-filter-pop .mose-check{display:flex;align-items:center;gap:8px}
 .mose-filter-pop>button{border:0;background:none;color:var(--ink);cursor:pointer;text-align:left;padding:0;opacity:.7}
 .mose-filter-icon{flex:none}
@@ -891,7 +899,8 @@ onMounted(async () => {
 .mose-params header button{border:0;background:none;color:var(--ink);cursor:pointer}
 .mose-fields{display:grid;gap:14px;margin:18px 0}
 .mose-fields label{display:grid;gap:5px}.mose-fields strong{font-size:13px}.mose-fields small{opacity:.6}
-.mose-fields input,.mose-fields select,.mose-fields textarea{border:1px solid var(--glass-line);border-radius:12px;background:var(--page);color:var(--ink);padding:10px 12px;font:inherit}
+.mose-fields input,.mose-fields select,.mose-fields textarea{border:1px solid var(--glass-line);border-radius:12px;background:var(--page);color:var(--ink);padding:10px 12px;font:inherit}.mose-fields select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-position:calc(100% - 14px) 50%;background-size:14px;background-repeat:no-repeat}
+.mose-sort-btn svg{transition:transform .25s ease}.mose-sort-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
 .mose-params footer{display:flex;justify-content:space-between;gap:10px}
 .mose-params footer button{border:1px solid var(--glass-line);background:var(--page);color:var(--ink);border-radius:999px;padding:10px 18px;cursor:pointer;display:inline-flex;gap:7px;align-items:center}
 .mose-params footer .mose-apply{background:var(--ink);color:var(--page)}
