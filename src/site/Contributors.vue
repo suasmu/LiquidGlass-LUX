@@ -32,15 +32,15 @@ const contributors = [
    only the material is liquid glass. */
 .contributors { display: grid; gap: 12px; align-content: start; }
 .card { display: block; overflow: hidden; border-radius: 12px; color: var(--ink); text-decoration: none;
-  background: linear-gradient(135deg, rgba(255,255,255,.55), rgba(255,255,255,.22));
-  border: 1px solid rgba(255,255,255,.8);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 12px 32px rgba(60,90,140,.12);
+  background: linear-gradient(135deg, rgba(255,255,255,.38), rgba(255,255,255,.14));
+  border: 1px solid rgba(0,0,0,.08);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.8);
   backdrop-filter: blur(18px) saturate(1.7); -webkit-backdrop-filter: blur(18px) saturate(1.7);
   transition: background-color .15s ease, color .15s ease; }
-.card:hover, .card:focus-visible { background-color: rgba(255,255,255,.28); }
+.card:hover, .card:focus-visible { background-color: rgba(255,255,255,.22); }
 .head { display: flex; height: 32px; align-items: center; justify-content: space-between;
   padding: 0 10px 0 12px; font-size: 12px; line-height: 1.5; font-weight: 500; color: var(--quiet);
-  border-bottom: 1px solid rgba(255,255,255,.55); }
+  border-bottom: 1px solid rgba(0,0,0,.08); }
 .head svg { flex: none; opacity: .55; transition: transform .15s ease, opacity .15s ease; }
 .card:hover .head svg { opacity: 1; transform: translateX(2px); }
 .body { display: flex; height: 56px; align-items: center; justify-content: center; padding: 0 12px; }
@@ -52,8 +52,8 @@ strong { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
 .individual img { width: 24px; height: 24px; }
 .individual strong { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 400; }
 @media (prefers-color-scheme: dark) {
-  .card { background: linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,.05)); border-color: rgba(255,255,255,.22); }
-  .head { border-bottom-color: rgba(255,255,255,.14); }
+  .card { background: linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,.05)); border-color: rgba(255,255,255,.075); }
+  .head { border-bottom-color: rgba(255,255,255,.075); }
 }
 @media (max-width: 1100px) {
   .contributors { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
