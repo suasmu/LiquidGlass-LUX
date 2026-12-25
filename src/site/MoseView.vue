@@ -266,7 +266,7 @@ function captureOrigin(e?: Event) {
   const r = (thumb || card || t)?.getBoundingClientRect()
   modalOrigin.value = r ? { x: r.left, y: r.top, w: r.width, h: r.height } : null
 }
-const FLIP_EASE = 'cubic-bezier(.32,.72,0,1)'
+const FLIP_EASE = 'cubic-bezier(.33,1,.68,1)' // Mose 实测缓出无回弹
 function reducedMotion() { return matchMedia('(prefers-reduced-motion: reduce)').matches }
 async function flipIn() {
   await nextTick()
@@ -281,7 +281,7 @@ async function flipIn() {
     const sx = Math.max(o.w / r.width, .04), sy = Math.max(o.h / r.height, .04)
     const endRadius = mobile ? 22 : 28
     preview.animate([
-      { transform: `translate(${o.x - r.left}px,${o.y - r.top}px) scale(${sx},${sy})`, transformOrigin: '0 0', opacity: 1, borderRadius: `${Math.min(17 / sx, 96)}px / ${Math.min(17 / sy, 96)}px`, boxShadow: '0 8px 24px rgb(30 50 90/.10)' },
+      { transform: `translate(${o.x - r.left}px,${o.y - r.top}px) scale(${sx},${sy})`, transformOrigin: '0 0', opacity: .25, borderRadius: `${Math.min(17 / sx, 96)}px / ${Math.min(17 / sy, 96)}px`, boxShadow: '0 8px 24px rgb(30 50 90/.10)' },
       { transform: 'none', transformOrigin: '0 0', opacity: 1, borderRadius: endRadius + 'px', boxShadow: '0 24px 80px rgb(0 0 0/.16)' },
     ], { duration: 420, easing: FLIP_EASE, fill: 'both' })
     // 组件本体反向缩放保持原尺寸居中，不随框拉伸；工具条与提示不参与反向缩放，稍后淡入
@@ -298,12 +298,12 @@ async function flipIn() {
     ], { duration: 420, easing: FLIP_EASE, fill: 'both' })
   }
   preview.querySelectorAll('.mose-stage-tools,.mose-hint').forEach(el => el.animate(
-    [{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay: 190, easing: FLIP_EASE, fill: 'backwards' }))
+    [{ opacity: 0 }, { opacity: 1 }], { duration: 180, delay: 140, easing: FLIP_EASE, fill: 'backwards' }))
   // 右栏独立滑入淡入，与左卡展开错峰同步完成
   info.animate([
-    { transform: mobile ? 'translateY(36px)' : 'translateX(64px) scale(.985)', transformOrigin: '100% 50%', opacity: 0 },
+    { transform: mobile ? 'translateY(28px)' : 'translateX(28px)', transformOrigin: '100% 50%', opacity: 0 },
     { transform: 'none', transformOrigin: '100% 50%', opacity: 1 },
-  ], { duration: 420, delay: 30, easing: FLIP_EASE, fill: 'both' })
+  ], { duration: 420, easing: FLIP_EASE, fill: 'both' })
   modalEntering.value = false
 }
 function openPeek(item: MoseItem, e?: Event) {
@@ -351,7 +351,7 @@ function closeRandom(instant = false) {
       const endRadius = mobile ? 22 : 28
       preview.animate([
         { transform: 'none', transformOrigin: '0 0', opacity: 1, borderRadius: endRadius + 'px', boxShadow: '0 24px 80px rgb(0 0 0/.16)' },
-        { transform: `translate(${o.x - r.left}px,${o.y - r.top}px) scale(${sx},${sy})`, transformOrigin: '0 0', opacity: 1, borderRadius: `${Math.min(17 / sx, 96)}px / ${Math.min(17 / sy, 96)}px`, boxShadow: '0 8px 24px rgb(30 50 90/.10)' },
+        { transform: `translate(${o.x - r.left}px,${o.y - r.top}px) scale(${sx},${sy})`, transformOrigin: '0 0', opacity: 0, borderRadius: `${Math.min(17 / sx, 96)}px / ${Math.min(17 / sy, 96)}px`, boxShadow: '0 8px 24px rgb(30 50 90/.10)' },
       ], { duration: 360, easing: FLIP_EASE, fill: 'forwards' })
       const host = preview.querySelector('.mose-host') as HTMLElement | null
       const base = mobile ? .86 : 1
@@ -368,10 +368,10 @@ function closeRandom(instant = false) {
     // 右栏独立滑出淡出
     info.animate([
       { transform: 'none', transformOrigin: '100% 50%', opacity: 1 },
-      { transform: mobile ? 'translateY(36px)' : 'translateX(64px) scale(.985)', transformOrigin: '100% 50%', opacity: 0 },
+      { transform: mobile ? 'translateY(28px)' : 'translateX(28px)', transformOrigin: '100% 50%', opacity: 0 },
     ], { duration: 360, easing: FLIP_EASE, fill: 'forwards' })
     setTimeout(finish, 360)
-  } else setTimeout(finish, 320)
+  } else setTimeout(finish, 360)
 }
 async function copyRandomPrompt() {
   if (!randomItem.value) return
