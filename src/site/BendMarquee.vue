@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import Bend from './vendor-canvasui/Bend/Bend.vue'
+import { defineAsyncComponent, onMounted, ref, type Component } from 'vue'
 
 // CanvasUI Bend (David Haz, MIT + Commons Clause) used as part of this
 // website's homepage only — not a catalog component, no source download.
@@ -8,6 +7,16 @@ import Bend from './vendor-canvasui/Bend/Bend.vue'
 // redistributed in the public repository. Rotation trick mirrors the
 // CanvasUI community section: Bend is rotated -90deg to bend the
 // left/right edges, content counter-rotated +90deg.
+//
+// import.meta.glob resolves to an empty map when the vendor folder is
+// absent (e.g. CI / fresh clone), so the build still succeeds and the
+// marquee falls back to a plain masked slot without the bend effect.
+const vendorModules = import.meta.glob('./vendor-canvasui/Bend/Bend.vue')
+const vendorLoader = Object.values(vendorModules)[0] as
+  | (() => Promise<{ default: Component }>)
+  | undefined
+const Bend = vendorLoader ? defineAsyncComponent(vendorLoader) : null
+
 const spacer = ref<HTMLElement>()
 onMounted(() => {
   requestAnimationFrame(() => {
@@ -19,7 +28,9 @@ onMounted(() => {
 
 <template>
   <div class="bend-shell">
-    <Bend
+    <component
+      :is="Bend"
+      v-if="Bend"
       class="bend-host"
       :zone="128"
       :angle="76"
@@ -39,7 +50,8 @@ onMounted(() => {
       <div ref="spacer" class="bend-spacer">
         <div class="bend-content"><slot /></div>
       </div>
-    </Bend>
+    </component>
+    <div v-else class="bend-fallback"><slot /></div>
   </div>
 </template>
 
@@ -79,6 +91,13 @@ onMounted(() => {
   width: 100cqw;
   height: 368px;
   transform: translate(-50%, -50%) rotate(90deg);
+}
+.bend-fallback {
+  height: 368px;
+  margin-top: 32px;
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
 }
 @media (max-width: 720px) {
   .bend-shell { --bend-h: 432px; }
