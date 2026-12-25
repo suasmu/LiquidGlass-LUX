@@ -236,7 +236,7 @@ function closeRandom(instant = false) {
   if (!randomOpen.value || modalClosing.value) return
   const finish = () => { randomOpen.value = false; randomLoading.value = false; modalFull.value = false; modalClosing.value = false; randomHost.value?.replaceChildren(); document.body.style.overflow = ''; document.documentElement.style.overflow = '' }
   if (instant || matchMedia('(prefers-reduced-motion: reduce)').matches) { finish(); return }
-  modalClosing.value = true; setTimeout(finish, 235)
+  modalClosing.value = true; setTimeout(finish, 320)
 }
 async function copyRandomPrompt() {
   if (!randomItem.value) return
@@ -453,6 +453,7 @@ onMounted(async () => {
             </div>
             <div v-if="randomLoading" class="mose-skeleton" role="status" aria-label="组件加载中"><span /><p>组件加载中…</p></div>
             <div ref="randomHost" class="mose-host" />
+            <p class="mose-hint"><MousePointer2 :size="14" />{{ hintZh(randomItem.hint).replace(/。$/, '') }}</p>
           </div>
         </section>
         <aside class="mose-dual-info">
@@ -500,7 +501,7 @@ onMounted(async () => {
             </template>
           </div>
           <div class="mose-dual-foot">
-            <button v-if="modalTab !== 'scene'" class="mose-dual-cta" @click="copyRandomPrompt"><Check v-if="randomCopied" :size="16" /><Copy v-else :size="16" /> {{ randomCopied ? '已复制' : modalTab === 'mcp' ? '复制 MCP 数据' : '复制 AI 提示词' }}</button>
+            <button class="mose-dual-cta" @click="copyRandomPrompt"><Check v-if="randomCopied" :size="16" /><Copy v-else :size="16" /> {{ randomCopied ? '已复制' : modalTab === 'mcp' ? '复制 MCP 数据' : '复制 AI 提示词' }}</button>
             <div class="mose-dual-sub">
               <button v-if="modalMode === 'random'" @click="randomPick"><Shuffle :size="15" /> 换一个随机</button>
               <button @click="viewRandomDetail">查看完整详情 <ArrowUpRight :size="15" /></button>
@@ -713,9 +714,8 @@ onMounted(async () => {
 .mose-stage-tools button{width:33px;height:31px;border-radius:18px;color:inherit}
 .mose-stage-tools button:hover{background:rgb(127 127 140/.16)}
 .mose-stage-tools button.custom{color:#3e7215}
-.mose-hint{display:flex;justify-content:center;align-items:center;gap:8px;opacity:0;transform:translateY(3px);transition:opacity .25s,transform .36s}
-.mose-stage:is(:hover,:focus-within) .mose-hint{opacity:.75;transform:none}
-@media(hover:none){.mose-hint{opacity:.75;transform:none}}
+.mose-hint{display:flex;justify-content:center;align-items:center;gap:8px;opacity:.75}
+.mose-dual-preview .mose-hint{bottom:22px;z-index:2}
 .mose-download{width:auto!important;padding:0 14px!important;border-radius:999px!important;display:inline-flex;gap:7px;align-items:center;font-size:13px;font-weight:600}
 /* 页签按原站下划线 */
 .mose-panel{background:color-mix(in srgb,var(--panel) 90%,transparent);backdrop-filter:blur(10px) saturate(1.4);border-radius:16px}
@@ -825,44 +825,54 @@ onMounted(async () => {
 .mose-dual-code{white-space:pre-wrap;word-break:break-word;font:13px/1.75 ui-monospace,Menlo,monospace;background:#f4f4f5;color:#3c3d41;border-radius:16px;padding:16px 18px;margin:0 0 14px}
 :root.dark .mose-dual-code{background:#26272a;color:#d8d8dc}
 .mose-dual-note{color:#9a9ba0;font-size:13px}
-.mose-dual-foot{display:grid;gap:6px;padding-top:14px}
+.mose-dual-foot{display:grid;gap:10px;padding-top:14px}
 .mose-dual-cta{height:56px;border:0;border-radius:999px;background:#17181a;color:#fff;font-size:16px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:9px}
 :root.dark .mose-dual-cta{background:#f5f5f7;color:#17181a}
 .mose-dual-cta:active{scale:.985}
-.mose-dual-sub{display:flex;gap:8px;justify-content:center}
-.mose-dual-sub button{height:30px;border:0;background:transparent;color:#8a8b90;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 10px}
-.mose-dual-sub button:hover{color:#17181a}
-:root.dark .mose-dual-sub button:hover{color:#fff}
+.mose-dual-sub{display:flex;gap:8px}
+.mose-dual-sub button{flex:1;height:44px;border:1px solid rgb(0 0 0/.10);border-radius:999px;background:#f0f0f1;color:#17181a;font-size:14px;font-weight:560;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;transition:background .2s,transform .2s}
+.mose-dual-sub button:hover{background:#e6e6e8;transform:translateY(-1px)}
+.mose-dual-sub button:active{scale:.985}
+:root.dark .mose-dual-sub button{border-color:rgb(255 255 255/.10);background:#2a2b2e;color:#f5f5f7}
+:root.dark .mose-dual-sub button:hover{background:#343539}
+/* 苹果式开关：iOS 弹簧曲线，整卡从下方缩放浮起，关闭反向收回 */
 @keyframes mose-dual-backdrop-in{from{opacity:0}}
-@keyframes mose-dual-card-in{from{opacity:0;transform:translateY(16px) scale(.985)}}
-@keyframes mose-dual-info-in{from{opacity:0;transform:translateX(20px) scale(.99)}}
+@keyframes mose-dual-card-in{from{opacity:0;transform:translateY(36px) scale(.90);filter:blur(6px)}60%{opacity:1}to{opacity:1;transform:none;filter:none}}
+@keyframes mose-dual-info-in{from{opacity:0;transform:translateY(36px) scale(.90);filter:blur(6px)}60%{opacity:1}to{opacity:1;transform:none;filter:none}}
 @keyframes mose-dual-backdrop-out{to{opacity:0}}
-@keyframes mose-dual-card-out{to{opacity:0;transform:translateY(12px) scale(.988)}}
-@keyframes mose-dual-info-out{to{opacity:0;transform:translateX(16px) scale(.992)}}
+@keyframes mose-dual-card-out{to{opacity:0;transform:translateY(24px) scale(.94);filter:blur(4px)}}
+@keyframes mose-dual-info-out{to{opacity:0;transform:translateY(24px) scale(.94);filter:blur(4px)}}
 @keyframes mose-dual-body-in{from{opacity:0;transform:translateY(6px)}}
-.mose-dual-overlay{animation:mose-dual-backdrop-in .28s ease-out}
+.mose-dual-overlay{animation:mose-dual-backdrop-in .4s cubic-bezier(.32,.72,0,1)}
 .mose-dual{animation:none}
-.mose-dual-preview{animation:mose-dual-card-in .34s cubic-bezier(.22,1,.36,1)}
-.mose-dual-info{animation:mose-dual-info-in .34s cubic-bezier(.22,1,.36,1)}
-.mose-dual-overlay.closing{animation:mose-dual-backdrop-out .235s ease-in forwards;pointer-events:none}
-.mose-dual-overlay.closing .mose-dual-preview{animation:mose-dual-card-out .235s ease-in forwards}
-.mose-dual-overlay.closing .mose-dual-info{animation:mose-dual-info-out .235s ease-in forwards}
-.mose-dual-preview .mose-modal-stage{animation:mose-peek-in .26s ease-out}
-.mose-dual-body{animation:mose-dual-body-in .2s ease-out}
+.mose-dual-preview{transform-origin:50% 60%;will-change:transform,opacity;animation:mose-dual-card-in .52s cubic-bezier(.32,.72,0,1)}
+.mose-dual-info{transform-origin:50% 60%;will-change:transform,opacity;animation:mose-dual-info-in .52s cubic-bezier(.32,.72,0,1) .04s backwards}
+.mose-dual-overlay.closing{animation:mose-dual-backdrop-out .32s cubic-bezier(.32,.72,0,1) forwards;pointer-events:none}
+.mose-dual-overlay.closing .mose-dual-preview{animation:mose-dual-card-out .32s cubic-bezier(.32,.72,0,1) forwards}
+.mose-dual-overlay.closing .mose-dual-info{animation:mose-dual-info-out .32s cubic-bezier(.32,.72,0,1) forwards}
+.mose-dual-preview .mose-modal-stage{animation:mose-peek-in .38s cubic-bezier(.32,.72,0,1)}
+.mose-dual-body{animation:mose-dual-body-in .28s cubic-bezier(.32,.72,0,1)}
 .mose-dual-tabs button{transition:background .22s,color .22s,box-shadow .22s}
 .mose-dual-preview.full{animation:mose-dual-backdrop-in .24s ease-out}
 @media(prefers-reduced-motion:reduce){.mose-dual-overlay,.mose-dual-preview,.mose-dual-info,.mose-dual-body,.mose-dual-preview .mose-modal-stage{animation:none}}
 @media(max-width:900px){
 .mose-dual-overlay{padding:10px}
-.mose-dual{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(280px,42svh) minmax(0,1fr);gap:12px;height:calc(100svh - 20px)}
+.mose-dual{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(320px,54svh) minmax(0,1fr);gap:12px;height:calc(100svh - 20px);align-items:stretch}
 .mose-dual-preview{height:auto;border-radius:22px}
 .mose-dual-preview .mose-modal-stage{border-radius:22px;padding:56px 12px 20px}
+.mose-dual-preview .mose-hint{bottom:8px;left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:5px 12px;border-radius:999px;background:rgb(243 245 248/.88);backdrop-filter:blur(10px);font-size:12px;line-height:1.45;text-align:center;z-index:3}
+:root.dark .mose-dual-preview .mose-hint{background:rgb(30 31 32/.88)}
+.mose-dual-preview .mose-modal-stage.swap .mose-hint{background:rgb(30 31 32/.88);color:#f7f7fa}
+.mose-dual-preview .mose-host{transform:scale(.86)}
 .mose-dual-preview .mose-stage-tools{top:14px;right:14px}
-.mose-dual-info{border-radius:22px;padding:18px 20px 16px}
-.mose-dual-top{margin-bottom:16px}
-.mose-dual-info h2{font-size:23px}
-.mose-dual-tabs{margin-top:16px}
-.mose-dual-tabs button{height:40px;font-size:14px}
-.mose-dual-body{padding-top:18px;font-size:14px}
+.mose-dual-info{border-radius:22px;padding:14px 20px 14px}
+.mose-dual-top{margin-bottom:10px}
+.mose-dual-info h2{margin-top:10px;font-size:23px}
+.mose-dual-tabs{margin-top:12px}
+.mose-dual-tabs button{height:38px;font-size:14px}
+.mose-dual-body{padding:12px 0 10px;font-size:14px}
+.mose-dual-foot{gap:8px;padding-top:10px}
+.mose-dual-cta{height:50px}
+.mose-dual-sub button{height:40px}
 }
 </style>
