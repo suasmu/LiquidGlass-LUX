@@ -20,24 +20,24 @@ const parts = computed(() => headline.value.match(/[a-zA-Z.]+|./gu) ?? [])
 const sweepOrigin = 'center'
 let stopPull: (() => void) | undefined
 const interactionPreview = ref([
-  { slug: 'drift-voice', name: '潮汐语音球' },
-  { slug: 'photo-deck', name: '层叠相册' },
-  { slug: 'task-card', name: '折叠任务卡片' },
-  { slug: 'sound-island', name: '灵动音乐岛' },
-  { slug: 'drop-zone', name: '拖拽导入' },
-  { slug: 'toast-stack', name: '层叠通知' },
-  { slug: 'city-ride', name: '折叠城市地图' },
-  { slug: 'gate-pass', name: '登机牌' },
-  { slug: 'grain-pass', name: '颗粒入场券' },
-  { slug: 'invoice-fold', name: '折叠收据' },
-  { slug: 'progress-card', name: '传输进度卡' },
-  { slug: 'edition-picker', name: '印刷版画' },
-  { slug: 'file-fan', name: '文件扇面' },
-  { slug: 'recipe-scale', name: '配方换算' },
-  { slug: 'season-split', name: '晨昏对照' },
-  { slug: 'sky-forecast', name: '分时天空' },
-  { slug: 'spine-shelf', name: '书脊书架' },
-  { slug: 'studio-index', name: '作品索引' },
+  { slug: 'drift-voice', name: '潮汐语音球', nameEn: 'Drift Voice' },
+  { slug: 'photo-deck', name: '层叠相册', nameEn: 'Photo Deck' },
+  { slug: 'task-card', name: '折叠任务卡片', nameEn: 'Task Card' },
+  { slug: 'sound-island', name: '灵动音乐岛', nameEn: 'Sound Island' },
+  { slug: 'drop-zone', name: '拖拽导入', nameEn: 'Drop Zone' },
+  { slug: 'toast-stack', name: '层叠通知', nameEn: 'Toast Stack' },
+  { slug: 'city-ride', name: '折叠城市地图', nameEn: 'City Ride' },
+  { slug: 'gate-pass', name: '登机牌', nameEn: 'Gate Pass' },
+  { slug: 'grain-pass', name: '颗粒入场券', nameEn: 'Grain Pass' },
+  { slug: 'invoice-fold', name: '折叠收据', nameEn: 'Invoice Fold' },
+  { slug: 'progress-card', name: '传输进度卡', nameEn: 'Progress Card' },
+  { slug: 'edition-picker', name: '印刷版画', nameEn: 'Edition Picker' },
+  { slug: 'file-fan', name: '文件扇面', nameEn: 'File Fan' },
+  { slug: 'recipe-scale', name: '配方换算', nameEn: 'Recipe Scale' },
+  { slug: 'season-split', name: '晨昏对照', nameEn: 'Season Split' },
+  { slug: 'sky-forecast', name: '分时天空', nameEn: 'Sky Forecast' },
+  { slug: 'spine-shelf', name: '书脊书架', nameEn: 'Spine Shelf' },
+  { slug: 'studio-index', name: '作品索引', nameEn: 'Studio Index' },
 ])
 const interactionRows = computed(() => [interactionPreview.value.slice(0, 9), interactionPreview.value.slice(9, 18)])
 const indexPreview = ref([...catalog].slice(0, 18))
@@ -52,13 +52,13 @@ async function shuffleInteractionPreview() {
   try {
     const res = await fetch('/mose/catalog.json')
     if (!res.ok) return
-    const items = await res.json() as { slug: string; zh: string }[]
+    const items = await res.json() as { slug: string; zh: string; title: string }[]
     const pool = [...items]
     for (let i = pool.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1))
       ;[pool[i], pool[j]] = [pool[j], pool[i]]
     }
-    interactionPreview.value = pool.slice(0, 18).map(item => ({ slug: item.slug, name: item.zh }))
+    interactionPreview.value = pool.slice(0, 18).map(item => ({ slug: item.slug, name: item.zh, nameEn: item.title }))
   } catch { /* 目录加载失败时保留默认十八张 */ }
 }
 const features = computed(() => [
@@ -163,8 +163,8 @@ function explore() {
             <ul v-for="copy in 2" :key="copy" :aria-hidden="copy === 2 || undefined">
               <li v-for="item in row" :key="item.slug">
                 <RouterLink :to="'/interaction/' + item.slug" :tabindex="copy === 2 ? -1 : undefined">
-                  <img :src="'/mose/thumbs/' + item.slug + '.webp?v=20261225'" :alt="copy === 2 ? '' : item.name" loading="lazy" decoding="async">
-                  <span>{{ item.name }}</span>
+                  <img :src="'/mose/thumbs/' + item.slug + '.webp?v=20261225'" :alt="copy === 2 ? '' : t(item.name, item.nameEn)" loading="lazy" decoding="async">
+                  <span>{{ t(item.name, item.nameEn) }}</span>
                 </RouterLink>
               </li>
             </ul>
