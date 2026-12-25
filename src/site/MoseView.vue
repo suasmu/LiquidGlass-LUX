@@ -181,7 +181,7 @@ async function downloadItems(list: MoseItem[], filename: string) {
 }
 function toTop() { window.scrollTo({ top: 0, behavior: 'smooth' }) }
 function rememberCard(item: MoseItem) { sessionStorage.setItem('suasm:mose-return', JSON.stringify({ slug: item.slug, y: scrollY })) }
-function openCard(item: MoseItem, e: MouseEvent) { if ((e.target as HTMLElement).closest('button,a')) return; rememberCard(item); openPeek(item) }
+function openCard(item: MoseItem, e: MouseEvent) { if ((e.target as HTMLElement).closest('button,a')) return; rememberCard(item); openPeek(item, e) }
 function openBySlug(slug: string) { const i = items.value.find(x => x.slug === slug); if (i) openPeek(i); else void router.push('/interaction/' + slug) }
 const mcpConnectOpen = ref(false); const mcpClosing = ref(false); const mcpAddrCopied = ref(false)
 function onKeydown(e: KeyboardEvent) {
@@ -248,9 +248,33 @@ async function copyMcpAddress() {
   try { await navigator.clipboard.writeText(mcpEndpoint.value); mcpAddrCopied.value = true; showToast('已复制 MCP 地址'); setTimeout(() => mcpAddrCopied.value = false, 1600) } catch { mcpAddrCopied.value = false }
 }
 function resetModalStage() { void mountRandom(); showToast('已复位') }
-function openPeek(item: MoseItem) {
+const modalOrigin = ref<{ x: number; y: number; w: number; h: number } | null>(null)
+const dualEl = ref<HTMLElement>()
+function captureOrigin(e?: Event) {
+  const t = e?.currentTarget as HTMLElement | undefined
+  const card = t?.closest('.mose-card') as HTMLElement | null
+  const r = (card || t)?.getBoundingClientRect()
+  modalOrigin.value = r ? { x: r.left, y: r.top, w: r.width, h: r.height } : null
+}
+async function flipIn() {
+  await nextTick()
+  const el = dualEl.value, o = modalOrigin.value
+  if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const r = el.getBoundingClientRect()
+  const from = o
+    ? `translate(${o.x + o.w / 2 - (r.left + r.width / 2)}px,${o.y + o.h / 2 - (r.top + r.height / 2)}px) scale(${Math.max(o.w / r.width, .04)},${Math.max(o.h / r.height, .04)})`
+    : 'translateY(36px) scale(.88)'
+  el.animate([
+    { transform: from, opacity: .35, filter: 'blur(6px)', borderRadius: '28px' },
+    { transform: 'translateY(-6px) scale(1.012)', opacity: 1, filter: 'blur(0)', offset: .62 },
+    { transform: 'translateY(2px) scale(.998)', offset: .82 },
+    { transform: 'none', opacity: 1, filter: 'none' },
+  ], { duration: 580, easing: 'cubic-bezier(.22,1.18,.36,1)' })
+}
+function openPeek(item: MoseItem, e?: Event) {
+  captureOrigin(e)
   modalMode.value = 'peek'; modalTab.value = 'prompt'; randomItem.value = item; randomCopied.value = false; mcpConnectOpen.value = false; void loadTones(item)
-  modalClosing.value = false; if (!randomOpen.value) { randomOpen.value = true; document.body.style.overflow = 'hidden'; document.documentElement.style.overflow = 'hidden' }
+  modalClosing.value = false; if (!randomOpen.value) { randomOpen.value = true; document.body.style.overflow = 'hidden'; document.documentElement.style.overflow = 'hidden'; void flipIn() }
   void mountRandom()
 }
 function peekStep(dir: number) {
@@ -259,21 +283,36 @@ function peekStep(dir: number) {
   const idx = list.findIndex(i => i.slug === randomItem.value!.slug)
   randomItem.value = list[(idx + dir + list.length) % list.length]; randomCopied.value = false; mcpConnectOpen.value = false; void loadTones(randomItem.value); void mountRandom()
 }
-function randomPick() {
+function randomPick(e?: Event) {
+  if (!randomOpen.value) captureOrigin(e)
   modalMode.value = 'random'
   const pool = current.value ? items.value : (filtered.value.length ? filtered.value : items.value)
   const choices = pool.filter(i => i.slug !== lastPick)
   const item = (choices.length ? choices : pool)[Math.floor(Math.random() * (choices.length ? choices.length : pool.length))]
   if (!item) return
   lastPick = item.slug; modalTab.value = 'prompt'; randomItem.value = item; randomCopied.value = false; mcpConnectOpen.value = false; void loadTones(item)
-  modalClosing.value = false; if (!randomOpen.value) { randomOpen.value = true; document.body.style.overflow = 'hidden'; document.documentElement.style.overflow = 'hidden' }
+  modalClosing.value = false; if (!randomOpen.value) { randomOpen.value = true; document.body.style.overflow = 'hidden'; document.documentElement.style.overflow = 'hidden'; void flipIn() }
   void mountRandom()
 }
 function closeRandom(instant = false) {
   if (!randomOpen.value || modalClosing.value) return
   const finish = () => { mcpConnectOpen.value = false; randomOpen.value = false; randomLoading.value = false; modalFull.value = false; modalClosing.value = false; randomHost.value?.replaceChildren(); document.body.style.overflow = ''; document.documentElement.style.overflow = '' }
   if (instant || matchMedia('(prefers-reduced-motion: reduce)').matches) { finish(); return }
-  modalClosing.value = true; setTimeout(finish, 320)
+  modalClosing.value = true
+  const el = dualEl.value
+  const card = randomItem.value ? document.querySelector<HTMLElement>(`.mose-thumb[data-slug="${randomItem.value.slug}"]`)?.closest('.mose-card') as HTMLElement | null : null
+  const cr = card?.getBoundingClientRect()
+  const o = cr ? { x: cr.left, y: cr.top, w: cr.width, h: cr.height } : modalOrigin.value
+  if (el && o) {
+    const r = el.getBoundingClientRect()
+    const to = `translate(${o.x + o.w / 2 - (r.left + r.width / 2)}px,${o.y + o.h / 2 - (r.top + r.height / 2)}px) scale(${Math.max(o.w / r.width, .04)},${Math.max(o.h / r.height, .04)})`
+    el.animate([
+      { transform: 'none', opacity: 1, filter: 'none' },
+      { transform: 'translateY(-4px) scale(1.008)', opacity: 1, offset: .22 },
+      { transform: to, opacity: .25, filter: 'blur(5px)' },
+    ], { duration: 440, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' })
+    setTimeout(finish, 440)
+  } else setTimeout(finish, 320)
 }
 async function copyRandomPrompt() {
   if (!randomItem.value) return
@@ -360,14 +399,14 @@ onMounted(async () => {
       <div class="mose-grid">
         <article v-for="i in visible" :key="i.slug" class="mose-card" @pointerenter="preload(i)" @touchstart.passive="preload(i)" @focusin="preload(i)" @click="openCard(i, $event)">
           <div class="mose-thumb" :data-slug="i.slug">
-            <a :href="'/interaction/' + i.slug" :aria-label="i.zh + ' · ' + i.title" @click.prevent="rememberCard(i); openPeek(i)">
+            <a :href="'/interaction/' + i.slug" :aria-label="i.zh + ' · ' + i.title" @click.prevent="rememberCard(i); openPeek(i, $event)">
               <img :src="'/mose/thumbs/' + i.slug + '.webp?v=20261225'" :alt="i.zh" loading="lazy" decoding="async" fetchpriority="low" />
               <span v-if="i.slug === 'drift-voice'" class="mose-fresh">新</span>
             </a>
-            <button class="mose-expand" title="放大体验" :aria-label="'放大体验 ' + i.zh" @click="openPeek(i)"><svg data-kubai="Expand" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M10.5 10.5L4 4M4 9.657L4 4L9.657 4" data-part="a1"/><path d="M13.5 13.5L20 20M20 14.343L20 20L14.343 20" data-part="a2"/></svg></button>
+            <button class="mose-expand" title="放大体验" :aria-label="'放大体验 ' + i.zh" @click="openPeek(i, $event)"><svg data-kubai="Expand" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M10.5 10.5L4 4M4 9.657L4 4L9.657 4" data-part="a1"/><path d="M13.5 13.5L20 20M20 14.343L20 20L14.343 20" data-part="a2"/></svg></button>
           </div>
           <div class="mose-meta">
-            <div><a :href="'/interaction/' + i.slug" @click.prevent="openPeek(i)">{{ i.zh }}</a><small>{{ i.group }}</small></div>
+            <div><a :href="'/interaction/' + i.slug" @click.prevent="openPeek(i, $event)">{{ i.zh }}</a><small>{{ i.group }}</small></div>
             <button class="mose-like" :aria-label="'喜欢 ' + i.zh" :aria-pressed="likes.has(i.slug)" :title="likes.has(i.slug) ? '取消喜欢' : '喜欢'" :class="{ on: likes.has(i.slug) }" @click="toggleLike(i)"><Heart :size="18" :stroke-width="1.85" /></button>
             <button class="mose-bookmark" :aria-label="(saves.has(i.slug) ? '取消收藏 ' : '收藏 ') + i.zh" :aria-pressed="saves.has(i.slug)" :title="(saves.has(i.slug) ? '取消收藏 ' : '收藏 ') + i.zh" :class="{ on: saves.has(i.slug) }" @click="toggleSave(i)"><Bookmark :size="18" :stroke-width="1.85" /></button>
           </div>
@@ -479,7 +518,7 @@ onMounted(async () => {
       </form>
     </div>
     <div v-if="randomOpen && randomItem" class="mose-modal-overlay mose-dual-overlay" :class="{ closing: modalClosing }" role="dialog" aria-modal="true" :aria-label="randomItem.zh + ' ' + randomItem.title" @click.self="closeRandom()">
-      <div class="mose-dual">
+      <div ref="dualEl" class="mose-dual">
         <section class="mose-dual-preview" :class="{ full: modalFull }">
           <div :key="randomItem.slug" class="mose-modal-stage" :class="{ swap: modalSwap, ...stageClass(randomItem) }" :data-widget="randomItem.slug">
             <div class="mose-stage-tools">
@@ -621,7 +660,7 @@ onMounted(async () => {
 .mose-chips button span{opacity:.55;margin-left:6px;font-size:12px}
 .mose-chips button.on,.mose-tabs button.on{background:var(--ink);color:var(--page)}
 .mose-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.mose-card{position:relative;border:1px solid var(--glass-line);border-radius:28px;padding:12px;background:linear-gradient(145deg,color-mix(in srgb,#fff 34%,transparent),transparent 42%),color-mix(in srgb,var(--panel) 86%,transparent);box-shadow:inset 0 1px 0 rgb(255 255 255/.55),0 8px 24px rgb(30 50 90/.08);cursor:pointer;content-visibility:auto;contain-intrinsic-size:auto 355px}
+.mose-card{transition:transform .22s cubic-bezier(.32,.72,0,1);position:relative;border:1px solid var(--glass-line);border-radius:28px;padding:12px;background:linear-gradient(145deg,color-mix(in srgb,#fff 34%,transparent),transparent 42%),color-mix(in srgb,var(--panel) 86%,transparent);box-shadow:inset 0 1px 0 rgb(255 255 255/.55),0 8px 24px rgb(30 50 90/.08);cursor:pointer;content-visibility:auto;contain-intrinsic-size:auto 355px}
 .mose-thumb{position:relative;display:block;aspect-ratio:8/5;border-radius:17px;overflow:hidden;background:#eef0f3;box-shadow:inset 0 0 0 1px rgb(255 255 255/.5),inset 0 1px 0 rgb(255 255 255/.7)}
 .mose-thumb::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,rgb(255 255 255/.28),transparent 38%)}
 .mose-thumb a{display:block;height:100%}
@@ -883,7 +922,7 @@ onMounted(async () => {
 .mose-dual-info h2 small{font-size:15px;font-weight:500;color:#9a9ba0;margin-left:8px}
 .mose-dual-tabs{display:flex;gap:2px;margin:24px 0 0;padding:4px;border-radius:999px;background:#f0f0f1}
 :root.dark .mose-dual-tabs{background:#2a2b2e}
-.mose-dual-tabs button{flex:1;height:44px;border:0;border-radius:999px;background:transparent;color:#55565a;font-size:15px;font-weight:560;cursor:pointer;white-space:nowrap}
+.mose-dual-tabs button{flex:1;height:40px;border:0;border-radius:999px;background:transparent;color:#55565a;font-size:14.5px;font-weight:560;cursor:pointer;white-space:nowrap}
 :root.dark .mose-dual-tabs button{color:#c9c9ce}
 .mose-dual-tabs button.on{background:#fff;color:#17181a;box-shadow:0 1px 6px rgb(0 0 0/.10)}
 :root.dark .mose-dual-tabs button.on{background:#3a3b3f;color:#fff}
@@ -900,12 +939,12 @@ onMounted(async () => {
 .mose-dual-code{white-space:pre-wrap;word-break:break-word;font:13px/1.75 ui-monospace,Menlo,monospace;background:#f4f4f5;color:#3c3d41;border-radius:16px;padding:16px 18px;margin:0 0 14px}
 :root.dark .mose-dual-code{background:#26272a;color:#d8d8dc}
 .mose-dual-note{color:#9a9ba0;font-size:13px}
-.mose-dual-foot{display:grid;gap:10px;padding-top:14px}
-.mose-dual-cta{height:56px;border:0;border-radius:999px;background:#17181a;color:#fff;font-size:16px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:9px}
+.mose-dual-foot{display:grid;gap:8px;padding-top:14px}
+.mose-dual-cta{height:48px;border:0;border-radius:999px;background:#17181a;color:#fff;font-size:15px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 :root.dark .mose-dual-cta{background:#f5f5f7;color:#17181a}
 .mose-dual-cta:active{scale:.985}
 .mose-dual-sub{display:flex;gap:8px}
-.mose-dual-sub button{flex:1;height:44px;border:1px solid rgb(0 0 0/.10);border-radius:999px;background:#f0f0f1;color:#17181a;font-size:14px;font-weight:560;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;transition:background .2s,transform .2s}
+.mose-dual-sub button{flex:1;height:40px;border:1px solid rgb(0 0 0/.10);border-radius:999px;background:#f0f0f1;color:#17181a;font-size:13.5px;font-weight:560;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;transition:background .2s,transform .2s}
 .mose-dual-sub button:hover{background:#e6e6e8;transform:translateY(-1px)}
 .mose-dual-sub button:active{scale:.985}
 :root.dark .mose-dual-sub button{border-color:rgb(255 255 255/.10);background:#2a2b2e;color:#f5f5f7}
@@ -914,7 +953,7 @@ onMounted(async () => {
 .mose-dual-body h3.mose-mcp-h{margin:28px 0 12px}
 .mose-dual-body h3.mose-mcp-h:first-child{margin-top:0}
 .mose-mcp-endpoint{margin:0 0 14px}
-.mose-mcp-connect{width:100%;height:52px;border:0;border-radius:999px;background:#17181a;color:#fff;font-size:15.5px;font-weight:600;cursor:pointer;transition:transform .2s}
+.mose-mcp-connect{width:100%;height:48px;border:0;border-radius:999px;background:#17181a;color:#fff;font-size:15px;font-weight:600;cursor:pointer;transition:transform .2s}
 .mose-mcp-connect:hover{transform:translateY(-1px)}
 .mose-mcp-connect:active{scale:.985}
 :root.dark .mose-mcp-connect{background:#f5f5f7;color:#17181a}
@@ -937,7 +976,7 @@ onMounted(async () => {
 :root.dark .mose-mcp-address{background:#26272a}
 .mose-mcp-address span{flex:1;min-width:0;font:13.5px/1.6 ui-monospace,Menlo,monospace;word-break:break-all;color:#3c3d41}
 :root.dark .mose-mcp-address span{color:#d8d8dc}
-.mose-mcp-address button{flex:none;height:44px;padding:0 18px;border:0;border-radius:999px;background:#17181a;color:#fff;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.mose-mcp-address button{flex:none;height:40px;padding:0 18px;border:0;border-radius:999px;background:#17181a;color:#fff;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .mose-mcp-address button:active{scale:.97}
 :root.dark .mose-mcp-address button{background:#f5f5f7;color:#17181a}
 .mose-mcp-card p.mose-mcp-note{margin:18px 0 0;font-size:13px;color:#9a9ba0}
@@ -957,11 +996,12 @@ onMounted(async () => {
 @keyframes mose-dual-body-in{from{opacity:0;transform:translateY(6px)}}
 .mose-dual-overlay{animation:mose-dual-backdrop-in .4s cubic-bezier(.32,.72,0,1)}
 .mose-dual{animation:none}
-.mose-dual-preview{transform-origin:50% 60%;will-change:transform,opacity;animation:mose-dual-card-in .58s cubic-bezier(.22,1.2,.36,1)}
-.mose-dual-info{transform-origin:50% 60%;will-change:transform,opacity;animation:mose-dual-info-in .58s cubic-bezier(.22,1.2,.36,1) .05s backwards}
+.mose-dual{transform-origin:50% 50%;will-change:transform,opacity}
+.mose-dual-preview{animation:mose-dual-body-in .34s cubic-bezier(.32,.72,0,1)}
+.mose-dual-info{animation:mose-dual-body-in .34s cubic-bezier(.32,.72,0,1) .04s backwards}
 .mose-dual-overlay.closing{animation:mose-dual-backdrop-out .32s cubic-bezier(.32,.72,0,1) forwards;pointer-events:none}
-.mose-dual-overlay.closing .mose-dual-preview{animation:mose-dual-card-out .32s cubic-bezier(.32,.72,0,1) forwards}
-.mose-dual-overlay.closing .mose-dual-info{animation:mose-dual-info-out .32s cubic-bezier(.32,.72,0,1) forwards}
+.mose-dual-overlay.closing .mose-dual-preview{animation:none}
+.mose-dual-overlay.closing .mose-dual-info{animation:none}
 .mose-dual-preview .mose-modal-stage{animation:mose-peek-in .38s cubic-bezier(.32,.72,0,1)}
 .mose-dual-body{animation:mose-dual-body-in .28s cubic-bezier(.32,.72,0,1)}
 .mose-dual-tabs button{transition:background .22s,color .22s,box-shadow .22s}
@@ -984,7 +1024,9 @@ onMounted(async () => {
 .mose-dual-tabs button{height:38px;font-size:14px}
 .mose-dual-body{padding:12px 0 10px;font-size:14px}
 .mose-dual-foot{gap:8px;padding-top:10px}
-.mose-dual-cta{height:50px}
-.mose-dual-sub button{height:40px}
+.mose-dual-cta{height:48px}
+.mose-dual-sub button{height:38px}
 }
+.mose-card:active{transform:scale(.982)}
+@media(prefers-reduced-motion:reduce){.mose-card{transition:none}.mose-card:active{transform:none}}
 </style>
