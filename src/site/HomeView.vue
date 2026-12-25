@@ -8,7 +8,6 @@ import { catalog } from './catalog'
 import { catalogDemos } from './catalog-demos'
 import HeroGlass from './HeroGlass.vue'
 import HomeOrbit from './HomeOrbit.vue'
-import MaterialLab from './MaterialLab.vue'
 import { siteSweep } from './site-sweep'
 import HomeInstall from './HomeInstall.vue'
 
@@ -110,8 +109,6 @@ function explore() {
       </div>
     </div>
   </section>
-
-  <MaterialLab />
 
   <HomeOrbit />
 

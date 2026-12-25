@@ -1,5 +1,5 @@
 <script lang="ts">
-const firstPreviews = new Set(['button', 'action-button', 'tab-bar', 'tabs', 'badge', 'thinking-orbs', 'slide-to-confirm', 'swipe-list', 'carousel'])
+const firstPreviews = new Set(['button', 'action-button', 'tab-bar', 'tabs', 'badge', 'thinking-orbs', 'slide-to-confirm', 'swipe-list', 'carousel', 'glass-surface'])
 const asyncPreviews = new Set(['tab-bar', 'carousel', 'swipe-list', 'card'])
 </script>
 

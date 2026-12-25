@@ -65,7 +65,7 @@ code, kbd, pre { font-family: var(--mono); }
 html[lang="en"] .site-header .site-nav.glass-tab-bar { width: 560px; }
 .site-nav .bar-item .bar-label { font-size: 15px; line-height: 20px; font-weight: 500; }
 .site-nav .bar-item:hover { color: var(--ink); }
-.site-header .site-nav.glass-tab-bar { --bar-tint: var(--lab-nav-tint, .7) !important; --bar-blur: var(--lab-nav-blur, 12px) !important; }
+.site-header .site-nav.glass-tab-bar { --bar-tint: .7 !important; --bar-blur: 12px !important; }
 .header-inner:has(.mobile-nav) { grid-template-columns: 1fr auto; }
 .mobile-nav { position: absolute; display: none; inset: 100% 0 auto; gap: 2px; background: var(--page); border-bottom: 1px solid var(--line); padding: 6px 18px 10px; }
 .mobile-nav[data-open="true"] { display: grid; }

@@ -4,6 +4,7 @@ import { t } from './locale'
 import type { ComponentSlug } from './catalog'
 import { GlassThinkingOrbs } from '../components'
 import CarouselExample from './examples/carousel.vue'
+import GlassSurfaceExample from './examples/glass-surface.vue'
 
 defineProps<{ slug: ComponentSlug }>()
 
@@ -29,6 +30,9 @@ function triggerLabel(slug: ComponentSlug) {
   </div>
   <div v-else-if="slug === 'carousel'" class="catalog-demo-preview carousel-preview">
     <CarouselExample />
+  </div>
+  <div v-else-if="slug === 'glass-surface'" class="catalog-demo-preview glass-material-preview">
+    <GlassSurfaceExample />
   </div>
   <div v-else-if="slug === 'button'" class="catalog-demo-preview" aria-hidden="true">
     <span class="preview-pill px-5"><Sparkles :size="16" />{{ t('点亮灵感', 'Spark an idea') }}<ArrowUpRight :size="16" /></span>

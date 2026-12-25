@@ -13,7 +13,6 @@ import GlassMark from './GlassMark.vue'
 import SiteLight from './SiteLight.vue'
 import { playBrandIntro } from './brand-intro'
 import { siteSweep } from './site-sweep'
-import './material-lab'
 
 const router = useRouter()
 const route = useRoute()
