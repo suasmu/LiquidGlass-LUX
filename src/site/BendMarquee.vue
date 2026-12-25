@@ -3,7 +3,7 @@ import { onMounted, onUnmounted, ref } from 'vue'
 
 // 自研 Bend（参照 CanvasUI Bend 参数 zone/angle/perspective 的思路）：
 // 支持 HTML-in-Canvas 的 Chrome 把真实 DOM 画进 canvas，WebGL 在左右
-// 180px 区域做整列平滑卷曲——上下边凹曲线外扩约 16px/边、渐进柔焦
+// 128px 折叠区做圆弧折叠卷曲——上下边外扩、渐进柔焦
 // 淡出并带偏移双像，中间保持平整；不支持时逐卡 3D 变换做同样的卷曲。
 const root = ref<HTMLElement>()
 const source = ref<HTMLCanvasElement>()
@@ -32,32 +32,80 @@ function supportsHtmlInCanvas() {
 const VERT = `attribute vec2 p; varying vec2 v; void main(){ v=p*0.5+0.5; gl_Position=vec4(p,0.,1.); }`
 const FRAG = `
 precision highp float; varying vec2 v; uniform sampler2D tex; uniform vec2 res; uniform float dpr;
-vec4 tap(vec2 px){ return texture2D(tex, px / res); }
+// CanvasUI community 参数：zone 128 / angle 76 / rounding 108 / perspective 760 / direction in
+// 自研折叠几何：折痕内侧平整，折叠区先沿圆弧（弧长 rounding、半径 rounding/angle）
+// 圆滑转弯，再以最大折角直行；每点带深度 Z，透视投影到屏幕，横向压缩、纵向外扩。
+vec4 tap(vec2 px){ return texture2D(tex, clamp(px / res, vec2(0.001), vec2(0.999))); }
 void main(){
   vec2 px = v * res;
-  float zone = 180.0 * dpr;
-  float edge = min(px.x, res.x - px.x);
-  float t = clamp(1.0 - edge / zone, 0.0, 1.0);
-  // smootherstep：边缘凹曲线平滑进出，无折角
-  float bend = t * t * t * (t * (t * 6.0 - 15.0) + 10.0);
-  float side = px.x < res.x * 0.5 ? -1.0 : 1.0;
+  float zone = 128.0 * dpr;
+  float rounding = 108.0 * dpr;
+  float theta = radians(76.0);
+  float persp = 760.0 * dpr;
+  float cx = res.x * 0.5;
+  float cy = res.y * 0.5;
+  float side = px.x < cx ? -1.0 : 1.0;
+  float crease = side < 0.0 ? zone : res.x - zone;
   vec2 src = px;
-  // 横向轻压缩：整列向内收，像纸卷起（幅度克制，避免条纹拉伸）
-  src.x += side * bend * zone * 0.20;
-  // 纵向外扩：以所在行中心为轴，卡高 172 时上下各外扩约 16px
-  float rc = (px.y < res.y * 0.5 ? 0.2673 : 0.7327) * res.y;
-  src.y = rc + (px.y - rc) / (1.0 + bend * 0.19);
-  // 二维渐进柔焦：3x3 高斯式采样，半径随 bend 增大
-  float r = bend * 7.0 * dpr;
-  vec4 c = tap(src) * 0.28;
-  c += (tap(src + vec2(r, 0.0)) + tap(src - vec2(r, 0.0))
-      + tap(src + vec2(0.0, r)) + tap(src - vec2(0.0, r))) * 0.11;
-  c += (tap(src + vec2(r, r)) + tap(src + vec2(-r, r))
-      + tap(src + vec2(r, -r)) + tap(src - vec2(r, r))) * 0.07;
-  // 偏移双像：向外侧错开的低权重残影
-  vec4 ghost = tap(src - vec2(side * bend * 12.0 * dpr, 0.0));
-  c = c * (1.0 - bend * 0.22) + ghost * bend * 0.22;
-  c.a *= 1.0 - bend * 0.62;
+  float depth = 0.0;   // 0 平整 -> 1 折到最大角
+  float alpha = 1.0;
+  if ((side < 0.0 && px.x < crease) || (side > 0.0 && px.x > crease)) {
+    float r = rounding / theta;
+    float yA = r * sin(theta);
+    float zA = r * (1.0 - cos(theta));
+    float prevScr = crease;
+    float prevU = 0.0;
+    float prevZ = 0.0;
+    float foundU = -1.0;
+    float foundZ = 0.0;
+    float maxScr = crease;
+    // 数值反解：沿弧长步进投影，找屏幕 x 落在哪一段
+    for (int i = 1; i <= 48; i++) {
+      float u = zone * float(i) / 48.0;
+      float Y; float Zm;
+      if (u <= rounding) {
+        float a = u / r;
+        Y = r * sin(a);
+        Zm = r * (1.0 - cos(a));
+      } else {
+        Y = yA + (u - rounding) * cos(theta);
+        Zm = zA + (u - rounding) * sin(theta);
+      }
+      float X = crease + side * Y;
+      float Z = -Zm; // direction in：向观察者折，透视放大纵向
+      float scr = cx + (X - cx) * persp / (persp + Z);
+      if ((prevScr - px.x) * (scr - px.x) <= 0.0 && abs(scr - prevScr) > 1e-4) {
+        float f = clamp((px.x - prevScr) / (scr - prevScr), 0.0, 1.0);
+        foundU = mix(prevU, u, f);
+        foundZ = mix(prevZ, Z, f);
+        break;
+      }
+      maxScr = side < 0.0 ? min(maxScr, scr) : max(maxScr, scr);
+      prevScr = scr; prevU = u; prevZ = Z;
+    }
+    if (foundU < 0.0) {
+      // 超出折叠投影范围：淡出到背景
+      float beyond = side < 0.0 ? (maxScr - px.x) : (px.x - maxScr);
+      alpha = 1.0 - smoothstep(0.0, 24.0 * dpr, beyond);
+      foundU = zone; foundZ = prevZ;
+    }
+    src.x = crease + side * foundU;
+    src.y = cy + (px.y - cy) * (persp + foundZ) / persp;
+    float ang = foundU <= rounding ? foundU / r : theta;
+    depth = clamp(ang / theta, 0.0, 1.0);
+  }
+  // 深度柔焦：半径随折角渐进（blur 0.3 * 24px 上限）
+  float blurR = 7.2 * dpr * pow(depth, 1.5);
+  vec4 c = tap(src) * 0.30;
+  c += (tap(src + vec2(blurR, 0.0)) + tap(src - vec2(blurR, 0.0))
+      + tap(src + vec2(0.0, blurR)) + tap(src - vec2(0.0, blurR))) * 0.11;
+  c += (tap(src + vec2(blurR, blurR)) + tap(src + vec2(-blurR, blurR))
+      + tap(src + vec2(blurR, -blurR)) + tap(src - vec2(blurR, blurR))) * 0.065;
+  // 偏移双像残影
+  vec4 ghost = tap(src - vec2(side * depth * 10.0 * dpr, 0.0));
+  c = c * (1.0 - depth * 0.20) + ghost * depth * 0.20;
+  // 深度淡出（fade）+ 投影外淡出
+  c.a *= alpha * (1.0 - 0.45 * depth * depth);
   gl_FragColor = c;
 }`
 
@@ -123,27 +171,33 @@ function frame(now = 0) {
 
 let curlRaf = 0
 function fallbackCurl() {
-  // CSS 兜底：逐卡按距边缘距离做整卡 3D 卷曲，与真 Bend 同几何
-  const zone = 180
+  // CSS 兜底：按同一圆弧折叠模型逐卡变换——卡中心弧长 u 决定折角与深度，
+  // rotateY 折向观察者、scaleY 透视外扩、柔焦淡出，尽量接近真 Bend。
+  const zone = 128, rounding = 108, theta = 76 * Math.PI / 180, persp = 760
+  const r = rounding / theta
   const step = () => {
     curlRaf = requestAnimationFrame(step)
     if (!root.value || native.value) return
     const box = root.value.getBoundingClientRect()
     if (box.bottom < 0 || box.top > innerHeight) return
     root.value.querySelectorAll<HTMLElement>('.home-index-marquee li').forEach(li => {
-      const r = li.getBoundingClientRect()
-      const center = r.left + r.width / 2
+      const rect = li.getBoundingClientRect()
+      const center = rect.left + rect.width / 2
       const dist = Math.min(center - box.left, box.right - center)
-      const t = Math.max(0, Math.min(1, 1 - dist / zone))
-      if (t <= 0.001) {
+      const u = Math.max(0, Math.min(zone, zone - dist + rect.width / 4))
+      if (dist > zone + rect.width / 4) {
         if (li.style.transform) { li.style.transform = ''; li.style.filter = ''; li.style.opacity = '' }
         return
       }
-      const bend = t * t * t * (t * (t * 6 - 15) + 10)
+      const ang = u <= rounding ? u / r : theta
+      const zm = u <= rounding ? r * (1 - Math.cos(ang)) : r * (1 - Math.cos(theta)) + (u - rounding) * Math.sin(theta)
+      const depth = ang / theta
       const side = center < box.left + box.width / 2 ? 1 : -1
-      li.style.transform = `perspective(760px) rotateY(${side * bend * 34}deg) scaleX(${1 - bend * 0.14}) scaleY(${1 + bend * 0.19})`
-      li.style.filter = `blur(${(bend * 5).toFixed(2)}px) drop-shadow(${(-side * bend * 12).toFixed(1)}px 0 ${(bend * 6).toFixed(1)}px rgba(60,70,90,${(bend * 0.18).toFixed(3)}))`
-      li.style.opacity = String(1 - bend * 0.62)
+      const scaleY = persp / (persp - zm)
+      li.style.transformOrigin = side > 0 ? 'right center' : 'left center'
+      li.style.transform = `perspective(${persp}px) rotateY(${side * ang * 180 / Math.PI * 0.62}deg) scaleY(${scaleY.toFixed(3)})`
+      li.style.filter = `blur(${(depth * depth * 4.5).toFixed(2)}px) drop-shadow(${(-side * depth * 10).toFixed(1)}px 0 ${(depth * 5).toFixed(1)}px rgba(60,70,90,${(depth * 0.16).toFixed(3)}))`
+      li.style.opacity = String(1 - 0.45 * depth * depth)
     })
   }
   curlRaf = requestAnimationFrame(step)
