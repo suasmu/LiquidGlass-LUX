@@ -21,12 +21,12 @@ onMounted(() => {
   <div class="bend-shell">
     <Bend
       class="bend-host"
-      :zone="200"
+      :zone="128"
       :angle="76"
       :rounding="108"
       :perspective="760"
-      :blur="0.5"
-      :fade="0.9"
+      :blur="0.3"
+      :fade="0.2"
       direction="in"
       :ease="1"
       :smoothing="0.18"
@@ -45,7 +45,7 @@ onMounted(() => {
 
 <style scoped>
 .bend-shell {
-  --bend-h: 412px;
+  --bend-h: 432px;
   position: relative;
   container-type: inline-size;
   height: var(--bend-h);
@@ -77,10 +77,10 @@ onMounted(() => {
   top: 50%;
   left: 50%;
   width: 100cqw;
-  height: var(--bend-h);
+  height: 368px;
   transform: translate(-50%, -50%) rotate(90deg);
 }
 @media (max-width: 720px) {
-  .bend-shell { --bend-h: 412px; }
+  .bend-shell { --bend-h: 432px; }
 }
 </style>
