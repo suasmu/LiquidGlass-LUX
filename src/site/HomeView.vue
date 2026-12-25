@@ -10,7 +10,7 @@ import HeroGlass from './HeroGlass.vue'
 import HomeOrbit from './HomeOrbit.vue'
 import { siteSweep } from './site-sweep'
 import HomeInstall from './HomeInstall.vue'
-import { Bell, LayoutGrid, MousePointerClick, SlidersHorizontal } from 'lucide-vue-next'
+import { Quote } from 'lucide-vue-next'
 
 const router = useRouter()
 const entrance = ref<HTMLElement>()
@@ -39,7 +39,6 @@ const interactionPreview = ref([
   { slug: 'studio-index', name: '作品索引' },
 ])
 const interactionRows = computed(() => [interactionPreview.value.slice(0, 9), interactionPreview.value.slice(9, 18)])
-const categoryIcons = { '操作': MousePointerClick, '展示': LayoutGrid, '表单': SlidersHorizontal, '反馈': Bell }
 const indexPreview = ref([...catalog].slice(0, 18))
 const indexRows = computed(() => [indexPreview.value.slice(0, 9), indexPreview.value.slice(9, 18)])
 function shuffleIndexPreview() {
@@ -132,8 +131,16 @@ function explore() {
               <ul v-for="copy in 2" :key="copy" :aria-hidden="copy === 2 || undefined">
                 <li v-for="entry in row" :key="entry.slug">
                   <RouterLink :to="'/components/' + entry.slug" :tabindex="copy === 2 ? -1 : undefined">
-                    <component :is="categoryIcons[entry.category]" :size="18" :stroke-width="1.6" aria-hidden="true" />
-                    <span class="home-index-card-text"><strong>{{ t(entry.name, entry.englishName) }}</strong><small>{{ t(entry.description, entry.descriptionEn) }}</small></span>
+                    <span class="home-index-card-inner">
+                      <span class="home-index-card-head">
+                        <span class="home-index-card-id">
+                          <span class="home-index-mini" :data-slug="entry.slug" aria-hidden="true"><i></i><b></b><em></em></span>
+                          <span class="home-index-card-text"><strong>{{ t(entry.name, entry.englishName) }}</strong><small><span class="home-index-cat" :data-cat="entry.category"></span>{{ entry.component }}</small></span>
+                        </span>
+                        <Quote class="home-index-card-quote" :size="16" fill="currentColor" :stroke-width="0" aria-hidden="true" />
+                      </span>
+                      <span class="home-index-card-desc">{{ t(entry.description, entry.descriptionEn) }}</span>
+                    </span>
                   </RouterLink>
                 </li>
               </ul>
