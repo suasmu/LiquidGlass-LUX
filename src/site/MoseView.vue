@@ -854,7 +854,7 @@ onMounted(async () => {
 @media(prefers-reduced-motion:reduce){.mose-dual-overlay,.mose-dual-preview,.mose-dual-info,.mose-dual-body,.mose-dual-preview .mose-modal-stage{animation:none}}
 @media(max-width:900px){
 .mose-dual-overlay{padding:10px}
-.mose-dual{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(320px,50svh) minmax(0,1fr);gap:12px;height:calc(100svh - 20px)}
+.mose-dual{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(280px,42svh) minmax(0,1fr);gap:12px;height:calc(100svh - 20px)}
 .mose-dual-preview{height:auto;border-radius:22px}
 .mose-dual-preview .mose-modal-stage{border-radius:22px;padding:56px 12px 20px}
 .mose-dual-preview .mose-stage-tools{top:14px;right:14px}
