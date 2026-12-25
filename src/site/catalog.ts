@@ -39,6 +39,11 @@ export const catalog = [
   { slug: 'date-reel', englishName: 'Date Reel', name: '日期滚轮', component: 'GlassDateReel', category: '表单', description: '用滚轮选择日期或时间，自动适应每月天数。', descriptionEn: 'Pick a date or time with spinning reels that adjust to the number of days in each month.' },
   { slug: 'counter', englishName: 'Counter', name: '数字滚动', component: 'GlassCounter', category: '展示', description: '数字像滚轮一样逐位滚动，方向跟随数值增减。', descriptionEn: 'Digits roll like a reel, following the direction of the value change.' },
   { slug: 'sweep', englishName: 'Sweep', name: '扫幕过渡', component: 'sweepPage', category: '反馈', description: '沿用上游的波面与色带，在页面过渡里切换内容。', descriptionEn: 'A page transition using a wave and color bands from the original project.' },
+  { slug: 'glass-surface', englishName: 'Glass Surface', name: '玻璃表面', component: 'GlassSurfaceProvider', category: '展示', description: '液态、磨砂、混合三种玻璃表面，统一整组组件的材质。', descriptionEn: 'Liquid, frosted and hybrid glass surfaces for a whole set of components.' },
+  { slug: 'live-tabs', englishName: 'Live Tabs', name: '实时分段控件', component: 'GlassTabs', category: '操作', description: '分段控件实时采样背后的画面，透镜滑过时折射随之变化。', descriptionEn: 'Segmented tabs that sample the live background as the lens slides.' },
+  { slug: 'grouped-search', englishName: 'Grouped Search', name: '分组搜索', component: 'GlassSearch', category: '表单', description: '按应用、文件等分组展开搜索结果。', descriptionEn: 'Search results grouped by category such as apps and files.' },
+  { slug: 'elastic-tab-bar', englishName: 'Elastic Tab Bar', name: '弹性底部导航', component: 'GlassTabBar', category: '操作', description: '弹性透镜在底部导航项之间滑动切换。', descriptionEn: 'An elastic lens slides between bottom navigation items.' },
+  { slug: 'hero-scene', englishName: 'Rotating Landscapes', name: '旋转风景', component: 'HeroScene', category: '展示', description: '风景照片自动轮换，玻璃控件实时采样背景。', descriptionEn: 'Landscape photos rotate while glass controls sample the live background.' },
 ] as const satisfies readonly Entry[]
 
 export type ComponentSlug = (typeof catalog)[number]['slug']

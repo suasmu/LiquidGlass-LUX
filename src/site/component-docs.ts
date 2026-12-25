@@ -404,4 +404,9 @@ export const getComponentDocs = (t: (chinese: string, english: string) => string
       ['work / change / tune', 'Promise<unknown> / () => unknown / Partial<typeof SWEEP>', t('work 成功后触发转场并调用 change。普通波浪用 tune.wave.anticipation 设置蓄势秒数。滑动聚拢和光带模式仍使用 tune.gather（毫秒）。', 'When work succeeds, the transition calls change. Use tune.wave.anticipation in seconds for ordinary waves. Slider pulls and band transitions use tune.gather in milliseconds.')],
     ],
   },
+  'glass-surface': { use: t('液态、磨砂、混合三种玻璃表面。', 'Liquid, frosted and hybrid glass surfaces.'), accessibility: [t('材质不承载信息，文字对比度需单独保证。', 'Material carries no information; keep text contrast sufficient.')], api: [['surface', "'liquid' | 'frosted' | 'hybrid'", t('玻璃表面类型。', 'Glass surface type.')]] },
+  'live-tabs': { use: t('分段控件实时采样背景。', 'Tabs sample the live background.'), accessibility: [t('用 label 命名控件，方向键切换。', 'Name the control with label; arrow keys switch.')], api: [['live', 'boolean', t('实时采样背景。', 'Sample the background live.')], ['surface', 'GlassSurface', t('玻璃表面。', 'Glass surface.')]] },
+  'grouped-search': { use: t('按分组展开搜索结果。', 'Grouped search results.'), accessibility: [t('用 label 命名搜索框。', 'Name the search field with label.')], api: [['layers', 'GlassSearchLayer[]', t('分组与条目。', 'Groups and items.')]] },
+  'elastic-tab-bar': { use: t('弹性透镜底部导航。', 'Elastic lens tab bar.'), accessibility: [t('用 label 命名导航。', 'Name the navigation with label.')], api: [['items', 'array', t('导航项。', 'Navigation items.')]] },
+  'hero-scene': { use: t('风景照片自动轮换，玻璃控件实时采样。', 'Rotating landscapes with live glass sampling.'), accessibility: [t('减少动态效果时不自动轮换。', 'No auto-rotation with reduced motion.')], api: [['scene', 'string', t('当前风景。', 'Current scene.')]] },
 } satisfies Record<ComponentSlug, ComponentDoc>)

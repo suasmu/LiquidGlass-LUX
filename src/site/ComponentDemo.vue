@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { t } from './locale'
-import { nextTick, ref } from 'vue'
+import { defineAsyncComponent, nextTick, ref } from 'vue'
 import { ArrowUpRight, AudioLines, BookOpen, Box, Ellipsis, Sparkles } from 'lucide-vue-next'
 import {
   GlassAccordion, GlassThinkingOrbs, GlassActionButton, GlassButton, GlassButtonGroup,
@@ -10,6 +10,11 @@ import {
   GlassSheet, GlassTabs, sweepFrom, sweepPage, toast,
 } from '../components'
 import BadgeExample from './examples/badge.vue'
+const GlassSurfaceExample = defineAsyncComponent(() => import('./examples/glass-surface.vue'))
+const LiveTabsExample = defineAsyncComponent(() => import('./examples/live-tabs.vue'))
+const GroupedSearchExample = defineAsyncComponent(() => import('./examples/grouped-search.vue'))
+const ElasticTabBarExample = defineAsyncComponent(() => import('./examples/elastic-tab-bar.vue'))
+const HeroSceneExample = defineAsyncComponent(() => import('./examples/hero-scene.vue'))
 import { catalogDemos } from './catalog-demos'
 
 const TabBarExample = catalogDemos.tabBar.component
@@ -159,6 +164,11 @@ function sweep(event: MouseEvent) {
       <strong class="text-3xl" aria-live="polite"><GlassCounter :value="count" :format="{ minimumFractionDigits: 1, maximumFractionDigits: 1 }" follow /> km</strong>
       <GlassButton @click="count = count < 100 ? 2480 : 52.1">{{ t('切换距离', 'Switch distance') }}</GlassButton>
     </div>
+    <GlassSurfaceExample v-else-if="slug === 'glass-surface'" />
+    <LiveTabsExample v-else-if="slug === 'live-tabs'" />
+    <GroupedSearchExample v-else-if="slug === 'grouped-search'" />
+    <ElasticTabBarExample v-else-if="slug === 'elastic-tab-bar'" />
+    <HeroSceneExample v-else-if="slug === 'hero-scene'" />
     <div v-else-if="slug === 'sweep'" class="demo-stack">
       <GlassButton :disabled="sweeping" @click="sweep">{{ t('切换场景', 'Switch scene') }}</GlassButton>
       <span class="demo-state" aria-live="polite">{{ alternate ? t('场景二 · 黎明', 'Scene 2 · Dawn') : t('场景一 · 夜色', 'Scene 1 · Night') }}</span>
