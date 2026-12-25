@@ -577,6 +577,7 @@ onMounted(async () => {
           <span class="mose-dual-group">{{ randomItem.group }}</span>
           <h2>{{ randomItem.zh }} <small>{{ randomItem.title }}</small></h2>
           <div class="mose-dual-tabs" role="tablist" aria-label="交付方式">
+            <span class="mose-dual-tab-indicator" aria-hidden="true" :style="{ transform: `translateX(calc(${modalTab === 'prompt' ? 0 : modalTab === 'mcp' ? 1 : 2} * (100% + 2px)))` }"></span>
             <button role="tab" :aria-selected="modalTab === 'prompt'" :class="{ on: modalTab === 'prompt' }" @click="modalTab = 'prompt'">AI 提示词</button>
             <button role="tab" :aria-selected="modalTab === 'mcp'" :class="{ on: modalTab === 'mcp' }" @click="modalTab = 'mcp'">MCP</button>
             <button role="tab" :aria-selected="modalTab === 'scene'" :class="{ on: modalTab === 'scene' }" @click="modalTab = 'scene'">使用场景</button>
@@ -951,12 +952,14 @@ onMounted(async () => {
 :root.dark .mose-dual-group{background:#2a2b2e;color:#c9c9ce}
 .mose-dual-info h2{margin:18px 0 0;font-size:28px;font-weight:650;line-height:1.2;letter-spacing:-.01em}
 .mose-dual-info h2 small{font-size:15px;font-weight:500;color:#9a9ba0;margin-left:8px}
-.mose-dual-tabs{display:flex;gap:2px;margin:24px 0 0;padding:4px;border-radius:999px;background:#f0f0f1}
+.mose-dual-tabs{position:relative;display:flex;gap:2px;height:40px;margin:24px 0 0;padding:3px;border-radius:999px;background:#f0f0f1}
 :root.dark .mose-dual-tabs{background:#2a2b2e}
-.mose-dual-tabs button{flex:1;height:40px;border:0;border-radius:999px;background:transparent;color:#55565a;font-size:14.5px;font-weight:560;cursor:pointer;white-space:nowrap}
+.mose-dual-tab-indicator{position:absolute;top:3px;left:3px;width:calc((100% - 10px)/3);height:34px;border-radius:999px;background:#fff;box-shadow:0 1px 6px rgb(0 0 0/.10);transition:transform .38s cubic-bezier(.32,.72,0,1);will-change:transform}
+:root.dark .mose-dual-tab-indicator{background:#3a3b3f}
+.mose-dual-tabs button{position:relative;z-index:1;flex:1;height:34px;border:0;border-radius:999px;background:transparent;color:#55565a;font-size:14px;font-weight:560;cursor:pointer;white-space:nowrap;transition:color .25s}
 :root.dark .mose-dual-tabs button{color:#c9c9ce}
-.mose-dual-tabs button.on{background:#fff;color:#17181a;box-shadow:0 1px 6px rgb(0 0 0/.10)}
-:root.dark .mose-dual-tabs button.on{background:#3a3b3f;color:#fff}
+.mose-dual-tabs button.on{color:#17181a}
+:root.dark .mose-dual-tabs button.on{color:#fff}
 .mose-dual-body{flex:1;min-height:0;overflow:auto;padding:24px 0 20px;font-size:15px;line-height:1.78;color:#55565a;scrollbar-width:none}
 .mose-dual-body::-webkit-scrollbar{display:none}
 :root.dark .mose-dual-body{color:#b9b9bf}
@@ -971,11 +974,11 @@ onMounted(async () => {
 :root.dark .mose-dual-code{background:#26272a;color:#d8d8dc}
 .mose-dual-note{color:#9a9ba0;font-size:13px}
 .mose-dual-foot{display:grid;gap:8px;padding-top:14px}
-.mose-dual-cta{height:52px;border:0;border-radius:999px;background:#333;color:#fff;font-size:16px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.mose-dual-cta{height:43px;border:0;border-radius:999px;background:#333;color:#fff;font-size:15px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 :root.dark .mose-dual-cta{background:#f5f5f7;color:#17181a}
 .mose-dual-cta:active{scale:.985}
 .mose-dual-sub{display:flex;gap:8px}
-.mose-dual-sub button{flex:1;height:44px;border:1px solid rgb(0 0 0/.10);border-radius:999px;background:#f0f0f1;color:#17181a;font-size:14.5px;font-weight:560;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;transition:background .2s,transform .2s}
+.mose-dual-sub button{flex:1;height:40px;border:1px solid rgb(0 0 0/.10);border-radius:999px;background:#f0f0f1;color:#17181a;font-size:14.5px;font-weight:560;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;transition:background .2s,transform .2s}
 .mose-dual-sub button:hover{background:#e6e6e8;transform:translateY(-1px)}
 .mose-dual-sub button:active{scale:.985}
 :root.dark .mose-dual-sub button{border-color:rgb(255 255 255/.10);background:#2a2b2e;color:#f5f5f7}
@@ -984,7 +987,7 @@ onMounted(async () => {
 .mose-dual-body h3.mose-mcp-h{margin:28px 0 12px}
 .mose-dual-body h3.mose-mcp-h:first-child{margin-top:0}
 .mose-mcp-endpoint{margin:0 0 14px}
-.mose-mcp-connect{width:100%;height:52px;border:0;border-radius:999px;background:#333;color:#fff;font-size:16px;font-weight:600;cursor:pointer;transition:transform .2s}
+.mose-mcp-connect{width:100%;height:43px;border:0;border-radius:999px;background:#333;color:#fff;font-size:15px;font-weight:600;cursor:pointer;transition:transform .2s}
 .mose-mcp-connect:hover{transform:translateY(-1px)}
 .mose-mcp-connect:active{scale:.985}
 :root.dark .mose-mcp-connect{background:#f5f5f7;color:#17181a}
@@ -1007,7 +1010,7 @@ onMounted(async () => {
 :root.dark .mose-mcp-address{background:#26272a}
 .mose-mcp-address span{flex:1;min-width:0;font:13.5px/1.6 ui-monospace,Menlo,monospace;word-break:break-all;color:#3c3d41}
 :root.dark .mose-mcp-address span{color:#d8d8dc}
-.mose-mcp-address button{flex:none;height:44px;padding:0 18px;border:0;border-radius:999px;background:#17181a;color:#fff;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.mose-mcp-address button{flex:none;height:40px;padding:0 18px;border:0;border-radius:999px;background:#17181a;color:#fff;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .mose-mcp-address button:active{scale:.97}
 :root.dark .mose-mcp-address button{background:#f5f5f7;color:#17181a}
 .mose-mcp-card p.mose-mcp-note{margin:18px 0 0;font-size:13px;color:#9a9ba0}
@@ -1035,9 +1038,8 @@ onMounted(async () => {
 .mose-dual-overlay.closing .mose-dual-info{animation:none}
 .mose-dual-preview .mose-modal-stage{transform-origin:50% 50%}
 .mose-dual-body{animation:mose-dual-body-in .28s cubic-bezier(.32,.72,0,1)}
-.mose-dual-tabs button{transition:background .22s,color .22s,box-shadow .22s}
 .mose-dual-preview.full{animation:mose-dual-backdrop-in .24s ease-out}
-@media(prefers-reduced-motion:reduce){.mose-dual-overlay,.mose-dual-preview,.mose-dual-info,.mose-dual-body,.mose-dual-preview .mose-modal-stage{animation:none}}
+@media(prefers-reduced-motion:reduce){.mose-dual-overlay,.mose-dual-preview,.mose-dual-info,.mose-dual-body,.mose-dual-preview .mose-modal-stage{animation:none}.mose-dual-tab-indicator{transition:none}}
 @media(max-width:900px){
 .mose-dual-overlay{padding:10px}
 .mose-dual{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(280px,40svh) minmax(0,1fr);gap:12px;height:calc(100svh - 20px);align-items:stretch}
@@ -1052,11 +1054,11 @@ onMounted(async () => {
 .mose-dual-top{margin-bottom:10px}
 .mose-dual-info h2{margin-top:10px;font-size:23px}
 .mose-dual-tabs{margin-top:12px}
-.mose-dual-tabs button{height:40px;font-size:14.5px}
+.mose-dual-tabs button{height:34px;font-size:14px}
 .mose-dual-body{padding:12px 0 10px;font-size:14px}
 .mose-dual-foot{gap:8px;padding-top:10px}
-.mose-dual-cta{height:52px}
-.mose-dual-sub button{height:44px}
+.mose-dual-cta{height:43px}
+.mose-dual-sub button{height:40px}
 }
 .mose-card:active{transform:scale(.982)}
 @media(prefers-reduced-motion:reduce){.mose-card{transition:none}.mose-card:active{transform:none}}
