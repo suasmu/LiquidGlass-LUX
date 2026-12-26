@@ -123,13 +123,13 @@ html[lang="en"] .hero h1 { font-size: clamp(42px, 5vw, 68px); }
 .home-index-row { overflow: visible; }
 .home-index-track { display: flex; width: max-content; animation: home-interaction-scroll 78s linear infinite; will-change: transform; }
 .home-index-row.reverse .home-index-track { animation-duration: 88s; animation-direction: reverse; }
-.home-index-marquee:hover .home-index-track, .home-index-marquee:focus-within .home-index-track, .home-index-marquee.is-offscreen .home-index-track { animation-play-state: paused; }
+.home-index-row:hover .home-index-track, .home-index-row:focus-within .home-index-track, .home-index-marquee.is-offscreen .home-index-track { animation-play-state: paused; }
 .home-index-marquee ul { display: flex; gap: 16px; padding: 0 16px 0 0; margin: 0; }
 .home-index-marquee li { flex: none; width: 368px; }
-.home-index-marquee li a { display: block; height: 208px; padding: 8px; border: 0; border-radius: 18px; background: rgb(241 241 241 / .45); color: var(--ink); text-align: left; text-decoration: none; transition: background-color .3s ease; }
-.home-index-marquee li a:hover, .home-index-marquee li a:focus-visible { background: #ececee; }
-.dark .home-index-marquee li a { border-color: var(--line); background: var(--surface); }
-.dark .home-index-marquee li a:hover, .dark .home-index-marquee li a:focus-visible { background: color-mix(in srgb, var(--line-strong) 30%, var(--panel)); }
+.home-index-marquee li a, .home-index-marquee li button.home-index-card { display: block; width: 100%; height: 208px; padding: 8px; border: 0; border-radius: 18px; background: rgb(241 241 241 / .45); color: var(--ink); font: inherit; text-align: left; text-decoration: none; cursor: pointer; transition: background-color .3s ease; }
+.home-index-marquee li a:hover, .home-index-marquee li a:focus-visible, .home-index-marquee li button.home-index-card:hover, .home-index-marquee li button.home-index-card:focus-visible { background: #ececee; }
+.dark .home-index-marquee li a, .dark .home-index-marquee li button.home-index-card { border-color: var(--line); background: var(--surface); }
+.dark .home-index-marquee li a:hover, .dark .home-index-marquee li a:focus-visible, .dark .home-index-marquee li button.home-index-card:hover, .dark .home-index-marquee li button.home-index-card:focus-visible { background: color-mix(in srgb, var(--line-strong) 30%, var(--panel)); }
 .home-index-card-inner { display: flex; flex-direction: column; height: 100%; padding: 8px 8px 0; border-radius: 10px; background: #fff; }
 .dark .home-index-card-inner { background: var(--panel); }
 /* 组件一览统一舞台：所有组件同底色、同圆角、同点阵，真实组件居中缩放渲染；
@@ -140,6 +140,10 @@ html[lang="en"] .hero h1 { font-size: clamp(42px, 5vw, 68px); }
 .home-index-stage[data-cat="反馈"] { --accent: #ff9f0a; }
 .home-index-stage::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(70,90,130,.16) 1px, transparent 1px); background-size: 14px 14px; opacity: .5; }
 .dark .home-index-stage { background: radial-gradient(circle at 18% 20%, rgba(10,132,255,.28), transparent 55%), radial-gradient(circle at 85% 85%, rgba(191,90,242,.2), transparent 55%), linear-gradient(145deg, #232b3a, #1b2230); }
+.home-index-thumb { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.home-index-thumb-dark { display: none; }
+.dark .home-index-thumb-light { display: none; }
+.dark .home-index-thumb-dark { display: block; }
 .home-index-meta { display: flex; align-items: center; gap: 8px; height: 36px; padding: 8px 10px 4px; min-width: 0; }
 .home-index-cat { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #0a84ff; }
 .home-index-cat[data-cat="展示"] { background: #bf5af2; } .home-index-cat[data-cat="表单"] { background: #30d158; } .home-index-cat[data-cat="反馈"] { background: #ff9f0a; }
@@ -169,11 +173,11 @@ html[lang="en"] .hero h1 { font-size: clamp(42px, 5vw, 68px); }
 .home-interaction-row { overflow: hidden; }
 .home-interaction-track { display: flex; width: max-content; animation: home-interaction-scroll 70s linear infinite; will-change: transform; }
 .home-interaction-row.reverse .home-interaction-track { animation-duration: 84s; animation-direction: reverse; }
-.home-interaction-row:hover .home-interaction-track, .home-interaction-row:focus-within .home-interaction-track { animation-play-state: paused; }
+.home-interaction-row:hover .home-interaction-track, .home-interaction-row:focus-within .home-interaction-track, .home-interaction-marquee.is-paused .home-interaction-track { animation-play-state: paused; }
 @keyframes home-interaction-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .home-interaction-marquee ul { display: flex; gap: 16px; padding: 0 16px 0 0; margin: 0; list-style: none; }
 .home-interaction-marquee li { flex: none; width: 320px; }
-.home-interaction-marquee li a { display: grid; gap: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 19px; background: color-mix(in srgb, var(--panel) 88%, transparent); box-shadow: inset 0 1px 1px #ffffff45, 0 6px 22px #32457409; font-weight: 620; }
+.home-interaction-marquee li a, .home-interaction-marquee li button.home-interaction-card { display: grid; gap: 10px; width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 19px; background: color-mix(in srgb, var(--panel) 88%, transparent); box-shadow: inset 0 1px 1px #ffffff45, 0 6px 22px #32457409; color: var(--ink); font: inherit; font-weight: 620; text-align: center; cursor: pointer; }
 .home-interaction-marquee li img { width: 100%; aspect-ratio: 8 / 5; object-fit: contain; border-radius: 13px; }
 .home-interaction-all { margin-top: 24px; }
 .home-interaction-import, .home-install-interaction { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-top: clamp(32px, 5vw, 52px); padding: 18px 20px; border: 1px solid var(--line); border-radius: 19px; background: color-mix(in srgb, var(--panel) 72%, transparent); box-shadow: inset 0 1px 1px #ffffff45, 0 6px 22px #32457409; backdrop-filter: blur(14px) saturate(1.5); -webkit-backdrop-filter: blur(14px) saturate(1.5); text-align: left; }
@@ -307,6 +311,10 @@ html[lang="en"] .hero h1 { font-size: clamp(42px, 5vw, 68px); }
     repeating-linear-gradient(0deg, transparent 0, transparent calc(var(--grid-size) - 1px), var(--grid-ink) calc(var(--grid-size) - 1px), var(--grid-ink) var(--grid-size));
 }
 .demo-stage[data-stage="slide-to-confirm"] { overflow-x: clip; }
+.showcase-expand { position: absolute; top: 12px; right: 12px; z-index: 5; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgb(255 255 255 / .82); backdrop-filter: blur(10px); color: var(--ink); cursor: pointer; display: grid; place-items: center; box-shadow: 0 2px 12px rgb(30 50 90 / .12); transition: transform .2s, background .2s; }
+.showcase-expand:hover { background: #fff; transform: scale(1.06); }
+.dark .showcase-expand { background: rgb(42 43 46 / .85); }
+.dark .showcase-expand:hover { background: #343539; }
 .dark .demo-stage[data-stage="card"] > .demo-backdrop { opacity: 0.7; }
 .showcase-card > .demo-stage {
   --stage: var(--catalog-stage);

@@ -12,6 +12,7 @@ import ColorPills from './ColorPills.vue'
 import { locale, t } from './locale'
 
 defineProps<{ entry: (typeof catalog)[number]; featured?: boolean; showDemo: boolean; showAllPreviews?: boolean }>()
+const emit = defineEmits<{ expand: [slug: string, event: Event] }>()
 </script>
 
 <template>
@@ -32,6 +33,7 @@ defineProps<{ entry: (typeof catalog)[number]; featured?: boolean; showDemo: boo
       <div class="demo-backdrop" aria-hidden="true"><ColorPills v-if="entry.slug === 'card'" /></div>
       <CatalogDemoPreview v-if="showDemo ? asyncPreviews.has(entry.slug) : showAllPreviews || firstPreviews.has(entry.slug)" :slug="entry.slug" />
       <ComponentDemo v-if="showDemo && entry.slug !== 'carousel'" :key="locale" :slug="entry.slug" />
+      <button type="button" class="showcase-expand" :title="t('放大体验', 'Expand')" :aria-label="t('放大体验 ' + entry.name, 'Expand ' + entry.englishName)" @click.stop="emit('expand', entry.slug, $event)"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M10.5 10.5L4 4M4 9.657L4 4L9.657 4"/><path d="M13.5 13.5L20 20M20 14.343L20 20L14.343 20"/></svg></button>
     </div>
   </article>
 </template>

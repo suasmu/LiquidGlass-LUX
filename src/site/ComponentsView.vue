@@ -1,12 +1,19 @@
 <script setup lang="ts">
 import { locale, t } from './locale'
-import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Box, Search } from 'lucide-vue-next'
 import { GlassSearch, GlassTabs } from '../components'
 import { catalog, categories, categoryLabel } from './catalog'
 import ShowcaseCard from './ShowcaseCard.vue'
 const route = useRoute(); const router = useRouter()
+const GlassExpand = defineAsyncComponent(() => import('./GlassExpand.vue'))
+const expandState = ref<{ slug: string; origin: { x: number; y: number; w: number; h: number } | null } | null>(null)
+function openExpand(slug: string, e: Event) {
+  const stage = (e.currentTarget as HTMLElement).closest('.demo-stage')
+  const r = stage?.getBoundingClientRect()
+  expandState.value = { slug, origin: r ? { x: r.left, y: r.top, w: r.width, h: r.height } : null }
+}
 
 const enteringWithSweep = document.documentElement.hasAttribute('data-sweep')
 const catalogElement = ref<HTMLElement>()
@@ -175,15 +182,17 @@ if (enteringWithSweep) {
         </div>
         <div class="catalog-search catalog-search-preview"><Search :size="18" /> {{ t('按名称筛选', 'Filter by name') }}</div>
       </div>
-      <ShowcaseCard v-if="featured" :entry="featured" featured :show-demo="!enteringWithSweep || mountedDemos.has(featured.slug)" />
+      <ShowcaseCard v-if="featured" :entry="featured" featured :show-demo="!enteringWithSweep || mountedDemos.has(featured.slug)" @expand="openExpand" />
       <div v-if="tiles.length" class="showcase-grid">
         <ShowcaseCard v-for="entry in tiles" :key="entry.slug" :entry="entry" :show-all-previews="showAllPreviews"
-          :show-demo="!enteringWithSweep || mountedDemos.has(entry.slug)" />
+          :show-demo="!enteringWithSweep || mountedDemos.has(entry.slug)" @expand="openExpand" />
       </div>
       <div v-if="!visible.length" class="catalog-empty" role="status">
         <p>{{ t('没有找到匹配的组件。', 'No matching components.') }}</p>
         <button type="button" class="text-link" @click="category = '全部'; query = ''">{{ t('清除筛选', 'Clear filters') }}</button>
       </div>
     </div>
+    <GlassExpand v-if="expandState" :slug="expandState.slug" :origin="expandState.origin"
+      :return-selector="`[data-stage=&quot;${expandState.slug}&quot;]`" @close="expandState = null" />
   </section>
 </template>

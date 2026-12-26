@@ -7,12 +7,12 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import {
   Archive, ArrowLeft, Bookmark, Clock, Compass, Ellipsis, Folder, Heart, House,
-  LayoutGrid, Library, Mail, Pause, Play, Search, Sparkles, UserRound,
+  Flag, LayoutGrid, Library, Mail, Pause, Play, Search, Sparkles, UserRound,
 } from 'lucide-vue-next'
 import { t } from './locale'
 import type { Category, ComponentSlug } from './catalog'
 import {
-  GlassAccordion, GlassActionButton, GlassBadge, GlassButton, GlassButtonGroup,
+  GlassAccordion, GlassActionButton, GlassBadge, GlassButton, GlassButtonGroup, GlassButtonGroupItem,
   GlassCard, GlassCarousel, GlassCheckbox, GlassCounter, GlassDataTable,
   GlassDateReel, GlassDayPicker, GlassDialog, GlassDropdownMenu, GlassDropzone,
   GlassFloatingTip, GlassInput, GlassMenu, GlassMenuContent, GlassMenuItem,
@@ -274,40 +274,47 @@ const publish = () => new Promise(resolve => window.setTimeout(resolve, 900))
         />
       </span>
       <span v-else-if="slug === 'button-group'" class="real-row">
-        <GlassButtonGroup :label="t('导航', 'Navigation')" material="tinted" class="bg-[#8fd0b2] text-[#0b3d2c]">
+        <GlassButtonGroup :label="t('导航', 'Navigation')" material="tinted" class="bg-[#8fd0b2] text-[#0b3d2c]"
+          :options="[{ value: 'back', label: t('返回', 'Back'), reveal: t('返回', 'Back') }]">
           <template #icon><ArrowLeft :stroke-width="1.5" aria-hidden="true" /></template>
         </GlassButtonGroup>
-        <GlassButtonGroup
-          :label="t('邮件操作', 'Message actions')"
-          material="clear"
-          :options="[
-            { value: 'archive', label: t('归档', 'Archive') },
-            { value: 'report', label: t('举报', 'Report') },
-          ]"
-        />
-        <GlassButtonGroup :label="t('提醒', 'Reminder')" material="clear">
-          <template #icon><Clock aria-hidden="true" /></template>
+        <GlassButtonGroup :label="t('邮件操作', 'Message actions')" material="clear">
+          <GlassButtonGroupItem><Archive :stroke-width="1.5" class="text-[#0a6cff]" aria-hidden="true" /> {{ t('归档', 'Archive') }}</GlassButtonGroupItem>
+          <GlassButtonGroupItem><Flag :stroke-width="1.5" class="text-[#e5484d]" aria-hidden="true" /> {{ t('举报', 'Report') }}</GlassButtonGroupItem>
+        </GlassButtonGroup>
+        <GlassButtonGroup :label="t('提醒', 'Reminder')" material="clear"
+          :options="[{ value: 'remind', label: t('提醒', 'Remind'), reveal: t('提醒', 'Remind') }]">
+          <template #icon><Clock :stroke-width="1.5" class="text-[#d97706]" aria-hidden="true" /></template>
         </GlassButtonGroup>
       </span>
-      <GlassDropdownMenu
-        v-else-if="slug === 'dropdown-menu'"
-        :label="bool ? t('更多操作', 'More actions') : t('选项', 'Options')"
-        over="center"
-        :items="[
-          { value: 'rename', label: t('重命名', 'Rename') },
-          { value: 'duplicate', label: t('复制副本', 'Duplicate') },
-          { value: 'archive', label: t('归档', 'Archive') },
-        ]"
-      />
-      <GlassMenu v-else-if="slug === 'menu'">
-        <GlassMenuTrigger :aria-label="t('更多操作', 'More actions')" class="w-12 px-0">
-          <Ellipsis aria-hidden="true" />
-        </GlassMenuTrigger>
-        <GlassMenuContent align="center">
-          <GlassMenuItem>{{ t('保存到资料库', 'Save to library') }}</GlassMenuItem>
-          <GlassMenuItem>{{ t('分享', 'Share') }}</GlassMenuItem>
-        </GlassMenuContent>
-      </GlassMenu>
+      <span v-else-if="slug === 'dropdown-menu'" class="real-pop">
+        <GlassDropdownMenu
+          :label="t('更多操作', 'More actions')"
+          over="center"
+          :items="[
+            { value: 'rename', label: t('重命名', 'Rename') },
+            { value: 'duplicate', label: t('复制副本', 'Duplicate') },
+            { value: 'archive', label: t('归档', 'Archive') },
+          ]"
+        />
+        <GlassCard class="real-pop-panel">
+          <span>{{ t('重命名', 'Rename') }}</span><span>{{ t('复制副本', 'Duplicate') }}</span><span>{{ t('归档', 'Archive') }}</span>
+        </GlassCard>
+      </span>
+      <span v-else-if="slug === 'menu'" class="real-pop">
+        <GlassMenu>
+          <GlassMenuTrigger :aria-label="t('更多操作', 'More actions')" class="w-12 px-0">
+            <Ellipsis aria-hidden="true" />
+          </GlassMenuTrigger>
+          <GlassMenuContent align="center">
+            <GlassMenuItem>{{ t('保存到资料库', 'Save to library') }}</GlassMenuItem>
+            <GlassMenuItem>{{ t('分享', 'Share') }}</GlassMenuItem>
+          </GlassMenuContent>
+        </GlassMenu>
+        <GlassCard class="real-pop-panel">
+          <span>{{ t('保存到资料库', 'Save to library') }}</span><span>{{ t('分享', 'Share') }}</span>
+        </GlassCard>
+      </span>
       <GlassSortableList
         v-else-if="slug === 'sortable-list'"
         :model-value="sortableItems"
@@ -318,7 +325,7 @@ const publish = () => new Promise(resolve => window.setTimeout(resolve, 900))
       <!-- 展示 -->
       <span v-else-if="slug === 'badge'" class="real-badge-wrap">
         <GlassCard class="relative rounded-2xl px-5 pb-4 pt-6">
-          <GlassBadge :text="bool ? t('新功能', 'New feature') : t('已更新', 'Updated')" class="absolute -top-2.5 -right-1.5 z-10 bg-[#1d6dcd]" />
+          <GlassBadge :text="t('新功能', 'New')" style="width:96px" class="absolute -top-3 right-3 z-10 bg-[#1d6dcd]" />
           <strong>{{ t('十二月更新', 'December update') }}</strong>
           <p>{{ t('滑杆、开关和复选框已加入组件库。', 'Sliders, switches, and checkboxes have joined.') }}</p>
         </GlassCard>
@@ -336,7 +343,6 @@ const publish = () => new Promise(resolve => window.setTimeout(resolve, 900))
           :labels="carouselLabels"
           :interval="2400"
           :autoplay="false"
-          bend
           loop
         >
           <template #default="{ item, index }">
@@ -388,19 +394,25 @@ const publish = () => new Promise(resolve => window.setTimeout(resolve, 900))
       <span v-else-if="slug === 'data-table'" class="real-table">
         <GlassDataTable :columns="tableColumns" :rows="tableRows" :search-label="t('搜索表格', 'Search table')" />
       </span>
-      <GlassFloatingTip
-        v-else-if="slug === 'floating-ui'"
-        :label="bool ? t('悬停查看提示', 'Hover for tip') : t('浮层提示', 'Floating tip')"
-        :text="t('浮层会自动贴合触发按钮。', 'The tip stays attached to its trigger.')"
-      />
-      <GlassPopover
-        v-else-if="slug === 'popover'"
-        :model-value="false"
-        :label="t('设置提醒', 'Set reminder')"
-        :trigger="bool ? t('提醒我', 'Remind me') : t('查看材质', 'View material')"
-      >
-        <GlassButton size="sm">{{ t('一小时后', 'In one hour') }}</GlassButton>
-      </GlassPopover>
+      <span v-else-if="slug === 'floating-ui'" class="real-pop">
+        <GlassCard class="real-tip">{{ t('浮层会自动贴合触发按钮。', 'The tip stays attached to its trigger.') }}</GlassCard>
+        <GlassFloatingTip
+          :label="t('悬停查看提示', 'Hover for tip')"
+          :text="t('浮层会自动贴合触发按钮。', 'The tip stays attached to its trigger.')"
+        />
+      </span>
+      <span v-else-if="slug === 'popover'" class="real-pop">
+        <GlassPopover
+          :model-value="false"
+          :label="t('设置提醒', 'Set reminder')"
+          :trigger="t('提醒我', 'Remind me')"
+        >
+          <GlassButton size="sm">{{ t('一小时后', 'In one hour') }}</GlassButton>
+        </GlassPopover>
+        <GlassCard class="real-pop-panel">
+          <span>{{ t('一小时后', 'In one hour') }}</span><span>{{ t('明天上午', 'Tomorrow morning') }}</span>
+        </GlassCard>
+      </span>
 
       <!-- 表单 -->
       <span v-else-if="slug === 'slider'" class="real-slider">
@@ -497,7 +509,7 @@ const publish = () => new Promise(resolve => window.setTimeout(resolve, 900))
         v-else-if="slug === 'thinking-orbs'"
         :state="orbState"
         :paused="!playing"
-        :size="72"
+        :size="54"
         :label="t('正在思考…', 'Thinking…')"
       />
       <span v-else-if="slug === 'sheet'" class="real-sheet">
@@ -509,7 +521,6 @@ const publish = () => new Promise(resolve => window.setTimeout(resolve, 900))
         </GlassCard>
       </span>
       <span v-else-if="slug === 'dialog'" class="real-dialog">
-        <GlassButton size="lg">{{ t('春季发布', 'Spring release') }}</GlassButton>
         <GlassDialog
           :model-value="bool"
           inline
@@ -577,22 +588,22 @@ const publish = () => new Promise(resolve => window.setTimeout(resolve, 900))
 .real-wide { width: 330px; }
 .real-row { display: flex; align-items: center; gap: 12px; }
 .real-field { width: 320px; }
-.real-radio { transform: scale(.88); }
+.real-radio { transform: scale(1.02); }
 .real-slider { width: 300px; }
 .real-list { width: 310px; transition: transform .7s cubic-bezier(.22,.85,.29,1); }
 .real-list.shifted { transform: translateX(-5px); }
-.real-accordion { width: 300px; transform: scale(.9); }
-.real-sortable { width: 320px; transform: translateY(-9px) scale(.72); }
+.real-accordion { width: 312px; transform: scale(.95); }
+.real-sortable { width: 330px; transform: translateY(-4px) scale(.86); }
 .real-sortable :deep(li) { padding: 9px 14px; }
 .real-number { font-size: 44px; line-height: 1; letter-spacing: -.02em; }
 .real-badge-wrap { width: 280px; transform: translateY(4px); }
-.real-badge-wrap :deep(.absolute) { min-width: 64px; justify-content: center; white-space: nowrap; }
+.real-badge-wrap :deep(.absolute) { justify-content: center; white-space: nowrap; }
 .real-badge-wrap p { margin-top: 6px; font-size: 13px; color: var(--quiet); }
-.real-card { width: 300px; padding: 18px 22px; border-radius: 24px; display: grid; gap: 2px; }
+.real-card { width: 320px; margin-inline: auto; padding: 18px 22px; border-radius: 24px; display: grid; gap: 2px; }
 .real-card .real-temp { font-size: 38px; font-weight: 650; line-height: 1.1; }
 .real-card p { color: var(--quiet); font-size: 13px; }
-.real-carousel { width: 320px; transform: translateY(-9px) scale(.82); }
-.real-slide { position: relative; height: 108px; margin: 0; overflow: hidden; color: #fff; background: #dfe7ec; }
+.real-carousel { width: 330px; transform: translateY(-4px) scale(.9); }
+.real-slide { position: relative; height: 122px; margin: 0; overflow: hidden; color: #fff; background: #dfe7ec; }
 .real-slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.07); transition: transform 900ms cubic-bezier(.22,.85,.29,1); }
 .real-slide.is-active img { transform: scale(1.02); }
 .real-slide figcaption {
@@ -606,22 +617,23 @@ const publish = () => new Promise(resolve => window.setTimeout(resolve, 900))
 .real-scene { place-items: end center; padding-bottom: 12px; }
 .real-material-panel { position: relative; width: 280px; padding: 12px; border-radius: 20px; border: 1px solid rgb(255 255 255 / .6); transition: background .5s ease; }
 .real-material-panel :deep(nav) { width: 100%; }
-.real-table { width: 340px; transform: translateY(-23px) scale(.7); }
+.real-table { width: 340px; transform: translateY(-16px) scale(.8); }
 .real-table :deep(.search) { height: 34px; font-size: 13px; }
 .real-table :deep(th), .real-table :deep(td) { padding: 6px 10px; font-size: 12px; }
-.real-date { transform: translateY(-47px) scale(.52); }
-.real-day { transform: translateY(-63px) scale(.55); }
+.real-date { transform: translateY(-34px) scale(.66); padding: 10px 18px; border-radius: 20px; background: rgb(255 255 255 / .72); box-shadow: 0 10px 30px rgb(30 50 90 / .12); }
+.dark .real-date { background: rgb(20 26 38 / .8); }
+.real-day { transform: translateY(-54px) scale(.64); }
 .real-dropzone { width: 320px; }
 .real-sheet, .real-dialog, .real-toast, .real-sweep { position: relative; width: 340px; height: 132px; display: grid; place-items: center; }
-.real-sheet { transform: translateY(-15px); }
-.real-dialog { transform: translateY(-11px) scale(.62); }
+.real-sheet { transform: none; }
+.real-dialog { transform: scale(.78); }
 .real-sheet-panel {
-  position: absolute; left: 30px; right: 30px; bottom: -46px;
-  padding: 10px 18px 16px; border-radius: 22px 22px 0 0; display: grid; justify-items: center; gap: 2px;
+  position: absolute; left: 30px; right: 30px; bottom: 2px;
+  padding: 10px 18px 14px; border-radius: 22px; display: grid; justify-items: center; gap: 2px;
   transition: transform .7s cubic-bezier(.22,.85,.29,1);
 }
-.real-sheet-panel.raised { transform: translateY(-16px); }
-.real-sheet > :deep(button) { margin-bottom: 44px; }
+.real-sheet-panel.raised { transform: none; }
+.real-sheet > :deep(button) { margin-bottom: 92px; }
 .real-sonner { position: relative; width: 340px; height: 132px; display: grid; justify-items: center; align-content: center; gap: 14px; }
 /* 组件自带消息堆叠与静态卡重复且溢出舞台，只留按钮 + 静态完整卡。 */
 .real-sonner :deep(.stack) { display: none; }
@@ -655,9 +667,18 @@ const publish = () => new Promise(resolve => window.setTimeout(resolve, 900))
 .home-index-stage[data-slug="button-group"] .real-row > :last-child {
   width: 42px; height: 42px; justify-content: center;
 }
+.home-index-stage[data-slug="button-group"] :deep(svg) { width: 20px; height: 20px; }
 /* 动作按钮给足宽度，标签与箭头连成一颗胶囊。 */
 .home-index-stage[data-slug="action-button"] .home-index-real > span { width: 230px; }
 .home-index-stage[data-slug="action-button"] :deep(button) { width: 100%; justify-content: center; }
+.home-index-stage[data-slug="checkbox"] .home-index-real > * { transform: translateX(34px); }
+.home-index-stage[data-slug="switch"] .home-index-real > * { transform: translateX(12px); }
+.home-index-stage[data-slug="tabs"] .home-index-real > * { transform: scale(1.18); }
+.real-pop { position: relative; width: 340px; height: 140px; display: grid; justify-items: center; align-content: start; padding-top: 6px; }
+.real-pop-panel { margin-top: 8px; width: 190px; padding: 6px; border-radius: 16px; display: grid; gap: 1px; text-align: left; font-size: 13.5px; }
+.real-pop-panel span { padding: 5px 10px; border-radius: 10px; }
+.real-pop-panel span:first-child { background: rgb(10 132 255 / .12); }
+.real-tip { margin-bottom: 12px; padding: 9px 14px; border-radius: 12px; font-size: 13px; }
 @media (max-width: 700px) {
   .home-index-real { transform: scale(.8); }
 }

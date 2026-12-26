@@ -11,8 +11,10 @@ import HomeOrbit from './HomeOrbit.vue'
 import { siteSweep } from './site-sweep'
 import HomeInstall from './HomeInstall.vue'
 import BendMarquee from './BendMarquee.vue'
-// 真实缩略含全部组件，异步加载不拖慢首屏；占位舞台与卡片同尺寸不跳版。
-const HomeIndexPreview = defineAsyncComponent(() => import('./HomeIndexPreview.vue'))
+// 组件一览缩略为静态完整预览图（public/index-thumbs，源组件 HomeIndexPreview 离线渲染），
+// 绕开 Bend 捕获嵌套玻璃 canvas 的错位；点击展开双栏弹窗与交互页一致。
+const GlassExpand = defineAsyncComponent(() => import('./GlassExpand.vue'))
+const MoseExpand = defineAsyncComponent(() => import('./MoseExpand.vue'))
 
 const router = useRouter()
 const entrance = ref<HTMLElement>()
@@ -45,6 +47,26 @@ const interactionPreview = ref([
 const interactionRows = computed(() => [interactionPreview.value.slice(0, 9), interactionPreview.value.slice(9, 18)])
 const indexPreview = ref([...catalog].slice(0, 18))
 const indexRows = computed(() => [indexPreview.value.slice(0, 9), indexPreview.value.slice(9, 18)])
+type ExpandOrigin = { x: number; y: number; w: number; h: number }
+const glassExpand = ref<{ slug: string; origin: ExpandOrigin | null } | null>(null)
+const moseExpand = ref<{ item: any; origin: ExpandOrigin | null } | null>(null)
+const moseItems = ref<any[]>([])
+function originOf(e: Event, selector: string): ExpandOrigin | null {
+  const card = (e.currentTarget as HTMLElement)
+  const thumb = card.querySelector<HTMLElement>(selector)
+  const r = (thumb || card).getBoundingClientRect()
+  return { x: r.left, y: r.top, w: r.width, h: r.height }
+}
+function openGlass(slug: string, e: Event) {
+  glassExpand.value = { slug, origin: originOf(e, '.home-index-stage') }
+}
+async function openMose(slug: string, e: Event) {
+  const origin = originOf(e, 'img')
+  if (!moseItems.value.length) await shuffleInteractionPreview()
+  const item = moseItems.value.find((i: any) => i.slug === slug)
+  if (item) moseExpand.value = { item, origin }
+  else void router.push('/interaction/' + slug)
+}
 function shuffleIndexPreview() {
   const pool = [...catalog]
   for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]] }
@@ -56,6 +78,7 @@ async function shuffleInteractionPreview() {
     const res = await fetch('/mose/catalog.json')
     if (!res.ok) return
     const items = await res.json() as { slug: string; zh: string; title: string }[]
+    moseItems.value = items
     const pool = [...items]
     for (let i = pool.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1))
@@ -134,17 +157,21 @@ function explore() {
     <div class="page-wrap home-index">
       <h2 id="home-index-title">{{ t('组件一览', 'Component index') }}<span>{{ t('。每个组件各司其职，从按钮到页面过渡。', '. From buttons to page transitions.') }}</span></h2>
       <nav :aria-label="t('首页组件索引', 'Homepage component index')">
-        <BendMarquee><div ref="indexMarquee" class="home-index-marquee" :class="{ 'is-offscreen': indexOffscreen }">
+        <BendMarquee><div ref="indexMarquee" class="home-index-marquee" :class="{ 'is-offscreen': indexOffscreen || !!glassExpand }">
           <div v-for="(row, rowIndex) in indexRows" :key="rowIndex" class="home-index-row" :class="{ reverse: rowIndex === 1 }">
             <div class="home-index-track">
               <ul v-for="copy in 2" :key="copy" :aria-hidden="copy === 2 || undefined">
                 <li v-for="entry in row" :key="entry.slug">
-                  <RouterLink :to="'/components/' + entry.slug" :tabindex="copy === 2 ? -1 : undefined">
+                  <button type="button" class="home-index-card" :tabindex="copy === 2 ? -1 : undefined"
+                    :aria-label="t('展开 ' + entry.name, 'Expand ' + entry.englishName)" @click="openGlass(entry.slug, $event)">
                     <span class="home-index-card-inner">
-                      <HomeIndexPreview :slug="entry.slug" :category="entry.category" />
+                      <span class="home-index-stage" :data-cat="entry.category" :data-index-thumb="entry.slug">
+                        <img class="home-index-thumb home-index-thumb-light" :src="'/index-thumbs/' + entry.slug + '.webp?v=20261226'" alt="" width="672" height="296" loading="lazy" decoding="async" draggable="false">
+                        <img class="home-index-thumb home-index-thumb-dark" :src="'/index-thumbs/' + entry.slug + '-dark.webp?v=20261226'" alt="" width="672" height="296" loading="lazy" decoding="async" draggable="false">
+                      </span>
                       <span class="home-index-meta"><span class="home-index-cat" :data-cat="entry.category"></span><strong>{{ t(entry.name, entry.englishName) }}</strong><small>{{ entry.component }}</small></span>
                     </span>
-                  </RouterLink>
+                  </button>
                 </li>
               </ul>
             </div>
@@ -159,15 +186,16 @@ function explore() {
   <section class="home-section" aria-labelledby="home-interaction-title">
     <div class="page-wrap home-interaction">
       <h2 id="home-interaction-title">{{ t('交互组件', 'Interaction components') }}<span>{{ t('。102 个可实玩的交互组件，点开就能体验。', '. 102 playable interaction components.') }}</span></h2>
-      <div class="home-interaction-marquee">
+      <div class="home-interaction-marquee" :class="{ 'is-paused': !!moseExpand }">
         <div v-for="(row, rowIndex) in interactionRows" :key="rowIndex" class="home-interaction-row" :class="{ reverse: rowIndex === 1 }">
           <div class="home-interaction-track">
             <ul v-for="copy in 2" :key="copy" :aria-hidden="copy === 2 || undefined">
               <li v-for="item in row" :key="item.slug">
-                <RouterLink :to="'/interaction/' + item.slug" :tabindex="copy === 2 ? -1 : undefined">
-                  <img :src="'/mose/thumbs/' + item.slug + '.webp?v=20261225'" :alt="copy === 2 ? '' : t(item.name, item.nameEn)" loading="lazy" decoding="async">
+                <button type="button" class="home-interaction-card" :tabindex="copy === 2 ? -1 : undefined"
+                  :aria-label="t('展开 ' + item.name, 'Expand ' + item.nameEn)" @click="openMose(item.slug, $event)">
+                  <img :src="'/mose/thumbs/' + item.slug + '.webp?v=20261225'" :data-mose-thumb="item.slug" :alt="copy === 2 ? '' : t(item.name, item.nameEn)" loading="lazy" decoding="async" draggable="false">
                   <span>{{ t(item.name, item.nameEn) }}</span>
-                </RouterLink>
+                </button>
               </li>
             </ul>
           </div>
@@ -199,4 +227,9 @@ function explore() {
   </section>
 
   <HomeInstall />
+
+  <GlassExpand v-if="glassExpand" :slug="glassExpand.slug" :origin="glassExpand.origin"
+    :return-selector="`[data-index-thumb=&quot;${glassExpand.slug}&quot;]`" @close="glassExpand = null" />
+  <MoseExpand v-if="moseExpand" :item="moseExpand.item" :items="moseItems" :origin="moseExpand.origin"
+    :return-selector="`[data-mose-thumb=&quot;${moseExpand.item.slug}&quot;]`" @close="moseExpand = null" />
 </template>
