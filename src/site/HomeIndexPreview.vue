@@ -1,12 +1,10 @@
 <script setup lang="ts">
-// 首页「组件一览」真实缩略：卡内直接渲染真实组件并缩放，状态自动循环播放
-// 组件本身的效果（透镜滑动、开关、滑杆、轮播、数字滚动等）。
-// 可见才播：IntersectionObserver 判定卡片进入视口才启动状态循环，
-// 离开视口、页面隐藏或用户偏好减动效时全部暂停；首次接近视口才挂载
-// 真实组件，避免 36 张卡（两排 × 复制一份）同时渲染玻璃层。
+// 首页「组件一览」真实缩略：卡内直接渲染真实组件并缩放，静态完整预览，
+// 不自动播放。首次接近视口才挂载真实组件，避免 36 张卡（两排 × 复制一份）
+// 同时渲染玻璃层；CSS 动画全部冻结在完整状态。
 // 浮层类组件（菜单/选择器/抽屉等）只展示真实触发器，不自动打开浮层，
 // 避免抢焦点或把浮层污染到页面上；对话框用 inline 模式在卡内开关。
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import {
   Archive, ArrowLeft, Bookmark, Clock, Compass, Ellipsis, Folder, Heart, House,
   LayoutGrid, Library, Mail, Pause, Play, Search, Sparkles, UserRound,
@@ -32,32 +30,14 @@ const near = ref(false)
 const visible = ref(false)
 const pageHidden = ref(false)
 const reduced = ref(false)
-// 每张卡错开相位，避免整排同一瞬间一起跳。
-const phase = [...props.slug].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % 4
-const tick = ref(phase)
-const playing = computed(() => visible.value && !pageHidden.value && !reduced.value)
+// 静态完整预览：固定在完整状态（对话框打开、验证码填满、通知已显示），不自动播放。
+const tick = ref(2)
+const playing = computed(() => false)
 
 let observer: IntersectionObserver | undefined
-let timer: number | undefined
-let startDelay: number | undefined
 let motionQuery: MediaQueryList | undefined
-
-function stopCycle() {
-  window.clearTimeout(startDelay)
-  window.clearInterval(timer)
-  startDelay = undefined
-  timer = undefined
-}
-function syncCycle() {
-  stopCycle()
-  if (!playing.value) return
-  startDelay = window.setTimeout(() => {
-    tick.value += 1
-    timer = window.setInterval(() => { tick.value += 1 }, 1600)
-  }, 350 + phase * 280)
-}
-const onVisibility = () => { pageHidden.value = document.hidden; syncCycle() }
-const onMotion = () => { reduced.value = !!motionQuery?.matches; syncCycle() }
+const onVisibility = () => { pageHidden.value = document.hidden }
+const onMotion = () => { reduced.value = !!motionQuery?.matches }
 
 onMounted(() => {
   motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -68,21 +48,18 @@ onMounted(() => {
   if (!stage.value || typeof IntersectionObserver === 'undefined') {
     near.value = true
     visible.value = true
-    syncCycle()
     return
   }
   observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
       if (entry.isIntersecting) near.value = true
-      visible.value = entry.isIntersecting && entry.intersectionRatio > 0.04
+      visible.value = entry.isIntersecting && entry.intersectionRatio > 0.3
     }
-    syncCycle()
-  }, { rootMargin: '240px 120px', threshold: [0, 0.05, 0.25] })
+  }, { rootMargin: '80px 0px', threshold: [0, 0.3, 0.6] })
   observer.observe(stage.value)
 })
 onBeforeUnmount(() => {
   observer?.disconnect()
-  stopCycle()
   document.removeEventListener('visibilitychange', onVisibility)
   motionQuery?.removeEventListener('change', onMotion)
 })
@@ -211,15 +188,6 @@ const actionReset = computed(() => Math.floor(tick.value / 2))
 const sonner = ref<{ push: () => void }>()
 const actionButton = ref<HTMLElement>()
 
-// 动作按钮 / 消息弹窗没有受控状态入口：可见播放时程序化触发真实按钮，
-// 走组件自己的 pending→success / 堆叠动画；不可见时 tick 不走，不会触发。
-watch(tick, () => {
-  if (!playing.value) return
-  if (props.slug === 'sonner') sonner.value?.push()
-  if (props.slug === 'action-button' && tick.value % 2 === 0) {
-    actionButton.value?.querySelector('button')?.click()
-  }
-})
 const publish = () => new Promise(resolve => window.setTimeout(resolve, 900))
 </script>
 
@@ -366,14 +334,14 @@ const publish = () => new Promise(resolve => window.setTimeout(resolve, 900))
           :items="carouselSlides"
           :label="t('风景照片轮播', 'Landscape photo carousel')"
           :labels="carouselLabels"
-          :interval="1600"
-          :autoplay="playing"
+          :interval="2400"
+          :autoplay="false"
           bend
           loop
         >
           <template #default="{ item, index }">
             <figure class="real-slide" :class="{ 'is-active': index === carouselPage - 1 }">
-              <img :src="item.image" alt="" width="1200" height="675" decoding="async" draggable="false">
+              <img :src="item.image" alt="" width="1200" height="675" loading="lazy" decoding="async" draggable="false">
               <figcaption>{{ item.label }}</figcaption>
             </figure>
           </template>
@@ -381,6 +349,7 @@ const publish = () => new Promise(resolve => window.setTimeout(resolve, 900))
       </span>
       <GlassAccordion
         v-else-if="slug === 'accordion'"
+        variant="tiles"
         :model-value="accordionOpen"
         :items="accordionItems"
         class="real-accordion"
@@ -392,7 +361,7 @@ const publish = () => new Promise(resolve => window.setTimeout(resolve, 900))
         <GlassNumberFlow :value="numberValue" />
       </strong>
       <span v-else-if="slug === 'glass-surface'" class="real-material">
-        <img src="/carousel/alpine-lake.webp" alt="">
+        <img src="/carousel/alpine-lake.webp" alt="" loading="lazy" decoding="async">
         <span class="real-material-panel" :style="materialPanel">
           <GlassTabBarV09
             inline
@@ -406,7 +375,7 @@ const publish = () => new Promise(resolve => window.setTimeout(resolve, 900))
         </span>
       </span>
       <span v-else-if="slug === 'hero-scene'" class="real-scene">
-        <img v-for="item in sceneItems" :key="item.value" :src="item.src" alt="" :class="{ active: item.value === scene.value }">
+        <img v-for="item in sceneItems" :key="item.value" :src="item.src" alt="" loading="lazy" decoding="async" :class="{ active: item.value === scene.value }">
         <GlassTabsV09
           surface="hybrid"
           live
@@ -557,12 +526,17 @@ const publish = () => new Promise(resolve => window.setTimeout(resolve, 900))
         </GlassCard>
         <GlassButton size="lg">{{ t('显示通知', 'Show notification') }}</GlassButton>
       </span>
-      <GlassSonner
-        v-else-if="slug === 'sonner'"
-        ref="sonner"
-        :label="t('显示消息', 'Show message')"
-        :messages="[t('已保存', 'Saved'), t('已同步', 'Synced'), t('已归档', 'Archived')]"
-      />
+      <span v-else-if="slug === 'sonner'" class="real-sonner">
+        <GlassSonner
+          ref="sonner"
+          :label="t('显示消息', 'Show message')"
+          :messages="[t('已保存', 'Saved'), t('已同步', 'Synced'), t('已归档', 'Archived')]"
+        />
+        <GlassCard class="real-sonner-card">
+          <i aria-hidden="true"></i>
+          <span><strong>{{ t('已保存', 'Saved') }}</strong><small>{{ t('更改已同步到所有设备。', 'Synced across your devices.') }}</small></span>
+        </GlassCard>
+      </span>
       <span v-else-if="slug === 'sweep'" class="real-sweep" :class="{ alt: bool }">
         <GlassButton size="lg" material="tinted" class="bg-blue-700 text-white">
           <Sparkles aria-hidden="true" />{{ bool ? t('场景一 · 夜色', 'Scene 1 · Night') : t('场景二 · 晨光', 'Scene 2 · Dawn') }}
@@ -584,35 +558,40 @@ const publish = () => new Promise(resolve => window.setTimeout(resolve, 900))
 .home-index-real {
   position: relative;
   flex: none;
-  width: 360px;
-  height: 140px;
+  width: 340px;
+  height: 148px;
   display: grid;
   place-items: center;
-  transform: scale(.93);
+  transform: scale(.92);
   pointer-events: none;
   color: var(--ink);
 }
 .home-index-stage:not(.is-playing) .home-index-real :deep(*) {
   animation-play-state: paused !important;
 }
+/* 预览里关掉毛玻璃模糊：舞台渐变就是背景，模糊只烧 GPU 还让跑马灯掉帧。 */
+.home-index-real :deep(*) {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
 .real-wide { width: 330px; }
 .real-row { display: flex; align-items: center; gap: 12px; }
 .real-field { width: 320px; }
 .real-radio { transform: scale(.88); }
-.real-slider { width: 320px; }
-.real-list { width: 330px; transition: transform .7s cubic-bezier(.22,.85,.29,1); }
-.real-list.shifted { transform: translateX(-18px); }
-.real-accordion { width: 320px; }
-.real-sortable { width: 320px; }
+.real-slider { width: 300px; }
+.real-list { width: 310px; transition: transform .7s cubic-bezier(.22,.85,.29,1); }
+.real-list.shifted { transform: none; }
+.real-accordion { width: 300px; transform: scale(.9); }
+.real-sortable { width: 300px; transform: scale(.84); }
 .real-sortable :deep(li) { padding: 9px 14px; }
 .real-number { font-size: 44px; line-height: 1; letter-spacing: -.02em; }
-.real-badge-wrap { width: 300px; }
+.real-badge-wrap { width: 280px; }
 .real-badge-wrap p { margin-top: 6px; font-size: 13px; color: var(--quiet); }
 .real-card { width: 300px; padding: 18px 22px; border-radius: 24px; display: grid; gap: 2px; }
 .real-card .real-temp { font-size: 38px; font-weight: 650; line-height: 1.1; }
 .real-card p { color: var(--quiet); font-size: 13px; }
-.real-carousel { width: 340px; }
-.real-slide { position: relative; height: 118px; margin: 0; overflow: hidden; color: #fff; background: #dfe7ec; }
+.real-carousel { width: 320px; transform: scale(.86); }
+.real-slide { position: relative; height: 108px; margin: 0; overflow: hidden; color: #fff; background: #dfe7ec; }
 .real-slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.07); transition: transform 900ms cubic-bezier(.22,.85,.29,1); }
 .real-slide.is-active img { transform: scale(1.02); }
 .real-slide figcaption {
@@ -625,19 +604,26 @@ const publish = () => new Promise(resolve => window.setTimeout(resolve, 900))
 .real-scene > img.active { opacity: 1; }
 .real-scene { place-items: end center; padding-bottom: 12px; }
 .real-material-panel { position: relative; padding: 12px; border-radius: 20px; border: 1px solid rgb(255 255 255 / .6); transition: background .5s ease; }
-.real-table { width: 340px; transform: scale(.92); }
+.real-table { width: 340px; transform: scale(.74); }
 .real-table :deep(.search) { height: 34px; font-size: 13px; }
 .real-table :deep(th), .real-table :deep(td) { padding: 6px 10px; font-size: 12px; }
-.real-date { transform: scale(.82); }
+.real-date { transform: scale(.58); }
 .real-day { transform: scale(.62); }
 .real-dropzone { width: 320px; }
 .real-sheet, .real-dialog, .real-toast, .real-sweep { position: relative; width: 340px; height: 132px; display: grid; place-items: center; }
+.real-dialog { transform: scale(.62); }
 .real-sheet-panel {
-  position: absolute; left: 30px; right: 30px; bottom: -34px;
+  position: absolute; left: 30px; right: 30px; bottom: -46px;
   padding: 10px 18px 16px; border-radius: 22px 22px 0 0; display: grid; justify-items: center; gap: 2px;
   transition: transform .7s cubic-bezier(.22,.85,.29,1);
 }
-.real-sheet-panel.raised { transform: translateY(-22px); }
+.real-sheet-panel.raised { transform: translateY(-16px); }
+.real-sheet > :deep(button) { margin-bottom: 44px; }
+.real-sonner { position: relative; width: 340px; height: 132px; display: grid; justify-items: center; align-content: start; gap: 14px; padding-top: 8px; }
+.real-sonner-card { width: 260px; padding: 12px 16px; border-radius: 18px; display: flex; align-items: center; gap: 10px; }
+.real-sonner-card i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #30d158; }
+.real-sonner-card span { display: grid; text-align: left; }
+.real-sonner-card small { color: var(--quiet); }
 .real-sheet-panel i { width: 36px; height: 5px; border-radius: 99px; background: #c3ccd9; margin-bottom: 6px; }
 .real-sheet-panel p { color: var(--quiet); font-size: 12px; }
 .real-toast-card {
@@ -650,7 +636,7 @@ const publish = () => new Promise(resolve => window.setTimeout(resolve, 900))
 .real-toast-card i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #30d158; }
 .real-toast-card span { display: grid; text-align: left; }
 .real-toast-card small { color: var(--quiet); }
-.real-toast > :deep(button) { margin-top: 64px; }
+.real-toast > :deep(button) { margin-top: 56px; }
 .real-sweep i {
   position: absolute; inset: 18px -10px;
   background: linear-gradient(100deg, transparent, rgb(10 132 255 / .4) 38%, rgb(191 90 242 / .4) 62%, transparent);

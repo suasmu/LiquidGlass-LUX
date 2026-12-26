@@ -16,6 +16,8 @@ const HomeIndexPreview = defineAsyncComponent(() => import('./HomeIndexPreview.v
 
 const router = useRouter()
 const entrance = ref<HTMLElement>()
+const indexMarquee = ref<HTMLElement>()
+const indexOffscreen = ref(true)
 const headline = computed(() => t('让界面流动起来。', 'Make your interface flow.'))
 const parts = computed(() => headline.value.match(/[a-zA-Z.]+|./gu) ?? [])
 const sweepOrigin = 'center'
@@ -72,13 +74,18 @@ function sliderElement() {
   return entrance.value?.querySelector('[role="slider"]')
 }
 
+let indexObserver: IntersectionObserver | undefined
 onMounted(() => {
   shuffleIndexPreview()
+  if (indexMarquee.value && typeof IntersectionObserver !== 'undefined') {
+    indexObserver = new IntersectionObserver(([e]) => { indexOffscreen.value = !e.isIntersecting }, { rootMargin: '120px 0px' })
+    indexObserver.observe(indexMarquee.value)
+  } else indexOffscreen.value = false
   void shuffleInteractionPreview()
   const slider = sliderElement()
   if (slider) stopPull = pullPage(slider, sweepOrigin)
 })
-onUnmounted(() => stopPull?.())
+onUnmounted(() => { stopPull?.(); indexObserver?.disconnect() })
 
 function preloadCatalogDemos() {
   return Promise.allSettled(Object.values(catalogDemos).map(demo => demo.preload()))
@@ -127,7 +134,7 @@ function explore() {
     <div class="page-wrap home-index">
       <h2 id="home-index-title">{{ t('组件一览', 'Component index') }}<span>{{ t('。每个组件各司其职，从按钮到页面过渡。', '. From buttons to page transitions.') }}</span></h2>
       <nav :aria-label="t('首页组件索引', 'Homepage component index')">
-        <BendMarquee><div class="home-index-marquee">
+        <BendMarquee><div ref="indexMarquee" class="home-index-marquee" :class="{ 'is-offscreen': indexOffscreen }">
           <div v-for="(row, rowIndex) in indexRows" :key="rowIndex" class="home-index-row" :class="{ reverse: rowIndex === 1 }">
             <div class="home-index-track">
               <ul v-for="copy in 2" :key="copy" :aria-hidden="copy === 2 || undefined">
