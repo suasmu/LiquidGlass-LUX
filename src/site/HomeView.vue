@@ -11,7 +11,6 @@ import HomeOrbit from './HomeOrbit.vue'
 import { siteSweep } from './site-sweep'
 import HomeInstall from './HomeInstall.vue'
 import BendMarquee from './BendMarquee.vue'
-import { Quote } from 'lucide-vue-next'
 
 const router = useRouter()
 const entrance = ref<HTMLElement>()
@@ -133,14 +132,8 @@ function explore() {
                 <li v-for="entry in row" :key="entry.slug">
                   <RouterLink :to="'/components/' + entry.slug" :tabindex="copy === 2 ? -1 : undefined">
                     <span class="home-index-card-inner">
-                      <span class="home-index-card-head">
-                        <span class="home-index-card-id">
-                          <span class="home-index-mini" :data-slug="entry.slug" aria-hidden="true"><i></i><b></b><em></em></span>
-                          <span class="home-index-card-text"><strong>{{ t(entry.name, entry.englishName) }}</strong><small><span class="home-index-cat" :data-cat="entry.category"></span>{{ entry.component }}</small></span>
-                        </span>
-                        <Quote class="home-index-card-quote" :size="16" fill="currentColor" :stroke-width="0" aria-hidden="true" />
-                      </span>
-                      <span class="home-index-card-desc">{{ t(entry.description, entry.descriptionEn) }}</span>
+                      <span class="home-index-stage" :data-slug="entry.slug" :data-cat="entry.category" aria-hidden="true"><span class="home-index-preview"><i></i><b></b><em></em></span></span>
+                      <span class="home-index-meta"><span class="home-index-cat" :data-cat="entry.category"></span><strong>{{ t(entry.name, entry.englishName) }}</strong><small>{{ entry.component }}</small></span>
                     </span>
                   </RouterLink>
                 </li>
