@@ -198,7 +198,7 @@ function onKeydown(e: KeyboardEvent) {
 }
 let lastPick = ''
 let randomSeq = 0
-// 展开弹窗里组件按 lol 比例放大（约 1.45 倍封顶），大组件按 stage 适配不溢出。
+// 展开弹窗里组件按 lol 比例放大（小组件放大至 1.9 倍封顶），大组件按 stage 适配不溢出。
 // 用 zoom 做布局级放大（文字重新光栅化，不糊），不用 transform 拉伸。
 function fitModalZoom() {
   const host = randomHost.value
@@ -211,7 +211,7 @@ function fitModalZoom() {
   if (!r.width || !r.height) return
   const availW = Math.max(200, stage.clientWidth - 48)
   const availH = Math.max(160, stage.clientHeight - 128)
-  const z = Math.max(.35, Math.min(1.45, availW / r.width, availH / r.height))
+  const z = Math.max(.35, Math.min(1.9, availW / r.width, availH / r.height))
   host.style.width = Math.ceil(r.width) + 'px'
   host.style.zoom = String(+z.toFixed(3))
 }
@@ -999,7 +999,7 @@ onMounted(async () => {
 .mose-dual-overlay{padding:0;background:rgb(110 111 115/.48);backdrop-filter:blur(20px) saturate(1.15);-webkit-backdrop-filter:blur(18px) saturate(1.15)}
 .mose-params-overlay{z-index:95}
 /* 框架尺寸对齐 mose.lol 实测（1728×1000）：左框 1235×840 @29,80，右栏 390×941 @1294,29，间距 30 */
-.mose-dual{display:grid;grid-template-columns:minmax(0,1fr) min(390px,23vw);gap:clamp(20px,1.7vw,34px);align-items:center;width:100%;height:100svh;padding:clamp(20px,1.7vw,34px);box-sizing:border-box;animation:mose-appear .23s ease-out}
+.mose-dual{display:grid;grid-template-columns:minmax(0,1fr) min(390px,23vw);grid-template-rows:minmax(0,1fr);gap:clamp(20px,1.7vw,34px);align-items:center;width:100%;height:100svh;padding:clamp(20px,1.7vw,34px);box-sizing:border-box;animation:mose-appear .23s ease-out}
 .mose-dual-preview{min-width:0;width:min(1240px,100%);height:min(960px,calc(100svh - 160px));margin:auto;min-height:0;border-radius:28px;overflow:hidden;background:#f3f5f8;box-shadow:0 24px 80px rgb(0 0 0/.16)}
 .mose-dual-preview .mose-modal-stage{height:100%;min-height:0;border-radius:28px;padding:64px 24px;background:#f3f5f8;animation:none}
 .mose-dual-preview .mose-stage-tools{top:24px;right:24px;padding:6px;gap:6px;background:#fff;border:0;border-radius:999px;box-shadow:0 2px 14px rgb(0 0 0/.06)}

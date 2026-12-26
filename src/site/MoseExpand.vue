@@ -64,7 +64,7 @@ async function mount() {
     if (current.value.slug === slug) loading.value = false
   }
 }
-// 展开里组件按 lol 比例放大（约 1.45 倍封顶），大组件按 stage 适配不溢出；zoom 布局级放大不糊
+// 展开里组件按 lol 比例放大（小组件放大至 1.9 倍封顶），大组件按 stage 适配不溢出；zoom 布局级放大不糊
 function fitZoom() {
   const stage = host.value?.closest('.expand-stage') as HTMLElement | null
   const el = host.value?.firstElementChild as HTMLElement | null
@@ -75,7 +75,7 @@ function fitZoom() {
   if (!r.width || !r.height) return
   const availW = Math.max(200, stage.clientWidth - 48)
   const availH = Math.max(160, stage.clientHeight - 128)
-  const z = Math.max(.35, Math.min(1.45, availW / r.width, availH / r.height))
+  const z = Math.max(.35, Math.min(1.9, availW / r.width, availH / r.height))
   host.value.style.width = Math.ceil(r.width) + 'px'
   host.value.style.zoom = String(+z.toFixed(3))
 }
