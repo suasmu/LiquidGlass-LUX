@@ -18,6 +18,8 @@ const props = defineProps<{
   origin?: ExpandOrigin | null
   /** 关闭时缩回的目标选择器（当前缩略图），找不到则用 origin */
   returnSelector?: string
+  /** mose: 框架按 mose.lol 公式封顶；默认玻璃组件 1400×820 定版 */
+  frame?: 'glass' | 'mose'
 }>()
 const emit = defineEmits<{ close: []; prev: []; next: []; cta: []; detail: [] }>()
 
@@ -122,8 +124,25 @@ function onKey(e: KeyboardEvent) {
   else if (e.key === 'ArrowLeft') emit('prev')
   else if (e.key === 'ArrowRight') emit('next')
 }
+const overlayEl = ref<HTMLElement>()
+function syncStageVars() {
+  const preview = previewEl.value
+  const el = overlayEl.value
+  if (!preview || !el) return
+  // 用布局偏移而非 getBoundingClientRect，避免 FLIP 动画中量到起始位置
+  let x = 0, y = 0, node: HTMLElement | null = preview
+  while (node && node !== el) { x += node.offsetLeft; y += node.offsetTop; node = node.offsetParent as HTMLElement | null }
+  el.style.setProperty('--stage-x', x + 'px')
+  el.style.setProperty('--stage-y', y + 'px')
+  el.style.setProperty('--stage-w', preview.offsetWidth + 'px')
+  el.style.setProperty('--stage-h', preview.offsetHeight + 'px')
+}
 onMounted(() => {
   entering.value = !reduced()
+  requestAnimationFrame(syncStageVars)
+  setTimeout(syncStageVars, 500)
+  setTimeout(syncStageVars, 1000)
+  window.addEventListener('resize', syncStageVars)
   document.body.style.overflow = 'hidden'
   document.documentElement.style.overflow = 'hidden'
   window.addEventListener('keydown', onKey)
@@ -133,12 +152,13 @@ onBeforeUnmount(() => {
   document.body.style.overflow = ''
   document.documentElement.style.overflow = ''
   window.removeEventListener('keydown', onKey)
+  window.removeEventListener('resize', syncStageVars)
 })
 defineExpose({ close, tab })
 </script>
 
 <template>
-  <div class="expand-overlay" :class="{ closing, entering, settled }" role="dialog" aria-modal="true"
+  <div ref="overlayEl" class="expand-overlay" :class="{ closing, entering, settled, 'frame-mose': frame === 'mose' }" role="dialog" aria-modal="true"
     :aria-label="title + (subtitle ? ' ' + subtitle : '')" @click.self="close">
     <div ref="backdropEl" class="expand-backdrop" aria-hidden="true"></div>
     <div class="expand-dual">
@@ -184,13 +204,14 @@ defineExpose({ close, tab })
 .expand-dual{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) 392px;gap:24px;align-items:center;width:min(1400px,100%);height:min(820px,calc(100svh - 48px))}
 .expand-preview{min-width:0;height:calc(100% - 72px);min-height:0;border-radius:28px;overflow:hidden;background:#f3f5f8;box-shadow:0 24px 80px rgb(0 0 0/.16);will-change:transform,opacity}
 :root.dark .expand-preview{background:#1e1f20}
-.expand-stage{position:relative;height:100%;min-height:0;border-radius:28px;padding:64px 24px;background:#f3f5f8;display:grid;place-items:center;overflow:auto;scrollbar-width:none}
+.expand-stage{position:relative;transform:translateZ(0);height:100%;min-height:0;border-radius:28px;padding:64px 24px;background:#f3f5f8;display:grid;place-items:center;overflow:auto;scrollbar-width:none}
 .expand-stage::-webkit-scrollbar{display:none}
 :root.dark .expand-stage{background:#1e1f20;color:#f7f7fa}
 .expand-tools{position:absolute;top:24px;right:24px;display:flex;padding:6px;gap:6px;background:#fff;border-radius:999px;box-shadow:0 2px 14px rgb(0 0 0/.06);z-index:3}
 .expand-tools:empty{display:none}
 :root.dark .expand-tools{background:#2a2b2e}
 .expand-tools :deep(button){width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer;display:grid;place-items:center}
+.expand-host:has(> .glass-expand-demo){width:min(640px,100%)}
 .expand-host{max-width:100%;display:grid;place-items:center;transform-origin:50% 50%;will-change:transform}
 .expand-hint{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 48px);margin:0;padding:6px 14px;border-radius:999px;background:rgb(255 255 255/.82);backdrop-filter:blur(10px);font-size:13px;color:#55565a;display:flex;align-items:center;gap:6px;z-index:3;text-align:center}
 :root.dark .expand-hint{background:rgb(30 31 32/.88);color:#c9c9ce}
@@ -235,10 +256,16 @@ defineExpose({ close, tab })
 .expand-sub button:active{scale:.985}
 :root.dark .expand-sub button{border-color:rgb(255 255 255/.10);background:#2a2b2e;color:#f5f5f7}
 @keyframes expand-body-in{from{opacity:0;transform:translateY(6px)}}
+.expand-overlay.frame-mose{padding:clamp(20px,1.7vw,34px)}
+.frame-mose .expand-dual{grid-template-columns:minmax(0,1fr) min(390px,23vw);gap:clamp(20px,1.7vw,34px);width:100%;height:100%}
+.frame-mose .expand-preview{width:min(1240px,100%);height:min(960px,calc(100svh - 160px));margin:auto}
+.frame-mose .expand-info{height:100%}
 @media(max-width:900px){
   .expand-overlay{padding:10px}
   .expand-dual{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(280px,40svh) minmax(0,1fr);gap:12px;height:calc(100svh - 20px);align-items:stretch}
   .expand-preview{height:auto;border-radius:22px}
+  .frame-mose .expand-preview{width:auto;height:auto;margin:0}
+  .frame-mose .expand-dual{grid-template-columns:minmax(0,1fr);gap:12px;height:calc(100svh - 20px)}
   .expand-stage{border-radius:22px;padding:56px 12px 20px}
   .expand-hint{bottom:8px;font-size:12px}
   .expand-host{transform:scale(.86)}

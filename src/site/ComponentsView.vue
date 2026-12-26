@@ -10,7 +10,7 @@ const route = useRoute(); const router = useRouter()
 const GlassExpand = defineAsyncComponent(() => import('./GlassExpand.vue'))
 const expandState = ref<{ slug: string; origin: { x: number; y: number; w: number; h: number } | null } | null>(null)
 function openExpand(slug: string, e: Event) {
-  const stage = (e.currentTarget as HTMLElement).closest('.demo-stage')
+  const stage = (e.currentTarget as HTMLElement).closest('.demo-stage') ?? (e.currentTarget as HTMLElement).closest('.showcase-card')?.querySelector('.demo-stage')
   const r = stage?.getBoundingClientRect()
   expandState.value = { slug, origin: r ? { x: r.left, y: r.top, w: r.width, h: r.height } : null }
 }

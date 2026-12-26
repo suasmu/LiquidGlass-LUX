@@ -38,6 +38,8 @@ async function copy() {
     setTimeout(() => copied.value = false, 1600)
   } catch { copied.value = false }
 }
+const ZOOM: Record<string, number> = { carousel: 0.9, 'glass-surface': 1.7, 'hero-scene': 1.7, 'data-table': 1.3, 'day-picker': 1.3, 'sortable-list': 1.3, 'date-reel': 1.6, sheet: 1.45, dialog: 1.45 }
+const zoom = computed(() => ZOOM[currentSlug.value] ?? 1.45)
 function detail() {
   emit('close')
   void router.push('/components/' + entry.value.slug)
@@ -54,7 +56,7 @@ function detail() {
     :origin="origin" :return-selector="returnSelector"
     @close="emit('close')" @prev="step(-1)" @next="step(1)" @cta="copy" @detail="detail">
     <template #preview>
-      <div class="glass-expand-demo" :key="entry.slug"><ComponentDemo :slug="entry.slug" /></div>
+      <div class="glass-expand-demo" :key="entry.slug" :style="{ zoom, '--demo-zoom': zoom }"><ComponentDemo :slug="entry.slug" /></div>
     </template>
     <template #body="{ tab }">
       <template v-if="tab === 0">
@@ -88,6 +90,7 @@ function detail() {
 </template>
 
 <style scoped>
-.glass-expand-demo{display:grid;place-items:center;max-width:min(640px,100%);width:100%;zoom:1.3}
+.glass-expand-demo{display:grid;place-items:center;max-width:min(640px,100%);width:100%}
 .glass-expand-demo :deep(> *){max-width:100%}
+.glass-expand-demo :deep(.demo-content > *){margin-inline:auto;max-width:100%}
 </style>

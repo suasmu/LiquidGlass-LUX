@@ -96,7 +96,7 @@ function detail() {
 </script>
 
 <template>
-  <ExpandModal ref="modal"
+  <ExpandModal ref="modal" frame="mose"
     :title="current.zh" :subtitle="current.title" :group="current.group"
     :tabs="['AI 提示词', 'MCP', '使用场景']"
     cta-label="复制 AI 提示词" detail-label="查看完整详情"
