@@ -166,8 +166,8 @@ function explore() {
                     :aria-label="t('展开 ' + entry.name, 'Expand ' + entry.englishName)" @click="openGlass(entry.slug, $event)">
                     <span class="home-index-card-inner">
                       <span class="home-index-stage" :data-cat="entry.category" :data-index-thumb="entry.slug">
-                        <img class="home-index-thumb home-index-thumb-light" :src="'/index-thumbs/' + entry.slug + '.webp?v=20261226'" alt="" width="672" height="296" loading="lazy" decoding="async" draggable="false">
-                        <img class="home-index-thumb home-index-thumb-dark" :src="'/index-thumbs/' + entry.slug + '-dark.webp?v=20261226'" alt="" width="672" height="296" loading="lazy" decoding="async" draggable="false">
+                        <img class="home-index-thumb home-index-thumb-light" :src="'/index-thumbs/' + entry.slug + '.webp?v=20261226b'" alt="" width="672" height="296" loading="lazy" decoding="async" draggable="false">
+                        <img class="home-index-thumb home-index-thumb-dark" :src="'/index-thumbs/' + entry.slug + '-dark.webp?v=20261226b'" alt="" width="672" height="296" loading="lazy" decoding="async" draggable="false">
                       </span>
                       <span class="home-index-meta"><span class="home-index-cat" :data-cat="entry.category"></span><strong>{{ t(entry.name, entry.englishName) }}</strong><small>{{ entry.component }}</small></span>
                     </span>
