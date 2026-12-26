@@ -23,13 +23,13 @@ const emit = defineEmits<{ expand: [slug: string, event: Event] }>()
       </h2>
       <p v-if="featured">{{ t(entry.description, entry.descriptionEn) }}</p>
       <code v-else class="showcase-identifier">{{ entry.component }}</code>
+      <button type="button" class="showcase-arrow" :title="t('放大体验', 'Expand')" :aria-label="t('放大体验 ' + entry.name, 'Expand ' + entry.englishName)" @click.stop="emit('expand', entry.slug, $event)"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></button>
     </div>
     <div class="demo-stage" :data-stage="entry.slug"
       :data-deferred-preview="!showDemo && !showAllPreviews && !firstPreviews.has(entry.slug) || undefined">
       <div class="demo-backdrop" aria-hidden="true"><ColorPills v-if="entry.slug === 'card'" /></div>
       <CatalogDemoPreview v-if="showDemo ? asyncPreviews.has(entry.slug) : showAllPreviews || firstPreviews.has(entry.slug)" :slug="entry.slug" />
       <ComponentDemo v-if="showDemo && entry.slug !== 'carousel'" :key="locale" :slug="entry.slug" />
-      <button type="button" class="showcase-expand" :title="t('放大体验', 'Expand')" :aria-label="t('放大体验 ' + entry.name, 'Expand ' + entry.englishName)" @click.stop="emit('expand', entry.slug, $event)"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></button>
     </div>
   </article>
 </template>
