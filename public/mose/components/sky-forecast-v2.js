@@ -2,9 +2,9 @@
   const tag = 'motion-sky-forecast-v2';
   if (customElements.get(tag)) return;
   const clothes = {
-    raincoat: `<svg viewBox="0 0 120 140"><path d="M60 8c14 0 22 10 23 24l14 58c1 6-4 10-9 8l-7-3v34c0 4-3 6-7 6H46c-4 0-7-2-7-6V95l-7 3c-5 2-10-2-9-8l14-58C38 18 46 8 60 8Z" fill="#e8a812"/><path d="M60 8c-9 0-15 7-16 18h32C75 15 69 8 60 8Z" fill="#c98d0a"/><path d="M60 26v109" stroke="#b57f08" stroke-width="3"/><circle cx="60" cy="48" r="3" fill="#8a5f06"/><circle cx="60" cy="72" r="3" fill="#8a5f06"/><path d="M42 104h14v18H42zM64 104h14v18H64z" fill="#d99a0e"/></svg>`,
-    tee: `<svg viewBox="0 0 120 140"><path d="M42 22 14 48l16 20 12-9v62c0 5 4 8 9 8h18c5 0 9-3 9-8V59l12 9 16-20-28-26c-4 8-10 12-18 12S46 30 42 22Z" fill="#f2f4f6" stroke="#d4d9de" stroke-width="3"/><path d="M42 22c4 8 10 12 18 12s14-4 18-12" fill="none" stroke="#c3cad1" stroke-width="4"/></svg>`,
-    down: `<svg viewBox="0 0 120 140"><path d="M60 10c13 0 21 9 22 22l13 52c1 6-4 10-9 8l-6-3v36c0 5-4 8-9 8H49c-5 0-9-3-9-8V89l-6 3c-5 2-10-2-9-8l13-52c1-13 9-22 22-22Z" fill="#3c5a78"/><path d="M38 52h44M38 76h44M40 100h40M60 32v101" stroke="#2d465e" stroke-width="4"/><path d="M60 10c-8 0-14 6-15 16h30C74 16 68 10 60 10Z" fill="#2d465e"/></svg>`
+    raincoat: `<img src="/mose/media/cloth-raincoat.webp" alt="Raincoat">`,
+    tee: `<img src="/mose/media/cloth-tee.webp" alt="Cotton tee">`,
+    down: `<img src="/mose/media/cloth-down.webp" alt="Down jacket">`
   };
   class El extends HTMLElement {
     static observedAttributes = ['label'];
@@ -26,10 +26,10 @@
 .right{width:152px;flex:none;border-left:2px dashed #cfc9b8;padding:14px 8px 12px;text-align:center;cursor:pointer;background:transparent;color:inherit}
 .admit{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.18em;color:#3a382f}
 .wheel{height:138px;display:grid;place-items:center;perspective:600px}
-.cloth{width:100px}
+.cloth{height:130px;display:grid;place-items:center}
 .cloth.flip{animation:flip 1s cubic-bezier(.18,.78,.21,1)}
 @keyframes flip{0%{transform:rotateY(0) scale(1);opacity:1}18%{transform:rotateY(-92deg) scale(.72);opacity:.3}52%{transform:rotateY(-92deg) scale(.72);opacity:.3}78%{transform:rotateY(4deg) scale(1.02);opacity:.92}100%{transform:rotateY(0) scale(1);opacity:1}}
-.cloth svg{width:100%;display:block;filter:drop-shadow(0 10px 12px rgba(60,55,40,.25))}
+.cloth img{height:130px;width:auto;display:block;filter:drop-shadow(0 10px 12px rgba(60,55,40,.25))}
 .oname{font-family:ui-monospace,monospace;font-size:13px;color:#3a382f}
 .btns{display:flex;gap:10px}
 .btns button{width:45px;height:35px;border-radius:999px;background:#fff;box-shadow:0 6px 18px rgba(40,40,50,.14);display:grid;place-items:center;color:#222;transition:background .25s,color .25s,transform .15s}
