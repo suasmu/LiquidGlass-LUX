@@ -23,6 +23,15 @@ function accordionItems(changes: typeof componentUpdates) {
 
 const updates = [
   {
+    date: '2026-12-26',
+    title: ['LUX 3.6 · 交互展开打磨', 'LUX 3.6 · Interaction expand polish'],
+    description: [
+      '交互组件展开框架与框内组件占比对齐参考站实测，左框收窄、左右间距收紧；组件页展开箭头还原经典样式与悬停动画，分组搜索展开居中，去掉蓝色焦点圈，修复放大全屏残影，撤掉飘雪。',
+      'Interaction expand frames and in-frame component sizing now match measured reference ratios, with a narrower stage and tighter gap. The expand arrow returns to its classic style with hover motion, grouped search centers properly, the blue focus ring is gone, fullscreen expand is fixed, and snowfall is removed.',
+    ],
+    links: [{ path: '/interaction', label: ['体验交互组件', 'Try interactions'] }],
+  },
+  {
     date: '2026-12-21',
     title: ['本周更新 · 数字滚动新用法', 'This week · A new Counter idea'],
     description: [
@@ -243,8 +252,8 @@ const updates = [
     date: '2026-12-11',
     title: ['新增 AI 接入指南', 'Coding agent guide'],
     description: [
-      '新增 llms.txt、SKILL.md 和中英文组件文档。复制提示词给 Coding Agent，即可让它查阅组件 API 和 LUX 3.5 示例。',
-      'The guide includes llms.txt, SKILL.md, and bilingual component documentation. Copy the prompt to give your coding agent a starting point for APIs and LUX 3.5 examples.',
+      '新增 llms.txt、SKILL.md 和中英文组件文档。复制提示词给 Coding Agent，即可让它查阅组件 API 和 LUX 3.6 示例。',
+      'The guide includes llms.txt, SKILL.md, and bilingual component documentation. Copy the prompt to give your coding agent a starting point for APIs and LUX 3.6 examples.',
     ],
     link: { path: '/guide/ai', label: ['查看 AI 接入', 'View the AI guide'] },
   },
