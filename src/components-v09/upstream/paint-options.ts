@@ -40,6 +40,7 @@ export function paintOptions(
   separateLabels = false,
 ) {
   const o = root.getBoundingClientRect()
+  const z = root.offsetWidth ? o.width / root.offsetWidth : 1
   let lang: string | undefined
   try {
     lang = Intl.getCanonicalLocales(document.documentElement.lang)[0]
@@ -52,26 +53,28 @@ export function paintOptions(
     // A collapsed tab label still has a text range even when it is invisible.
     if (st.display === 'none' || st.visibility === 'hidden' || st.opacity === '0') return
     const r = el === root ? o : el.getBoundingClientRect()
-    const x = r.left - o.left
-    const y = r.top - o.top
+    const x = (r.left - o.left) / z
+    const y = (r.top - o.top) / z
+    const rw = r.width / z
+    const rh = r.height / z
     if (el instanceof SVGSVGElement) {
       if (r.width < 1 || r.height < 1) return
-      if (!separateLabels) drawSvg(back, el, through(st.color), x, y, r.width, r.height, redraw)
-      drawSvg(front, el, selectedColor, x, y, r.width, r.height, redraw)
+      if (!separateLabels) drawSvg(back, el, through(st.color), x, y, rw, rh, redraw)
+      drawSvg(front, el, selectedColor, x, y, rw, rh, redraw)
       return
     }
     if (!separateLabels && st.display !== 'contents' && r.width > 1 && r.height > 1) {
-      const radius = Math.min(parseFloat(st.borderTopLeftRadius) || 0, r.width / 2, r.height / 2)
+      const radius = Math.min(parseFloat(st.borderTopLeftRadius) || 0, rw / 2, rh / 2)
       if (visible(st.backgroundColor)) {
         back.beginPath()
-        back.roundRect(x, y, r.width, r.height, radius)
+        back.roundRect(x, y, rw, rh, radius)
         back.fillStyle = st.backgroundColor
         back.fill()
       }
       const bw = parseFloat(st.borderTopWidth) || 0
       if (bw > 0 && st.borderTopStyle !== 'none' && visible(st.borderTopColor)) {
         back.beginPath()
-        back.roundRect(x + bw / 2, y + bw / 2, r.width - bw, r.height - bw, Math.max(0, radius - bw / 2))
+        back.roundRect(x + bw / 2, y + bw / 2, rw - bw, rh - bw, Math.max(0, radius - bw / 2))
         back.lineWidth = bw
         back.strokeStyle = st.borderTopColor
         back.stroke()
@@ -98,7 +101,7 @@ export function paintOptions(
           ctx.fillStyle = color
           const alpha = ctx.globalAlpha
           ctx.globalAlpha = alpha * Number(st.opacity)
-          ctx.fillText(text, m.left - o.left, m.top - o.top + (m.height - mt.fontBoundingBoxAscent - mt.fontBoundingBoxDescent) / 2 + mt.fontBoundingBoxAscent)
+          ctx.fillText(text, (m.left - o.left) / z, (m.top - o.top) / z + (m.height / z - mt.fontBoundingBoxAscent - mt.fontBoundingBoxDescent) / 2 + mt.fontBoundingBoxAscent)
           ctx.globalAlpha = alpha
         }
       }

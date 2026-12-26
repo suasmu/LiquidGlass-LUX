@@ -22,7 +22,12 @@ function rectOf(value: string) {
   const btn = root.querySelector<HTMLElement>(`button[data-v="${CSS.escape(value)}"]`) ?? root.querySelector<HTMLElement>(`button[aria-label="${CSS.escape(value)}"]`)
   if (!btn) return null
   const r = btn.getBoundingClientRect(), w = root.getBoundingClientRect()
-  return { left: r.left - w.left, width: r.width, center: r.left - w.left + r.width / 2 }
+  const z = root.offsetWidth ? w.width / root.offsetWidth : 1
+  return { left: (r.left - w.left) / z, width: r.width / z, center: (r.left - w.left + r.width / 2) / z }
+}
+function syncBlob(value: string) {
+  const to = rectOf(value)
+  if (to && blob.value.on) blob.value = { ...blob.value, left: to.left, width: to.width }
 }
 function pick(value: string) {
   const prev = selected.value
@@ -41,6 +46,8 @@ function pick(value: string) {
     } else {
       blob.value = { left: to.left, width: to.width, on: true, tint: actions.find(a => a.value === value)?.tint ?? blob.value.tint }
     }
+    // Reveal labels expand the button after measuring; re-sync once settled.
+    timers.push(setTimeout(() => syncBlob(value), 380))
   })
 }
 function pickBack(value: string) {

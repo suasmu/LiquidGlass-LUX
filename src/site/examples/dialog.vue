@@ -7,5 +7,5 @@ const open = ref(false)
 
 <template>
   <GlassButton @click="open = true">{{ t('春季发布', 'Spring release') }}</GlassButton>
-  <GlassDialog v-model="open" :title="t('春季发布', 'Spring release')" :description="t('新版本预览即将开始。', 'The preview of the new release starts soon.')" :confirm-label="t('知道了', 'Got it')" />
+  <GlassDialog inline v-model="open" :title="t('春季发布', 'Spring release')" :description="t('新版本预览即将开始。', 'The preview of the new release starts soon.')" :confirm-label="t('知道了', 'Got it')" />
 </template>

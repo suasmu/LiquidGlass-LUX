@@ -3188,7 +3188,9 @@ function createEngine(): Engine | null {
     const isolated = !v.button && !m.blob && !m.droplet && !m.droplets?.length
     const variant = m.frame || m.face?.squircle ? shaped : isolated ? single : m.face || m.refraction?.tab ? faced : plain
     variant.start()
-    const dpr = Math.min(window.devicePixelRatio || 1, 2)
+    // Ancestor CSS zoom enlarges the canvas on screen; back it at display size × DPR.
+    const cssZoom = (v.canvas as HTMLCanvasElement & { currentCSSZoom?: number }).currentCSSZoom || 1
+    const dpr = Math.min(window.devicePixelRatio || 1, 2) * cssZoom
     const devW = Math.max(2, Math.round(m.width * dpr))
     const devH = Math.max(2, Math.round(m.height * dpr))
     if (!started.size) {

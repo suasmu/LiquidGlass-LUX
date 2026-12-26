@@ -20,6 +20,8 @@ const HOLD = 100
 const GRACE = 80
 // Navigation buttons own their release so they work even when the lens is unavailable.
 const OPTIONS = '[role="radio"], [role="tab"], [data-glass-option]'
+/** Ancestor CSS zoom scales rects but not layout px; lens math is in layout px. */
+const zoomOf = (root: HTMLElement, rect?: DOMRect) => { const r = rect ?? root.getBoundingClientRect(); return root.offsetWidth ? r.width / root.offsetWidth : 1 }
 
 /** An option's centre and size; `r` = its corner radius in px, null for a pill. */
 type Box = { x: number; y: number; w: number; h: number; r: number | null }
@@ -67,7 +69,8 @@ watch(() => [canvasRef.value, props.disabled, props.orientation, glass.value] as
       const w = root.offsetWidth + 2 * padX
       const h = root.offsetHeight + padTop + padBottom
       const dpr = back.getTransform().a
-      const at = { left: box.left - padX, top: box.top - padTop }
+      const z = zoomOf(root, box)
+      const at = { left: box.left - padX * z, top: box.top - padTop * z }
       const key = `${Math.round(at.left)}:${Math.round(at.top)}:${w}:${h}:${dpr}`
       if (page.stale || page.key !== key) {
         page.stale = false
@@ -87,7 +90,7 @@ watch(() => [canvasRef.value, props.disabled, props.orientation, glass.value] as
       back.drawImage(page.canvas, -padX, -padTop, w, h)
       if (backdrop && backdrop !== canvas && backdrop.width > 1) {
         const rect = backdrop.getBoundingClientRect()
-        back.drawImage(backdrop, rect.left - box.left, rect.top - box.top, rect.width, rect.height)
+        back.drawImage(backdrop, (rect.left - box.left) / z, (rect.top - box.top) / z, rect.width / z, rect.height / z)
       }
       const highlight = clearing < 1 && root.querySelector('[data-glass-highlight]')
       if (highlight) {
@@ -156,9 +159,10 @@ watch(() => [canvasRef.value, props.disabled, props.orientation, glass.value] as
     }
     const options = () => {
       const a = root.getBoundingClientRect()
+      const z = zoomOf(root, a)
       return [...root.querySelectorAll<HTMLElement>(OPTIONS)].map((el) => {
         const b = el.getBoundingClientRect()
-        return { el, x: b.left - a.left + b.width / 2, y: b.top - a.top + b.height / 2, w: b.width, h: b.height }
+        return { el, x: (b.left - a.left + b.width / 2) / z, y: (b.top - a.top + b.height / 2) / z, w: b.width / z, h: b.height / z }
       })
     }
     const isColumn = (list: ReturnType<typeof options>) =>
@@ -359,8 +363,8 @@ watch(() => [canvasRef.value, props.disabled, props.orientation, glass.value] as
               })
             },
           },
-          screenX: box.left + mx.x,
-          screenY: box.top + my.x,
+          screenX: box.left + mx.x * zoomOf(root, box),
+          screenY: box.top + my.x * zoomOf(root, box),
         }
       },
       // The flat highlight hides only once the lens has drawn its first frame.
@@ -398,9 +402,10 @@ watch(() => [canvasRef.value, props.disabled, props.orientation, glass.value] as
       // The corners the highlight shows: its own, or its option's when the option clips it.
       let r = cornerOf(hl, b.width, b.height)
       if (st.overflowX !== 'visible' || st.overflowY !== 'visible') r = Math.max(r, cornerOf(el, b.width, b.height))
-      const w = b.width
-      const h = b.height
-      return { x: b.left - a.left + w / 2, y: b.top - a.top + h / 2, w, h, r: r >= Math.min(w, h) / 2 - 0.5 ? null : r }
+      const z = zoomOf(root, a)
+      const w = b.width / z
+      const h = b.height / z
+      return { x: (b.left - a.left) / z + w / 2, y: (b.top - a.top) / z + h / 2, w, h, r: r >= Math.min(w, h) / 2 - 0.5 ? null : r }
     }
     const sync = (slide: boolean) => {
       const keepColor = selectedColor
@@ -453,8 +458,8 @@ watch(() => [canvasRef.value, props.disabled, props.orientation, glass.value] as
     let downX = 0
     let downY = 0
     let moved = false
-    const localX = (e: PointerEvent) => e.clientX - root.getBoundingClientRect().left
-    const localY = (e: PointerEvent) => e.clientY - root.getBoundingClientRect().top
+    const localX = (e: PointerEvent) => { const a = root.getBoundingClientRect(); return (e.clientX - a.left) / zoomOf(root, a) }
+    const localY = (e: PointerEvent) => { const a = root.getBoundingClientRect(); return (e.clientY - a.top) / zoomOf(root, a) }
     // Glass appears under a press held on another option: it grows out of the press, already
     // clear, while the selected highlight fades. Nothing is chosen until the press is let go.
     const appear = () => {
