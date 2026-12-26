@@ -9,10 +9,10 @@ const stage = ref<HTMLDivElement>()
 const canvas = ref<HTMLCanvasElement>()
 const ready = ref(false)
 // The hero has its own pixel budget. The interactive controls keep their normal resolution.
-const maxResolution = 0.7
-const maxLensPixels = 900_000
+const maxResolution = 0.6
+const maxLensPixels = 650_000
 const turn = Math.PI * 2
-const frameInterval = 1000 / 20
+const frameInterval = 1000 / 15
 const curtains = [
   { x: 0.37, y: 0.53, width: 0.28, height: 0.40, angle: 0.36, color: '109, 197, 209', opacity: 0.32 },
   { x: 0.52, y: 0.42, width: 0.30, height: 0.39, angle: 0.30, color: '115, 160, 232', opacity: 0.38 },

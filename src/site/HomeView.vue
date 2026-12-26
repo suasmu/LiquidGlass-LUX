@@ -7,10 +7,10 @@ import { pullPage, sweepPageForNavigation } from '../components/upstream/glass-s
 import { catalog } from './catalog'
 import { catalogDemos } from './catalog-demos'
 import HeroGlass from './HeroGlass.vue'
-import HomeOrbit from './HomeOrbit.vue'
+const HomeOrbit = defineAsyncComponent(() => import('./HomeOrbit.vue'))
 import { siteSweep } from './site-sweep'
-import HomeInstall from './HomeInstall.vue'
-import BendMarquee from './BendMarquee.vue'
+const HomeInstall = defineAsyncComponent(() => import('./HomeInstall.vue'))
+const BendMarquee = defineAsyncComponent(() => import('./BendMarquee.vue'))
 // 组件一览缩略为静态完整预览图（public/index-thumbs，源组件 HomeIndexPreview 离线渲染），
 // 绕开 Bend 捕获嵌套玻璃 canvas 的错位；点击展开双栏弹窗与交互页一致。
 const GlassExpand = defineAsyncComponent(() => import('./GlassExpand.vue'))

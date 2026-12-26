@@ -582,15 +582,15 @@ watch(() => [
                     page.near = view.near
                     page.stale = true
                   }
-                  // The page is re-painted when the glass moves over it, and at most every 120 ms otherwise.
+                  // The page is re-painted when the glass moves over it, and at most every 600 ms otherwise.
                   // `live`, and a box scrolling under the glass, read it again every frame at 60 Hz,
                   // and every second or third frame on a faster display.
                   // Not while the page scrolls and the glass rides along (`carried`): nothing behind it
-                  // changes then, and a picture every 120 ms of a scroll is a hitch every 120 ms on a
+                  // changes then, and a picture every 600 ms of a scroll is a hitch every 600 ms on a
                   // phone. It takes one once the scroll has ended instead, for what the scroll brought in.
                   // (Glass inside its picture takes the next one where it comes to rest, or at once
                   // when the colour of the page itself has changed: a theme.)
-                  const aged = now - page.at > (live || following ? 12 : 120)
+                  const aged = now - page.at > (live || following ? 12 : 600)
                   const carried = rides && byScroll
                   // Room to spare only covers glass that moved over a still page. Content moving
                   // under it has left that picture, so the spare room is not reused.

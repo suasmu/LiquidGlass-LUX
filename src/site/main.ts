@@ -2,14 +2,6 @@ import { createApp, nextTick, watch } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import App from './App.vue'
 import HomeView from './HomeView.vue'
-import ComponentsView from './ComponentsView.vue'
-import ComponentView from './ComponentView.vue'
-import GuideView from './GuideView.vue'
-import IntroductionView from './IntroductionView.vue'
-import AgentGuideView from './AgentGuideView.vue'
-import ChangelogView from './ChangelogView.vue'
-import PerfView from './PerfView.vue'
-import DocsLayout from './DocsLayout.vue'
 import { catalog } from './catalog'
 import { locale, t } from './locale'
 import '../components/upstream-utilities.css'
@@ -39,17 +31,17 @@ const router = createRouter({
     { path: '/interaction', component: () => import('./MoseView.vue'), meta: { title: '交互组件', titleEn: 'Interactive Components', section: 'interaction' } },
     { path: '/interaction/:slug', component: () => import('./MoseView.vue'), meta: { title: '交互组件', titleEn: 'Interactive Components', section: 'interaction' } },
     { path: '/components/interaction/:slug', redirect: to => '/interaction/' + String(to.params.slug) },
-    { path: '/components', component: ComponentsView, meta: { title: '组件', titleEn: 'Components', section: 'components' } },
-    { path: '/perf', component: PerfView, meta: { title: '测试', titleEn: 'Tests', section: 'perf' } },
+    { path: '/components', component: () => import('./ComponentsView.vue'), meta: { title: '组件', titleEn: 'Components', section: 'components' } },
+    { path: '/perf', component: () => import('./PerfView.vue'), meta: { title: '测试', titleEn: 'Tests', section: 'perf' } },
     {
       path: '/guide',
-      component: DocsLayout,
+      component: () => import('./DocsLayout.vue'),
       children: [
-        { path: '', component: GuideView, meta: { title: '安装与引入', titleEn: 'Installation', section: 'guide' } },
-        { path: 'introduction', component: IntroductionView, meta: { title: '简介', titleEn: 'Introduction', section: 'guide' } },
-        { path: 'ai', component: AgentGuideView, meta: { title: 'AI 接入', titleEn: 'For AI', section: 'guide' } },
-        { path: 'changelog', component: ChangelogView, meta: { title: '更新日志', titleEn: 'Changelog', section: 'guide' } },
-        { path: '/components/:slug', component: ComponentView, meta: { section: 'components' } },
+        { path: '', component: () => import('./GuideView.vue'), meta: { title: '安装与引入', titleEn: 'Installation', section: 'guide' } },
+        { path: 'introduction', component: () => import('./IntroductionView.vue'), meta: { title: '简介', titleEn: 'Introduction', section: 'guide' } },
+        { path: 'ai', component: () => import('./AgentGuideView.vue'), meta: { title: 'AI 接入', titleEn: 'For AI', section: 'guide' } },
+        { path: 'changelog', component: () => import('./ChangelogView.vue'), meta: { title: '更新日志', titleEn: 'Changelog', section: 'guide' } },
+        { path: '/components/:slug', component: () => import('./ComponentView.vue'), meta: { section: 'components' } },
       ],
     },
     { path: '/:pathMatch(.*)*', redirect: '/components' },
