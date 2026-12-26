@@ -522,6 +522,31 @@
     "slug": "sky-forecast"
   },
   {
+    "title": "Sky Forecast V2",
+    "zh": "天气穿搭票 · 新版",
+    "desc": "暖灰色的天气票根用虚线隔开两栏，右侧随天气旋转切换雨衣、短袖与羽绒服。",
+    "hint": "点天气或拖动衣服切换三种天气",
+    "example": "<motion-sky-forecast-v2></motion-sky-forecast-v2>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Sky Forecast",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value、label 与 temperature"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-sky-forecast-v2>，用 Shadow DOM 隔离样式。暖灰色天气票根倾斜 -3°，虚线隔开两栏：左侧照片、温度天气与城市，右侧 ADMIT ONE 与衣服；下方雨、晴、雪三枚胶囊按钮，选中黑底。点击后照片与温度立即切换（14° Rain / 26° Clear / −4° Snow），衣服 rotateY 侧转 -92° 缩小至 .72、透明度 .3 停顿后弹回，约 1 秒。状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "sky-forecast-v2",
+    "group": "卡片与媒体",
+    "icon": "CloudSun"
+  },
+  {
     "title": "Spine Shelf",
     "zh": "书脊书架",
     "group": "卡片与媒体",
