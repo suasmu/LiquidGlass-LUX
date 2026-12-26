@@ -73,7 +73,13 @@ function fitZoom() {
   host.value.style.width = Math.ceil(r.width) + 'px'
   host.value.style.zoom = String(+z.toFixed(3))
 }
-onMounted(mount)
+onMounted(() => {
+  mount()
+  // 放大/退出放大时舞台尺寸变化，重新适配组件缩放
+  const ro = new ResizeObserver(() => requestAnimationFrame(fitZoom))
+  const stage = host.value?.closest('.expand-stage')
+  if (stage) ro.observe(stage)
+})
 watch(current, mount)
 
 function step(dir: number) {
@@ -96,7 +102,7 @@ function detail() {
 </script>
 
 <template>
-  <ExpandModal ref="modal" frame="mose"
+  <ExpandModal ref="modal" frame="mose" fullscreenable
     :title="current.zh" :subtitle="current.title" :group="current.group"
     :tabs="['AI 提示词', 'MCP', '使用场景']"
     cta-label="复制 AI 提示词" detail-label="查看完整详情"

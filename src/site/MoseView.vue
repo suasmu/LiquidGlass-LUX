@@ -613,7 +613,7 @@ onMounted(async () => {
     </div>
     <div v-if="randomOpen && randomItem" class="mose-modal-overlay mose-dual-overlay" :class="{ closing: modalClosing, entering: modalEntering, settled: modalSettled }" role="dialog" aria-modal="true" :aria-label="randomItem.zh + ' ' + randomItem.title" @click.self="closeRandom()">
       <div ref="backdropEl" class="mose-dual-backdrop" aria-hidden="true"></div>
-      <div ref="dualEl" class="mose-dual">
+      <div ref="dualEl" class="mose-dual" :class="{ full: modalFull }">
         <section ref="previewEl" class="mose-dual-preview" :class="{ full: modalFull }">
           <div :key="randomItem.slug" class="mose-modal-stage" :class="{ swap: modalSwap, ...stageClass(randomItem) }" :data-widget="randomItem.slug">
             <div class="mose-stage-tools">
@@ -1008,7 +1008,8 @@ onMounted(async () => {
 :root.dark .mose-dual-preview{background:#1e1f20}
 :root.dark .mose-dual-preview .mose-modal-stage{background:#1e1f20;color:#f7f7fa}
 :root.dark .mose-dual-preview .mose-modal-stage.swap{background:#f3f5f8;color:#19191b}
-.mose-dual-preview.full{position:fixed;inset:0;height:auto;z-index:85;border-radius:0}
+.mose-dual-preview.full{position:fixed;inset:0;width:100%;height:auto;margin:0;z-index:85;border-radius:0}
+.mose-dual.full .mose-dual-info{display:none}
 .mose-dual-preview.full .mose-modal-stage{border-radius:0}
 .mose-dual-info{display:flex;flex-direction:column;height:100%;min-height:0;border:0;border-radius:28px;padding:26px 34px 24px;background:#fff;box-shadow:0 24px 80px rgb(0 0 0/.16);color:#17181a}
 :root.dark .mose-dual-info{background:#1c1d1f;color:#f5f5f7}

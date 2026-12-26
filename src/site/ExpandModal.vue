@@ -3,7 +3,7 @@
 // 组件本体反向缩放不拉伸），右栏滑入淡入；关闭左卡 360ms 缩回原卡淡淡消失，
 // 右栏 480ms 分段慢慢淡没。整体比交互页略小一号，避免首页展开过满。
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
-import { ChevronLeft, ChevronRight, MousePointer2, X } from 'lucide-vue-next'
+import { ChevronLeft, ChevronRight, Maximize, Minimize, MousePointer2, X } from 'lucide-vue-next'
 
 export interface ExpandOrigin { x: number; y: number; w: number; h: number }
 
@@ -20,10 +20,13 @@ const props = defineProps<{
   returnSelector?: string
   /** mose: 框架按 mose.lol 公式封顶；默认玻璃组件 1400×820 定版 */
   frame?: 'glass' | 'mose'
+  /** 左舞台放大铺满视口（隐藏右栏） */
+  fullscreenable?: boolean
 }>()
 const emit = defineEmits<{ close: []; prev: []; next: []; cta: []; detail: [] }>()
 
 const tab = ref(0)
+const full = ref(false)
 const closing = ref(false)
 const entering = ref(false)
 const settled = ref(false)
@@ -120,7 +123,7 @@ function close() {
 }
 
 function onKey(e: KeyboardEvent) {
-  if (e.key === 'Escape') close()
+  if (e.key === 'Escape') { if (full.value) full.value = false; else close() }
   else if (e.key === 'ArrowLeft') emit('prev')
   else if (e.key === 'ArrowRight') emit('next')
 }
@@ -158,13 +161,13 @@ defineExpose({ close, tab })
 </script>
 
 <template>
-  <div ref="overlayEl" class="expand-overlay" :class="{ closing, entering, settled, 'frame-mose': frame === 'mose' }" role="dialog" aria-modal="true"
+  <div ref="overlayEl" class="expand-overlay" :class="{ closing, entering, settled, full, 'frame-mose': frame === 'mose' }" role="dialog" aria-modal="true"
     :aria-label="title + (subtitle ? ' ' + subtitle : '')" @click.self="close">
     <div ref="backdropEl" class="expand-backdrop" aria-hidden="true"></div>
     <div class="expand-dual">
       <section ref="previewEl" class="expand-preview">
         <div class="expand-stage">
-          <div class="expand-tools"><slot name="tools" /></div>
+          <div class="expand-tools"><slot name="tools" /><button v-if="fullscreenable" :title="full ? '退出放大 (Esc)' : '放大预览'" :aria-label="full ? '退出放大' : '放大预览'" @click="full = !full"><Minimize v-if="full" :size="19" /><Maximize v-else :size="19" /></button></div>
           <div ref="hostEl" class="expand-host"><slot name="preview" /></div>
           <p v-if="hint" class="expand-hint"><MousePointer2 :size="14" />{{ hint }}</p>
         </div>
@@ -260,6 +263,11 @@ defineExpose({ close, tab })
 .frame-mose .expand-dual{grid-template-columns:minmax(0,1fr) min(390px,23vw);gap:clamp(20px,1.7vw,34px);width:100%;height:100%}
 .frame-mose .expand-preview{width:min(1240px,100%);height:min(960px,calc(100svh - 160px));margin:auto}
 .frame-mose .expand-info{height:100%}
+.expand-overlay.full{padding:0}
+.expand-overlay.full .expand-info{display:none}
+.expand-overlay.full .expand-dual{width:100%;height:100%}
+.expand-overlay.full .expand-preview{position:fixed;inset:0;z-index:5}
+.expand-overlay.full .expand-stage{border-radius:0}
 @media(max-width:900px){
   .expand-overlay{padding:10px}
   .expand-dual{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(280px,40svh) minmax(0,1fr);gap:12px;height:calc(100svh - 20px);align-items:stretch}

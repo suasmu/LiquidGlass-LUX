@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import { Box, Check, ChevronDown, Languages, Menu, Moon, Search, Snowflake, Sun, X } from 'lucide-vue-next'
+import { Box, Check, ChevronDown, Languages, Menu, Moon, Search, Sun, X } from 'lucide-vue-next'
 import { Select, SelectContent, SelectItem, SelectLabel, SelectList, SelectTrigger, SelectValue } from '@ui-sdk/vue/select'
 import { useRoute, useRouter } from 'vue-router'
 import { GlassToaster, sweepFrom, sweepPage } from '../components'
@@ -11,7 +11,6 @@ import { locale, t } from './locale'
 import SiteFooter from './SiteFooter.vue'
 import GlassMark from './GlassMark.vue'
 import SiteLight from './SiteLight.vue'
-import Snowfall from './Snowfall.vue'
 import { playBrandIntro } from './brand-intro'
 import { siteSweep } from './site-sweep'
 
@@ -51,12 +50,6 @@ function openSectionIndex(event: MouseEvent) {
   if (!path || route.fullPath === path || !(event.currentTarget instanceof HTMLElement)) return
   const current = event.currentTarget.querySelector('button[aria-current]')
   if (current && (event.target === current || document.activeElement === current)) void router.push(path)
-}
-const snowStored = localStorage.getItem('suasm-snowfall')
-const snowfall = ref(snowStored !== null ? snowStored === '1' : !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-function toggleSnowfall() {
-  snowfall.value = !snowfall.value
-  localStorage.setItem('suasm-snowfall', snowfall.value ? '1' : '0')
 }
 const searchDialog = ref<HTMLDialogElement>()
 const searchInput = ref<HTMLInputElement>()
@@ -209,9 +202,6 @@ onUnmounted(() => {
         <button class="header-button" type="button" :aria-label="t('搜索组件', 'Search components')" :title="t('搜索组件', 'Search components')" @click="openSearch">
           <Search :size="18" aria-hidden="true" />
         </button>
-        <button class="header-button" type="button" :aria-pressed="snowfall" :aria-label="t('飘雪开关', 'Toggle snowfall')" :title="t('飘雪开关', 'Toggle snowfall')" @click="toggleSnowfall">
-          <Snowflake :size="18" aria-hidden="true" :style="{ opacity: snowfall ? 1 : 0.4 }" />
-        </button>
         <button class="header-button" type="button" :aria-label="themeLabel" :title="themeLabel" @click="toggleTheme">
           <Moon v-if="dark" :size="18" aria-hidden="true" /><Sun v-else :size="18" aria-hidden="true" />
         </button>
@@ -223,7 +213,6 @@ onUnmounted(() => {
     </div>
   </header>
 
-  <Snowfall :enabled="snowfall" />
   <SiteLight v-if="activeNav === 'home' || activeNav === 'components' || activeNav === 'interaction' || activeNav === 'guide'"
     :class="{ 'site-light-still': activeNav !== 'home' }" />
   <main id="main" tabindex="-1"><RouterView /></main>
