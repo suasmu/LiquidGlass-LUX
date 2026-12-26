@@ -24,6 +24,7 @@ const emit = defineEmits<{ close: []; prev: []; next: []; cta: []; detail: [] }>
 const tab = ref(0)
 const closing = ref(false)
 const entering = ref(false)
+const settled = ref(false)
 const backdropEl = ref<HTMLElement>()
 const previewEl = ref<HTMLElement>()
 const infoEl = ref<HTMLElement>()
@@ -37,32 +38,40 @@ async function flipIn() {
   const preview = previewEl.value, info = infoEl.value, backdrop = backdropEl.value, o = props.origin
   if (!preview || !info || reduced()) { entering.value = false; return }
   const r = preview.getBoundingClientRect()
-  backdrop?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: FLIP_EASE, fill: 'both' })
+  const anims: Animation[] = []
+  const track = (a?: Animation) => { if (a) anims.push(a); return a }
+  track(backdrop?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: FLIP_EASE, fill: 'both' }))
   if (o && o.w > 0) {
     const sx = Math.max(o.w / r.width, .04), sy = Math.max(o.h / r.height, .04)
     const endRadius = mobile() ? 22 : 28
-    preview.animate([
+    track(preview.animate([
       { transform: `translate(${o.x - r.left}px,${o.y - r.top}px) scale(${sx},${sy})`, transformOrigin: '0 0', opacity: .25, borderRadius: `${Math.min(17 / sx, 96)}px / ${Math.min(17 / sy, 96)}px`, boxShadow: '0 8px 24px rgb(30 50 90/.10)' },
       { transform: 'none', transformOrigin: '0 0', opacity: 1, borderRadius: endRadius + 'px', boxShadow: '0 24px 80px rgb(0 0 0/.16)' },
-    ], { duration: 420, easing: FLIP_EASE, fill: 'both' })
+    ], { duration: 420, easing: FLIP_EASE, fill: 'both' }))
     const base = mobile() ? .86 : 1
-    hostEl.value?.animate([
+    track(hostEl.value?.animate([
       { transform: `scale(${Math.min(base / sx, 3)},${Math.min(base / sy, 3)})` },
       { transform: `scale(${base})` },
-    ], { duration: 420, easing: FLIP_EASE, fill: 'both' })
+    ], { duration: 420, easing: FLIP_EASE, fill: 'both' }))
   } else {
-    preview.animate([
+    track(preview.animate([
       { transform: 'translateY(24px) scale(.98)', opacity: 0 },
       { transform: 'none', opacity: 1 },
-    ], { duration: 420, easing: FLIP_EASE, fill: 'both' })
+    ], { duration: 420, easing: FLIP_EASE, fill: 'both' }))
   }
   preview.querySelectorAll('.expand-tools,.expand-hint').forEach(el => el.animate(
     [{ opacity: 0 }, { opacity: 1 }], { duration: 180, delay: 140, easing: FLIP_EASE, fill: 'backwards' }))
-  info.animate([
+  track(info.animate([
     { transform: mobile() ? 'translateY(28px)' : 'translateX(28px)', transformOrigin: '100% 50%', opacity: 0 },
     { transform: 'none', transformOrigin: '100% 50%', opacity: 1 },
-  ], { duration: 420, easing: FLIP_EASE, fill: 'both' })
+  ], { duration: 420, easing: FLIP_EASE, fill: 'both' }))
   entering.value = false
+  // 动画结束后取消 fill 并释放合成层，避免按展开起始小尺寸光栅化的图层被放大后发糊
+  void Promise.allSettled(anims.map(a => a.finished)).then(() => {
+    if (closing.value) return
+    anims.forEach(a => a.cancel())
+    settled.value = true
+  })
 }
 
 function close() {
@@ -129,7 +138,7 @@ defineExpose({ close, tab })
 </script>
 
 <template>
-  <div class="expand-overlay" :class="{ closing, entering }" role="dialog" aria-modal="true"
+  <div class="expand-overlay" :class="{ closing, entering, settled }" role="dialog" aria-modal="true"
     :aria-label="title + (subtitle ? ' ' + subtitle : '')" @click.self="close">
     <div ref="backdropEl" class="expand-backdrop" aria-hidden="true"></div>
     <div class="expand-dual">
@@ -171,6 +180,7 @@ defineExpose({ close, tab })
 .expand-backdrop{position:absolute;inset:0;background:rgb(110 111 115/.48);backdrop-filter:blur(20px) saturate(1.15);-webkit-backdrop-filter:blur(18px) saturate(1.15);pointer-events:none;will-change:opacity}
 .expand-overlay.entering .expand-backdrop,.expand-overlay.entering .expand-preview,.expand-overlay.entering .expand-info{opacity:0}
 .expand-overlay.closing{pointer-events:none}
+.expand-overlay.settled .expand-backdrop,.expand-overlay.settled .expand-preview,.expand-overlay.settled .expand-host,.expand-overlay.settled .expand-info{will-change:auto}
 .expand-dual{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) 392px;gap:24px;align-items:center;width:min(1400px,100%);height:min(820px,calc(100svh - 48px))}
 .expand-preview{min-width:0;height:calc(100% - 72px);min-height:0;border-radius:28px;overflow:hidden;background:#f3f5f8;box-shadow:0 24px 80px rgb(0 0 0/.16);will-change:transform,opacity}
 :root.dark .expand-preview{background:#1e1f20}

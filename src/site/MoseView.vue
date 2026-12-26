@@ -198,6 +198,23 @@ function onKeydown(e: KeyboardEvent) {
 }
 let lastPick = ''
 let randomSeq = 0
+// 展开弹窗里组件按 lol 比例放大（约 1.45 倍封顶），大组件按 stage 适配不溢出。
+// 用 zoom 做布局级放大（文字重新光栅化，不糊），不用 transform 拉伸。
+function fitModalZoom() {
+  const host = randomHost.value
+  const stage = host?.closest('.mose-modal-stage') as HTMLElement | null
+  const el = host?.firstElementChild as HTMLElement | null
+  if (!host || !stage || !el) return
+  host.style.zoom = '1'
+  host.style.width = ''
+  const r = el.getBoundingClientRect()
+  if (!r.width || !r.height) return
+  const availW = Math.max(200, stage.clientWidth - 48)
+  const availH = Math.max(160, stage.clientHeight - 128)
+  const z = Math.max(.5, Math.min(1.45, availW / r.width, availH / r.height))
+  host.style.width = Math.ceil(r.width) + 'px'
+  host.style.zoom = String(+z.toFixed(3))
+}
 async function mountRandom() {
   const seqId = ++randomSeq
   if (!randomItem.value) return
@@ -212,12 +229,16 @@ async function mountRandom() {
     if (seqId !== randomSeq || !randomOpen.value || randomItem.value?.slug !== slug || !randomHost.value) return
     const tpl = document.createElement('template'); tpl.innerHTML = exampleOf(randomItem.value)
     const el = tpl.content.firstElementChild
-    if (el && el.localName === 'motion-' + slug) randomHost.value.replaceChildren(el)
+    if (el && el.localName === 'motion-' + slug) {
+      randomHost.value.replaceChildren(el)
+      requestAnimationFrame(() => requestAnimationFrame(fitModalZoom))
+    }
   } catch { if (randomHost.value) randomHost.value.textContent = '组件加载失败，请换一个试试。' }
   finally { if (randomItem.value?.slug === slug) randomLoading.value = false }
 }
 const modalMode = ref<'random' | 'peek'>('random'); const modalClosing = ref(false)
 const modalTab = ref<'prompt' | 'mcp' | 'scene'>('prompt'); const modalSwap = ref(false); const modalFull = ref(false)
+watch(modalFull, () => requestAnimationFrame(() => requestAnimationFrame(fitModalZoom)))
 const mcpEndpoint = computed(() => randomItem.value ? 'https://suasm.com/api/mcp/' + randomItem.value.slug : '')
 const modalMcpConfig = computed(() => randomItem.value ? JSON.stringify({ mcpServers: { ['suasm-' + randomItem.value.slug]: { url: mcpEndpoint.value } } }, null, 2) : '')
 // AI 提示词页色值：从组件源码实测提取（前景 / 强调 / 两档灰），与 Mose 编号文档的 tone 代码块同位
@@ -259,6 +280,7 @@ function resetModalStage() { void mountRandom(); showToast('已复位') }
 const modalOrigin = ref<{ x: number; y: number; w: number; h: number } | null>(null)
 const dualEl = ref<HTMLElement>(); const previewEl = ref<HTMLElement>(); const infoEl = ref<HTMLElement>(); const backdropEl = ref<HTMLElement>()
 const modalEntering = ref(false)
+const modalSettled = ref(false)
 function captureOrigin(e?: Event) {
   const t = e?.currentTarget as HTMLElement | undefined
   const card = t?.closest('.mose-card') as HTMLElement | null
@@ -275,41 +297,49 @@ async function flipIn() {
   const mobile = matchMedia('(max-width: 900px)').matches
   const r = preview.getBoundingClientRect()
   // 遮罩独立淡入：只有背景毛玻璃虚化，左卡与右栏不被洗白
-  backdrop?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: FLIP_EASE, fill: 'both' })
+  const anims: Animation[] = []
+  const track = (a?: Animation) => { if (a) anims.push(a); return a }
+  track(backdrop?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: FLIP_EASE, fill: 'both' }))
   if (o) {
     // 左卡 FLIP：从列表卡片缩略图的真实位置/尺寸展开到预览区（左上角对齐，非整块弹窗缩放）
     const sx = Math.max(o.w / r.width, .04), sy = Math.max(o.h / r.height, .04)
     const endRadius = mobile ? 22 : 28
-    preview.animate([
+    track(preview.animate([
       { transform: `translate(${o.x - r.left}px,${o.y - r.top}px) scale(${sx},${sy})`, transformOrigin: '0 0', opacity: .25, borderRadius: `${Math.min(17 / sx, 96)}px / ${Math.min(17 / sy, 96)}px`, boxShadow: '0 8px 24px rgb(30 50 90/.10)' },
       { transform: 'none', transformOrigin: '0 0', opacity: 1, borderRadius: endRadius + 'px', boxShadow: '0 24px 80px rgb(0 0 0/.16)' },
-    ], { duration: 420, easing: FLIP_EASE, fill: 'both' })
+    ], { duration: 420, easing: FLIP_EASE, fill: 'both' }))
     // 组件本体反向缩放保持原尺寸居中，不随框拉伸；工具条与提示不参与反向缩放，稍后淡入
     const host = preview.querySelector('.mose-host') as HTMLElement | null
     const base = mobile ? .86 : 1
-    host?.animate([
+    track(host?.animate([
       { transform: `scale(${Math.min(base / sx, 3)},${Math.min(base / sy, 3)})` },
       { transform: `scale(${base})` },
-    ], { duration: 420, easing: FLIP_EASE, fill: 'both' })
+    ], { duration: 420, easing: FLIP_EASE, fill: 'both' }))
   } else {
-    preview.animate([
+    track(preview.animate([
       { transform: 'translateY(24px) scale(.98)', opacity: 0 },
       { transform: 'none', opacity: 1 },
-    ], { duration: 420, easing: FLIP_EASE, fill: 'both' })
+    ], { duration: 420, easing: FLIP_EASE, fill: 'both' }))
   }
   preview.querySelectorAll('.mose-stage-tools,.mose-hint').forEach(el => el.animate(
     [{ opacity: 0 }, { opacity: 1 }], { duration: 180, delay: 140, easing: FLIP_EASE, fill: 'backwards' }))
   // 右栏独立滑入淡入，与左卡展开错峰同步完成
-  info.animate([
+  track(info.animate([
     { transform: mobile ? 'translateY(28px)' : 'translateX(28px)', transformOrigin: '100% 50%', opacity: 0 },
     { transform: 'none', transformOrigin: '100% 50%', opacity: 1 },
-  ], { duration: 420, easing: FLIP_EASE, fill: 'both' })
+  ], { duration: 420, easing: FLIP_EASE, fill: 'both' }))
   modalEntering.value = false
+  // 动画结束后取消 fill 并释放合成层，避免图层按起始小尺寸光栅化后放大发糊（时序不变）
+  void Promise.allSettled(anims.map(a => a.finished)).then(() => {
+    if (modalClosing.value) return
+    anims.forEach(a => a.cancel())
+    modalSettled.value = true
+  })
 }
 function openPeek(item: MoseItem, e?: Event) {
   captureOrigin(e)
   modalMode.value = 'peek'; modalTab.value = 'prompt'; randomItem.value = item; randomCopied.value = false; mcpConnectOpen.value = false; void loadTones(item)
-  modalClosing.value = false; if (!randomOpen.value) { modalEntering.value = !reducedMotion(); randomOpen.value = true; document.body.style.overflow = 'hidden'; document.documentElement.style.overflow = 'hidden'; void flipIn() }
+  modalClosing.value = false; modalSettled.value = false; if (!randomOpen.value) { modalEntering.value = !reducedMotion(); randomOpen.value = true; document.body.style.overflow = 'hidden'; document.documentElement.style.overflow = 'hidden'; void flipIn() }
   void mountRandom()
 }
 function peekStep(dir: number) {
@@ -326,7 +356,7 @@ function randomPick(e?: Event) {
   const item = (choices.length ? choices : pool)[Math.floor(Math.random() * (choices.length ? choices.length : pool.length))]
   if (!item) return
   lastPick = item.slug; modalTab.value = 'prompt'; randomItem.value = item; randomCopied.value = false; mcpConnectOpen.value = false; void loadTones(item)
-  modalClosing.value = false; if (!randomOpen.value) { modalEntering.value = !reducedMotion(); randomOpen.value = true; document.body.style.overflow = 'hidden'; document.documentElement.style.overflow = 'hidden'; void flipIn() }
+  modalClosing.value = false; modalSettled.value = false; if (!randomOpen.value) { modalEntering.value = !reducedMotion(); randomOpen.value = true; document.body.style.overflow = 'hidden'; document.documentElement.style.overflow = 'hidden'; void flipIn() }
   void mountRandom()
 }
 function closeRandom(instant = false) {
@@ -581,7 +611,7 @@ onMounted(async () => {
         <footer><button type="button" @click="restoreParams"><RotateCcw :size="15" />恢复示例值</button><button type="submit" class="mose-apply">应用参数</button></footer>
       </form>
     </div>
-    <div v-if="randomOpen && randomItem" class="mose-modal-overlay mose-dual-overlay" :class="{ closing: modalClosing, entering: modalEntering }" role="dialog" aria-modal="true" :aria-label="randomItem.zh + ' ' + randomItem.title" @click.self="closeRandom()">
+    <div v-if="randomOpen && randomItem" class="mose-modal-overlay mose-dual-overlay" :class="{ closing: modalClosing, entering: modalEntering, settled: modalSettled }" role="dialog" aria-modal="true" :aria-label="randomItem.zh + ' ' + randomItem.title" @click.self="closeRandom()">
       <div ref="backdropEl" class="mose-dual-backdrop" aria-hidden="true"></div>
       <div ref="dualEl" class="mose-dual">
         <section ref="previewEl" class="mose-dual-preview" :class="{ full: modalFull }">
@@ -1076,6 +1106,7 @@ onMounted(async () => {
 .mose-dual-preview{transform-origin:50% 50%;will-change:transform,opacity}
 .mose-dual-info{will-change:transform,opacity}
 .mose-dual-overlay.closing{pointer-events:none}
+.mose-dual-overlay.settled .mose-dual-backdrop,.mose-dual-overlay.settled .mose-dual,.mose-dual-overlay.settled .mose-dual-preview,.mose-dual-overlay.settled .mose-dual-info,.mose-dual-overlay.settled .mose-dual-preview .mose-host{will-change:auto}
 .mose-dual-overlay.closing .mose-dual-preview{animation:none}
 .mose-dual-overlay.closing .mose-dual-info{animation:none}
 .mose-dual-preview .mose-host{transform-origin:50% 50%;will-change:transform}

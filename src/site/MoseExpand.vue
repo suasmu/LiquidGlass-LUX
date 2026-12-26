@@ -48,12 +48,30 @@ async function mount() {
     const tpl = document.createElement('template')
     tpl.innerHTML = current.value.example
     const el = tpl.content.firstElementChild
-    if (el && el.localName === 'motion-' + slug) host.value.replaceChildren(el)
+    if (el && el.localName === 'motion-' + slug) {
+      host.value.replaceChildren(el)
+      requestAnimationFrame(() => requestAnimationFrame(fitZoom))
+    }
   } catch {
     if (host.value) host.value.textContent = '组件加载失败，请换一个试试。'
   } finally {
     if (current.value.slug === slug) loading.value = false
   }
+}
+// 展开里组件按 lol 比例放大（约 1.45 倍封顶），大组件按 stage 适配不溢出；zoom 布局级放大不糊
+function fitZoom() {
+  const stage = host.value?.closest('.expand-stage') as HTMLElement | null
+  const el = host.value?.firstElementChild as HTMLElement | null
+  if (!host.value || !stage || !el) return
+  host.value.style.zoom = '1'
+  host.value.style.width = ''
+  const r = el.getBoundingClientRect()
+  if (!r.width || !r.height) return
+  const availW = Math.max(200, stage.clientWidth - 48)
+  const availH = Math.max(160, stage.clientHeight - 128)
+  const z = Math.max(.5, Math.min(1.45, availW / r.width, availH / r.height))
+  host.value.style.width = Math.ceil(r.width) + 'px'
+  host.value.style.zoom = String(+z.toFixed(3))
 }
 onMounted(mount)
 watch(current, mount)
@@ -137,7 +155,7 @@ function detail() {
 </template>
 
 <style scoped>
-.mose-expand-wrap{position:relative;display:grid;place-items:center;width:min(640px,100%)}
+.mose-expand-wrap{position:relative;display:grid;place-items:center;width:100%}
 .mose-expand-host{display:grid;place-items:center;width:100%}
 .mose-expand-host :deep(> *){width:100%;max-width:100%}
 .mose-expand-loading{margin:0;color:#8a8b90;font-size:14px}

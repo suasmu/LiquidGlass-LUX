@@ -4,7 +4,6 @@ const asyncPreviews = new Set(['tab-bar', 'carousel', 'swipe-list', 'card'])
 </script>
 
 <script setup lang="ts">
-import { ArrowUpRight } from 'lucide-vue-next'
 import type { catalog } from './catalog'
 import CatalogDemoPreview from './CatalogDemoPreview.vue'
 import ComponentDemo from './ComponentDemo.vue'
@@ -20,10 +19,7 @@ const emit = defineEmits<{ expand: [slug: string, event: Event] }>()
     <div class="showcase-caption">
       <code v-if="featured" class="showcase-identifier">{{ entry.component }}</code>
       <h2>
-        <RouterLink class="showcase-link" :to="'/components/' + entry.slug">
-          <span>{{ t(entry.name, entry.englishName) }}</span>
-          <span class="showcase-arrow"><ArrowUpRight :size="17" aria-hidden="true" /></span>
-        </RouterLink>
+        <span>{{ t(entry.name, entry.englishName) }}</span>
       </h2>
       <p v-if="featured">{{ t(entry.description, entry.descriptionEn) }}</p>
       <code v-else class="showcase-identifier">{{ entry.component }}</code>

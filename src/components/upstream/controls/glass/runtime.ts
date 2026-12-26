@@ -509,7 +509,14 @@ async function createRuntime() {
   new MutationObserver(themeChanged).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
 
   function resizeLayers(v: View, spec: GlassViewSpec) {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2)
+    // Ancestor CSS zoom enlarges the displayed canvas without changing layout size;
+    // fold it into the backing-store scale so glass edges stay sharp when zoomed.
+    let zoom = 1
+    for (let el: HTMLElement | null = v.canvas; el; el = el.parentElement) {
+      const z = parseFloat(getComputedStyle(el).zoom)
+      if (z > 0) zoom *= z
+    }
+    const dpr = Math.min((window.devicePixelRatio || 1) * zoom, 3)
     const devW = Math.max(2, Math.round(spec.width * dpr))
     const devH = Math.max(2, Math.round(spec.height * dpr))
     if (devW === v.devW && devH === v.devH && dpr === v.dpr) return

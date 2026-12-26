@@ -2683,7 +2683,12 @@ function createEngine(): GlassEngine | null {
       st.width = `${m.width}px`
       st.height = `${m.height}px`
     }
-    const dpr = Math.min(window.devicePixelRatio || 1, 2)
+    let zoom = 1
+    for (let el: HTMLElement | null = v.canvas; el; el = el.parentElement) {
+      const z = parseFloat(getComputedStyle(el).zoom)
+      if (z > 0) zoom *= z
+    }
+    const dpr = Math.min((window.devicePixelRatio || 1) * zoom, 3)
     const devW = Math.max(2, Math.round(m.width * dpr))
     const devH = Math.max(2, Math.round(m.height * dpr))
     if (v.canvas.width !== devW || v.canvas.height !== devH) {
