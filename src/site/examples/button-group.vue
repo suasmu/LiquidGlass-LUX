@@ -2,7 +2,7 @@
 import { Archive, ArrowLeft, Clock, Ellipsis, Flag } from 'lucide-vue-next'
 import { t } from '../locale'
 import { GlassButtonGroup, GlassButtonGroupItem } from '../../components'
-import { nextTick, onMounted, ref } from 'vue'
+import { nextTick, onMounted, onUnmounted, ref } from 'vue'
 const actions = [
   { value: t('归档', 'Archive'), label: t('归档', 'Archive'), tint: 'rgba(168,214,255,.92)', icon: Archive },
   { value: t('举报', 'Report'), label: t('举报', 'Report'), tint: 'rgba(255,196,196,.92)', icon: Flag },
@@ -85,7 +85,20 @@ function onKey(e: KeyboardEvent) {
   const n = (i + (e.key === 'ArrowRight' ? 1 : -1) + actions.length) % actions.length
   pick(actions[n].value)
 }
-onMounted(() => nextTick(() => pick(actions[0].value)))
+// Reveal labels expand/shrink their button after the blob is measured (hover in/out),
+// which also shifts neighbours. Follow every button's size so the blob never stays
+// at the expanded width once the label collapses.
+let resizeObserver: ResizeObserver | undefined
+onMounted(() => nextTick(() => {
+  pick(actions[0].value)
+  if (wrap.value && typeof ResizeObserver !== 'undefined') {
+    resizeObserver = new ResizeObserver(() => {
+      if (selected.value && blob.value.on && !dragging.value) syncBlob(selected.value)
+    })
+    wrap.value.querySelectorAll('button').forEach(btn => resizeObserver?.observe(btn))
+  }
+}))
+onUnmounted(() => resizeObserver?.disconnect())
 </script>
 
 <template>

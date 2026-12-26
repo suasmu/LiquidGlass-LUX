@@ -118,7 +118,7 @@ function explore() {
   const slider = sliderElement()
   const change = async () => {
     if (router.currentRoute.value.path !== '/' || (slider && !slider.isConnected)) return
-    await router.push('/components')
+    await router.push('/interaction')
     await nextTick()
     document.getElementById('main')?.focus({ preventScroll: true })
   }
