@@ -260,7 +260,7 @@ defineExpose({ close, tab })
 :root.dark .expand-sub button{border-color:rgb(255 255 255/.10);background:#2a2b2e;color:#f5f5f7}
 @keyframes expand-body-in{from{opacity:0;transform:translateY(6px)}}
 .expand-overlay.frame-mose{padding:clamp(20px,1.7vw,34px)}
-.frame-mose .expand-dual{grid-template-columns:minmax(0,1fr) min(390px,23vw);grid-template-rows:minmax(0,1fr);gap:clamp(20px,1.7vw,34px);width:100%;height:100%;min-height:0}
+.frame-mose .expand-dual{grid-template-columns:minmax(0,1040px) min(390px,23vw);grid-template-rows:minmax(0,1fr);gap:30px;justify-content:center;width:100%;height:100%;min-height:0}
 .frame-mose .expand-preview{width:min(1040px,100%);height:min(960px,calc(100svh - 160px));margin:auto}
 .frame-mose .expand-info{height:100%;min-height:0}
 .expand-overlay.full{padding:0}
