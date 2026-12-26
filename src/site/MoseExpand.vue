@@ -73,8 +73,8 @@ function fitZoom() {
   host.value.style.width = ''
   const r = el.getBoundingClientRect()
   if (!r.width || !r.height) return
-  const availW = Math.max(200, stage.clientWidth - 48)
-  const availH = Math.max(160, stage.clientHeight - 128)
+  const availW = Math.max(200, Math.min(stage.clientWidth - 48, stage.clientWidth * .634))
+  const availH = Math.max(160, Math.min(stage.clientHeight - 128, stage.clientHeight * .70))
   const z = Math.max(.35, Math.min(1.5, availW / r.width, availH / r.height))
   host.value.style.width = Math.ceil(r.width) + 'px'
   host.value.style.zoom = String(+z.toFixed(3))
