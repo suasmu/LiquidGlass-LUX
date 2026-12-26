@@ -8,8 +8,8 @@ import { t } from './locale'
 const base = import.meta.env.BASE_URL
 const indexUrl = 'https://suasm.com/llms.txt'
 const prompt = computed(() => t(
-  `请在这个 LUX 3.6 项目中使用 ${packageName} 完成我描述的界面。先读取 ${indexUrl}，再打开所需组件的 Markdown 文档。按文档安装组件、导入样式，并根据项目已安装版本核对组件属性、事件和插槽。`,
-  `Use ${packageName} to build the interface I describe in this LUX 3.6 project. Read ${indexUrl} first and follow the Markdown links for the components you need. Follow the installation and styling instructions, then check props, events, and slots against the installed version.`,
+  `请在这个 LUX 3.7 项目中使用 ${packageName} 完成我描述的界面。先读取 ${indexUrl}，再打开所需组件的 Markdown 文档。按文档安装组件、导入样式，并根据项目已安装版本核对组件属性、事件和插槽。`,
+  `Use ${packageName} to build the interface I describe in this LUX 3.7 project. Read ${indexUrl} first and follow the Markdown links for the components you need. Follow the installation and styling instructions, then check props, events, and slots against the installed version.`,
 ))
 </script>
 
@@ -19,8 +19,8 @@ const prompt = computed(() => t(
       <div class="breadcrumb">{{ t('开始使用', 'Getting started') }}</div>
       <h1>{{ t('AI 接入', 'For AI') }}</h1>
       <p>{{ t(
-        '把文档索引或技能文件交给 Coding Agent，让它按实际 API 把 LUX 3.6 用到你的项目里。',
-        'Give your coding agent the documentation index or skill so it can use LUX 3.6 with the right APIs.',
+        '把文档索引或技能文件交给 Coding Agent，让它按实际 API 把 LUX 3.7 用到你的项目里。',
+        'Give your coding agent the documentation index or skill so it can use LUX 3.7 with the right APIs.',
       ) }}</p>
     </header>
 

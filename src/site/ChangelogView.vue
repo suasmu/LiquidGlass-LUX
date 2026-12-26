@@ -24,6 +24,15 @@ function accordionItems(changes: typeof componentUpdates) {
 const updates = [
   {
     date: '2026-12-26',
+    title: ['LUX 3.7 · 组件精简与展开修复', 'LUX 3.7 · Catalog trim and expand fixes'],
+    description: [
+      '组件精简 40 收至 30，合并重复条目并移除与液态玻璃关系弱的组件；修复展开弹窗内对话框溢出与透镜错位，详情预览区收高；性能优化主包减半，首屏加载更快。',
+      'Catalog trimmed from 40 to 30, merging duplicates and removing components unrelated to liquid glass. Dialog overflow and lens misalignment in expand views are fixed, detail previews are shorter, and the main bundle is halved for faster first load.',
+    ],
+    links: [{ path: '/components', label: ['查看全部组件', 'View components'] }],
+  },
+  {
+    date: '2026-12-26',
     title: ['组件精简 · 40 收至 30', 'Catalog trimmed · 40 to 30'],
     description: [
       '合并重复条目：搜索框含分组搜索、底部导航含弹性形态、数字滚动含平滑模式、操作菜单含下拉形态；通知只留消息弹窗。移除与液态玻璃关系弱的数据表格、拖拽排序、文件上传区、日历选择与验证码输入。气泡浮层改名气泡卡片，气泡提示改名悬停提示。组件库导出不变。',
@@ -261,8 +270,8 @@ const updates = [
     date: '2026-12-11',
     title: ['新增 AI 接入指南', 'Coding agent guide'],
     description: [
-      '新增 llms.txt、SKILL.md 和中英文组件文档。复制提示词给 Coding Agent，即可让它查阅组件 API 和 LUX 3.6 示例。',
-      'The guide includes llms.txt, SKILL.md, and bilingual component documentation. Copy the prompt to give your coding agent a starting point for APIs and LUX 3.6 examples.',
+      '新增 llms.txt、SKILL.md 和中英文组件文档。复制提示词给 Coding Agent，即可让它查阅组件 API 和 LUX 3.7 示例。',
+      'The guide includes llms.txt, SKILL.md, and bilingual component documentation. Copy the prompt to give your coding agent a starting point for APIs and LUX 3.7 examples.',
     ],
     link: { path: '/guide/ai', label: ['查看 AI 接入', 'View the AI guide'] },
   },

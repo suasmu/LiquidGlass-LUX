@@ -25,7 +25,7 @@ onUnmounted(() => observer?.disconnect())
       <div class="home-install-surface">
         <header>
           <h2 id="home-install-title">{{ t('安装并开始使用', 'Install and get started') }}</h2>
-          <p>{{ t('在 LUX 3.6 项目中安装组件库，再导入组件和样式。', 'Install the library in LUX 3.6, then import the components and styles.') }}</p>
+          <p>{{ t('在 LUX 3.7 项目中安装组件库，再导入组件和样式。', 'Install the library in LUX 3.7, then import the components and styles.') }}</p>
         </header>
         <div class="home-install-columns">
           <div class="home-install-command">

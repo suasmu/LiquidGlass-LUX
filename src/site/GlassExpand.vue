@@ -20,7 +20,7 @@ const usage = computed(() => entry.value.component === 'sweepPage'
   ? `import { sweepPage } from '@thegw/liquidglass-vue'\n\nsweepPage({ /* 页面过渡 */ })`
   : `import { ${entry.value.component} } from '@thegw/liquidglass-vue'\n\n<${entry.value.component} />`)
 const prompt = computed(() => [
-  `在 LUX 3.6 项目中使用 ${entry.value.component}（${entry.value.name}）。`,
+  `在 LUX 3.7 项目中使用 ${entry.value.component}（${entry.value.name}）。`,
   t(entry.value.description, entry.value.descriptionEn),
   `从 '@thegw/liquidglass-vue' 引入，保持液态玻璃材质与弹性动效，窄屏与减少动态效果偏好下也要可用。`,
 ].join('\n'))

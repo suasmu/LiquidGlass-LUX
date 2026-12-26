@@ -169,7 +169,7 @@ if (enteringWithSweep) {
     <div class="page-wrap">
       <header class="page-head catalog-head">
         <h1 id="catalog-title">{{ t('组件', 'Components') }}</h1>
-        <p>{{ t('在这里体验液态玻璃组件，打开组件文档查看 LUX 3.6 用法。', 'Try the liquid glass components here, then open their docs for LUX 3.6 examples.') }}</p>
+        <p>{{ t('在这里体验液态玻璃组件，打开组件文档查看 LUX 3.7 用法。', 'Try the liquid glass components here, then open their docs for LUX 3.7 examples.') }}</p>
       </header>
       <div v-if="toolsReady" class="catalog-tools">
         <GlassTabs v-model="category" :options="categoryOptions" :label="t('组件分类', 'Component categories')" class="category-tabs" />

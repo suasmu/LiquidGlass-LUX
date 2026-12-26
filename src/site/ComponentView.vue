@@ -189,7 +189,7 @@ onBeforeUnmount(() => {
       </section>
       <section id="installation" class="docs-section">
         <h2>{{ t('安装', 'Installation') }}</h2>
-        <p>{{ t('在 LUX 3.6 项目中运行以下命令安装 LUX 3.6。', 'Run this command in your LUX 3.6 project to install LUX 3.6.') }}</p>
+        <p>{{ t('在 LUX 3.7 项目中运行以下命令安装 LUX 3.7。', 'Run this command in your LUX 3.7 project to install LUX 3.7.') }}</p>
         <InstallCommand />
       </section>
       <section id="usage" class="docs-section">

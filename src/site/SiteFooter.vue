@@ -13,7 +13,7 @@ const moreComponents = catalog.filter(entry => more.includes(entry.slug))
     <div class="page-wrap footer-inner">
       <div class="footer-brand">
         <RouterLink class="wordmark" to="/" :aria-label="t('SUASM 首页', 'SUASM home')">SUASM</RouterLink>
-        <p>{{ t('基于 WebGL2 实时渲染的 LUX 3.6 液态玻璃组件库。', 'Liquid glass components for LUX 3.6, rendered in real time with WebGL2.') }}</p>
+        <p>{{ t('基于 WebGL2 实时渲染的 LUX 3.7 液态玻璃组件库。', 'Liquid glass components for LUX 3.7, rendered in real time with WebGL2.') }}</p>
       </div>
       <nav class="footer-nav" :aria-label="t('页脚导航', 'Footer navigation')">
         <div class="footer-docs">
