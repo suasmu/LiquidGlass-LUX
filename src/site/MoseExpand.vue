@@ -32,7 +32,7 @@ function loadComponent(slug: string) {
   if (customElements.get('motion-' + slug)) return Promise.resolve()
   if (!loaded.has(slug)) loaded.set(slug, new Promise((resolve, reject) => {
     const s = document.createElement('script')
-    s.src = `/mose/components/${slug}.js?v=20261225e`
+    s.src = `/mose/components/${slug}.js?v=20261227a`
     s.onload = () => resolve()
     s.onerror = () => reject(new Error(slug))
     document.head.append(s)
