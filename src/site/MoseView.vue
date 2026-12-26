@@ -211,7 +211,7 @@ function fitModalZoom() {
   if (!r.width || !r.height) return
   const availW = Math.max(200, stage.clientWidth - 48)
   const availH = Math.max(160, stage.clientHeight - 128)
-  const z = Math.max(.5, Math.min(1.45, availW / r.width, availH / r.height))
+  const z = Math.max(.35, Math.min(1.45, availW / r.width, availH / r.height))
   host.style.width = Math.ceil(r.width) + 'px'
   host.style.zoom = String(+z.toFixed(3))
 }
@@ -996,10 +996,11 @@ onMounted(async () => {
 }
 
 /* 双栏弹窗（照 Mose 新版实测）：左大预览内缩、右窄信息栏纯白，详情页保留 */
-.mose-dual-overlay{padding:24px 32px;background:rgb(110 111 115/.48);backdrop-filter:blur(20px) saturate(1.15);-webkit-backdrop-filter:blur(18px) saturate(1.15)}
+.mose-dual-overlay{padding:0;background:rgb(110 111 115/.48);backdrop-filter:blur(20px) saturate(1.15);-webkit-backdrop-filter:blur(18px) saturate(1.15)}
 .mose-params-overlay{z-index:95}
-.mose-dual{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:28px;align-items:center;width:min(1856px,100%);height:min(880px,calc(100svh - 48px));animation:mose-appear .23s ease-out}
-.mose-dual-preview{min-width:0;height:calc(100% - 80px);min-height:0;border-radius:28px;overflow:hidden;background:#f3f5f8;box-shadow:0 24px 80px rgb(0 0 0/.16)}
+/* 框架尺寸对齐 mose.lol 实测（1728×1000）：左框 1235×840 @29,80，右栏 390×941 @1294,29，间距 30 */
+.mose-dual{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:30px;align-items:center;width:100%;height:100svh;padding:29px 44px 30px 29px;box-sizing:border-box;animation:mose-appear .23s ease-out}
+.mose-dual-preview{min-width:0;height:min(840px,calc(100svh - 160px));min-height:0;border-radius:28px;overflow:hidden;background:#f3f5f8;box-shadow:0 24px 80px rgb(0 0 0/.16)}
 .mose-dual-preview .mose-modal-stage{height:100%;min-height:0;border-radius:28px;padding:64px 24px;background:#f3f5f8;animation:none}
 .mose-dual-preview .mose-stage-tools{top:24px;right:24px;padding:6px;gap:6px;background:#fff;border:0;border-radius:999px;box-shadow:0 2px 14px rgb(0 0 0/.06)}
 .mose-dual-preview .mose-stage-tools button{width:40px;height:40px;border-radius:50%}
@@ -1115,7 +1116,7 @@ onMounted(async () => {
 @media(prefers-reduced-motion:reduce){.mose-dual-overlay,.mose-dual-preview,.mose-dual-info,.mose-dual-body,.mose-dual-preview .mose-modal-stage{animation:none}.mose-dual-tab-indicator{transition:none}}
 @media(max-width:900px){
 .mose-dual-overlay{padding:10px}
-.mose-dual{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(280px,40svh) minmax(0,1fr);gap:12px;height:calc(100svh - 20px);align-items:stretch}
+.mose-dual{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(280px,40svh) minmax(0,1fr);gap:12px;height:calc(100svh - 20px);padding:0;align-items:stretch}
 .mose-dual-preview{height:auto;border-radius:22px}
 .mose-dual-preview .mose-modal-stage{border-radius:22px;padding:56px 12px 20px}
 .mose-dual-preview .mose-hint{bottom:8px;left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:5px 12px;border-radius:999px;background:rgb(243 245 248/.88);backdrop-filter:blur(10px);font-size:12px;line-height:1.45;text-align:center;z-index:3}

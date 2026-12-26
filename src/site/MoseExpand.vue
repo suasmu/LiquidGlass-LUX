@@ -69,7 +69,7 @@ function fitZoom() {
   if (!r.width || !r.height) return
   const availW = Math.max(200, stage.clientWidth - 48)
   const availH = Math.max(160, stage.clientHeight - 128)
-  const z = Math.max(.5, Math.min(1.45, availW / r.width, availH / r.height))
+  const z = Math.max(.35, Math.min(1.45, availW / r.width, availH / r.height))
   host.value.style.width = Math.ceil(r.width) + 'px'
   host.value.style.zoom = String(+z.toFixed(3))
 }
@@ -155,8 +155,11 @@ function detail() {
 </template>
 
 <style scoped>
+/* 舞台是居中网格，宿主默认靠内容撑宽：百分比宽组件会量成 0 被压成竖条。
+   给宿主定宽、组件按自然宽（与交互页弹窗一致），再由 fitZoom 放大适配。 */
+:global(.expand-host:has(.mose-expand-wrap)){width:100%}
 .mose-expand-wrap{position:relative;display:grid;place-items:center;width:100%}
 .mose-expand-host{display:grid;place-items:center;width:100%}
-.mose-expand-host :deep(> *){width:100%;max-width:100%}
+.mose-expand-host :deep(> *){max-width:100%;margin-inline:auto}
 .mose-expand-loading{margin:0;color:#8a8b90;font-size:14px}
 </style>
