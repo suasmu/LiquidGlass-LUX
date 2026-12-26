@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { t } from './locale'
-import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { GlassSlideToConfirm, sweepFrom } from '../components'
 import { pullPage, sweepPageForNavigation } from '../components/upstream/glass-sweep'
@@ -11,6 +11,8 @@ import HomeOrbit from './HomeOrbit.vue'
 import { siteSweep } from './site-sweep'
 import HomeInstall from './HomeInstall.vue'
 import BendMarquee from './BendMarquee.vue'
+// 真实缩略含全部组件，异步加载不拖慢首屏；占位舞台与卡片同尺寸不跳版。
+const HomeIndexPreview = defineAsyncComponent(() => import('./HomeIndexPreview.vue'))
 
 const router = useRouter()
 const entrance = ref<HTMLElement>()
@@ -132,7 +134,7 @@ function explore() {
                 <li v-for="entry in row" :key="entry.slug">
                   <RouterLink :to="'/components/' + entry.slug" :tabindex="copy === 2 ? -1 : undefined">
                     <span class="home-index-card-inner">
-                      <span class="home-index-stage" :data-slug="entry.slug" :data-cat="entry.category" aria-hidden="true"><span class="home-index-preview"><i></i><b></b><em></em></span></span>
+                      <HomeIndexPreview :slug="entry.slug" :category="entry.category" />
                       <span class="home-index-meta"><span class="home-index-cat" :data-cat="entry.category"></span><strong>{{ t(entry.name, entry.englishName) }}</strong><small>{{ entry.component }}</small></span>
                     </span>
                   </RouterLink>

@@ -78,7 +78,7 @@ onBeforeUnmount(() => mobileQuery?.removeEventListener('change', syncMobile))
 
 <style scoped>
 .bend-shell {
-  --bend-h: 432px;
+  --bend-h: 496px;
   position: relative;
   container-type: inline-size;
   height: var(--bend-h);
@@ -110,18 +110,18 @@ onBeforeUnmount(() => mobileQuery?.removeEventListener('change', syncMobile))
   top: 50%;
   left: 50%;
   width: 100cqw;
-  height: 368px;
+  height: 432px;
   transform: translate(-50%, -50%) rotate(90deg);
 }
 .bend-fallback {
-  height: 368px;
+  height: 432px;
   margin-top: 32px;
   overflow: hidden;
   mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
   -webkit-mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
 }
 @media (max-width: 720px) {
-  .bend-shell { --bend-h: 432px; }
+  .bend-shell { --bend-h: 496px; }
   .bend-fallback {
     mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
     -webkit-mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
