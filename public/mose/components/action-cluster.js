@@ -1462,7 +1462,7 @@ SOFTWARE.
     disconnectedCallback() { clearTimeout(this.delay); this.shadowRoot?.querySelector('button').classList.remove('copied') }
     attributeChangedCallback() { this.readRatio?.() }
   })
-})()
+})();
 
 (() => {
   const tag = 'motion-comet-rating';
@@ -1870,7 +1870,7 @@ SOFTWARE.
       draw()
     }
   })
-})()
+})();
 
 (() => {
   const tag = 'motion-neon-launch';
@@ -2310,7 +2310,7 @@ SOFTWARE.
       }
     }
   })
-})()
+})();
 
 (() => {
   const tag = 'motion-spectrum-drop';
@@ -2546,7 +2546,7 @@ SOFTWARE.
     }
   }
   customElements.define(tag,Bill)
-})()
+})();
 
 (() => {
   const tag = 'motion-studio-booking'
@@ -2657,7 +2657,7 @@ SOFTWARE.
       draw()
     }
   })
-})()
+})();
 
 (() => {
   const tag = 'motion-tide-slider';
