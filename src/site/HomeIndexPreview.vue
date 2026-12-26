@@ -580,17 +580,18 @@ const publish = () => new Promise(resolve => window.setTimeout(resolve, 900))
 .real-radio { transform: scale(.88); }
 .real-slider { width: 300px; }
 .real-list { width: 310px; transition: transform .7s cubic-bezier(.22,.85,.29,1); }
-.real-list.shifted { transform: none; }
+.real-list.shifted { transform: translateX(-5px); }
 .real-accordion { width: 300px; transform: scale(.9); }
-.real-sortable { width: 300px; transform: scale(.84); }
+.real-sortable { width: 320px; transform: translateY(-9px) scale(.72); }
 .real-sortable :deep(li) { padding: 9px 14px; }
 .real-number { font-size: 44px; line-height: 1; letter-spacing: -.02em; }
-.real-badge-wrap { width: 280px; }
+.real-badge-wrap { width: 280px; transform: translateY(4px); }
+.real-badge-wrap :deep(.absolute) { min-width: 64px; justify-content: center; white-space: nowrap; }
 .real-badge-wrap p { margin-top: 6px; font-size: 13px; color: var(--quiet); }
 .real-card { width: 300px; padding: 18px 22px; border-radius: 24px; display: grid; gap: 2px; }
 .real-card .real-temp { font-size: 38px; font-weight: 650; line-height: 1.1; }
 .real-card p { color: var(--quiet); font-size: 13px; }
-.real-carousel { width: 320px; transform: scale(.86); }
+.real-carousel { width: 320px; transform: translateY(-9px) scale(.82); }
 .real-slide { position: relative; height: 108px; margin: 0; overflow: hidden; color: #fff; background: #dfe7ec; }
 .real-slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.07); transition: transform 900ms cubic-bezier(.22,.85,.29,1); }
 .real-slide.is-active img { transform: scale(1.02); }
@@ -603,15 +604,17 @@ const publish = () => new Promise(resolve => window.setTimeout(resolve, 900))
 .real-scene > img { opacity: 0; transition: opacity .9s ease; }
 .real-scene > img.active { opacity: 1; }
 .real-scene { place-items: end center; padding-bottom: 12px; }
-.real-material-panel { position: relative; padding: 12px; border-radius: 20px; border: 1px solid rgb(255 255 255 / .6); transition: background .5s ease; }
-.real-table { width: 340px; transform: scale(.74); }
+.real-material-panel { position: relative; width: 280px; padding: 12px; border-radius: 20px; border: 1px solid rgb(255 255 255 / .6); transition: background .5s ease; }
+.real-material-panel :deep(nav) { width: 100%; }
+.real-table { width: 340px; transform: translateY(-23px) scale(.7); }
 .real-table :deep(.search) { height: 34px; font-size: 13px; }
 .real-table :deep(th), .real-table :deep(td) { padding: 6px 10px; font-size: 12px; }
-.real-date { transform: scale(.58); }
-.real-day { transform: scale(.62); }
+.real-date { transform: translateY(-47px) scale(.52); }
+.real-day { transform: translateY(-63px) scale(.55); }
 .real-dropzone { width: 320px; }
 .real-sheet, .real-dialog, .real-toast, .real-sweep { position: relative; width: 340px; height: 132px; display: grid; place-items: center; }
-.real-dialog { transform: scale(.62); }
+.real-sheet { transform: translateY(-15px); }
+.real-dialog { transform: translateY(-11px) scale(.62); }
 .real-sheet-panel {
   position: absolute; left: 30px; right: 30px; bottom: -46px;
   padding: 10px 18px 16px; border-radius: 22px 22px 0 0; display: grid; justify-items: center; gap: 2px;
@@ -619,7 +622,9 @@ const publish = () => new Promise(resolve => window.setTimeout(resolve, 900))
 }
 .real-sheet-panel.raised { transform: translateY(-16px); }
 .real-sheet > :deep(button) { margin-bottom: 44px; }
-.real-sonner { position: relative; width: 340px; height: 132px; display: grid; justify-items: center; align-content: start; gap: 14px; padding-top: 8px; }
+.real-sonner { position: relative; width: 340px; height: 132px; display: grid; justify-items: center; align-content: center; gap: 14px; }
+/* 组件自带消息堆叠与静态卡重复且溢出舞台，只留按钮 + 静态完整卡。 */
+.real-sonner :deep(.stack) { display: none; }
 .real-sonner-card { width: 260px; padding: 12px 16px; border-radius: 18px; display: flex; align-items: center; gap: 10px; }
 .real-sonner-card i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #30d158; }
 .real-sonner-card span { display: grid; text-align: left; }
@@ -645,6 +650,14 @@ const publish = () => new Promise(resolve => window.setTimeout(resolve, 900))
   pointer-events: none;
 }
 .real-sweep.alt i { transform: skewX(-14deg) translateX(130%); }
+/* 按钮组两侧图标组在预览里塌成小点，撑回圆钮尺寸。 */
+.home-index-stage[data-slug="button-group"] .real-row > :first-child,
+.home-index-stage[data-slug="button-group"] .real-row > :last-child {
+  width: 42px; height: 42px; justify-content: center;
+}
+/* 动作按钮给足宽度，标签与箭头连成一颗胶囊。 */
+.home-index-stage[data-slug="action-button"] .home-index-real > span { width: 230px; }
+.home-index-stage[data-slug="action-button"] :deep(button) { width: 100%; justify-content: center; }
 @media (max-width: 700px) {
   .home-index-real { transform: scale(.8); }
 }
