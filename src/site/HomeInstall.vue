@@ -37,7 +37,7 @@ onUnmounted(() => observer?.disconnect())
         <div class="home-install-interaction">
           <div>
             <h3>{{ t('交互组件下载与 AI 提示词', 'Interaction downloads & AI prompts') }}</h3>
-            <p>{{ t('102 个交互组件可单个或全部下载，每个都带可复制的 AI 提示词。', 'Download any of the 102 interaction components, each with a copyable AI prompt.') }}</p>
+            <p>{{ t('139 个交互组件可单个或全部下载，每个都带可复制的 AI 提示词。', 'Download any of the 139 interaction components, each with a copyable AI prompt.') }}</p>
           </div>
           <div class="home-install-actions">
             <RouterLink class="glass-pill-link" to="/interaction">{{ t('下载交互组件', 'Download interaction components') }}</RouterLink>

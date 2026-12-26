@@ -40,6 +40,31 @@
   "group": "卡片与媒体"
  },
  {
+  "title": "Drift Voice V2",
+  "zh": "流光语音球 · 新版",
+  "desc": "在白色圆角卡片上放一枚直径 148px 的翡翠绿语音球，墨绿和薄荷色光斑在球面交错流动。中心八枚白点随状态切换为声条，Thinking 距球体约 14px。",
+  "hint": "按球或播放键切换演示，暂停冻结流光，播放与暂停均触发从上至下的彩色光带和文字过渡。麦克风切换静音状态，右键复位。此演示不录音。",
+  "example": "<motion-drift-voice-v2 label=\"Drift Voice\"></motion-drift-voice-v2>",
+  "props": [
+   [
+    "label",
+    "string",
+    "Drift Voice",
+    "组件标题"
+   ]
+  ],
+  "events": [
+   [
+    "motion-change",
+    "交互状态变化时提供 value 与 label"
+   ]
+  ],
+  "prompt": "编写原生独立 Web Component <motion-drift-voice-v2>，用 Shadow DOM 隔离样式，不依赖外部资源。\n\n设计目标：在白色圆角卡片上放一枚直径 148px 的翡翠绿语音球，墨绿和薄荷色光斑在球面交错流动。中心八枚白点随状态切换为声条，Thinking 距球体约 14px。\n交互：按球或播放键切换演示，暂停冻结流光，播放与暂停均触发从上至下的彩色光带和文字过渡。麦克风切换静音状态，右键复位。此演示不录音。\n布局宽度上限 420px，320px 屏幕仍保留完整操作区；支持 label 属性，状态变化派发冒泡且 composed 的 motion-change 事件，detail 含 value 与 label。尊重减少动态效果偏好，页面隐藏时暂停持续动画。",
+  "slug": "drift-voice-v2",
+  "group": "卡片与媒体",
+  "icon": "Mic"
+ },
+ {
   "title": "Photo Deck",
   "zh": "层叠相册",
   "desc": "照片左右跟手滑动，拖动中标题、日期和缩略图隐去，新照片落位时逐渐清晰。",
@@ -110,6 +135,31 @@
   "group": "卡片与媒体"
  },
  {
+  "title": "Task Card V2",
+  "zh": "逐项勾选 · 新版",
+  "desc": "在暮色中的清单上逐项打勾，镜头会跟着任务移动。",
+  "hint": "点选单项，或点击右上角依次完成和重置",
+  "example": "<motion-task-card-v2 label=\"Task Card\"></motion-task-card-v2>",
+  "props": [
+   [
+    "label",
+    "string",
+    "Task Card",
+    "组件标题"
+   ]
+  ],
+  "events": [
+   [
+    "motion-change",
+    "交互状态变化时提供 value 与 label"
+   ]
+  ],
+  "prompt": "编写原生独立 Web Component <motion-task-card-v2>，用 Shadow DOM 隔离样式，不依赖外部资源。\n\n设计目标：在暮色中的清单上逐项打勾，镜头会跟着任务移动。\n交互：点选单项，或点击右上角依次完成和重置\n布局宽度上限 420px，320px 屏幕仍保留完整操作区；支持 label 属性，状态变化派发冒泡且 composed 的 motion-change 事件，detail 含 value 与 label。尊重减少动态效果偏好，页面隐藏时暂停持续动画。",
+  "slug": "task-card-v2",
+  "group": "卡片与媒体",
+  "icon": "ListChecks"
+ },
+ {
   "title": "Sound Island",
   "zh": "灵动音乐岛",
   "desc": "白色频谱紧贴进度条，随音乐起伏。点封面收成胶囊，播放不中断。",
@@ -168,6 +218,31 @@
   "example": "<motion-sound-island track=\"In Bloom\" compact=\"false\"></motion-sound-island>",
   "slug": "sound-island",
   "group": "卡片与媒体"
+ },
+ {
+  "title": "Sound Island V2",
+  "zh": "彩色声波音乐岛 · 新版",
+  "desc": "播放音乐，彩色粒子随节拍起伏，也会被指针吸引。",
+  "hint": "播放后在底部粒子上移动指针，点击封面可收起播放器",
+  "example": "<motion-sound-island-v2 label=\"Sound Island\"></motion-sound-island-v2>",
+  "props": [
+   [
+    "label",
+    "string",
+    "Sound Island",
+    "组件标题"
+   ]
+  ],
+  "events": [
+   [
+    "motion-change",
+    "交互状态变化时提供 value 与 label"
+   ]
+  ],
+  "prompt": "编写原生独立 Web Component <motion-sound-island-v2>，用 Shadow DOM 隔离样式，不依赖外部资源。\n\n设计目标：播放音乐，彩色粒子随节拍起伏，也会被指针吸引。\n交互：播放后在底部粒子上移动指针，点击封面可收起播放器\n布局宽度上限 420px，320px 屏幕仍保留完整操作区；支持 label 属性，状态变化派发冒泡且 composed 的 motion-change 事件，detail 含 value 与 label。尊重减少动态效果偏好，页面隐藏时暂停持续动画。",
+  "slug": "sound-island-v2",
+  "group": "卡片与媒体",
+  "icon": "AudioLines"
  },
  {
   "title": "Drop Zone",
@@ -242,6 +317,31 @@
   "group": "卡片与媒体"
  },
  {
+  "title": "Toast Stack V2",
+  "zh": "层叠通知 · 新版",
+  "desc": "白色通知叠成一摞，微型点阵和柱形图显示任务状态。",
+  "hint": "悬停或点按展开，侧滑或点击关闭，底部可重播",
+  "example": "<motion-toast-stack-v2 label=\"Toast Stack\"></motion-toast-stack-v2>",
+  "props": [
+   [
+    "label",
+    "string",
+    "Toast Stack",
+    "组件标题"
+   ]
+  ],
+  "events": [
+   [
+    "motion-change",
+    "交互状态变化时提供 value 与 label"
+   ]
+  ],
+  "prompt": "编写原生独立 Web Component <motion-toast-stack-v2>，用 Shadow DOM 隔离样式，不依赖外部资源。\n\n设计目标：白色通知叠成一摞，微型点阵和柱形图显示任务状态。\n交互：悬停或点按展开，侧滑或点击关闭，底部可重播\n布局宽度上限 420px，320px 屏幕仍保留完整操作区；支持 label 属性，状态变化派发冒泡且 composed 的 motion-change 事件，detail 含 value 与 label。尊重减少动态效果偏好，页面隐藏时暂停持续动画。",
+  "slug": "toast-stack-v2",
+  "group": "卡片与媒体",
+  "icon": "Layers"
+ },
+ {
   "title": "City Ride",
   "zh": "折叠城市地图",
   "desc": "沿着旧金山海湾查看路线，把半调印刷地图折回一张随身卡。",
@@ -270,6 +370,32 @@
   "origin": "PinUI",
   "icon": "Car",
   "slug": "city-ride"
+ },
+ {
+  "title": "City Ride V2",
+  "zh": "折叠城市地图 · 新版",
+  "desc": "换一种出行方式，看看沿途会经过哪里。",
+  "hint": "点选或滑动交通方式，悬停查看途经点，下方按钮可折叠地图",
+  "example": "<motion-city-ride-v2 label=\"City Ride\"></motion-city-ride-v2>",
+  "props": [
+   [
+    "label",
+    "string",
+    "City Ride",
+    "组件标题"
+   ]
+  ],
+  "events": [
+   [
+    "motion-change",
+    "交互状态变化时提供 value 与 label"
+   ]
+  ],
+  "prompt": "编写原生独立 Web Component <motion-city-ride-v2>，用 Shadow DOM 隔离样式，不依赖外部资源。\n\n设计目标：换一种出行方式，看看沿途会经过哪里。\n交互：点选或滑动交通方式，悬停查看途经点，下方按钮可折叠地图\n布局宽度上限 420px，320px 屏幕仍保留完整操作区；支持 label 属性，状态变化派发冒泡且 composed 的 motion-change 事件，detail 含 value 与 label。尊重减少动态效果偏好，页面隐藏时暂停持续动画。",
+  "slug": "city-ride-v2",
+  "group": "卡片与媒体",
+  "origin": "PinUI",
+  "icon": "Car"
  },
  {
   "title": "Gate Pass",
@@ -328,6 +454,32 @@
   ],
   "example": "<motion-grain-pass title=\"ORBIT 26\" seat=\"A · 08\"></motion-grain-pass>",
   "slug": "grain-pass"
+ },
+ {
+  "title": "Grain Pass V2",
+  "zh": "微粒入场券 · 新版",
+  "desc": "票根撕开后，整张票会化作向上飘散的微粒。",
+  "hint": "点击或向右撕开条码，等票面消散后自动复原",
+  "example": "<motion-grain-pass-v2 label=\"Grain Pass\"></motion-grain-pass-v2>",
+  "props": [
+   [
+    "label",
+    "string",
+    "Grain Pass",
+    "组件标题"
+   ]
+  ],
+  "events": [
+   [
+    "motion-change",
+    "交互状态变化时提供 value 与 label"
+   ]
+  ],
+  "prompt": "编写原生独立 Web Component <motion-grain-pass-v2>，用 Shadow DOM 隔离样式，不依赖外部资源。\n\n设计目标：票根撕开后，整张票会化作向上飘散的微粒。\n交互：点击或向右撕开条码，等票面消散后自动复原\n布局宽度上限 420px，320px 屏幕仍保留完整操作区；支持 label 属性，状态变化派发冒泡且 composed 的 motion-change 事件，detail 含 value 与 label。尊重减少动态效果偏好，页面隐藏时暂停持续动画。",
+  "slug": "grain-pass-v2",
+  "group": "卡片与媒体",
+  "origin": "Skecher UI",
+  "icon": "Ticket"
  },
  {
   "title": "Invoice Fold",
@@ -470,6 +622,31 @@
   "slug": "recipe-scale"
  },
  {
+  "title": "Emoji Globe",
+  "zh": "圆柱表情滚筒",
+  "desc": "在暖色暮光渐变上放圆角磨砂玻璃浮层，四行表情绕同一根竖轴转动，保持圆柱半径一致。上下各预留约 9% 宽度的空白。",
+  "hint": "悬停暂停并弹性放大单个表情，横向拖动旋转，松开惯性减速，点击选中。",
+  "example": "<motion-emoji-globe label=\"Emoji Globe\"></motion-emoji-globe>",
+  "props": [
+   [
+    "label",
+    "string",
+    "Emoji Globe",
+    "组件标题"
+   ]
+  ],
+  "events": [
+   [
+    "motion-change",
+    "交互状态变化时提供 value 与 label"
+   ]
+  ],
+  "prompt": "编写原生独立 Web Component <motion-emoji-globe>，用 Shadow DOM 隔离样式，不依赖外部资源。\n\n设计目标：在暖色暮光渐变上放圆角磨砂玻璃浮层，四行表情绕同一根竖轴转动，保持圆柱半径一致。上下各预留约 9% 宽度的空白。\n交互：悬停暂停并弹性放大单个表情，横向拖动旋转，松开惯性减速，点击选中。\n布局宽度上限 420px，320px 屏幕仍保留完整操作区；支持 label 属性，状态变化派发冒泡且 composed 的 motion-change 事件，detail 含 value 与 label。尊重减少动态效果偏好，页面隐藏时暂停持续动画。",
+  "slug": "emoji-globe",
+  "group": "卡片与媒体",
+  "icon": "Globe"
+ },
+ {
   "title": "Season Split",
   "zh": "晨昏对照",
   "group": "卡片与媒体",
@@ -496,6 +673,32 @@
   "slug": "season-split"
  },
  {
+  "title": "Season Split V2",
+  "zh": "光影分界 · 新版",
+  "desc": "白色小滑块随拖速变绿、黄、红，松手时分界线回弹。",
+  "hint": "按住查看百分比，左右滑动分割线，双击回到中间",
+  "example": "<motion-season-split-v2 label=\"Season Split\"></motion-season-split-v2>",
+  "props": [
+   [
+    "label",
+    "string",
+    "Season Split",
+    "组件标题"
+   ]
+  ],
+  "events": [
+   [
+    "motion-change",
+    "交互状态变化时提供 value 与 label"
+   ]
+  ],
+  "prompt": "编写原生独立 Web Component <motion-season-split-v2>，用 Shadow DOM 隔离样式，不依赖外部资源。\n\n设计目标：白色小滑块随拖速变绿、黄、红，松手时分界线回弹。\n交互：按住查看百分比，左右滑动分割线，双击回到中间\n布局宽度上限 420px，320px 屏幕仍保留完整操作区；支持 label 属性，状态变化派发冒泡且 composed 的 motion-change 事件，detail 含 value 与 label。尊重减少动态效果偏好，页面隐藏时暂停持续动画。",
+  "slug": "season-split-v2",
+  "group": "卡片与媒体",
+  "origin": "BeUI",
+  "icon": "Columns2"
+ },
+ {
   "title": "Sky Forecast",
   "zh": "分时天空",
   "desc": "沿海岸拖动，观察一天中光线与气温的变化。",
@@ -520,6 +723,31 @@
   "origin": "PinUI",
   "icon": "CloudSun",
   "slug": "sky-forecast"
+ },
+ {
+  "title": "Sky Forecast V2",
+  "zh": "天气穿搭票 · 新版",
+  "desc": "暖灰色的天气票根用虚线隔开两栏，右侧随天气旋转切换雨衣、短袖与羽绒服。",
+  "hint": "点天气或拖动衣服切换三种天气",
+  "example": "<motion-sky-forecast-v2 label=\"Sky Forecast\"></motion-sky-forecast-v2>",
+  "props": [
+   [
+    "label",
+    "string",
+    "Sky Forecast",
+    "组件标题"
+   ]
+  ],
+  "events": [
+   [
+    "motion-change",
+    "交互状态变化时提供 value 与 label"
+   ]
+  ],
+  "prompt": "编写原生独立 Web Component <motion-sky-forecast-v2>，用 Shadow DOM 隔离样式，不依赖外部资源。\n\n设计目标：暖灰色的天气票根用虚线隔开两栏，右侧随天气旋转切换雨衣、短袖与羽绒服。\n交互：点天气或拖动衣服切换三种天气\n布局宽度上限 420px，320px 屏幕仍保留完整操作区；支持 label 属性，状态变化派发冒泡且 composed 的 motion-change 事件，detail 含 value 与 label。尊重减少动态效果偏好，页面隐藏时暂停持续动画。",
+  "slug": "sky-forecast-v2",
+  "group": "卡片与媒体",
+  "icon": "CloudSun"
  },
  {
   "title": "Spine Shelf",
@@ -676,6 +904,31 @@
   "example": "<motion-glass-star size=\"320\" angle=\"345\"></motion-glass-star>",
   "slug": "glass-star",
   "group": "动效与交互"
+ },
+ {
+  "title": "Glass Star V2",
+  "zh": "拆箱惊喜 · 新版",
+  "desc": "等距视角的牛皮纸盒，三段可撕的纸质封口带有细碎毛边和橙色拉片。内有不同颜色的圆形和圆角方块，每个身体只有两只眼睛。",
+  "hint": "从顶部拉片向左上拖动。短拖回弹，拉开后角色依抛物线跳出并落地回弹。每次也可点击撕开一条，全部打开后点击重置。",
+  "example": "<motion-glass-star-v2 label=\"Glass Star\"></motion-glass-star-v2>",
+  "props": [
+   [
+    "label",
+    "string",
+    "Glass Star",
+    "组件标题"
+   ]
+  ],
+  "events": [
+   [
+    "motion-change",
+    "交互状态变化时提供 value 与 label"
+   ]
+  ],
+  "prompt": "编写原生独立 Web Component <motion-glass-star-v2>，用 Shadow DOM 隔离样式，不依赖外部资源。\n\n设计目标：等距视角的牛皮纸盒，三段可撕的纸质封口带有细碎毛边和橙色拉片。内有不同颜色的圆形和圆角方块，每个身体只有两只眼睛。\n交互：从顶部拉片向左上拖动。短拖回弹，拉开后角色依抛物线跳出并落地回弹。每次也可点击撕开一条，全部打开后点击重置。\n布局宽度上限 420px，320px 屏幕仍保留完整操作区；支持 label 属性，状态变化派发冒泡且 composed 的 motion-change 事件，detail 含 value 与 label。尊重减少动态效果偏好，页面隐藏时暂停持续动画。",
+  "slug": "glass-star-v2",
+  "group": "动效与交互",
+  "icon": "Sparkle"
  },
  {
   "title": "Orbit Cards",
@@ -1336,6 +1589,31 @@
   "group": "按钮与控件"
  },
  {
+  "title": "Align Switch V2",
+  "zh": "果冻对齐 · 新版",
+  "desc": "粉色果汁般的流光底座上，三个白色对齐图标共用一枚透明玻璃滑块。",
+  "hint": "点击或滑动切换对齐方式",
+  "example": "<motion-align-switch-v2 label=\"Align Switch\"></motion-align-switch-v2>",
+  "props": [
+   [
+    "label",
+    "string",
+    "Align Switch",
+    "组件标题"
+   ]
+  ],
+  "events": [
+   [
+    "motion-change",
+    "交互状态变化时提供 value 与 label"
+   ]
+  ],
+  "prompt": "编写原生独立 Web Component <motion-align-switch-v2>，用 Shadow DOM 隔离样式，不依赖外部资源。\n\n设计目标：粉色果汁般的流光底座上，三个白色对齐图标共用一枚透明玻璃滑块。\n交互：点击或滑动切换对齐方式\n布局宽度上限 420px，320px 屏幕仍保留完整操作区；支持 label 属性，状态变化派发冒泡且 composed 的 motion-change 事件，detail 含 value 与 label。尊重减少动态效果偏好，页面隐藏时暂停持续动画。",
+  "slug": "align-switch-v2",
+  "group": "按钮与控件",
+  "icon": "AlignCenter"
+ },
+ {
   "title": "Like Counter",
   "zh": "动态点赞",
   "desc": "爱心弹跳，数字随点赞状态上下滚动。",
@@ -1502,6 +1780,31 @@
   "group": "按钮与控件"
  },
  {
+  "title": "Search Field V2",
+  "zh": "伸缩搜索框 · 新版",
+  "desc": "黑色输入框随文字重量向下弯曲，字母沿切线自然倾斜，右侧蓝色搜索按钮也随曲面转动。",
+  "hint": "输入文字，再按回车观看字母滑落",
+  "example": "<motion-search-field-v2 label=\"Search Field\"></motion-search-field-v2>",
+  "props": [
+   [
+    "label",
+    "string",
+    "Search Field",
+    "组件标题"
+   ]
+  ],
+  "events": [
+   [
+    "motion-change",
+    "交互状态变化时提供 value 与 label"
+   ]
+  ],
+  "prompt": "编写原生独立 Web Component <motion-search-field-v2>，用 Shadow DOM 隔离样式，不依赖外部资源。\n\n设计目标：黑色输入框随文字重量向下弯曲，字母沿切线自然倾斜，右侧蓝色搜索按钮也随曲面转动。\n交互：输入文字，再按回车观看字母滑落\n布局宽度上限 420px，320px 屏幕仍保留完整操作区；支持 label 属性，状态变化派发冒泡且 composed 的 motion-change 事件，detail 含 value 与 label。尊重减少动态效果偏好，页面隐藏时暂停持续动画。",
+  "slug": "search-field-v2",
+  "group": "按钮与控件",
+  "icon": "Search"
+ },
+ {
   "title": "Upload Button",
   "zh": "文件选择按钮",
   "desc": "选取文件后，虚线按钮变成带对勾的可移除文件标签。",
@@ -1652,6 +1955,31 @@
   "slug": "glyph-wheel"
  },
  {
+  "title": "Glyph Wheel V2",
+  "zh": "连续打卡 · 新版",
+  "desc": "黑色胶囊内的火苗散成金色余烬后重新聚合，天数滚动，七天刻度向前滑动。",
+  "hint": "点击火苗或加号打卡",
+  "example": "<motion-glyph-wheel-v2 label=\"Glyph Wheel\"></motion-glyph-wheel-v2>",
+  "props": [
+   [
+    "label",
+    "string",
+    "Glyph Wheel",
+    "组件标题"
+   ]
+  ],
+  "events": [
+   [
+    "motion-change",
+    "交互状态变化时提供 value 与 label"
+   ]
+  ],
+  "prompt": "编写原生独立 Web Component <motion-glyph-wheel-v2>，用 Shadow DOM 隔离样式，不依赖外部资源。\n\n设计目标：黑色胶囊内的火苗散成金色余烬后重新聚合，天数滚动，七天刻度向前滑动。\n交互：点击火苗或加号打卡\n布局宽度上限 420px，320px 屏幕仍保留完整操作区；支持 label 属性，状态变化派发冒泡且 composed 的 motion-change 事件，detail 含 value 与 label。尊重减少动态效果偏好，页面隐藏时暂停持续动画。",
+  "slug": "glyph-wheel-v2",
+  "group": "文字与排版",
+  "icon": "Rotate3d"
+ },
+ {
   "title": "Ink Register",
   "zh": "双色套印",
   "desc": "青红油墨在压印字形边缘错位，移动指针对版。",
@@ -1692,6 +2020,31 @@
   "group": "文字与排版",
   "icon": "Printer",
   "slug": "ink-register"
+ },
+ {
+  "title": "Ink Register V2",
+  "zh": "镜头相册 · 新版",
+  "desc": "照片包裹在纵向旋转的滚筒上，中央照片清晰平展，边缘沿镜头曲面缩短并淡出。",
+  "hint": "滚轮、上下拖动或按方向键浏览",
+  "example": "<motion-ink-register-v2 label=\"Ink Register\"></motion-ink-register-v2>",
+  "props": [
+   [
+    "label",
+    "string",
+    "Ink Register",
+    "组件标题"
+   ]
+  ],
+  "events": [
+   [
+    "motion-change",
+    "交互状态变化时提供 value 与 label"
+   ]
+  ],
+  "prompt": "编写原生独立 Web Component <motion-ink-register-v2>，用 Shadow DOM 隔离样式，不依赖外部资源。\n\n设计目标：照片包裹在纵向旋转的滚筒上，中央照片清晰平展，边缘沿镜头曲面缩短并淡出。\n交互：滚轮、上下拖动或按方向键浏览\n布局宽度上限 420px，320px 屏幕仍保留完整操作区；支持 label 属性，状态变化派发冒泡且 composed 的 motion-change 事件，detail 含 value 与 label。尊重减少动态效果偏好，页面隐藏时暂停持续动画。",
+  "slug": "ink-register-v2",
+  "group": "文字与排版",
+  "icon": "Printer"
  },
  {
   "title": "Ink Stream",
@@ -1792,6 +2145,31 @@
   "group": "文字与排版",
   "icon": "AlignJustify",
   "slug": "line-shade"
+ },
+ {
+  "title": "Line Shade V2",
+  "zh": "像素进度 · 新版",
+  "desc": "黑色状态胶囊里，上行显示上一个步骤，下行显示当前动作，左侧像素徽标不断重排。",
+  "hint": "点胶囊推进到下一步",
+  "example": "<motion-line-shade-v2 label=\"Line Shade\"></motion-line-shade-v2>",
+  "props": [
+   [
+    "label",
+    "string",
+    "Line Shade",
+    "组件标题"
+   ]
+  ],
+  "events": [
+   [
+    "motion-change",
+    "交互状态变化时提供 value 与 label"
+   ]
+  ],
+  "prompt": "编写原生独立 Web Component <motion-line-shade-v2>，用 Shadow DOM 隔离样式，不依赖外部资源。\n\n设计目标：黑色状态胶囊里，上行显示上一个步骤，下行显示当前动作，左侧像素徽标不断重排。\n交互：点胶囊推进到下一步\n布局宽度上限 420px，320px 屏幕仍保留完整操作区；支持 label 属性，状态变化派发冒泡且 composed 的 motion-change 事件，detail 含 value 与 label。尊重减少动态效果偏好，页面隐藏时暂停持续动画。",
+  "slug": "line-shade-v2",
+  "group": "文字与排版",
+  "icon": "AlignJustify"
  },
  {
   "title": "Poster Fold",
@@ -1920,6 +2298,31 @@
   "slug": "track-lab"
  },
  {
+  "title": "Track Lab V2",
+  "zh": "惯性图像转盘 · 新版",
+  "desc": "十张竖幅作品沿水平圆环排布。正中清晰，两边逐渐转向侧面，背部降低对比并虚化。",
+  "hint": "水平拖动或触控板横滑。甩动时按速度增加侧倾和模糊，减速后逐一回正并吸附到最近的照片。方向键切换。",
+  "example": "<motion-track-lab-v2 label=\"Track Lab\"></motion-track-lab-v2>",
+  "props": [
+   [
+    "label",
+    "string",
+    "Track Lab",
+    "组件标题"
+   ]
+  ],
+  "events": [
+   [
+    "motion-change",
+    "交互状态变化时提供 value 与 label"
+   ]
+  ],
+  "prompt": "编写原生独立 Web Component <motion-track-lab-v2>，用 Shadow DOM 隔离样式，不依赖外部资源。\n\n设计目标：十张竖幅作品沿水平圆环排布。正中清晰，两边逐渐转向侧面，背部降低对比并虚化。\n交互：水平拖动或触控板横滑。甩动时按速度增加侧倾和模糊，减速后逐一回正并吸附到最近的照片。方向键切换。\n布局宽度上限 420px，320px 屏幕仍保留完整操作区；支持 label 属性，状态变化派发冒泡且 composed 的 motion-change 事件，detail 含 value 与 label。尊重减少动态效果偏好，页面隐藏时暂停持续动画。",
+  "slug": "track-lab-v2",
+  "group": "文字与排版",
+  "icon": "MoveHorizontal"
+ },
+ {
   "title": "Type Stretch",
   "zh": "弹性活字",
   "desc": "指针经过的字母膨胀，左右字符同步收紧。",
@@ -1962,6 +2365,31 @@
   "slug": "type-stretch"
  },
  {
+  "title": "Type Stretch V2",
+  "zh": "随身播放器 · 新版",
+  "desc": "炭黑色机身，宽高比约 1.03，外圆角 20.7% 宽度，边框 2.9%。屏幕上角与外壳同心，下角缩至 4.5%，左上放小型播放状态灯。屏幕下是五排均匀圆孔及紧靠的三枚实体按键，两端按键底角与外壳同心，内部小圆角为宽度的 2%。",
+  "hint": "播放键控制静音影集。点击屏幕从本机选择音视频，支持多选、切歌、暂停与进度拖动。音视频只在浏览器内临时使用，销毁时释放对象地址。",
+  "example": "<motion-type-stretch-v2 label=\"Type Stretch\"></motion-type-stretch-v2>",
+  "props": [
+   [
+    "label",
+    "string",
+    "Type Stretch",
+    "组件标题"
+   ]
+  ],
+  "events": [
+   [
+    "motion-change",
+    "交互状态变化时提供 value 与 label"
+   ]
+  ],
+  "prompt": "编写原生独立 Web Component <motion-type-stretch-v2>，用 Shadow DOM 隔离样式，不依赖外部资源。\n\n设计目标：炭黑色机身，宽高比约 1.03，外圆角 20.7% 宽度，边框 2.9%。屏幕上角与外壳同心，下角缩至 4.5%，左上放小型播放状态灯。屏幕下是五排均匀圆孔及紧靠的三枚实体按键，两端按键底角与外壳同心，内部小圆角为宽度的 2%。\n交互：播放键控制静音影集。点击屏幕从本机选择音视频，支持多选、切歌、暂停与进度拖动。音视频只在浏览器内临时使用，销毁时释放对象地址。\n布局宽度上限 420px，320px 屏幕仍保留完整操作区；支持 label 属性，状态变化派发冒泡且 composed 的 motion-change 事件，detail 含 value 与 label。尊重减少动态效果偏好，页面隐藏时暂停持续动画。",
+  "slug": "type-stretch-v2",
+  "group": "文字与排版",
+  "icon": "StretchHorizontal"
+ },
+ {
   "title": "Aureole",
   "zh": "星环折光",
   "desc": "柔焦日冕沿暗色星体边缘展开光谱。",
@@ -1996,6 +2424,31 @@
   "group": "视觉背景",
   "icon": "Eclipse",
   "slug": "aureole"
+ },
+ {
+  "title": "Aureole V2",
+  "zh": "证件读卡器 · 新版",
+  "desc": "蓝色证件按类别、姓名和编号三层排版，插入深色读卡器后逐行点亮示例身份信息。",
+  "hint": "点击插卡或退卡",
+  "example": "<motion-aureole-v2 label=\"Aureole\"></motion-aureole-v2>",
+  "props": [
+   [
+    "label",
+    "string",
+    "Aureole",
+    "组件标题"
+   ]
+  ],
+  "events": [
+   [
+    "motion-change",
+    "交互状态变化时提供 value 与 label"
+   ]
+  ],
+  "prompt": "编写原生独立 Web Component <motion-aureole-v2>，用 Shadow DOM 隔离样式，不依赖外部资源。\n\n设计目标：蓝色证件按类别、姓名和编号三层排版，插入深色读卡器后逐行点亮示例身份信息。\n交互：点击插卡或退卡\n布局宽度上限 420px，320px 屏幕仍保留完整操作区；支持 label 属性，状态变化派发冒泡且 composed 的 motion-change 事件，detail 含 value 与 label。尊重减少动态效果偏好，页面隐藏时暂停持续动画。",
+  "slug": "aureole-v2",
+  "group": "视觉背景",
+  "icon": "Eclipse"
  },
  {
   "title": "Dither Sunset",
@@ -2070,6 +2523,31 @@
   "slug": "dusk-dunes"
  },
  {
+  "title": "Dusk Dunes V2",
+  "zh": "磁吸展开菜单 · 新版",
+  "desc": "水平黑色胶囊中放五个白色图标。鼠标靠近时图标向指针偏移，越近偏移越大，悬停时浮出名称。",
+  "hint": "点末尾图标，让胶囊自身展开为菜单。Notebooks 与 Settings 均可深入一级，支持返回、关闭和 Esc。",
+  "example": "<motion-dusk-dunes-v2 label=\"Dusk Dunes\"></motion-dusk-dunes-v2>",
+  "props": [
+   [
+    "label",
+    "string",
+    "Dusk Dunes",
+    "组件标题"
+   ]
+  ],
+  "events": [
+   [
+    "motion-change",
+    "交互状态变化时提供 value 与 label"
+   ]
+  ],
+  "prompt": "编写原生独立 Web Component <motion-dusk-dunes-v2>，用 Shadow DOM 隔离样式，不依赖外部资源。\n\n设计目标：水平黑色胶囊中放五个白色图标。鼠标靠近时图标向指针偏移，越近偏移越大，悬停时浮出名称。\n交互：点末尾图标，让胶囊自身展开为菜单。Notebooks 与 Settings 均可深入一级，支持返回、关闭和 Esc。\n布局宽度上限 420px，320px 屏幕仍保留完整操作区；支持 label 属性，状态变化派发冒泡且 composed 的 motion-change 事件，detail 含 value 与 label。尊重减少动态效果偏好，页面隐藏时暂停持续动画。",
+  "slug": "dusk-dunes-v2",
+  "group": "视觉背景",
+  "icon": "Waves"
+ },
+ {
   "title": "Flare Mesh",
   "zh": "热力网格",
   "desc": "柔和的彩色光团在奶油色底上浮动交融。",
@@ -2106,6 +2584,31 @@
   "slug": "flare-mesh"
  },
  {
+  "title": "Flare Mesh V2",
+  "zh": "立体路线与地球 · 新版",
+  "desc": "深炭色路线图，白色路径配橙色起点。底部三个纯文字按钮，省略图标，切换平面、高程剖面和基于 Natural Earth 陆地采样的点阵地球，城市标签仅在面向观众时显示。",
+  "hint": "切换 Route、Detail 和 Globe。将路线沿深度倾斜，随海拔拉出半透明高程。拖动转动三维视图，松开后带惯性衰减。",
+  "example": "<motion-flare-mesh-v2 label=\"Flare Mesh\"></motion-flare-mesh-v2>",
+  "props": [
+   [
+    "label",
+    "string",
+    "Flare Mesh",
+    "组件标题"
+   ]
+  ],
+  "events": [
+   [
+    "motion-change",
+    "交互状态变化时提供 value 与 label"
+   ]
+  ],
+  "prompt": "编写原生独立 Web Component <motion-flare-mesh-v2>，用 Shadow DOM 隔离样式，不依赖外部资源。\n\n设计目标：深炭色路线图，白色路径配橙色起点。底部三个纯文字按钮，省略图标，切换平面、高程剖面和基于 Natural Earth 陆地采样的点阵地球，城市标签仅在面向观众时显示。\n交互：切换 Route、Detail 和 Globe。将路线沿深度倾斜，随海拔拉出半透明高程。拖动转动三维视图，松开后带惯性衰减。\n布局宽度上限 420px，320px 屏幕仍保留完整操作区；支持 label 属性，状态变化派发冒泡且 composed 的 motion-change 事件，detail 含 value 与 label。尊重减少动态效果偏好，页面隐藏时暂停持续动画。",
+  "slug": "flare-mesh-v2",
+  "group": "视觉背景",
+  "icon": "Blend"
+ },
+ {
   "title": "Ink Pool",
   "zh": "果冻熔池",
   "desc": "明亮的不规则墨滴彼此融合再分离。",
@@ -2140,6 +2643,31 @@
   "group": "视觉背景",
   "icon": "Droplets",
   "slug": "ink-pool"
+ },
+ {
+  "title": "Ink Pool V2",
+  "zh": "双声场 · 新版",
+  "desc": "深色语音球在空闲、聆听、思考和发声之间切换。右侧 AI 使用蓝、玫红、紫和青绿的多色光带。",
+  "hint": "点任一球切换对话阶段",
+  "example": "<motion-ink-pool-v2 label=\"Ink Pool\"></motion-ink-pool-v2>",
+  "props": [
+   [
+    "label",
+    "string",
+    "Ink Pool",
+    "组件标题"
+   ]
+  ],
+  "events": [
+   [
+    "motion-change",
+    "交互状态变化时提供 value 与 label"
+   ]
+  ],
+  "prompt": "编写原生独立 Web Component <motion-ink-pool-v2>，用 Shadow DOM 隔离样式，不依赖外部资源。\n\n设计目标：深色语音球在空闲、聆听、思考和发声之间切换。右侧 AI 使用蓝、玫红、紫和青绿的多色光带。\n交互：点任一球切换对话阶段\n布局宽度上限 420px，320px 屏幕仍保留完整操作区；支持 label 属性，状态变化派发冒泡且 composed 的 motion-change 事件，detail 含 value 与 label。尊重减少动态效果偏好，页面隐藏时暂停持续动画。",
+  "slug": "ink-pool-v2",
+  "group": "视觉背景",
+  "icon": "Droplets"
  },
  {
   "title": "Ion Trails",
@@ -2240,6 +2768,31 @@
   "slug": "pattern-press"
  },
  {
+  "title": "Pattern Press V2",
+  "zh": "弧形分页 · 新版",
+  "desc": "柔光白色卡片错落堆叠，沿弧形标签切换照片。",
+  "hint": "点右侧标签，让顶层卡片斜向滑出",
+  "example": "<motion-pattern-press-v2 label=\"Pattern Press\"></motion-pattern-press-v2>",
+  "props": [
+   [
+    "label",
+    "string",
+    "Pattern Press",
+    "组件标题"
+   ]
+  ],
+  "events": [
+   [
+    "motion-change",
+    "交互状态变化时提供 value 与 label"
+   ]
+  ],
+  "prompt": "编写原生独立 Web Component <motion-pattern-press-v2>，用 Shadow DOM 隔离样式，不依赖外部资源。\n\n设计目标：柔光白色卡片错落堆叠，沿弧形标签切换照片。\n交互：点右侧标签，让顶层卡片斜向滑出\n布局宽度上限 420px，320px 屏幕仍保留完整操作区；支持 label 属性，状态变化派发冒泡且 composed 的 motion-change 事件，detail 含 value 与 label。尊重减少动态效果偏好，页面隐藏时暂停持续动画。",
+  "slug": "pattern-press-v2",
+  "group": "视觉背景",
+  "icon": "Grid2x2"
+ },
+ {
   "title": "Print Raster",
   "zh": "网点印刷",
   "desc": "模拟双色网点印刷，调节印刷精度与油墨。",
@@ -2264,6 +2817,31 @@
   "origin": "Uberdesigner",
   "icon": "Grid3x3",
   "slug": "print-raster"
+ },
+ {
+  "title": "Print Raster V2",
+  "zh": "唱片分栏 · 新版",
+  "desc": "四张封面卡片可重排，拖动中间的细竖条调整两侧宽度。",
+  "hint": "拖动卡片换序，双击白色手柄复位",
+  "example": "<motion-print-raster-v2 label=\"Print Raster\"></motion-print-raster-v2>",
+  "props": [
+   [
+    "label",
+    "string",
+    "Print Raster",
+    "组件标题"
+   ]
+  ],
+  "events": [
+   [
+    "motion-change",
+    "交互状态变化时提供 value 与 label"
+   ]
+  ],
+  "prompt": "编写原生独立 Web Component <motion-print-raster-v2>，用 Shadow DOM 隔离样式，不依赖外部资源。\n\n设计目标：四张封面卡片可重排，拖动中间的细竖条调整两侧宽度。\n交互：拖动卡片换序，双击白色手柄复位\n布局宽度上限 420px，320px 屏幕仍保留完整操作区；支持 label 属性，状态变化派发冒泡且 composed 的 motion-change 事件，detail 含 value 与 label。尊重减少动态效果偏好，页面隐藏时暂停持续动画。",
+  "slug": "print-raster-v2",
+  "group": "视觉背景",
+  "icon": "Grid3x3"
  },
  {
   "title": "Prism Curtain",
@@ -2302,6 +2880,31 @@
   "slug": "prism-curtain"
  },
  {
+  "title": "Prism Curtain V2",
+  "zh": "流量漏斗 · 新版",
+  "desc": "彩色粒子沿深色漏斗收拢，切换数据阶段时密度、颜色及百分比一起变化。",
+  "hint": "点选阶段改变漏斗收口",
+  "example": "<motion-prism-curtain-v2 label=\"Prism Curtain\"></motion-prism-curtain-v2>",
+  "props": [
+   [
+    "label",
+    "string",
+    "Prism Curtain",
+    "组件标题"
+   ]
+  ],
+  "events": [
+   [
+    "motion-change",
+    "交互状态变化时提供 value 与 label"
+   ]
+  ],
+  "prompt": "编写原生独立 Web Component <motion-prism-curtain-v2>，用 Shadow DOM 隔离样式，不依赖外部资源。\n\n设计目标：彩色粒子沿深色漏斗收拢，切换数据阶段时密度、颜色及百分比一起变化。\n交互：点选阶段改变漏斗收口\n布局宽度上限 420px，320px 屏幕仍保留完整操作区；支持 label 属性，状态变化派发冒泡且 composed 的 motion-change 事件，detail 含 value 与 label。尊重减少动态效果偏好，页面隐藏时暂停持续动画。",
+  "slug": "prism-curtain-v2",
+  "group": "视觉背景",
+  "icon": "Columns3"
+ },
+ {
   "title": "Tide Silk",
   "zh": "潮汐绢流",
   "desc": "青绿与孔雀蓝的绢丝在深海中交叠。",
@@ -2336,6 +2939,31 @@
   "group": "视觉背景",
   "icon": "Wind",
   "slug": "tide-silk"
+ },
+ {
+  "title": "Tide Silk V2",
+  "zh": "文件夹回收站 · 新版",
+  "desc": "文件夹内的设计、代码和 AI 软件 Logo 悬停时扇形展开，抓取时文件夹名称渐隐。",
+  "hint": "拖到垃圾桶删除，点撤销恢复",
+  "example": "<motion-tide-silk-v2 label=\"Tide Silk\"></motion-tide-silk-v2>",
+  "props": [
+   [
+    "label",
+    "string",
+    "Tide Silk",
+    "组件标题"
+   ]
+  ],
+  "events": [
+   [
+    "motion-change",
+    "交互状态变化时提供 value 与 label"
+   ]
+  ],
+  "prompt": "编写原生独立 Web Component <motion-tide-silk-v2>，用 Shadow DOM 隔离样式，不依赖外部资源。\n\n设计目标：文件夹内的设计、代码和 AI 软件 Logo 悬停时扇形展开，抓取时文件夹名称渐隐。\n交互：拖到垃圾桶删除，点撤销恢复\n布局宽度上限 420px，320px 屏幕仍保留完整操作区；支持 label 属性，状态变化派发冒泡且 composed 的 motion-change 事件，detail 含 value 与 label。尊重减少动态效果偏好，页面隐藏时暂停持续动画。",
+  "slug": "tide-silk-v2",
+  "group": "视觉背景",
+  "icon": "Wind"
  },
  {
   "title": "Vapor Bloom",
@@ -2374,6 +3002,31 @@
   "slug": "vapor-bloom"
  },
  {
+  "title": "Vapor Bloom V2",
+  "zh": "存储折叠卡 · 新版",
+  "desc": "渐变存储卡片悬停扇形展开。扫描时彩色存储块逐列亮起，缓存块散落，结果折叠回卡组。",
+  "hint": "点卡片运行扫描，再点复位",
+  "example": "<motion-vapor-bloom-v2 label=\"Vapor Bloom\"></motion-vapor-bloom-v2>",
+  "props": [
+   [
+    "label",
+    "string",
+    "Vapor Bloom",
+    "组件标题"
+   ]
+  ],
+  "events": [
+   [
+    "motion-change",
+    "交互状态变化时提供 value 与 label"
+   ]
+  ],
+  "prompt": "编写原生独立 Web Component <motion-vapor-bloom-v2>，用 Shadow DOM 隔离样式，不依赖外部资源。\n\n设计目标：渐变存储卡片悬停扇形展开。扫描时彩色存储块逐列亮起，缓存块散落，结果折叠回卡组。\n交互：点卡片运行扫描，再点复位\n布局宽度上限 420px，320px 屏幕仍保留完整操作区；支持 label 属性，状态变化派发冒泡且 composed 的 motion-change 事件，detail 含 value 与 label。尊重减少动态效果偏好，页面隐藏时暂停持续动画。",
+  "slug": "vapor-bloom-v2",
+  "group": "视觉背景",
+  "icon": "Flower2"
+ },
+ {
   "title": "Code Boxes",
   "zh": "验证码方格",
   "group": "按钮与控件",
@@ -2398,6 +3051,31 @@
   ],
   "example": "<motion-code-boxes length=\"6\"></motion-code-boxes>",
   "slug": "code-boxes"
+ },
+ {
+  "title": "Code Boxes V2",
+  "zh": "验证码微光 · 新版",
+  "desc": "数字从上方逐位落入点阵格，输入完成后合拢成验证胶囊，正确亮绿并回弹，错误标红后清空。",
+  "hint": "输入示例码或粘贴整串数字进行演示",
+  "example": "<motion-code-boxes-v2 label=\"Code Boxes\"></motion-code-boxes-v2>",
+  "props": [
+   [
+    "label",
+    "string",
+    "Code Boxes",
+    "组件标题"
+   ]
+  ],
+  "events": [
+   [
+    "motion-change",
+    "交互状态变化时提供 value 与 label"
+   ]
+  ],
+  "prompt": "编写原生独立 Web Component <motion-code-boxes-v2>，用 Shadow DOM 隔离样式，不依赖外部资源。\n\n设计目标：数字从上方逐位落入点阵格，输入完成后合拢成验证胶囊，正确亮绿并回弹，错误标红后清空。\n交互：输入示例码或粘贴整串数字进行演示\n布局宽度上限 420px，320px 屏幕仍保留完整操作区；支持 label 属性，状态变化派发冒泡且 composed 的 motion-change 事件，detail 含 value 与 label。尊重减少动态效果偏好，页面隐藏时暂停持续动画。",
+  "slug": "code-boxes-v2",
+  "group": "按钮与控件",
+  "icon": "KeyRound"
  },
  {
   "title": "Color Pour",
@@ -2426,6 +3104,31 @@
   "slug": "color-pour"
  },
  {
+  "title": "Color Pour V2",
+  "zh": "光照色温 · 新版",
+  "desc": "深色灯光面板里，冷蓝到暖橙的色温条上显示跟随手指的开尔文读数。亮度降至零时色温条停用。",
+  "hint": "拖动色温及亮度滑杆",
+  "example": "<motion-color-pour-v2 label=\"Color Pour\"></motion-color-pour-v2>",
+  "props": [
+   [
+    "label",
+    "string",
+    "Color Pour",
+    "组件标题"
+   ]
+  ],
+  "events": [
+   [
+    "motion-change",
+    "交互状态变化时提供 value 与 label"
+   ]
+  ],
+  "prompt": "编写原生独立 Web Component <motion-color-pour-v2>，用 Shadow DOM 隔离样式，不依赖外部资源。\n\n设计目标：深色灯光面板里，冷蓝到暖橙的色温条上显示跟随手指的开尔文读数。亮度降至零时色温条停用。\n交互：拖动色温及亮度滑杆\n布局宽度上限 420px，320px 屏幕仍保留完整操作区；支持 label 属性，状态变化派发冒泡且 composed 的 motion-change 事件，detail 含 value 与 label。尊重减少动态效果偏好，页面隐藏时暂停持续动画。",
+  "slug": "color-pour-v2",
+  "group": "按钮与控件",
+  "icon": "PaintBucket"
+ },
+ {
   "title": "Comet Rating",
   "zh": "星尾评分",
   "group": "按钮与控件",
@@ -2450,6 +3153,31 @@
   ],
   "example": "<motion-comet-rating rating=\"4\"></motion-comet-rating>",
   "slug": "comet-rating"
+ },
+ {
+  "title": "Comet Rating V2",
+  "zh": "环形星级 · 新版",
+  "desc": "五枚圆形星章沿透视转盘排列，前景放大，背面缩小并虚化。",
+  "hint": "点击星星或左右滑动选择评分",
+  "example": "<motion-comet-rating-v2 label=\"Comet Rating\"></motion-comet-rating-v2>",
+  "props": [
+   [
+    "label",
+    "string",
+    "Comet Rating",
+    "组件标题"
+   ]
+  ],
+  "events": [
+   [
+    "motion-change",
+    "交互状态变化时提供 value 与 label"
+   ]
+  ],
+  "prompt": "编写原生独立 Web Component <motion-comet-rating-v2>，用 Shadow DOM 隔离样式，不依赖外部资源。\n\n设计目标：五枚圆形星章沿透视转盘排列，前景放大，背面缩小并虚化。\n交互：点击星星或左右滑动选择评分\n布局宽度上限 420px，320px 屏幕仍保留完整操作区；支持 label 属性，状态变化派发冒泡且 composed 的 motion-change 事件，detail 含 value 与 label。尊重减少动态效果偏好，页面隐藏时暂停持续动画。",
+  "slug": "comet-rating-v2",
+  "group": "按钮与控件",
+  "icon": "Star"
  },
  {
   "title": "Gel Switch",
@@ -2508,6 +3236,31 @@
   ],
   "example": "<motion-iris-lock label=\"Password\" target=\"12\"></motion-iris-lock>",
   "slug": "iris-lock"
+ },
+ {
+  "title": "Iris Lock V2",
+  "zh": "像素腊肠犬 · 新版",
+  "desc": "浅灰机身顶部直接放黑色点阵屏，去掉标题、计数与音孔。输入框保留无障碍名称。腊肠犬保持短腿、垂耳和橙色项圈，逐像素绘制。",
+  "hint": "输入演示密码，小狗从打盹、抬头到伸长身体，达标时摇尾。退格时缩回。只向外传递长度和完成状态，不记录或发送输入内容。",
+  "example": "<motion-iris-lock-v2 label=\"Iris Lock\"></motion-iris-lock-v2>",
+  "props": [
+   [
+    "label",
+    "string",
+    "Iris Lock",
+    "组件标题"
+   ]
+  ],
+  "events": [
+   [
+    "motion-change",
+    "交互状态变化时提供 value 与 label"
+   ]
+  ],
+  "prompt": "编写原生独立 Web Component <motion-iris-lock-v2>，用 Shadow DOM 隔离样式，不依赖外部资源。\n\n设计目标：浅灰机身顶部直接放黑色点阵屏，去掉标题、计数与音孔。输入框保留无障碍名称。腊肠犬保持短腿、垂耳和橙色项圈，逐像素绘制。\n交互：输入演示密码，小狗从打盹、抬头到伸长身体，达标时摇尾。退格时缩回。只向外传递长度和完成状态，不记录或发送输入内容。\n布局宽度上限 420px，320px 屏幕仍保留完整操作区；支持 label 属性，状态变化派发冒泡且 composed 的 motion-change 事件，detail 含 value 与 label。尊重减少动态效果偏好，页面隐藏时暂停持续动画。",
+  "slug": "iris-lock-v2",
+  "group": "按钮与控件",
+  "icon": "Eye"
  },
  {
   "title": "Month Ribbon",
@@ -2594,6 +3347,32 @@
   "slug": "origin-picker"
  },
  {
+  "title": "Origin Picker V2",
+  "zh": "变换锚点 · 新版",
+  "desc": "在九宫格指定缩放原点，卡片从该位置以 760ms 缓动展开并轻微回弹。",
+  "hint": "点击任一圆点或用方向键移动锚点",
+  "example": "<motion-origin-picker-v2 label=\"Origin Picker\"></motion-origin-picker-v2>",
+  "props": [
+   [
+    "label",
+    "string",
+    "Origin Picker",
+    "组件标题"
+   ]
+  ],
+  "events": [
+   [
+    "motion-change",
+    "交互状态变化时提供 value 与 label"
+   ]
+  ],
+  "prompt": "编写原生独立 Web Component <motion-origin-picker-v2>，用 Shadow DOM 隔离样式，不依赖外部资源。\n\n设计目标：在九宫格指定缩放原点，卡片从该位置以 760ms 缓动展开并轻微回弹。\n交互：点击任一圆点或用方向键移动锚点\n布局宽度上限 420px，320px 屏幕仍保留完整操作区；支持 label 属性，状态变化派发冒泡且 composed 的 motion-change 事件，detail 含 value 与 label。尊重减少动态效果偏好，页面隐藏时暂停持续动画。",
+  "slug": "origin-picker-v2",
+  "group": "按钮与控件",
+  "origin": "EasyUI",
+  "icon": "Grid3X3"
+ },
+ {
   "title": "Page Rail",
   "zh": "滑轨分页",
   "group": "按钮与控件",
@@ -2624,6 +3403,31 @@
   ],
   "example": "<motion-page-rail pages=\"12\" current=\"2\"></motion-page-rail>",
   "slug": "page-rail"
+ },
+ {
+  "title": "Page Rail V2",
+  "zh": "一周账单 · 新版",
+  "desc": "每个日期按当天账单数量显示零到三个彩点，选中后展示明细。",
+  "hint": "滑过、点选日期或用左右键切换",
+  "example": "<motion-page-rail-v2 label=\"Page Rail\"></motion-page-rail-v2>",
+  "props": [
+   [
+    "label",
+    "string",
+    "Page Rail",
+    "组件标题"
+   ]
+  ],
+  "events": [
+   [
+    "motion-change",
+    "交互状态变化时提供 value 与 label"
+   ]
+  ],
+  "prompt": "编写原生独立 Web Component <motion-page-rail-v2>，用 Shadow DOM 隔离样式，不依赖外部资源。\n\n设计目标：每个日期按当天账单数量显示零到三个彩点，选中后展示明细。\n交互：滑过、点选日期或用左右键切换\n布局宽度上限 420px，320px 屏幕仍保留完整操作区；支持 label 属性，状态变化派发冒泡且 composed 的 motion-change 事件，detail 含 value 与 label。尊重减少动态效果偏好，页面隐藏时暂停持续动画。",
+  "slug": "page-rail-v2",
+  "group": "按钮与控件",
+  "icon": "GalleryHorizontal"
  },
  {
   "title": "Plan Meter",
@@ -2944,6 +3748,32 @@
   "slug": "mail-lanes"
  },
  {
+  "title": "Mail Lanes V2",
+  "zh": "滑动收件箱 · 新版",
+  "desc": "带阅读区和浮动收件箱的邮件面板，可停靠在右侧。",
+  "hint": "拖动顶部抓手或点停靠图标切换布局，左滑邮件标为已读或加星",
+  "example": "<motion-mail-lanes-v2 label=\"Mail Lanes\"></motion-mail-lanes-v2>",
+  "props": [
+   [
+    "label",
+    "string",
+    "Mail Lanes",
+    "组件标题"
+   ]
+  ],
+  "events": [
+   [
+    "motion-change",
+    "交互状态变化时提供 value 与 label"
+   ]
+  ],
+  "prompt": "编写原生独立 Web Component <motion-mail-lanes-v2>，用 Shadow DOM 隔离样式，不依赖外部资源。\n\n设计目标：带阅读区和浮动收件箱的邮件面板，可停靠在右侧。\n交互：拖动顶部抓手或点停靠图标切换布局，左滑邮件标为已读或加星\n布局宽度上限 420px，320px 屏幕仍保留完整操作区；支持 label 属性，状态变化派发冒泡且 composed 的 motion-change 事件，detail 含 value 与 label。尊重减少动态效果偏好，页面隐藏时暂停持续动画。",
+  "slug": "mail-lanes-v2",
+  "group": "工具与面板",
+  "origin": "Skecher UI",
+  "icon": "MailOpen"
+ },
+ {
   "title": "Market Candles",
   "zh": "蜡烛行情",
   "group": "工具与面板",
@@ -3022,6 +3852,31 @@
   "slug": "project-estimate"
  },
  {
+  "title": "Project Estimate V2",
+  "zh": "估算进度 · 新版",
+  "desc": "金色风景照片上的磨砂玻璃卡片用点阵百分比和进度环展示预算计算，结束时出现对勾和总价。",
+  "hint": "调整天数后点击圆环重新估算",
+  "example": "<motion-project-estimate-v2 label=\"Project Estimate\"></motion-project-estimate-v2>",
+  "props": [
+   [
+    "label",
+    "string",
+    "Project Estimate",
+    "组件标题"
+   ]
+  ],
+  "events": [
+   [
+    "motion-change",
+    "交互状态变化时提供 value 与 label"
+   ]
+  ],
+  "prompt": "编写原生独立 Web Component <motion-project-estimate-v2>，用 Shadow DOM 隔离样式，不依赖外部资源。\n\n设计目标：金色风景照片上的磨砂玻璃卡片用点阵百分比和进度环展示预算计算，结束时出现对勾和总价。\n交互：调整天数后点击圆环重新估算\n布局宽度上限 420px，320px 屏幕仍保留完整操作区；支持 label 属性，状态变化派发冒泡且 composed 的 motion-change 事件，detail 含 value 与 label。尊重减少动态效果偏好，页面隐藏时暂停持续动画。",
+  "slug": "project-estimate-v2",
+  "group": "工具与面板",
+  "icon": "ChartNoAxesCombined"
+ },
+ {
   "title": "Prompt Console",
   "zh": "风格指令台",
   "desc": "组合主体、风格和比例，生成可复制的图像指令。",
@@ -3046,6 +3901,32 @@
   "origin": "Uberdesigner",
   "icon": "WandSparkles",
   "slug": "prompt-console"
+ },
+ {
+  "title": "Prompt Console V2",
+  "zh": "风格指令台 · 新版",
+  "desc": "滑动弧形滚轮选择风格，组合主体和画幅生成提示词。",
+  "hint": "滚动或拖动右侧风格列表，点击左侧选项移除，点 Build prompt 生成",
+  "example": "<motion-prompt-console-v2 label=\"Prompt Console\"></motion-prompt-console-v2>",
+  "props": [
+   [
+    "label",
+    "string",
+    "Prompt Console",
+    "组件标题"
+   ]
+  ],
+  "events": [
+   [
+    "motion-change",
+    "交互状态变化时提供 value 与 label"
+   ]
+  ],
+  "prompt": "编写原生独立 Web Component <motion-prompt-console-v2>，用 Shadow DOM 隔离样式，不依赖外部资源。\n\n设计目标：滑动弧形滚轮选择风格，组合主体和画幅生成提示词。\n交互：滚动或拖动右侧风格列表，点击左侧选项移除，点 Build prompt 生成\n布局宽度上限 420px，320px 屏幕仍保留完整操作区；支持 label 属性，状态变化派发冒泡且 composed 的 motion-change 事件，detail 含 value 与 label。尊重减少动态效果偏好，页面隐藏时暂停持续动画。",
+  "slug": "prompt-console-v2",
+  "group": "工具与面板",
+  "origin": "Uberdesigner",
+  "icon": "WandSparkles"
  },
  {
   "title": "Pulse Area",
@@ -3132,6 +4013,31 @@
   "slug": "scroll-map"
  },
  {
+  "title": "Scroll Map V2",
+  "zh": "弹跳心率卡 · 新版",
+  "desc": "液态玻璃心脏随节奏跳动，拖动时整条滑轨随手指弯折。",
+  "hint": "点心率切换三档尺寸，展开后向上或向下拉动滑块",
+  "example": "<motion-scroll-map-v2 label=\"Scroll Map\"></motion-scroll-map-v2>",
+  "props": [
+   [
+    "label",
+    "string",
+    "Scroll Map",
+    "组件标题"
+   ]
+  ],
+  "events": [
+   [
+    "motion-change",
+    "交互状态变化时提供 value 与 label"
+   ]
+  ],
+  "prompt": "编写原生独立 Web Component <motion-scroll-map-v2>，用 Shadow DOM 隔离样式，不依赖外部资源。\n\n设计目标：液态玻璃心脏随节奏跳动，拖动时整条滑轨随手指弯折。\n交互：点心率切换三档尺寸，展开后向上或向下拉动滑块\n布局宽度上限 420px，320px 屏幕仍保留完整操作区；支持 label 属性，状态变化派发冒泡且 composed 的 motion-change 事件，detail 含 value 与 label。尊重减少动态效果偏好，页面隐藏时暂停持续动画。",
+  "slug": "scroll-map-v2",
+  "group": "工具与面板",
+  "icon": "PanelRight"
+ },
+ {
   "title": "Time Roller",
   "zh": "时间滚轮",
   "group": "工具与面板",
@@ -3162,6 +4068,31 @@
   ],
   "example": "<motion-time-roller hour=\"9\" minute=\"30\"></motion-time-roller>",
   "slug": "time-roller"
+ },
+ {
+  "title": "Time Roller V2",
+  "zh": "弹性时间步进 · 新版",
+  "desc": "深色胶囊中央显示时分，按住任一侧按键会向该侧拉伸并连续步进，松开回弹。",
+  "hint": "点按或长按加减号，每次调整五分钟",
+  "example": "<motion-time-roller-v2 label=\"Time Roller\"></motion-time-roller-v2>",
+  "props": [
+   [
+    "label",
+    "string",
+    "Time Roller",
+    "组件标题"
+   ]
+  ],
+  "events": [
+   [
+    "motion-change",
+    "交互状态变化时提供 value 与 label"
+   ]
+  ],
+  "prompt": "编写原生独立 Web Component <motion-time-roller-v2>，用 Shadow DOM 隔离样式，不依赖外部资源。\n\n设计目标：深色胶囊中央显示时分，按住任一侧按键会向该侧拉伸并连续步进，松开回弹。\n交互：点按或长按加减号，每次调整五分钟\n布局宽度上限 420px，320px 屏幕仍保留完整操作区；支持 label 属性，状态变化派发冒泡且 composed 的 motion-change 事件，detail 含 value 与 label。尊重减少动态效果偏好，页面隐藏时暂停持续动画。",
+  "slug": "time-roller-v2",
+  "group": "工具与面板",
+  "icon": "Clock3"
  },
  {
   "title": "Week Planner",

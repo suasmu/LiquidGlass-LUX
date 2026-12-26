@@ -185,7 +185,7 @@ function explore() {
 
   <section class="home-section" aria-labelledby="home-interaction-title">
     <div class="page-wrap home-interaction">
-      <h2 id="home-interaction-title">{{ t('交互组件', 'Interaction components') }}<span>{{ t('。102 个可实玩的交互组件，点开就能体验。', '. 102 playable interaction components.') }}</span></h2>
+      <h2 id="home-interaction-title">{{ t('交互组件', 'Interaction components') }}<span>{{ t('。139 个可实玩的交互组件，点开就能体验。', '. 139 playable interaction components.') }}</span></h2>
       <div class="home-interaction-marquee" :class="{ 'is-paused': !!moseExpand }">
         <div v-for="(row, rowIndex) in interactionRows" :key="rowIndex" class="home-interaction-row" :class="{ reverse: rowIndex === 1 }">
           <div class="home-interaction-track">
@@ -201,7 +201,7 @@ function explore() {
           </div>
         </div>
       </div>
-      <RouterLink class="glass-pill-link home-interaction-all" to="/interaction">{{ t('查看全部 102 个交互组件', 'View all 102 interaction components') }}</RouterLink>
+      <RouterLink class="glass-pill-link home-interaction-all" to="/interaction">{{ t('查看全部 139 个交互组件', 'View all 139 interaction components') }}</RouterLink>
     </div>
   </section>
 
