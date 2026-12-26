@@ -2,7 +2,7 @@
 // 首页交互组件展开：与交互页双栏弹窗一致（左真实组件可玩、右 AI 提示词/MCP/使用场景）。
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { Check, Copy } from 'lucide-vue-next'
+import { Check, Contrast, Copy, RotateCcw, SlidersHorizontal } from 'lucide-vue-next'
 import ExpandModal, { type ExpandOrigin } from './ExpandModal.vue'
 
 export interface MoseExpandItem {
@@ -17,6 +17,12 @@ const current = ref(props.item)
 const host = ref<HTMLElement>()
 const loading = ref(true)
 const copied = ref(false)
+const swap = ref(false)
+const showParams = ref(false)
+function applyProp(name: string, value: string) {
+  const el = host.value?.firstElementChild as HTMLElement | null
+  if (el) el.setAttribute(name, value)
+}
 const modal = ref<InstanceType<typeof ExpandModal>>()
 const endpoint = computed(() => `https://suasm.com/api/mcp/${current.value.slug}`)
 const mcpConfig = computed(() => JSON.stringify({ mcpServers: { ['suasm-' + current.value.slug]: { url: endpoint.value } } }, null, 2))
@@ -109,8 +115,16 @@ function detail() {
     :hint="current.hint.replace(/。$/, '')"
     :origin="origin" :return-selector="returnSelector"
     @close="emit('close')" @prev="step(-1)" @next="step(1)" @cta="copy" @detail="detail">
+    <template #tools>
+      <button v-if="current.props.length" title="调整参数" aria-label="调整参数" @click="showParams = !showParams"><SlidersHorizontal :size="19" /></button>
+      <button title="复位组件" aria-label="复位组件" @click="mount"><RotateCcw :size="19" /></button>
+      <button title="切换预览背景" aria-label="切换预览背景" @click="swap = !swap"><Contrast :size="19" /></button>
+    </template>
     <template #preview>
-      <div class="mose-expand-wrap">
+      <div class="mose-expand-wrap" :class="{ dark: swap }">
+        <div v-if="showParams && current.props.length" class="mose-expand-params">
+          <label v-for="pr in current.props" :key="pr[0]"><span>{{ pr[0] }}</span><input :value="pr[2]" @change="applyProp(pr[0], ($event.target as HTMLInputElement).value)"></label>
+        </div>
         <p v-if="loading" class="mose-expand-loading" role="status">组件加载中…</p>
         <div ref="host" class="mose-expand-host" :key="current.slug" />
       </div>
@@ -168,4 +182,8 @@ function detail() {
 .mose-expand-host{display:grid;place-items:center;width:100%}
 .mose-expand-host :deep(> *){max-width:100%;margin-inline:auto}
 .mose-expand-loading{margin:0;color:#8a8b90;font-size:14px}
+.mose-expand-wrap.dark{background:#1e1f20;border-radius:20px;padding:32px}
+.mose-expand-params{position:absolute;top:-8px;right:0;z-index:4;display:grid;gap:8px;padding:14px;border-radius:16px;background:#fff;box-shadow:0 12px 40px rgb(0 0 0/.16);font-size:13px}
+.mose-expand-params label{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.mose-expand-params input{width:110px;padding:6px 9px;border:1px solid rgb(0 0 0/.12);border-radius:8px;font:inherit}
 </style>

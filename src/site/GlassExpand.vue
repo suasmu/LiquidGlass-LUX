@@ -92,5 +92,6 @@ function detail() {
 <style scoped>
 .glass-expand-demo{display:grid;place-items:center;max-width:min(640px,100%);width:100%}
 .glass-expand-demo :deep(> *){max-width:100%}
-.glass-expand-demo :deep(.demo-content > *){margin-inline:auto;max-width:100%}
+.glass-expand-demo :deep(.demo-content){justify-items:center}
+.glass-expand-demo :deep(.demo-content > *){margin-inline:auto;max-width:100%;justify-self:center}
 </style>

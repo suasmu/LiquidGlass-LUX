@@ -16,7 +16,7 @@ const layers = [
 ]
 </script>
 <template>
-  <div class="grid w-full max-w-sm gap-3">
+  <div class="grid w-full max-w-sm gap-3 mx-auto">
     <GlassSearch surface="hybrid" :label="t('分组搜索', 'Grouped search')" :placeholder="t('试试输入「会议」', 'Try “meeting”')" :layers="layers" :empty="t('没有找到匹配项', 'No matches found')" :on-action="item => selection = item.label" />
     <p v-if="selection" role="status">{{ t('已选择', 'Selected') }} {{ selection }}</p>
   </div>
