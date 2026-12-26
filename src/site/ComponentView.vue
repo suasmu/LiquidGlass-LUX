@@ -49,10 +49,23 @@ const examples = computed(() => {
     { slug: 'menu-sides', title: t('从四个方向展开', 'Open on any side') },
     variant,
     { slug: 'menu-toolbar', title: t('从按钮组展开', 'Open from a button group') },
+    { slug: 'dropdown-menu', title: t('下拉展开形态', 'Dropdown form') },
   ]
   if (slug === 'tabs') return [
     variant,
     { slug: 'live-tabs', title: t('实时采样变体', 'Live sampling variant') },
+  ]
+  if (slug === 'search') return [
+    variant,
+    { slug: 'grouped-search', title: t('分组搜索结果', 'Grouped results') },
+  ]
+  if (slug === 'tab-bar') return [
+    variant,
+    { slug: 'elastic-tab-bar', title: t('弹性透镜形态', 'Elastic lens form') },
+  ]
+  if (slug === 'counter') return [
+    variant,
+    { slug: 'number-flow', title: t('平滑滚动模式', 'Smooth roll mode') },
   ]
   if (slug === 'slider') return [
     variant,
@@ -85,7 +98,6 @@ let resizeObserver: ResizeObserver | undefined
 
 const importCode = computed(() => {
   const names = entry.value?.slug === 'sweep' ? 'sweepPage, sweepFrom'
-    : entry.value?.slug === 'toast' ? 'GlassToaster, toast'
     : entry.value?.slug === 'menu' ? 'GlassMenu, GlassMenuTrigger, GlassMenuContent, GlassMenuItem'
     : entry.value?.slug === 'radio' ? 'GlassRadioGroup, GlassRadio'
     : entry.value?.component

@@ -4,23 +4,15 @@ import { defineAsyncComponent, nextTick, ref } from 'vue'
 import { ArrowUpRight, AudioLines, BookOpen, Box, Ellipsis, Sparkles } from 'lucide-vue-next'
 import {
   GlassAccordion, GlassThinkingOrbs, GlassActionButton, GlassButton, GlassButtonGroup,
-  GlassCheckbox, GlassCounter, GlassRadioGroup, GlassDateReel, GlassDialog, GlassDropdownMenu, GlassInput, GlassMenu,
+  GlassCheckbox, GlassCounter, GlassRadioGroup, GlassDateReel, GlassDialog, GlassInput, GlassMenu,
   GlassMenuContent, GlassMenuItem, GlassMenuSeparator, GlassMenuTrigger,
   GlassPopover, GlassSearch, GlassSelect, GlassSlider, GlassSlideToConfirm, GlassSwitch,
-  GlassSheet, GlassTabs, sweepFrom, sweepPage, toast,
+  GlassSheet, GlassTabs, sweepFrom, sweepPage,
 } from '../components'
 import BadgeExample from './examples/badge.vue'
 const GlassSurfaceExample = defineAsyncComponent(() => import('./examples/glass-surface.vue'))
-const GroupedSearchExample = defineAsyncComponent(() => import('./examples/grouped-search.vue'))
-const ElasticTabBarExample = defineAsyncComponent(() => import('./examples/elastic-tab-bar.vue'))
 const HeroSceneExample = defineAsyncComponent(() => import('./examples/hero-scene.vue'))
 const SonnerExample = defineAsyncComponent(() => import('./examples/sonner.vue'))
-const OtpExample = defineAsyncComponent(() => import('./examples/input-otp.vue'))
-const NumberFlowExample = defineAsyncComponent(() => import('./examples/number-flow.vue'))
-const SortableExample = defineAsyncComponent(() => import('./examples/sortable-list.vue'))
-const DayPickerExample = defineAsyncComponent(() => import('./examples/day-picker.vue'))
-const DropzoneExample = defineAsyncComponent(() => import('./examples/dropzone.vue'))
-const DataTableExample = defineAsyncComponent(() => import('./examples/data-table.vue'))
 const FloatingExample = defineAsyncComponent(() => import('./examples/floating-ui.vue'))
 import { catalogDemos } from './catalog-demos'
 
@@ -125,10 +117,6 @@ function sweep(event: MouseEvent) {
       <GlassButtonGroup :options="options(t('撤销', 'Undo'), t('重做', 'Redo'), t('复制', 'Copy'))" :label="t('编辑工具栏', 'Edit toolbar')" @select="picked = $event" />
       <span v-if="picked" class="demo-state" aria-live="polite">{{ t('已选择', 'Selected') }} {{ picked }}</span>
     </div>
-    <div v-else-if="slug === 'dropdown-menu'" class="demo-stack">
-      <GlassDropdownMenu :items="options(t('分享链接', 'Share link'), t('添加收藏', 'Add to favorites'), t('创建副本', 'Duplicate'))" :label="t('更多操作', 'More actions')" @select="picked = $event" />
-      <span v-if="picked" class="demo-state" aria-live="polite">{{ t('已选择', 'Selected') }} {{ picked }}</span>
-    </div>
     <GlassPopover v-else-if="slug === 'popover'" :label="t('材质说明', 'About the material')" :trigger="t('查看材质', 'View material')">
       <div class="demo-popover"><strong>{{ t('透明玻璃', 'Clear glass') }}</strong><p>{{ t('微微磨砂，保留背景的层次。', 'A light frost keeps background details visible.') }}</p></div>
     </GlassPopover>
@@ -162,26 +150,17 @@ function sweep(event: MouseEvent) {
     </template>
     <template v-else-if="slug === 'dialog'">
       <GlassButton @click="dialog = true">{{ t('打开对话框', 'Open dialog') }}</GlassButton>
-      <GlassDialog v-model="dialog" :title="t('保存更改', 'Save changes')" :description="t('你的更改将保存在当前设备。', 'Your changes will be saved on this device.')" :cancel-label="t('取消', 'Cancel')" :confirm-label="t('完成', 'Done')" />
+      <GlassDialog inline v-model="dialog" :title="t('保存更改', 'Save changes')" :description="t('你的更改将保存在当前设备。', 'Your changes will be saved on this device.')" :cancel-label="t('取消', 'Cancel')" :confirm-label="t('完成', 'Done')" />
     </template>
     <GlassAccordion v-else-if="slug === 'accordion'" v-model="open" :items="sections" />
-    <GlassButton v-else-if="slug === 'toast'" @click="toast.success(t('已保存', 'Saved'), { description: t('你的更改已同步。', 'Your changes are synced.') })">{{ t('显示提示', 'Show toast') }}</GlassButton>
     <GlassDateReel v-else-if="slug === 'date-reel'" v-model="date" mode="date" :locale="t('zh-CN', 'en-US')" :label="t('到访日期', 'Visit date')" :start-year="2020" :end-year="2040" />
     <div v-else-if="slug === 'counter'" class="demo-stack">
       <strong class="text-3xl" aria-live="polite"><GlassCounter :value="count" :format="{ minimumFractionDigits: 1, maximumFractionDigits: 1 }" follow /> km</strong>
       <GlassButton @click="count = count < 100 ? 2480 : 52.1">{{ t('切换距离', 'Switch distance') }}</GlassButton>
     </div>
     <GlassSurfaceExample v-else-if="slug === 'glass-surface'" />
-    <GroupedSearchExample v-else-if="slug === 'grouped-search'" />
-    <ElasticTabBarExample v-else-if="slug === 'elastic-tab-bar'" />
     <HeroSceneExample v-else-if="slug === 'hero-scene'" />
     <SonnerExample v-else-if="slug === 'sonner'" />
-    <OtpExample v-else-if="slug === 'input-otp'" />
-    <NumberFlowExample v-else-if="slug === 'number-flow'" />
-    <SortableExample v-else-if="slug === 'sortable-list'" />
-    <DayPickerExample v-else-if="slug === 'day-picker'" />
-    <DropzoneExample v-else-if="slug === 'dropzone'" />
-    <DataTableExample v-else-if="slug === 'data-table'" />
     <FloatingExample v-else-if="slug === 'floating-ui'" />
     <div v-else-if="slug === 'sweep'" class="demo-stack">
       <GlassButton :disabled="sweeping" @click="sweep">{{ t('切换场景', 'Switch scene') }}</GlassButton>

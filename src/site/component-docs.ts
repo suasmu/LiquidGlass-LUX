@@ -242,17 +242,6 @@ export const getComponentDocs = (t: (chinese: string, english: string) => string
       ['@select', '(value: string) => void', t('选中动作。', 'The selected action.')],
     ],
   },
-  'dropdown-menu': {
-    use: t('收起重命名、创建副本和删除一类低频动作。over 决定菜单围绕按钮展开，留空时使用拉伸开合。', 'Keep occasional actions such as Rename, Duplicate, and Delete in a dropdown. over controls how it grows around the trigger. Omit it for the stretch animation.'),
-    example: t('从边缘展开与拉伸展开', 'Expand from an edge or stretch open'),
-    accessibility: [t('通过 Enter、空格或方向键打开。用上下方向键浏览，按 Enter 选择、Esc 关闭。', 'Open with Enter, Space, or an arrow key. Browse with Up and Down, select with Enter, and close with Escape.'), t('动作标签写明结果。带 destructive 样式的操作也应有直白的文字。', 'Name each action by its outcome. A destructive style still needs clear text.')],
-    api: [
-      ['label / items', 'string / GlassMenuEntry[]', t('触发器名称与菜单项数据。', 'Trigger name and menu items.')],
-      ['over / from', "center | edge / top | bottom", t('开合形态和伸展方向。', 'Opening shape and stretch direction.')],
-      ['tempo', 'GlassTempo', t('动画节奏。', 'Animation tempo.')],
-      ['@select', '(value: string) => void', t('用户执行菜单项时触发。', 'Emitted when a user activates a menu item.')],
-    ],
-  },
   popover: {
     use: t('在触发器旁展示短内容或几项相关选择，例如设置提醒时间。通过默认插槽提供内容，v-model 控制开合。', 'Show short content or a few related choices beside a trigger, such as reminder times. Supply content through the default slot and control visibility with v-model.'),
     example: t('在按钮上方展开选色浮层', 'Color picker above the trigger'),
@@ -357,19 +346,6 @@ export const getComponentDocs = (t: (chinese: string, english: string) => string
       ['[item.value]', 'slot', t('指定条目的正文。', 'Content for a specific entry.')],
     ],
   },
-  toast: {
-    use: t('用于保存、归档、复制等无需用户回应的消息。放置一次 GlassToaster，再通过 toast 调用。可以通过 createToaster 创建独立区域。', 'Use for messages that require no response, such as save, archive, or copy confirmations. Mount GlassToaster once and call toast. Use createToaster for an independent area.'),
-    example: t('错误提示与异步保存', 'Error notifications and async saves'),
-    accessibility: [t('简短通知应包含可读标题与结果。涉及表单错误的消息也要在字段旁显示。', 'Include a clear title and outcome. For form errors, also show the message beside the relevant field.'), t('通知无需抢占当前焦点。有操作时使用可聚焦按钮，确保能通过键盘到达。', 'Keep current focus when a notification appears. Use keyboard-focusable buttons for any actions.')],
-    api: [
-      ['toast.success / error / info', '(title, options?) => id', t('添加成功、失败或普通提示。', 'Show a success, error, or neutral notification.')],
-      ['toast.promise / dismissToast', 'function', t('为 Promise 展示等待和结果，或关闭指定通知。', 'Show pending and result states for a Promise, or dismiss a specific notification.')],
-      ['createToaster / toaster', '() => Toaster / Toaster', t('创建并绑定独立的提示队列。', 'Create and bind an independent notification queue.')],
-      ['side / align / offset / maxVisible', 'top | bottom / start | center | end / number / number', t('通知区域位置与可见条数。', 'Notification placement and number of visible items.')],
-      ['title / labels / expanded / gather', 'string / { less?, clear? } / boolean / boolean', t('列表标题、动作文字、展开及入场动效。', 'List title, action text, expansion, and entrance animation.')],
-      [t('tint / blur / optics / 默认', 'tint / blur / optics / default'), 'number / number / GlassOptics / slot', t('玻璃参数与自定义提示内容。', 'Glass options and custom notification content.')],
-    ],
-  },
   'date-reel': {
     use: t('用滚轮选一个临近的日期或时间，例如定时发送。用 mode 选择日期、时间或两者，用 minuteStep 控制步进。', 'Spin the reels to pick a nearby date or time, such as a scheduled send. Choose date, time, or both with mode, and set minute increments with minuteStep.'),
     example: t('定时发送与快捷时间', 'Scheduled sending and time shortcuts'),
@@ -406,15 +382,7 @@ export const getComponentDocs = (t: (chinese: string, english: string) => string
     ],
   },
   'glass-surface': { use: t('液态、磨砂、混合三种玻璃表面。', 'Liquid, frosted and hybrid glass surfaces.'), accessibility: [t('材质不承载信息，文字对比度需单独保证。', 'Material carries no information; keep text contrast sufficient.')], api: [['surface', "'liquid' | 'frosted' | 'hybrid'", t('玻璃表面类型。', 'Glass surface type.')]] },
-  'grouped-search': { use: t('按分组展开搜索结果。', 'Grouped search results.'), accessibility: [t('用 label 命名搜索框。', 'Name the search field with label.')], api: [['layers', 'GlassSearchLayer[]', t('分组与条目。', 'Groups and items.')]] },
-  'elastic-tab-bar': { use: t('弹性透镜底部导航。', 'Elastic lens tab bar.'), accessibility: [t('用 label 命名导航。', 'Name the navigation with label.')], api: [['items', 'array', t('导航项。', 'Navigation items.')]] },
   'hero-scene': { use: t('风景照片自动轮换，玻璃控件实时采样。', 'Rotating landscapes with live glass sampling.'), accessibility: [t('减少动态效果时不自动轮换。', 'No auto-rotation with reduced motion.')], api: [['scene', 'string', t('当前风景。', 'Current scene.')]] },
   sonner: { use: t('堆叠显示保存、同步等结果通知。', 'Stack result notifications such as saved or synced.'), accessibility: [t('通知通过 aria-live 播报，可手动关闭。', 'Notifications are announced with aria-live and can be dismissed.')], api: [['label / messages', 'string / string[]', t('触发按钮与轮换消息。', 'Trigger label and rotating messages.')]] },
-  'input-otp': { use: t('输入短信或邮箱验证码。', 'Enter an SMS or email verification code.'), accessibility: [t('每格有独立标签，支持粘贴整段验证码。', 'Each box is labelled and pasting a full code works.')], api: [['v-model / length', 'string / number', t('验证码与位数。', 'Code value and length.')], ['@complete', '(code: string) => void', t('输满时触发。', 'Fires when complete.')]] },
-  'number-flow': { use: t('展示会变化的计数、金额或指标。', 'Show changing counts, amounts or metrics.'), accessibility: [t('新数值通过 aria-live 播报。', 'New values are announced with aria-live.')], api: [['value / format / locale', 'number / Intl.NumberFormatOptions / string', t('数值与格式。', 'Value and formatting.')]] },
-  'sortable-list': { use: t('调整任务、播放列表等顺序。', 'Reorder tasks, playlists and similar lists.'), accessibility: [t('拖拽之外可用上下按钮移动。', 'Move buttons work without dragging.')], api: [['v-model', 'string[]', t('当前顺序。', 'Current order.')]] },
-  'day-picker': { use: t('从月历选择一个日期。', 'Choose one date from a monthly calendar.'), accessibility: [t('日期按钮带选中状态，月份可切换。', 'Date buttons expose selection and months can change.')], api: [['v-model / locale', 'string / string', t('ISO 日期与语言。', 'ISO date and locale.')]] },
-  dropzone: { use: t('拖放或点击选择待上传文件。', 'Drop or choose files to upload.'), accessibility: [t('整个区域是按钮，键盘可打开文件选择。', 'The whole area is a keyboard-accessible button.')], api: [['label / hint', 'string', t('主文案与提示。', 'Main label and hint.')], ['@files', '(files: File[]) => void', t('选中文件时触发。', 'Fires with chosen files.')]] },
-  'data-table': { use: t('搜索并按列排序结构化数据。', 'Search and sort structured data by column.'), accessibility: [t('表头按钮可键盘排序，搜索框有标签。', 'Header buttons sort by keyboard and search is labelled.')], api: [['columns / rows', 'array / array', t('列定义与行数据。', 'Column definitions and rows.')]] },
   'floating-ui': { use: t('给按钮补充一句短提示。', 'Add a short tip to a button.'), accessibility: [t('悬停、聚焦或点击均可显示提示。', 'Shows on hover, focus or click.')], api: [['label / text / placement', "string / string / 'top' | 'bottom'", t('触发文字、提示与位置。', 'Trigger, tip text and placement.')]] },
 } satisfies Record<ComponentSlug, ComponentDoc>)

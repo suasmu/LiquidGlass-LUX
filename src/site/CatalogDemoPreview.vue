@@ -10,16 +10,11 @@ defineProps<{ slug: ComponentSlug }>()
 
 const triggerLabels: Partial<Record<ComponentSlug, [string, string]>> = {
   select: ['夜色', 'Night'],
-  'dropdown-menu': ['更多操作', 'More actions'],
   popover: ['查看材质', 'View material'],
   dialog: ['打开对话框', 'Open dialog'],
   sheet: ['打开抽屉', 'Open sheet'],
-  toast: ['显示提示', 'Show toast'],
   sweep: ['切换场景', 'Switch scene'],
-  sonner: ['显示消息', 'Show message'], 'input-otp': ['1 2 3 4 5 6', '1 2 3 4 5 6'],
-  'number-flow': ['1,280', '1,280'], 'sortable-list': ['拖拽排序', 'Drag to sort'],
-  'day-picker': ['2026-12-25', '2026-12-25'], dropzone: ['拖放文件', 'Drop files'],
-  'data-table': ['数据表格', 'Data table'], 'floating-ui': ['悬停提示', 'Hover tip'],
+  sonner: ['显示消息', 'Show message'], 'floating-ui': ['悬停提示', 'Hover tip'],
 }
 
 function triggerLabel(slug: ComponentSlug) {
@@ -128,7 +123,7 @@ function triggerLabel(slug: ComponentSlug) {
   <div v-else class="catalog-demo-preview demo-stack" aria-hidden="true">
     <span class="preview-pill px-5">
       {{ triggerLabel(slug) }}
-      <ChevronDown v-if="slug === 'select' || slug === 'dropdown-menu'" :size="16" />
+      <ChevronDown v-if="slug === 'select'" :size="16" />
     </span>
     <span v-if="slug === 'sweep'" class="demo-state">{{ t('场景一 · 夜色', 'Scene 1 · Night') }}</span>
   </div>

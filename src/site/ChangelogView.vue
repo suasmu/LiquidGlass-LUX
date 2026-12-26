@@ -24,6 +24,15 @@ function accordionItems(changes: typeof componentUpdates) {
 const updates = [
   {
     date: '2026-12-26',
+    title: ['组件精简 · 40 收至 30', 'Catalog trimmed · 40 to 30'],
+    description: [
+      '合并重复条目：搜索框含分组搜索、底部导航含弹性形态、数字滚动含平滑模式、操作菜单含下拉形态；通知只留消息弹窗。移除与液态玻璃关系弱的数据表格、拖拽排序、文件上传区、日历选择与验证码输入。气泡浮层改名气泡卡片，气泡提示改名悬停提示。组件库导出不变。',
+      'Duplicate entries merged: Search includes grouped results, Tab Bar the elastic form, Counter the smooth mode, Menu the dropdown form; notifications keep Sonner only. Data table, sortable list, dropzone, day picker and OTP input removed. Popover and tooltip renamed for clarity. Library exports unchanged.',
+    ],
+    links: [{ path: '/components', label: ['查看全部组件', 'View components'] }],
+  },
+  {
+    date: '2026-12-26',
     title: ['LUX 3.6 · 交互展开打磨', 'LUX 3.6 · Interaction expand polish'],
     description: [
       '交互组件展开框架与框内组件占比对齐参考站实测，左框收窄、左右间距收紧；组件页展开箭头还原经典样式与悬停动画，分组搜索展开居中，去掉蓝色焦点圈，修复放大全屏残影，撤掉飘雪。',

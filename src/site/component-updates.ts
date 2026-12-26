@@ -111,7 +111,7 @@ export const componentUpdates: readonly ComponentUpdate[] = [
     ],
   },
   {
-    component: 'dropdown-menu',
+    component: 'menu',
     version: '0.7.0',
     date: '2026-12-19',
     title: ['下拉菜单按钮在弹窗中正确对齐', 'Dropdown trigger alignment and focus'],
@@ -134,7 +134,7 @@ export const componentUpdates: readonly ComponentUpdate[] = [
     component: 'popover',
     version: '0.7.0',
     date: '2026-12-19',
-    title: ['气泡浮层触发按钮保留焦点圈', 'Popover trigger focus and alignment'],
+    title: ['气泡卡片触发按钮保留焦点圈', 'Popover trigger focus and alignment'],
     description: [
       '按 Tab 聚焦触发按钮时会显示描边。对话框缩放入场后，按钮的玻璃背景不再偏向左上角。',
       'Tab focus is now visible on the trigger. Its glass no longer shifts towards the top left when a dialog scales into view.',

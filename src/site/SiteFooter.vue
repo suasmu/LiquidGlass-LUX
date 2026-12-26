@@ -3,7 +3,7 @@ import { t } from './locale'
 import { catalog } from './catalog'
 
 const core = ['button', 'action-button', 'tabs', 'card', 'slider', 'switch']
-const more = ['badge', 'slide-to-confirm', 'select', 'button-group', 'dropdown-menu']
+const more = ['badge', 'slide-to-confirm', 'select', 'button-group', 'menu']
 const coreComponents = catalog.filter(entry => core.includes(entry.slug))
 const moreComponents = catalog.filter(entry => more.includes(entry.slug))
 </script>

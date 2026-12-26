@@ -447,13 +447,13 @@ button.showcase-arrow { border: 0; padding: 0; cursor: pointer; font: inherit; }
 .example-tabs button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 7px; color: var(--quiet); background: transparent; cursor: pointer; }
 .example-tabs button:hover, .example-tabs button[aria-selected="true"] { color: var(--ink); }
 .example-tabs button[aria-selected="true"] { background: var(--surface); font-weight: 620; }
-.detail-stage { --grid-size: 40px; min-height: clamp(292px, 35vw, 385px); border-radius: 0 0 15px 15px; }
+.detail-stage { --grid-size: 40px; min-height: clamp(220px, 26vw, 300px); border-radius: 0 0 15px 15px; }
 .detail-stage .demo-content { font-size: 15px; }
 .detail-stage[data-stage="card"] { display: block; min-height: 0; padding: 0; overflow: hidden; }
 .detail-stage[data-stage="card"] > .demo-backdrop { display: none; }
 .detail-stage[data-stage="card"] > .demo-content { justify-items: stretch; }
 .detail-stage[data-stage="swipe-list"] { padding: 0; overflow: hidden; }
-.detail-stage[data-stage="swipe-list"] .swipe-list-scene { min-height: clamp(292px, 35vw, 385px); padding: 16px; }
+.detail-stage[data-stage="swipe-list"] .swipe-list-scene { min-height: clamp(220px, 26vw, 300px); padding: 16px; }
 .detail-stage[data-stage="search"] { z-index: 1; align-items: start; padding-top: 43px; }
 .example-dependency { color: var(--quiet); line-height: 1.65; font-size: 14px; padding: 0 14px 12px; }
 .docs-section { padding-top: 25px; margin-top: 24px; border-top: 1px solid var(--line); }

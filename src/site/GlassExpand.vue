@@ -38,7 +38,7 @@ async function copy() {
     setTimeout(() => copied.value = false, 1600)
   } catch { copied.value = false }
 }
-const ZOOM: Record<string, number> = { carousel: 0.75, 'glass-surface': 1.35, 'hero-scene': 1.35, 'data-table': 1.1, 'day-picker': 1.1, 'sortable-list': 1.1, 'date-reel': 1.3, sheet: 1.2, dialog: 1.2 }
+const ZOOM: Record<string, number> = { carousel: 0.75, 'glass-surface': 1.35, 'hero-scene': 1.35, 'date-reel': 1.3, sheet: 1.2, dialog: 1.2 }
 const zoom = computed(() => ZOOM[currentSlug.value] ?? 1.2)
 function detail() {
   emit('close')
