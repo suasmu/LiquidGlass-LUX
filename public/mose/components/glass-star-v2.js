@@ -1,0 +1,210 @@
+(() => {
+  const tag = 'motion-glass-star-v2';
+  if (customElements.get(tag)) return;
+  // Isometric cardboard box on a 1120x824 canvas (host 632px). Three orange
+  // pull-tabs tear the top seal strip by strip; each strip pops out 6 characters
+  // that land in a ring around the box. Enter retrieves them one by one.
+  const W=1120,H=824,BACK=[503,108],L=[373,201],S=[-264,157],DEPTH=171;
+  const P=(u,v)=>[BACK[0]+u*L[0]+v*S[0],BACK[1]+u*L[1]+v*S[1]];
+  const PALETTE=[['#ff6b57',0],['#4a7dff',1],['#ffb02e',0],['#6a4dff',1],['#1fae6b',0],['#ff7eb0',1],
+                 ['#23262b',0],['#f04438',1],['#ff6b57',0],['#4a7dff',1],['#ffb02e',0],['#6a4dff',1],
+                 ['#1fae6b',0],['#ff7eb0',1],['#23262b',0],['#f04438',1],['#ffb02e',0],['#ff6b57',1]];
+  class El extends HTMLElement {
+    static observedAttributes = ['label'];
+    constructor(){super();this.attachShadow({mode:'open'});this._cl=[];this._raf=0;}
+    connectedCallback(){this.mount();}
+    disconnectedCallback(){this._cl.forEach(f=>f());this._cl=[];cancelAnimationFrame(this._raf);}
+    emit(d){this.dispatchEvent(new CustomEvent('motion-change',{bubbles:true,composed:true,detail:d}));}
+    mount(){
+      const root=this.shadowRoot, reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+      root.innerHTML=`<style>
+:host{display:block;width:min(632px,100%);font-family:Inter,system-ui,-apple-system,sans-serif;color:#18191e;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box}
+button{position:relative;width:100%;display:block;border:0;background:none;padding:0;cursor:grab;touch-action:none;user-select:none}
+button:active{cursor:grabbing}
+button:focus{outline:none}button:focus-visible{outline:2px solid #5883ff;outline-offset:3px;border-radius:12px}
+canvas{width:100%;height:auto;display:block}
+.tab{position:absolute;width:7%;height:6%;border-radius:3px;pointer-events:none;
+  background:repeating-linear-gradient(90deg,#fc6839 0 7px,#ed5c30 7px 8px);
+  box-shadow:0 2px 3px rgba(65,17,34,.13);transform:translate(-50%,-50%) rotate(29deg);
+  animation:tug 2s ease-in-out infinite}
+@keyframes tug{50%{translate:-4px -3px}}
+@media(prefers-reduced-motion:reduce){.tab{animation:none}}
+</style>
+<button type="button" aria-label="撕开第一条封口"><canvas width="${W}" height="${H}"></canvas><span class="tab"></span></button>`;
+      const btn=root.querySelector('button'), tab=root.querySelector('.tab'),
+            ctx=root.querySelector('canvas').getContext('2d');
+      // paper grain, generated once
+      const grain=document.createElement('canvas'); grain.width=grain.height=256;
+      const g=grain.getContext('2d');
+      for(let i=0;i<9000;i++){g.fillStyle=`rgba(${Math.random()<.5?'60,40,20':'255,240,220'},${Math.random()*.14})`;
+        g.fillRect(Math.random()*256,Math.random()*256,1.6,1.6);}
+      const grainPat=ctx.createPattern(grain,'repeat');
+      let torn=0, anim=null, drag=null, tabOff=[0,0], flap=null;
+      const chars=PALETTE.map(([color,shape],i)=>{
+        const a=(i/18)*Math.PI*2+((i*37)%10-5)*0.045;
+        const rx=440+((i*53)%70), ry=320+((i*29)%55);
+        return {color,shape,strip:(i/6)|0,state:'in',x:560,y:300,rot:0,
+          landX:Math.max(58,Math.min(1062,560+Math.cos(a)*rx)),
+          landY:Math.max(52,Math.min(768,415+Math.sin(a)*ry)),
+          restRot:((i*47)%50-25)*Math.PI/180,t:0,delay:0,fromX:0,fromY:0,peak:0};
+      });
+      const poly=(pts,fill)=>{ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
+        ctx.closePath();ctx.fillStyle=fill;ctx.fill();
+        ctx.save();ctx.clip();ctx.fillStyle=grainPat;ctx.fillRect(0,0,W,H);ctx.restore();};
+      const band=(i,fill,off=[0,0],alpha=1)=>{ // strip i torn in order: v from 1 downwards
+        const v1=1-i/3, v0=v1-1/3;
+        ctx.save();ctx.globalAlpha=alpha;
+        poly([P(0,v0),P(1,v0),P(1,v1),P(0,v1)].map(p=>[p[0]+off[0],p[1]+off[1]]),fill);
+        ctx.restore();};
+      const jagged=v=>{ // torn edge along constant-v line
+        ctx.beginPath();
+        for(let k=0;k<=28;k++){const u=k/28,p=P(u,v),j=(k%2?7:-7)*(k>0&&k<28?1:0);
+          const q=[p[0]+j*0.45,p[1]+j]; k?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);}
+        ctx.strokeStyle='rgba(90,62,34,.55)';ctx.lineWidth=3;ctx.stroke();};
+      const drawChar=c=>{
+        const r=32*(c.scale||1);
+        ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.rot);
+        ctx.fillStyle=c.color;
+        ctx.beginPath();
+        if(c.shape===0)ctx.arc(0,0,r,0,7);else ctx.roundRect(-r,-r,r*2,r*2,r*0.42);
+        ctx.fill();
+        ctx.fillStyle='#fff';
+        [-0.34,0.34].forEach(o=>{ctx.beginPath();ctx.ellipse(o*r,-r*0.08,r*0.13,r*0.24,0.25,0,7);ctx.fill();});
+        ctx.restore();
+      };
+      const draw=()=>{
+        ctx.clearRect(0,0,W,H);
+        // ground shadow
+        ctx.save();ctx.translate(565,655);ctx.scale(1,0.24);
+        const sh=ctx.createRadialGradient(0,0,60,0,0,400);
+        sh.addColorStop(0,'rgba(70,50,30,.30)');sh.addColorStop(1,'rgba(70,50,30,0)');
+        ctx.fillStyle=sh;ctx.beginPath();ctx.arc(0,0,400,0,7);ctx.fill();ctx.restore();
+        const left=P(0,1),front=P(1,1),right=P(1,0),back=P(0,0);
+        const dn=p=>[p[0],p[1]+DEPTH];
+        // characters behind box
+        chars.filter(c=>c.state!=='in'&&c.y<400).sort((a,b)=>a.y-b.y).forEach(c=>{
+          ctx.fillStyle='rgba(60,45,30,.16)';ctx.beginPath();
+          ctx.ellipse(c.landX,c.landY+38,30,8,0,0,7);ctx.fill();drawChar(c);});
+        // interior (revealed as strips tear)
+        if(torn>0||flap){
+          poly([back,right,front,left],'#5f4226');
+          const inset=(u,v)=>{const p=P(0.07+u*0.86,0.07+v*0.86);return[p[0],p[1]+118];};
+          poly([inset(0,0),inset(1,0),inset(1,1),inset(0,1)],'#7a5733'); // floor
+          poly([back,right,inset(1,0),inset(0,0)],'#6b4a2b');            // back wall
+          poly([right,front,inset(1,1),inset(1,0)],'#54391f');           // right wall
+        }
+        // remaining top strips + dashed seams
+        for(let i=torn;i<3;i++){
+          if(flap&&flap.strip===i)continue;
+          band(i,'#d0ae81');
+          const v=1-(i+1)/3;
+          if(i<2){ctx.save();ctx.setLineDash([9,8]);ctx.strokeStyle='rgba(110,78,44,.6)';ctx.lineWidth=2.5;
+            ctx.beginPath();const a=P(0.02,v),b=P(0.98,v);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.restore();}
+        }
+        if(torn>0&&torn<3)jagged(1-torn/3);
+        if(torn===3){jagged(0.02);}
+        // flying flap
+        if(flap)band(flap.strip,'#c8a276',flap.off,flap.alpha);
+        // front + side faces
+        poly([left,front,dn(front),dn(left)],'#c8a276');
+        poly([front,right,dn(right),dn(front)],'#886440');
+        ctx.strokeStyle='rgba(255,235,200,.5)';ctx.lineWidth=3;
+        ctx.beginPath();ctx.moveTo(left[0],left[1]);ctx.lineTo(front[0],front[1]);ctx.lineTo(right[0],right[1]);ctx.stroke();
+        // characters in front
+        chars.filter(c=>c.state!=='in'&&c.y>=400).sort((a,b)=>a.y-b.y).forEach(c=>{
+          ctx.fillStyle='rgba(60,45,30,.16)';ctx.beginPath();
+          ctx.ellipse(c.landX,c.landY+38,30,8,0,0,7);ctx.fill();drawChar(c);});
+        // tab position (host %): strip centers step +49.7/-29.3 host px
+        if(torn<3||flap){
+          const i=flap?flap.strip:torn;
+          tab.style.display='block';
+          tab.style.left=`calc(${58.6+i*7.86}% + ${tabOff[0]}px)`;
+          tab.style.top=`calc(${53.1-i*6.3}% + ${tabOff[1]}px)`;
+        }else tab.style.display='none';
+      };
+      const remaining=()=>chars.filter(c=>c.state==='landed'||c.state==='out').length;
+      const label=()=>{
+        btn.setAttribute('aria-label', torn<3?`撕开第${torn+1}条封口`
+          :`逐个拖回箱内，还剩 ${remaining()} 个。按回车可收回一个`);
+      };
+      let prev=performance.now();
+      const loop=now=>{
+        const dt=Math.min(50,now-prev);prev=now;
+        let busy=false;
+        if(flap){busy=true;flap.t+=dt/150;
+          const k=1-Math.pow(1-Math.min(1,flap.t),3);
+          flap.off=[-260*k,-190*k];flap.alpha=1-k*0.9;tabOff=[flap.off[0]*0.56,flap.off[1]*0.56];
+          if(flap.t>=1){flap=null;tabOff=[0,0];}}
+        chars.forEach(c=>{
+          if(c.state==='out'){busy=true;
+            if(c.delay>0){c.delay-=dt;return;}
+            c.t+=dt/(reduced?1:640);
+            const t=Math.min(1,c.t), e=1-Math.pow(1-t,2);
+            c.x=c.fromX+(c.landX-c.fromX)*e;
+            c.y=c.fromY+(c.landY-c.fromY)*e-Math.sin(Math.PI*t)*c.peak
+               +(t>0.82?Math.sin((t-0.82)/0.18*Math.PI)*-14*(1-t)*5:0);
+            c.rot=c.restRot+Math.sin(t*Math.PI)*(c.spin||1)*0.9*(1-t);
+            c.scale=0.55+0.45*e;
+            if(t>=1){c.state='landed';c.y=c.landY;c.rot=c.restRot;c.scale=1;}
+          }else if(c.state==='back'){busy=true;
+            c.t+=dt/(reduced?1:460);
+            const t=Math.min(1,c.t), e=t*t;
+            c.x=c.fromX+(560-c.fromX)*e;
+            c.y=c.fromY+(300-c.fromY)*e-Math.sin(Math.PI*t)*130;
+            c.scale=1-0.72*e;c.rot=c.restRot*(1-t);
+            if(t>=1){c.state='in';c.scale=1;
+              if(chars.every(c=>c.state==='in')){torn=0;}
+              label();}
+          }
+        });
+        draw();
+        if(busy||flap)this._raf=requestAnimationFrame(loop);else{anim=null;label();}
+      };
+      const kick=()=>{if(!anim){anim=1;prev=performance.now();this._raf=requestAnimationFrame(loop);}};
+      const tear=()=>{
+        if(torn>=3||flap)return;
+        const strip=torn; torn++;
+        flap={strip,t:0,off:[0,0],alpha:1};
+        const c=P(0.5,1-(strip+0.5)/3);
+        chars.filter(ch=>ch.strip===strip).forEach((ch,j)=>{
+          ch.state='out';ch.t=0;ch.delay=110+j*45;
+          ch.fromX=c[0]+(j-2.5)*56;ch.fromY=c[1]-6;ch.x=ch.fromX;ch.y=ch.fromY;
+          ch.peak=300+((j*67)%150);ch.spin=j%2?1:-1;ch.scale=0.55;});
+        this.emit({value:torn,remaining:remaining()});
+        label();kick();
+      };
+      const retrieve=()=>{
+        const out=chars.filter(c=>c.state==='landed'||c.state==='out');
+        if(!out.length)return;
+        const c=out[out.length-1];
+        c.state='back';c.t=0;c.fromX=c.x;c.fromY=c.y;
+        this.emit({value:torn,remaining:remaining()});
+        label();kick();
+      };
+      const on=(el,ev,f)=>{el.addEventListener(ev,f);this._cl.push(()=>el.removeEventListener(ev,f));};
+      on(btn,'pointerdown',e=>{drag={x:e.clientX,y:e.clientY,moved:0};btn.setPointerCapture(e.pointerId);});
+      on(btn,'pointermove',e=>{
+        if(!drag||torn>=3)return;
+        const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+        drag.moved=Math.max(drag.moved,Math.hypot(dx,dy));
+        const cap=v=>Math.max(-190,Math.min(30,v));
+        tabOff=[cap(dx),cap(dy*1.8)]; // y amplified, saturates at far end
+        draw();
+      });
+      on(btn,'pointerup',e=>{
+        if(!drag)return;
+        const d=drag.moved; drag=null;
+        if(torn<3&&(d<6||d>90)){tabOff=[0,0];tear();} // click or long drag tears
+        else{tabOff=[0,0];draw();}                    // short drag springs back
+      });
+      on(btn,'pointercancel',()=>{drag=null;tabOff=[0,0];draw();});
+      on(btn,'keydown',e=>{
+        if(e.key==='Enter'||e.key===' '){e.preventDefault();
+          if(torn<3)tear();else retrieve();}
+      });
+      draw();label();
+    }
+  }
+  customElements.define(tag,El);
+})();
