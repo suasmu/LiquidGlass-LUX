@@ -37,6 +37,7 @@
     input[type=range]:is(:hover,:active)::-webkit-slider-thumb{scale:1.16}
     input[type=range]:is(:hover,:active)::-moz-range-thumb{scale:1.16}
     .panel small{display:inline-block}footer{margin-top:7cqw}header b,footer span{opacity:.72;font-weight:400}.tabs{background:#ffffff0d}
+    .panel>small{color:#9d9d9d;opacity:1}
     @media (prefers-reduced-motion:reduce) {*,*::before,*::after {animation:none!important;transition:none!important}}
   </style>
   <section class="panel">

@@ -6,11 +6,12 @@
   // pulls a liquid droplet link from the center; picking one collapses the
   // ring into a small cluster at the lower right and the center disc takes
   // that ball's icon. Clicking the disc (or a small ball) re-expands.
-  // Mose starts expanded (ring around the disc); no hover auto-expand.
+  // Mose starts collapsed: small cluster at the lower right of centre with
+  // the heart ball enlarged; clicking the disc opens the full ring.
   // Natural size 500x390.
   const BALLS = [
     // label, angle deg (0 = right, ccw negative up), hue pair, icon paths
-    ['Like', -90, ['#ffd2ad', '#ff5e8a', '#7892ff'], '<path d="M12 20.5C6 16.5 3.5 13.2 3.5 9.8 3.5 7 5.6 5 8 5c1.7 0 3.2.9 4 2.3C12.8 5.9 14.3 5 16 5c2.4 0 4.5 2 4.5 4.8 0 3.4-2.5 6.7-8.5 10.7Z"/>'],
+    ['Love it', -90, ['#ffd2ad', '#ff5e8a', '#7892ff'], '<path d="M12 20.5C6 16.5 3.5 13.2 3.5 9.8 3.5 7 5.6 5 8 5c1.7 0 3.2.9 4 2.3C12.8 5.9 14.3 5 16 5c2.4 0 4.5 2 4.5 4.8 0 3.4-2.5 6.7-8.5 10.7Z"/>'],
     ['Send', -30, ['#a5f3fc', '#22c8d8', '#7c5cff'], '<path d="M21 3 10.5 13.5M21 3l-6.8 18-3.7-7.5L3 9.8Z"/>'],
     ['Sparkle', 30, ['#f0abfc', '#a855f7', '#4f46e5'], '<path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4Z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8Z"/>'],
     ['Dislike', 90, ['#bbf7d0', '#22c55e', '#0e7490'], '<path d="M7 11v9H4.5A1.5 1.5 0 0 1 3 18.5v-6A1.5 1.5 0 0 1 4.5 11Z"/><path d="M7 11l4.2-7.2c1.6 0 2.8 1.2 2.8 2.8L13.4 11H19a2 2 0 0 1 2 2.4l-.9 5A2 2 0 0 1 18.1 20H7Z"/>'],
@@ -29,7 +30,7 @@
       const root = this.shadowRoot;
       const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const power = Math.min(100, Math.max(0, parseFloat(this.getAttribute('power')) || 78));
-      let picked = -1, hover = -1, open = true, prevHover = -1, stagger = false;
+      let picked = 0, hover = -1, open = true, prevHover = -1, stagger = false, initial = true;
       root.innerHTML = `<style>
 :host{display:block;width:min(500px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,sans-serif;color:#fff;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/500)}
 *{box-sizing:border-box}button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
@@ -83,8 +84,8 @@ svg.links{transform-origin:50% 50%}
           else {
             // collapse into a small ring at the lower right of the center disc
             const a = BALLS[i][1] * Math.PI / 180;
-            x = CX + 62 + 52 * Math.cos(a); y = CY + 58 + 52 * Math.sin(a); s = .52; el.style.opacity = ''; el.style.pointerEvents = '';
-            if (i === picked) s = .6;
+            x = CX + 62 + 52 * Math.cos(a); y = CY + 58 + 52 * Math.sin(a); s = .55; el.style.opacity = ''; el.style.pointerEvents = '';
+            if (i === picked) s = .82;
           }
           el.style.transitionDelay = stagger ? `${i * 28}ms` : '0ms';
           el.style.transform = `translate(calc(${x - 250}*var(--u) - 50%),calc(${y - 195}*var(--u) - 50%)) scale(${s})`;
@@ -102,14 +103,15 @@ svg.links{transform-origin:50% 50%}
         } else links.innerHTML = '';
         prevHover = hover; stagger = false;
         caption.textContent = picked >= 0 ? BALLS[picked][0] : (hover >= 0 ? BALLS[hover][0] : '');
-        caption.classList.toggle('on', open && (picked >= 0 || hover >= 0));
+        caption.classList.toggle('on', open && (hover >= 0 || (picked >= 0 && !initial)));
         surface.classList.toggle('closed', !open);
       };
       const setCenter = () => {
-        center.innerHTML = picked >= 0
+        center.innerHTML = picked >= 0 && !initial
           ? ico(BALLS[picked][3], 40)
           : ico(open ? '<path d="M6 6l12 12M18 6L6 18"/>' : '<path d="M12 5v14M5 12h14"/>', 34);
-        center.setAttribute('aria-label', picked >= 0 ? `${BALLS[picked][0]} selected, tap to reopen`
+        center.setAttribute('aria-label', initial ? 'Open reactions'
+          : picked >= 0 ? `${BALLS[picked][0]} selected, tap to reopen`
           : open ? 'Close reactions' : 'Open reactions');
         surface.classList.toggle('picked', picked >= 0);
         const svg = center.querySelector('svg');
@@ -118,12 +120,12 @@ svg.links{transform-origin:50% 50%}
           { duration: 320, easing: 'cubic-bezier(.3,1.3,.35,1)' });
       };
       const pick = i => {
-        picked = i; hover = -1; stagger = true; setCenter(); place();
+        picked = i; hover = -1; initial = false; stagger = true; setCenter(); place();
         const [x, y] = pos(i);
         this.emit({ x: Math.round(x / 5), y: Math.round(y / 3.9), power, index: i, label: BALLS[i][0] });
       };
-      const expand = () => { open = true; picked = -1; stagger = true; setCenter(); place(); };
-      const collapse = () => { open = false; picked = -1; hover = -1; stagger = true; setCenter(); place(); };
+      const expand = () => { open = true; picked = -1; initial = false; stagger = true; setCenter(); place(); };
+      const collapse = () => { open = false; picked = -1; hover = -1; initial = false; stagger = true; setCenter(); place(); };
       balls.forEach((el, i) => {
         const enter = () => { hover = i; place(); };
         const leave = () => { if (hover === i) { hover = -1; place(); } };
@@ -144,8 +146,8 @@ svg.links{transform-origin:50% 50%}
       const centerClick = () => { if (!open || picked >= 0) expand(); else collapse(); };
       center.addEventListener('click', centerClick);
       this._cl.push(() => center.removeEventListener('click', centerClick));
-      // First paint is already the expanded ring, with transitions off so
-      // mount/zoom sizing cannot make the balls fly in or teleport.
+      // First paint is already the collapsed cluster, with transitions off
+      // so mount/zoom sizing cannot make the balls fly in or teleport.
       setCenter(); place();
       let bootRaf = requestAnimationFrame(() => {
         bootRaf = requestAnimationFrame(() => surface.classList.remove('boot'));

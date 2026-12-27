@@ -1,11 +1,12 @@
 (() => {
   const tag = 'motion-file-fan';
   if (customElements.get(tag)) return;
+  // RGB triplets so each blob can be painted translucent over the stage.
   const palettes = [
-    ['#bef264', '#d9f99d', '#facc15', '#a3e635', '#84cc16'],
-    ['#ec4899', '#a855f7', '#38bdf8', '#6366f1', '#f472b6'],
-    ['#f97316', '#ef4444', '#facc15', '#fb7185', '#f59e0b'],
-    ['#06b6d4', '#3b82f6', '#2dd4bf', '#a5f3fc', '#2563eb']
+    [[250, 204, 21], [163, 230, 53], [20, 184, 166], [74, 222, 128], [45, 212, 191]],
+    [[236, 72, 153], [168, 85, 247], [56, 189, 248], [99, 102, 241], [244, 114, 182]],
+    [[249, 115, 22], [239, 68, 68], [250, 204, 21], [251, 113, 133], [245, 158, 11]],
+    [[6, 182, 212], [59, 130, 246], [45, 212, 191], [167, 139, 250], [37, 99, 235]]
   ];
   class Blorbs extends HTMLElement {
     constructor() { super(); this.attachShadow({ mode: 'open' }); this.palette = 0; this.mix = 0; this.raf = 0; this.t0 = performance.now(); }
@@ -18,10 +19,10 @@
         *{box-sizing:border-box}
         button{position:relative;display:block;width:100%;aspect-ratio:1;border:0;padding:0;background:none;cursor:pointer;border-radius:50%}
         button:focus-visible{outline:2px solid #3869b8;outline-offset:4px}
-        canvas{width:100%;height:100%;display:block;border-radius:50%;filter:saturate(1.12)}
+        canvas{width:100%;height:100%;display:block;border-radius:50%}
         .rim{position:absolute;inset:0;border-radius:50%;pointer-events:none;
-          box-shadow:inset 0 0 0 2px rgb(255 255 255/.55),inset 0 -26px 44px rgb(0 60 40/.16),inset 0 22px 36px rgb(255 255 255/.35),0 24px 48px rgb(30 60 50/.16);
-          background:radial-gradient(circle at 30% 22%,rgb(255 255 255/.5),transparent 34%),radial-gradient(circle at 50% 118%,rgb(0 40 30/.22),transparent 52%)}
+          box-shadow:inset 0 0 0 2px rgb(255 255 255/.7),inset 0 -18px 34px rgb(255 255 255/.28),inset 0 18px 30px rgb(255 255 255/.45),0 24px 48px rgb(30 60 50/.12);
+          background:radial-gradient(circle at 30% 22%,rgb(255 255 255/.55),transparent 36%),radial-gradient(circle at 50% 118%,rgb(255 255 255/.3),transparent 54%)}
         button:active{transform:scale(.985)}
         button{transition:transform .7s cubic-bezier(.18,.87,.25,1)}
       </style>
@@ -53,7 +54,7 @@
       ctx.beginPath(); ctx.arc(S / 2, S / 2, S / 2, 0, Math.PI * 2); ctx.clip();
       const paint = (palette, alpha) => {
         ctx.globalAlpha = alpha;
-        ctx.fillStyle = palette[0];
+        ctx.fillStyle = 'rgba(' + palette[4] + ',.14)';
         ctx.fillRect(0, 0, S, S);
         for (let i = 0; i < 7; i++) {
           const seed = i * 1.7;
@@ -61,8 +62,10 @@
           const y = S / 2 + Math.sin(t * 0.27 + seed * 1.3) * S * (0.2 + 0.13 * Math.cos(seed * 2));
           const r = S * (0.36 + 0.1 * Math.sin(t * 0.4 + seed));
           const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-          g.addColorStop(0, palette[i % palette.length]);
-          g.addColorStop(1, 'transparent');
+          const c = palette[i % palette.length];
+          g.addColorStop(0, 'rgba(' + c + ',.72)');
+          g.addColorStop(.55, 'rgba(' + c + ',.36)');
+          g.addColorStop(1, 'rgba(' + c + ',0)');
           ctx.fillStyle = g;
           ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
         }
@@ -71,22 +74,26 @@
           const y = S / 2 + Math.sin(t * 0.19 + ph) * S * 0.3;
           const r = S * 0.42;
           const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-          g.addColorStop(0, palette[ci]); g.addColorStop(1, 'transparent');
+          g.addColorStop(0, 'rgba(' + palette[ci] + ',.6)');
+          g.addColorStop(.6, 'rgba(' + palette[ci] + ',.28)');
+          g.addColorStop(1, 'rgba(' + palette[ci] + ',0)');
           ctx.fillStyle = g;
           ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
         }
-        // flowing vein
-        ctx.globalAlpha = alpha * 0.3;
+        // flowing veins
         ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        for (let k = 0; k <= 40; k++) {
-          const p = k / 40;
-          const x = S * (0.24 + 0.52 * p) + Math.sin(p * 7 + t * 0.8) * 12;
-          const y = S * (0.86 - 0.62 * p) + Math.cos(p * 5 + t * 0.6) * 10;
-          k ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+        for (const [phase, sway, width] of [[0, 12, 2.2], [2.4, 16, 1.6]]) {
+          ctx.globalAlpha = alpha * 0.45;
+          ctx.lineWidth = width;
+          ctx.beginPath();
+          for (let k = 0; k <= 40; k++) {
+            const p = k / 40;
+            const x = S * (0.24 + 0.52 * p) + Math.sin(p * 7 + t * 0.8 + phase) * sway;
+            const y = S * (0.86 - 0.62 * p) + Math.cos(p * 5 + t * 0.6 + phase) * 10;
+            k ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+          }
+          ctx.stroke();
         }
-        ctx.stroke();
         ctx.globalAlpha = 1;
       };
       if (mix < 1 && this.from !== undefined) paint(palettes[this.from], 1);

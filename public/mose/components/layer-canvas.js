@@ -25,7 +25,7 @@
     .tabs button,.adjust button {flex:1;min-height:34px;font-size:.92em}
     .tabs [aria-pressed=true] {background:#fff;color:#111;box-shadow:0 0 0 1px #777f8c33,0 1px 2px #0000000a}
     .panel{background:white;padding:4.6cqw;border-radius:6cqw}.panel .mono{font:500 4.35cqw/1.25 "Inter Tight",system-ui,sans-serif;text-transform:none;letter-spacing:0}
-    main{position:relative;height:60cqw;border-radius:3.5cqw;background:radial-gradient(#d5d6d8 .8px,transparent .9px) 0 0/13px 13px,#f7f7f8;margin:4cqw 0;overflow:hidden}
+    main{position:relative;height:60cqw;border-radius:3.5cqw;background:radial-gradient(circle,#b9bcc2 1.15px,transparent 1.3px) 0 0/15px 15px,#f7f7f8;margin:4cqw 0;overflow:hidden}
     main button{position:absolute;width:33%;aspect-ratio:1;background:#f4c2c0 url("/mose/media/pink.webp") 50% 43%/cover;cursor:grab;touch-action:none;box-shadow:inset 0 0 0 1px #777f8c33;transition:scale .24s cubic-bezier(.25,.8,.22,1)}
     main button:active{cursor:grabbing}
     main button:nth-child(2){background:#b7c7c4 url("/mose/media/coast.webp") center/cover;border-radius:1.5cqw;rotate:12deg}

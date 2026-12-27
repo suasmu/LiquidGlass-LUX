@@ -26,13 +26,13 @@
     header{font-size:1.43em;font-weight:430;letter-spacing:0}
     header .title{font-weight:430}
     nav,main{margin:5cqw 0}
-    nav button{background:#f9f9f9;flex:1;flex-direction:column;padding:3cqw 0}
+    nav button{background:#f9f9f9;flex:1;flex-direction:column;padding:0;aspect-ratio:1;border-radius:50%}
     main{display:grid;grid-template-columns:repeat(3,1fr);gap:2cqw}
-    main button{height:38px;border:1px solid #777f8c33;border-radius:3cqw}
+    main button{height:38px;border:1px solid #777f8c33;border-radius:999px}
     [aria-pressed=true]{background:#242321;color:white}
     nav [aria-pressed=true]{background:#3b3a39}
     .pill{width:100%;background:#dfff75;color:#101116}
-    nav button{border-radius:4cqw}.pill{font-weight:430;border-radius:3.7cqw}.pill:disabled{background:#2c614c;color:white;opacity:1}
+    .pill{font-weight:430;border-radius:999px}.pill:disabled{background:#2c614c;color:white;opacity:1}
     .panel{min-width:0;max-width:100%}header,nav,main{min-width:0;max-width:100%}
     header .title{flex:1 1 auto;min-width:0}nav button{min-width:0;padding-inline:0}
     main{grid-template-columns:repeat(3,minmax(0,1fr))}main button{min-width:0;padding-inline:0}.pill{min-width:0}

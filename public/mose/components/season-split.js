@@ -29,7 +29,7 @@ SOFTWARE.
   template.innerHTML=`<style>
         :host{-webkit-tap-highlight-color:transparent}
         :host([data-mk-pointer]) :is(:focus,:focus-within){outline:none!important}
-    :host{display:block;width:min(100%,521px);container-type:inline-size;color-scheme:light;
+    :host{display:block;width:min(100%,540px);container-type:inline-size;color-scheme:light;
       color:#17181a;font:400 15px/1.25 'Inter Tight',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
       -webkit-font-smoothing:antialiased;font-feature-settings:"ss01","cv11";letter-spacing:0;
       --ease:cubic-bezier(.22,.85,.25,1);--spring:cubic-bezier(.2,1.19,.28,1);--line:#777f8c33}
@@ -54,7 +54,7 @@ SOFTWARE.
     i{position:absolute;top:50%;translate:var(--pad,0) -50%;background:#fffffff7;color:#19222c;box-shadow:0 0 0 1px #777f8c33,0 3px 8px #18293d29;
       display:flex;align-items:center;justify-content:center;width:clamp(18px,4.4cqw,24px);aspect-ratio:1;border-radius:50%;
       transition:scale .38s var(--spring),border-radius .38s var(--spring)}
-    svg{display:none;width:39%;height:auto;flex:none;transition:transform .38s var(--spring)}
+    svg{display:block;width:39%;height:auto;flex:none;transition:transform .38s var(--spring)}
     svg+svg{margin-left:-9%}
     article:hover i{scale:1.065}
     article:active i{border-radius:40%;scale:.93}
@@ -73,7 +73,7 @@ SOFTWARE.
   <article>
     <div class="side warm"><img alt="" draggable="false" src="/mose/media/alpine.webp"></div>
     <div class="side cold"><img alt="" draggable="false"></div>
-    <small>Dawn</small><small>Dusk</small>
+    <small>Dusk</small><small>Dawn</small>
     <section><i><svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6L8.5 12L14.5 18"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 18L15.5 12L9.5 6"/></svg></i></section>
     <input type="range" min="0" max="100" step=".1" aria-label="蓝调区域">
   </article>`;
@@ -104,7 +104,6 @@ SOFTWARE.
         stage.style.setProperty('--pad','clamp('+(50)+'% - '+x+'cqw,0px,'+(100-x)+'cqw - 50%)');
         labels[0].style.opacity=Math.min(1,Math.max(0,(x-16)/8));
         labels[1].style.opacity=Math.min(1,Math.max(0,(84-x)/8));
-        labels[0].textContent='Dawn \u00b7 '+Math.round(x)+'%';
       };
       const change=(x,smooth,fire)=>{
         cancelAnimationFrame(this.frame);

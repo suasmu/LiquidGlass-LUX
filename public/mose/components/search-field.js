@@ -33,8 +33,6 @@ h2{margin:0;text-align:center;font-size:30px;font-weight:500;letter-spacing:-.01
 .go{position:absolute;right:7px;top:50%;translate:0 -50%;height:50px;padding:0 26px;border:0;border-radius:15px;background:linear-gradient(180deg,#1b74f2,#0f5fe0);color:#fff;font-size:18px;font-weight:560;cursor:pointer;box-shadow:0 8px 18px rgba(20,100,230,.4),inset 0 1px 0 rgba(255,255,255,.35);transition:filter .15s}
 .go:hover{filter:brightness(1.08)}.go:active{scale:.96}
 .go:focus-visible,.clear:focus-visible{outline:2px solid #5b9bff;outline-offset:2px}
-.fall{position:absolute;left:24px;top:50%;translate:0 -50%;font-size:23px;color:#f2f2f4;pointer-events:none;white-space:pre}
-.fall span{display:inline-block}
 @media(max-width:480px){.card{padding:48px 22px 64px;border-radius:26px}h2{font-size:24px}.field input{font-size:19px;padding-right:132px}.go{padding:0 18px;font-size:16px}.clear{right:104px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -76,31 +74,20 @@ h2{margin:0;text-align:center;font-size:30px;font-weight:500;letter-spacing:-.01
         clear.classList.toggle('show', !!input.value);
       };
       const on = (el, ev, f) => { el.addEventListener(ev, f); this._cl.push(() => el.removeEventListener(ev, f)); };
-      on(input, 'input', () => { sync(); kick(1.1); this.emit('query-change', { query: input.value }); });
-      on(clear, 'click', () => { input.value = ''; sync(); kick(-1.6); input.focus(); this.emit('query-change', { query: '' }); });
+      const setGo = done => { go.textContent = done ? '\u2713' : 'Search'; go.setAttribute('aria-label', done ? 'Submitted' : 'Search'); };
+      on(input, 'input', () => { setGo(false); sync(); kick(1.1); this.emit('query-change', { query: input.value }); });
+      on(clear, 'click', () => { input.value = ''; setGo(false); sync(); kick(-1.6); input.focus(); this.emit('query-change', { query: '' }); });
       on(input, 'keydown', e => {
-        if (e.key === 'Escape' && input.value) { e.preventDefault(); clear.click(); }
+        // Esc only clears the field; it must not bubble up and close the modal.
+        if (e.key === 'Escape' && input.value) { e.preventDefault(); e.stopPropagation(); clear.click(); }
       });
       on(form, 'submit', e => {
         e.preventDefault();
         const query = input.value.trim();
         this.emit('query-submit', { query });
-        if (!query || reduced) { if (query) { input.value = ''; sync(); kick(-2); } return; }
-        // Letters slide down off the sagging field, then the border springs back.
-        const fall = document.createElement('div');
-        fall.className = 'fall';
-        [...input.value].forEach((ch, i) => {
-          const s = document.createElement('span');
-          s.textContent = ch === ' ' ? '\u00a0' : ch;
-          fall.append(s);
-          s.animate([
-            { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
-            { transform: `translateY(${34 + i * 3}px) rotate(${(i % 2 ? -1 : 1) * (6 + i * 2)}deg)`, opacity: 0 }
-          ], { duration: 520, delay: i * 26, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' });
-        });
-        form.append(fall);
-        input.value = ''; sync(); kick(-2.4);
-        setTimeout(() => fall.remove(), 520 + input.value.length * 26 + 400);
+        if (!query) return;
+        // Keep the typed text in place; the button itself confirms with a check.
+        setGo(true); sync(); kick(-.8);
       });
       sync(); sag = target; draw();
     }

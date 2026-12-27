@@ -42,6 +42,7 @@ SOFTWARE.
     .main {height:100%;gap:12px;padding:0 22px;font-size:17px;min-width:0}
     .clear {width:42px;height:100%;justify-content:center;flex:none}
     .label {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:182px}
+    .selected .label {max-width:216px}
     .arrow {transition:transform .27s cubic-bezier(.2,1.15,.35,1)}
     .box:hover .arrow {transform:translateY(-3px)}
     .box:hover{background:white;color:#242721;border-color:#595d5333}

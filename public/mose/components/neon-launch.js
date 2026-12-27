@@ -28,7 +28,7 @@
       root.innerHTML=`<style>
         :host{-webkit-tap-highlight-color:transparent}
         :host([data-mk-pointer]) :is(:focus,:focus-within){outline:none!important}
-        :host{display:block;width:min(236px,100%);container-type:inline-size;font:430 15px/1.38 "Inter Tight",-apple-system,BlinkMacSystemFont,"Inter","Segoe UI","PingFang SC",system-ui,sans-serif;letter-spacing:0;font-optical-sizing:auto;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;color:#20211f;color-scheme:light;text-align:left}
+        :host{display:block;width:min(227px,100%);container-type:inline-size;font:430 15px/1.38 "Inter Tight",-apple-system,BlinkMacSystemFont,"Inter","Segoe UI","PingFang SC",system-ui,sans-serif;letter-spacing:0;font-optical-sizing:auto;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;color:#20211f;color-scheme:light;text-align:left}
         *{box-sizing:border-box}
         button,input{font:inherit;letter-spacing:inherit;color:inherit}
         button{border:0;background:none;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:scale .24s cubic-bezier(.17,.84,.32,1.15),transform .28s cubic-bezier(.2,1.14,.4,1),color .17s,background-color .2s,box-shadow .2s;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
@@ -45,22 +45,27 @@
         .sub{font-size:12px;letter-spacing:0;font-weight:430;color:#72746f}
         @keyframes lift{from{opacity:.12;transform:translateY(4px) scale(.985)}to{opacity:1;transform:none}}
 
-        button{isolation:isolate;background:#373734;color:white;padding:1.5px;overflow:hidden;position:relative;border-radius:19px;max-width:100%}
+        button{isolation:isolate;background:#373734;color:white;padding:1.5px;overflow:hidden;position:relative;border-radius:999px;width:227px;max-width:100%;height:81px}
         button:before{content:"";position:absolute;width:145%;aspect-ratio:1;background:conic-gradient(transparent 10%,#858b82,#fafbf5,transparent 48%,transparent 90%,#b3b3af,transparent);animation:spin 2.9s linear infinite;z-index:-1}
         button:hover:before{animation-duration:1.8s}
-        span{border-radius:17px;background:#212220;padding:18px 32px;width:100%}
-        b{font-weight:430;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        span{border-radius:999px;background:#212220;padding:0 32px;width:100%;height:100%}
+        b{font-weight:430;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:filter .3s,opacity .3s}
         svg{color:#f4f4ed}
+        em{position:relative;flex:none;width:18px;height:18px}
+        em svg{position:absolute;inset:0}
         [data-icon=Tick]{display:none}
         .fly [data-icon=Send]{animation:fly .48s both}
+        .fly [data-icon=Tick]{display:block;color:#bef3bd;animation:tick-blur .43s both}
+        .fly b{filter:blur(4px);opacity:.55}
         .done [data-icon=Send]{display:none}
-        .done [data-icon=Tick]{display:block;color:#bef3bd;animation:lift .35s}
+        .done [data-icon=Tick]{display:block;color:#bef3bd;filter:none;animation:lift .35s}
         @keyframes spin{to{rotate:360deg}}
         @keyframes fly{35%{transform:translate(-4px,4px)}to{transform:translate(48px,-48px);opacity:0}}
-        button{min-width:164px}span{justify-content:center}svg{width:18px;height:18px}
+        @keyframes tick-blur{from{opacity:0;filter:blur(7px);transform:scale(.8)}55%{opacity:1;filter:blur(4px)}to{opacity:1;filter:blur(2.5px);transform:scale(1)}}
+        span{justify-content:center}svg{width:18px;height:18px}
         @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
       </style>
-      <div class="wrap"><button><span class="row"><svg data-icon="Send" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.3 10 20.1 3.3a.65.65 0 0 1 .8.8L14.2 21a.6.6 0 0 1-1.1 0l-3.4-6.7-6.5-3.2a.6.6 0 0 1 .1-1.1ZM9.7 14.3 20.4 3.8"/></svg><svg data-icon="Tick" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg><b aria-live="polite"></b></span></button></div>`;
+      <div class="wrap"><button><span class="row"><em><svg data-icon="Send" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.3 10 20.1 3.3a.65.65 0 0 1 .8.8L14.2 21a.6.6 0 0 1-1.1 0l-3.4-6.7-6.5-3.2a.6.6 0 0 1 .1-1.1ZM9.7 14.3 20.4 3.8"/></svg><svg data-icon="Tick" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg></em><b aria-live="polite"></b></span></button></div>`;
       const $=selector=>root.querySelector(selector);
       const $$=selector=>Array.from(root.querySelectorAll(selector));
       const attr=(key,fallback)=>this.getAttribute(key)??fallback;

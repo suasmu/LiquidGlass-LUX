@@ -47,8 +47,8 @@ SOFTWARE.
     .reset {width:42px;flex:none;color:#747771;height:100%;position:relative;justify-content:center}
     .reset::before {content:"";position:absolute;left:0;width:1px;height:21px;background:#e6e6e8}
     .reset:hover {color:#222426}
-    .panel {position:absolute;background:white;padding:6px;width:176px;max-width:80vw;max-height:240px;overflow:auto;top:calc(100% + 9px);right:0;z-index:2;border-radius:16px;box-shadow:0 14px 34px rgba(30,32,27,.14);border:1px solid #777f8c33;transform-origin:88% 0;animation:open .25s cubic-bezier(.2,1.15,.35,1) backwards}
-    .panel button {width:100%;gap:12px;justify-content:space-between;padding:9px 12px;font-size:15px;font-weight:430;border-radius:10px}
+    .panel {position:absolute;background:white;padding:6px;width:204.5px;max-width:80vw;max-height:240px;overflow:auto;top:calc(100% + 9px);right:0;z-index:2;border-radius:16px;box-shadow:0 14px 34px rgba(30,32,27,.14);border:1px solid #777f8c33;transform-origin:88% 0;animation:open .25s cubic-bezier(.2,1.15,.35,1) backwards}
+    .panel button {width:100%;height:40px;gap:12px;justify-content:space-between;padding:0 12px;font-size:15px;font-weight:430;border-radius:10px}
     .panel button:hover {background:#f4f5f2}
     .panel button:focus-visible {outline-offset:-3px}
     .panel i {flex:none;border:1.5px solid #69738233;width:17px;height:17px;border-radius:6px}

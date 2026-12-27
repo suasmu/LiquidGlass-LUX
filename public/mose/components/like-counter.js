@@ -43,10 +43,12 @@ SOFTWARE.
     button:hover svg {color:#fa3766}
     button[aria-pressed=true] {background:#ffe6ef;color:#d81051;border-color:#fecee133;transition:transform .24s cubic-bezier(.22,1.15,.34,1),background-color .3s,border-color .3s,color .16s ease}
     button[aria-pressed=true] svg {color:#fa3766;fill:#fa3766;transition:color .3s,fill .16s ease}
-    i {position:absolute;left:45%;top:45%;height:8px;width:5px;border-radius:2px;opacity:0;pointer-events:none;animation:burst .21s ease-out}
+    svg path {fill:transparent;transition:fill .16s ease}
+    button[aria-pressed=true] svg path {fill:#fa3766}
+    i {position:absolute;left:45%;top:45%;height:8px;width:5px;border-radius:2px;opacity:0;pointer-events:none;animation:burst .63s ease-out}
     .count {display:grid;align-items:center;overflow:hidden;line-height:1.25}
     .count span {grid-area:1/1}
-    .new {animation:slide .21s cubic-bezier(.15,1,.28,1)}
+    .new {animation:slide .31s cubic-bezier(.15,1,.28,1)}
     .old {animation:fade .16s ease-in forwards}
     @keyframes burst {0% {opacity:0;transform:scale(.15)} 22% {opacity:1} to {opacity:0;transform:translate(var(--x),var(--y)) rotate(245deg) scale(.62)}}
     @keyframes slide {from {opacity:0;transform:translateY(var(--dy))}}
@@ -68,7 +70,7 @@ SOFTWARE.
           button:not(:disabled):active{filter:brightness(.94)}
         }
         @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:.001ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
-    .old{animation-duration:.17s}button:active .heart{scale:.93}.heart{transition:scale .21s}
+    .old{animation-duration:.31s}button:active .heart{scale:.93}.heart{transition:scale .21s}
       </style>
   <button type="button" aria-label="Like">
     <span class="heart"><svg viewBox="0 0 24 24" width="23" height="23" fill="transparent" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 20.8L4.206 13.165A4.85 4.85 0 1 1 12 7.66A4.85 4.85 0 1 1 19.794 13.165Z"/></svg></span>
@@ -132,7 +134,7 @@ SOFTWARE.
         if (!matchMedia('(prefers-reduced-motion:reduce)').matches) {
           counter.prepend(old);
           icon.getAnimations().filter(animation=>animation.id==='heart-pop').forEach(animation=>animation.cancel());
-          icon.animate([{transform:'scale(.8)'},{transform:'scale(1.18)'},{transform:'scale(.94)'},{transform:'scale(1)'}],{id:'heart-pop',duration:340,easing:'ease-out'});
+          icon.animate([{transform:'scale(.8)'},{transform:'scale(1.18)'},{transform:'scale(.94)'},{transform:'scale(1)'}],{id:'heart-pop',duration:310,easing:'ease-out'});
           if (liked) {
             for (let n=0; n<10; n++) {
               const dot = document.createElement('i');

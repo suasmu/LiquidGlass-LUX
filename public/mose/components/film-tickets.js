@@ -24,7 +24,7 @@
     .panel{background:#232323;color:white}
     aside{height:12cqw;margin-top:7cqw;text-align:center;border-radius:24px;border-top:2px solid #eadac833;box-shadow:0 -4px 9px -4px #e6d4ba88;position:relative}
     main{display:grid;grid-template-columns:repeat(8,1fr);gap:2cqw}
-    main button{height:8cqw;background:#474746;border-radius:2cqw;box-shadow:inset 0 -3px #0003;font-size:.73em}
+    main button{aspect-ratio:1;height:auto;background:#474746;border-radius:50%;box-shadow:inset 0 -3px #0003;font-size:.73em}
     button:disabled{background:#30302f}
     [aria-pressed=true]{background:#ff6351;transform:translateY(-2px)}
     footer{padding-top:5cqw;margin-top:6cqw;border-top:1px solid #ffffff33}

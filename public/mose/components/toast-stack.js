@@ -23,7 +23,7 @@
         *{box-sizing:border-box}button{font:inherit;border:0;cursor:pointer;padding:0;background:none;color:inherit}
         button:focus-visible{outline:2px solid #3869b8;outline-offset:2px}
         .stage{position:relative;height:359px;user-select:none;-webkit-user-select:none}
-        .stack{position:absolute;left:12px;right:12px;top:118px;height:66px;transition:top .49s cubic-bezier(.16,.84,.22,1)}
+        .stack{position:absolute;left:12px;right:12px;top:171px;height:66px;transition:top .49s cubic-bezier(.16,.84,.22,1)}
         :host([data-expanded=true]) .stack{top:14px}
         .toast{position:absolute;left:0;right:0;top:0;height:66px;display:flex;align-items:center;gap:13px;padding:0 14px 0 16px;background:#fff;border:1px solid rgb(119 127 140/.16);border-radius:16px;box-shadow:0 14px 36px rgb(30 35 50/.1);text-align:left;user-select:none;-webkit-user-select:none;cursor:pointer;transition:transform .49s cubic-bezier(.16,.84,.22,1),opacity .32s ease;will-change:transform}
         .toast .icon{flex:none;width:44px;display:grid;place-items:center}

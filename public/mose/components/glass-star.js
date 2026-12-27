@@ -68,7 +68,7 @@
               <polygon points="${top}"/><polygon points="${leftFace}"/><polygon points="${rightFace}"/>
             </clipPath>
           </defs>
-          <ellipse cx="430" cy="508" rx="272" ry="40" fill="#3a2c1c" opacity=".11" filter="url(#soft)"/>
+          <ellipse cx="430" cy="494" rx="254" ry="27" fill="#3a2c1c" opacity=".11" filter="url(#soft)"/>
           <polygon points="${leftFace}" fill="url(#left)"/>
           <polygon points="${rightFace}" fill="url(#right)"/>
           <polygon points="${top}" fill="#86643c"/>
@@ -82,8 +82,10 @@
           <polyline points="${poly([pt(1, 0), pt(0, 0), pt(0, 1)])}" fill="none" stroke="#7d5a34" stroke-width="2" opacity=".45"/>
           ${CHARACTERS.map(character).join('')}
           <g class="tab">
+            <rect x="-75" y="-42" width="150" height="84" fill="transparent"/>
             <rect x="-34" y="-17" width="68" height="34" rx="5" fill="#f97316"/>
           </g>
+          <polygon class="hit" points="${poly([pt(1, 1), pt(0, 1), [673, 295], [430, 436], [183, 295], pt(1, 0)])}" fill="transparent"/>
         </svg>
       </div>`;
       this.stage = root.querySelector('.stage');

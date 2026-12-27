@@ -66,7 +66,7 @@
         draw();
       };
       this.refresh=()=>{
-        const base=Math.max(18,Math.min(120,Number(this.getAttribute('radius')??74)||74));
+        const base=Math.max(100.5,Math.min(120,Number(this.getAttribute('radius')??100.5)||100.5)); // 镜片直径 201（半径100.5）；示例 radius=74 亦按此下限
         targetR=base*(drag&&!locked&&!rm.matches?1.18:1);
         if(!r){r=targetR;draw()}
         if(!this.raf)this.raf=requestAnimationFrame(tick);

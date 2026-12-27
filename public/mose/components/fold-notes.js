@@ -50,13 +50,13 @@
         article:last-child{background:#fafbfe;--number:#d2ce68;--ink:#948718}
         button{width:100%;height:52px;justify-content:flex-start}
         small{font:800 12px "Arial Narrow","Inter Tight",sans-serif;margin-right:6px;color:var(--number,#a7d268)}
-        button strong{font-weight:400;color:var(--ink,#73b033)}
-        svg{margin-left:auto;transition:.32s}
+        button strong{font-weight:400;color:var(--ink,#2e6414)}
+        svg{margin-left:auto;transition:.22s}
         [aria-expanded=true] svg{transform:rotate(135deg);background:transparent;color:#ababab}
-        section{display:grid;grid-template-rows:0fr;transition:grid-template-rows .36s cubic-bezier(.2,.74,.25,1)}
+        section{display:grid;grid-template-rows:0fr;transition:grid-template-rows .22s cubic-bezier(.2,.74,.25,1)}
         [aria-expanded=true]+section{grid-template-rows:1fr}
         p{min-height:0;overflow:hidden;margin:0;font-size:12px;font-weight:400;line-height:1.8}
-        span{display:block;padding-bottom:16px;transition:.35s;transform-origin:top}
+        span{display:block;padding-bottom:16px;transition:.2s;transform-origin:top}
         [aria-expanded=false]+section span{transform:perspective(260px) rotateX(-42deg) translateY(-5px);opacity:0}
         button svg{width:22px;height:22px;padding:2px;box-sizing:border-box;border-radius:50%;background:#403f40;color:white}
         @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}

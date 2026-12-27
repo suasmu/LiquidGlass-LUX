@@ -51,7 +51,7 @@
 .dots{margin-top:auto;display:flex;gap:calc(3.4*var(--u))}
 .col{display:flex;flex-direction:column;gap:calc(3.6*var(--u));flex:1}
 .col i{display:block;height:calc(3.6*var(--u));border-radius:99px;background:var(--c);opacity:.8;
- transition:background 450ms ease var(--d),opacity 450ms ease var(--d)}
+ transition:background 120ms ease var(--d),opacity 120ms ease var(--d)}
 .surface.done .col i{opacity:1}
 .sub{margin-top:calc(14*var(--u));font-size:calc(13.5*var(--u));font-weight:480;opacity:.62;transition:opacity 300ms ease}
 .surface.busy .num{opacity:.55;filter:blur(calc(5*var(--u)))}
@@ -74,7 +74,7 @@ button:focus{outline:none}button:focus-visible{outline:2px solid #fff;outline-of
       const paint = after => cols.forEach((col, c) =>
         col.style.setProperty('--c', after ? colColor[c].after : colColor[c].before));
       paint(false);
-      const FROM = 357.8, TO = 331.4, DUR = 2600; // long enough that the blurred Scanning mid-state is actually seen (batch5)
+      const FROM = 357.8, TO = 331.4, DUR = 1250; // measured scan duration on mose (batch5)
       const scan = () => {
         if (this._state === 'scanning') return;
         if (this._state === 'done') { // reset

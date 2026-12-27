@@ -3,8 +3,8 @@
   if (customElements.get(tag)) return;
   // Ten portrait works on a horizontal ring. Per card angle a (36deg apart):
   // tx = 43*sin(a) % of stage, rotateY = -70*sin(a) deg, scale = .84+.16*cos(a).
-  // Cards are 29% wide so side cards clear the centre card (their labels
-  // were covered/clipped) while their outer edge stays inside the stage.
+  // Stage 680x345 (expanded x1.36 = 925x469, list height ~181); cards
+  // ~176x236 with no caption labels, as measured on mose.
   // All fixed sizes scale with container width (--u), narrow screens included.
   // Snap/inertia settle lerps 27.4% of the remaining angle per 60fps frame.
   const photos = ['amber','coast','alpine','den','flower','mono','pearl','pink','sage','cover'];
@@ -19,21 +19,20 @@
     mount(){
       const root=this.shadowRoot, reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
       root.innerHTML=`<style>
-:host{display:block;width:min(560px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,sans-serif;color:#18191e;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/560)}
+:host{display:block;width:min(680px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,sans-serif;color:#18191e;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/680)}
 *{box-sizing:border-box}
-.stage{position:relative;height:calc(330*var(--u));perspective:calc(900*var(--u));overflow:hidden;border-radius:calc(20*var(--u));background:linear-gradient(180deg,#f4f6fa,#e9edf4);cursor:grab;touch-action:none;user-select:none}
+.stage{position:relative;height:calc(345*var(--u));perspective:calc(900*var(--u));overflow:hidden;border-radius:calc(20*var(--u));background:linear-gradient(180deg,#f4f6fa,#e9edf4);cursor:grab;touch-action:none;user-select:none}
 .stage:active{cursor:grabbing}
 .stage:focus{outline:none}.stage:focus-visible{outline:2px solid #5883ff;outline-offset:3px}
-.card{position:absolute;left:50%;top:50%;width:29%;aspect-ratio:3/4.6;border-radius:calc(14*var(--u));overflow:hidden;background:#dfe3ea;box-shadow:0 calc(18*var(--u)) calc(36*var(--u)) rgba(30,35,55,.20);will-change:transform;pointer-events:none}
+.card{position:absolute;left:50%;top:50%;width:calc(176*var(--u));aspect-ratio:176/236;border-radius:calc(14*var(--u));overflow:hidden;background:#dfe3ea;box-shadow:0 calc(18*var(--u)) calc(36*var(--u)) rgba(30,35,55,.20);will-change:transform;pointer-events:none}
 .card img{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none}
-.cap{position:absolute;left:0;right:0;bottom:0;padding:calc(22*var(--u)) calc(12*var(--u)) calc(10*var(--u));color:#fff;font-size:calc(13*var(--u));white-space:nowrap;font-weight:650;letter-spacing:.02em;background:linear-gradient(transparent,rgba(10,12,20,.55))}
 .dots{display:none}
 .dots i{width:calc(6*var(--u));height:calc(6*var(--u));border-radius:99px;background:#c9cedb;transition:all .3s}
 .dots i.on{width:calc(18*var(--u));background:#18191e}
 @media(prefers-reduced-motion:reduce){.dots i{transition:none}}
 </style>
 <div class="stage" tabindex="0" role="listbox" aria-label="Track Lab, drag or use arrow keys">
-${photos.map((p,i)=>`<div class="card" role="option" aria-label="${names[i]}"><img src="/mose/media/${p}.webp" alt="${names[i]}" draggable="false"><div class="cap">${names[i]}</div></div>`).join('')}
+${photos.map((p,i)=>`<div class="card" role="option" aria-label="${names[i]}"><img src="/mose/media/${p}.webp" alt="${names[i]}" draggable="false"></div>`).join('')}
 </div>
 <div class="dots">${photos.map(()=>'<i></i>').join('')}</div>`;
       const stage=root.querySelector('.stage');
@@ -41,7 +40,7 @@ ${photos.map((p,i)=>`<div class="card" role="option" aria-label="${names[i]}"><i
       let base=0, target=0, vel=0, dragging=false, moved=0, lastX=0, lastT=0, downX=0, idx=0, tilt=0;
       const wrap180=a=>((a+180)%360+360)%360-180;
       const render=()=>{
-        const w=stage.clientWidth||560;
+        const w=stage.clientWidth||680;
         cards.forEach((c,i)=>{
           const a=(i*STEP+base)*Math.PI/180, s=Math.sin(a), co=Math.cos(a);
           const tx=0.43*s*w, ry=-70*s+tilt*9, rz=tilt*1.1*(1-Math.abs(s)*0.4), sc=0.84+0.16*co;
@@ -92,7 +91,7 @@ ${photos.map((p,i)=>`<div class="card" role="option" aria-label="${names[i]}"><i
         if(!dragging)return;
         const dx=e.clientX-lastX, now=performance.now(), dt=Math.max(1,now-lastT);
         moved+=Math.abs(dx);
-        const deg=dx*(STEP/(150*(stage.clientWidth||560)/560)); // 150u drag = one card, scales with width
+        const deg=dx*(STEP/(150*(stage.clientWidth||680)/680)); // 150u drag = one card, scales with width
         base+=deg; target=base;
         vel=vel*0.7+(deg/(dt/16.7))*0.3;
         lastX=e.clientX;lastT=now; kick();

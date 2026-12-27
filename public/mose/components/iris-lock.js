@@ -17,7 +17,7 @@
 :host{display:block;width:min(368px,100%);font-family:Inter,system-ui,-apple-system,sans-serif;color:#20211f;-webkit-tap-highlight-color:transparent}
 *{box-sizing:border-box}button{font:inherit;cursor:pointer;border:0;background:none}
 .card{background:linear-gradient(180deg,#f6f5f2,#eceae6);border-radius:28px;padding:16px;box-shadow:0 24px 48px rgba(40,40,50,.16),inset 0 1px 0 #fff}
-.yard{position:relative;height:150px;border-radius:18px;background:#17171c;background-image:radial-gradient(rgba(255,255,255,.055) 1px,transparent 1.4px);background-size:5px 5px;overflow:hidden;box-shadow:inset 0 2px 10px rgba(0,0,0,.55)}
+.yard{position:relative;height:140.5px;border-radius:18px;background:#17171c;background-image:radial-gradient(rgba(255,255,255,.055) 1px,transparent 1.4px);background-size:5px 5px;overflow:hidden;box-shadow:inset 0 2px 10px rgba(0,0,0,.55)}
 .word{position:absolute;left:20px;top:16px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:24px;font-weight:800;letter-spacing:.06em;color:transparent;background-image:radial-gradient(#f2f0ea 1.6px,rgba(242,240,234,.25) 1.7px);background-size:4.5px 4.5px;-webkit-background-clip:text;background-clip:text}
 .yard canvas{position:absolute;left:12px;right:12px;bottom:12px;width:calc(100% - 24px);height:auto;image-rendering:pixelated}
 .field{display:flex;align-items:center;gap:8px;margin-top:14px;height:56px;padding:0 8px 0 18px;background:#fff;border:1px solid #dadbdd;border-radius:16px;box-shadow:0 3px 5px rgba(0,0,0,.13);transition:border-color .2s,box-shadow .2s}

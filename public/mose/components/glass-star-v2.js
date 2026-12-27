@@ -78,10 +78,10 @@ canvas{width:100%;height:auto;display:block}
       const draw=()=>{
         ctx.clearRect(0,0,W,H);
         // ground shadow
-        ctx.save();ctx.translate(565,655);ctx.scale(1,0.24);
-        const sh=ctx.createRadialGradient(0,0,60,0,0,400);
+        ctx.save();ctx.translate(560,630);ctx.scale(1,0.18);
+        const sh=ctx.createRadialGradient(0,0,60,0,0,380);
         sh.addColorStop(0,'rgba(70,50,30,.30)');sh.addColorStop(1,'rgba(70,50,30,0)');
-        ctx.fillStyle=sh;ctx.beginPath();ctx.arc(0,0,400,0,7);ctx.fill();ctx.restore();
+        ctx.fillStyle=sh;ctx.beginPath();ctx.arc(0,0,380,0,7);ctx.fill();ctx.restore();
         const left=P(0,1),front=P(1,1),right=P(1,0),back=P(0,0);
         const dn=p=>[p[0],p[1]+DEPTH];
         // characters behind box
@@ -211,14 +211,23 @@ canvas{width:100%;height:auto;display:block}
         label();kick();
       };
       const on=(el,ev,f)=>{el.addEventListener(ev,f);this._cl.push(()=>el.removeEventListener(ev,f));};
-      // Only the orange tab tears; only a landed character retrieves.
-      // Clicks anywhere else do nothing, and a started peel always
+      // The orange tab or the box top/upper band tears; only a landed
+      // character retrieves. Clicks elsewhere do nothing, and a peel always
       // completes on release (no tear/reseal flip-flopping).
       const tabHit=e=>{
         if(torn>=3||flap)return false;
         const r=btn.getBoundingClientRect();
         const px=(e.clientX-r.left)/r.width*100, py=(e.clientY-r.top)/r.height*100;
-        return Math.abs(px-(58.6+torn*7.86))<=7.5&&Math.abs(py-(53.1-torn*6.3))<=10;
+        if(Math.abs(px-(58.6+torn*7.86))<=7.5&&Math.abs(py-(53.1-torn*6.3))<=10)return true;
+        // 热区扩大到箱体上部：顶面 + 顶边以下70px的上侧带
+        const x=(e.clientX-r.left)/r.width*W, y=(e.clientY-r.top)/r.height*H;
+        const pts=[P(0,0),P(1,0),[P(1,0)[0],P(1,0)[1]+70],[P(1,1)[0],P(1,1)[1]+70],[P(0,1)[0],P(0,1)[1]+70],P(0,1)];
+        let inside=false;
+        for(let i=0,j=pts.length-1;i<pts.length;j=i++){
+          const [xi,yi]=pts[i],[xj,yj]=pts[j];
+          if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)inside=!inside;
+        }
+        return inside;
       };
       const charHit=e=>{
         const r=btn.getBoundingClientRect();

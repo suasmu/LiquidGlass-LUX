@@ -10,16 +10,16 @@
     render() {
       const root = this.shadowRoot;
       root.innerHTML = `<style>
-        :host{display:block;width:min(100%,409px);margin-inline:auto;font:400 14px/1.35 "Inter Tight",-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;-webkit-tap-highlight-color:transparent}
+        :host{display:block;width:min(100%,424px);margin-inline:auto;font:400 14px/1.35 "Inter Tight",-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;-webkit-tap-highlight-color:transparent}
         *{box-sizing:border-box}button{font:inherit;border:0;cursor:pointer;padding:0;background:none}
         button:focus-visible{outline:2px solid #3869b8;outline-offset:2px;border-radius:12px}
         .panel{border-radius:28px;padding:51px 21px;background:linear-gradient(180deg,#f6c9b8 0%,#eec3cf 22%,#c9b8dd 48%,#6d5a86 76%,#2c2138 100%);box-shadow:0 24px 52px rgb(60 40 80/.22)}
-        .globe{position:relative;height:299px;border-radius:20px;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;
-          background:linear-gradient(180deg,#fdf6ec 0%,#f7ead9 34%,#e9dccf 62%,#b9a8bd 100%);
-          box-shadow:inset 0 1px 0 rgb(255 255 255/.8),inset 0 -34px 54px rgb(80 55 95/.28),0 18px 38px rgb(50 32 66/.24)}
+        .globe{position:relative;height:314px;border-radius:20px;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;
+          background:linear-gradient(180deg,#fffaf0 0%,#fdf3e0 38%,#f8e9d2 72%,#f1dec2 100%);
+          box-shadow:inset 0 1px 0 rgb(255 255 255/.85),inset 0 -30px 48px rgb(176 132 84/.22),0 18px 38px rgb(50 32 66/.24)}
         .globe:active{cursor:grabbing}
         .globe::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
-          background:radial-gradient(ellipse 72% 62% at 50% 46%,transparent 58%,rgb(70 48 84/.22) 100%),radial-gradient(circle at 28% 16%,rgb(255 255 255/.55),transparent 42%)}
+          background:radial-gradient(ellipse 72% 62% at 50% 46%,transparent 58%,rgb(150 108 66/.18) 100%),radial-gradient(circle at 28% 16%,rgb(255 255 255/.55),transparent 42%)}
         .cell{position:absolute;left:0;top:0;width:54px;height:55px;display:grid;place-items:center;font-size:34px;line-height:1;will-change:transform,opacity}
         .cell span{display:block;transition:transform .46s cubic-bezier(.18,1.4,.25,1);pointer-events:none}
         .cell:hover span{transform:scale(1.22) rotate(-6deg)}
@@ -89,7 +89,7 @@
       });
     }
     paint() {
-      const W = this.globe.clientWidth || 367, H = this.globe.clientHeight || 299;
+      const W = this.globe.clientWidth || 382, H = this.globe.clientHeight || 314;
       const frac = ((this.offset % 1) + 1) % 1;
       const base = Math.floor(this.offset);
       for (const { el, row, col } of this.cells) {

@@ -26,7 +26,7 @@
         :host{display:block;width:min(100%,460px);margin-inline:auto;color:#f4f7f7;font:400 15px/1.4 "Inter Tight",-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;-webkit-tap-highlight-color:transparent}
         *{box-sizing:border-box}button{font:inherit;border:0;cursor:pointer;padding:0;background:none;color:inherit}
         button:focus-visible{outline:2px solid #7dd3fc;outline-offset:2px}
-        .panel{position:relative;overflow:hidden;border-radius:24px;padding:34px 40px 61px;
+        .panel{position:relative;overflow:hidden;border-radius:24px;padding:55px 40px 40px;
           background:
             linear-gradient(rgb(255 255 255/.05) 1px,transparent 1px),
             linear-gradient(90deg,rgb(255 255 255/.05) 1px,transparent 1px),
@@ -41,21 +41,21 @@
         .all svg{width:14px;height:14px}
         .row{display:flex;align-items:center;gap:13px;width:100%;height:50px;text-align:left;border-top:1px solid rgb(255 255 255/.08);transition:background .2s}
         .row:first-of-type{border-top:0}
-        .box{flex:none;width:19px;height:19px;border-radius:6px;border:1.6px solid rgb(255 255 255/.45);display:grid;place-items:center;color:#fff;transition:background .32s ease,border-color .32s ease,transform .36s cubic-bezier(.21,.83,.26,1.05)}
-        .box svg{width:12px;height:12px;stroke-dasharray:16;stroke-dashoffset:16;transition:stroke-dashoffset .35s ease .05s}
+        .box{flex:none;width:19px;height:19px;border-radius:6px;border:1.4px solid rgb(255 255 255/.38);background:transparent;display:grid;place-items:center;color:#fff;transition:background .32s ease,border-color .32s ease,transform .36s cubic-bezier(.21,.83,.26,1.05)}
+        .box svg{width:12px;height:12px;opacity:0;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset 350ms ease 50ms,opacity 180ms ease}
         .label{position:relative;font-size:15px;color:#eef4f4;transition:color .36s ease;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-        .label::after{content:"";position:absolute;left:0;top:54%;height:1.6px;width:0;background:#7dd3fc;transition:width .58s cubic-bezier(.21,.83,.26,1.05)}
+        .strike{position:absolute;left:0;top:54%;height:1.6px;width:0;background:#7dd3fc;transition:width 580ms cubic-bezier(.21,.83,.26,1.05)}
         .row.done .box{background:#2f7df6;border-color:#2f7df6;transform:scale(1.06)}
-        .row.done .box svg{stroke-dashoffset:0}
+        .row.done .box svg{stroke-dashoffset:0;opacity:1}
         .row.done .label{color:#8fb8d8}
-        .row.done .label::after{width:100%}
+        .row.done .strike{width:100%}
         .tag{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:550;padding:3px 8px;border-radius:7px}
         .tag svg{width:12px;height:12px}
         .tag.flag{color:#fbbf24;background:rgb(251 191 36/.13);padding:4px 6px}
         .tag.Today{color:#7dd3fc;background:rgb(56 130 246/.22)}
         .tag.Tomorrow{color:#fdba74;background:rgb(249 115 22/.2)}
-        @media(max-width:460px){.panel{padding:26px 18px 62px}.card{padding:18px 18px 8px}}
-        @media(prefers-reduced-motion:reduce){.box,.box svg,.label,.label::after{transition:none}}
+        @media(max-width:460px){.panel{padding:47px 18px 41px}.card{padding:18px 18px 8px}}
+        @media(prefers-reduced-motion:reduce){.box,.box svg,.label,.strike{transition:none}}
       </style>
       <div class="panel"><div class="card">
         <header><h3>This week</h3>
@@ -63,7 +63,7 @@
         </header>
         ${tasks.map((t, i) => `<button class="row" type="button" data-i="${i}" aria-pressed="false" aria-label="${t.text}${t.tag && t.tag !== 'flag' ? ' ' + t.tag : ''}">
           <span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg></span>
-          <span class="label">${t.text}</span>
+          <span class="label">${t.text}<i class="strike" aria-hidden="true"></i></span>
           ${t.tag === 'flag' ? `<span class="tag flag">${flag}</span>` : t.tag ? `<span class="tag ${t.tag}">${clock}${t.tag}</span>` : ''}
         </button>`).join('')}
       </div></div>`;

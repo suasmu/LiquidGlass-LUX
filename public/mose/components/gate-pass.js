@@ -1,6 +1,7 @@
 (() => {
   const tag = 'motion-gate-pass'
   if (customElements.get(tag)) return
+  try { CSS.registerProperty({ name: '--p', syntax: '<number>', inherits: true, initialValue: '0' }) } catch {}
   const template = document.createElement('template')
   template.innerHTML = `<style>
         :host{-webkit-tap-highlight-color:transparent}
@@ -113,7 +114,9 @@
       }
       barcode.setAttribute('d',bars.join(''))
       const panel=$('article'),btn=$('button'),plane=$('.plane')
-      let drag,progress=0,open=false,frame,skip=false
+      let drag,progress=0,open=false,frame,skip=false,anims=[]
+      const stopAnims=()=>{anims.forEach(a=>a.cancel());anims=[]}
+      const currentP=()=>{const v=parseFloat(getComputedStyle(panel).getPropertyValue('--p'));return Number.isFinite(v)?v:progress}
       this.sync=()=>{$('.name').textContent=attr('passenger','Casey Lin')}
       const paint=p=>{
         progress=p
@@ -124,23 +127,35 @@
       }
       const settle=next=>{
         cancelAnimationFrame(frame)
-        const from=progress,target=Number(next),start=performance.now()
-        const tick=now=>{
-          const f=reduced.matches||!this.isConnected?1:Math.min(1,Math.max(0,(now-start)/435))
-          paint(target+(from-target)*Math.pow(1-f,4))
-          if(f<1)frame=requestAnimationFrame(tick)
+        const from=currentP(),target=Number(next)
+        stopAnims()
+        if(reduced.matches||!this.isConnected||from===target){
+          paint(target)
+        }else{
+          // WAAPI timeline (620ms) so the fold finishes on schedule even
+          // when rAF is throttled; plane and route share the same easing.
+          progress=target
+          const opt={duration:620,easing:'cubic-bezier(.22,.85,.21,1)',fill:'forwards'}
+          const t0=.4+.45*from,t1=.4+.45*target
+          const planeAt=t=>'translate('+(5+t*120)+'px,'+(27-74*t*(1-t))+'px) rotate('+(Math.atan((148*t-74)/120)*180/Math.PI)+'deg)'
+          anims=[
+            panel.animate([{'--p':String(from)},{'--p':String(target)}],opt),
+            $('.path').animate([{strokeDashoffset:String(1-t0)},{strokeDashoffset:String(1-t1)}],opt),
+            plane.animate([{transform:planeAt(t0)},{transform:planeAt(t1)}],opt)
+          ]
+          anims[0].onfinish=()=>{stopAnims();paint(target)}
         }
-        tick(start)
         if(next===open)return
         open=next
         btn.setAttribute('aria-expanded',open)
         $('footer').inert=!open
-        if(open)appear($('.name'),-4,105)
+        if(open)appear($('.name'),-4,140)
         emit({expanded:open,passenger:$('.name').textContent})
       }
       btn.onpointerdown=e=>{
         if(!e.isPrimary||e.button!==0)return
         cancelAnimationFrame(frame)
+        const p=currentP();stopAnims();paint(p)
         skip=false
         drag={id:e.pointerId,y:e.clientY,t:e.timeStamp,p:progress}
         btn.setPointerCapture(e.pointerId)

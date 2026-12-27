@@ -36,17 +36,17 @@
         .card{background:#fbfaf7;border-radius:24px;padding:16px 16px 10px;box-shadow:0 18px 50px rgb(30 35 50/.08)}
         .stage{position:relative;overflow:hidden;border-radius:18px;aspect-ratio:377/213;touch-action:pan-y;cursor:grab;user-select:none;background:#e8e8e6}
         .stage:active{cursor:grabbing}
-        .track{display:flex;height:100%;transition:transform .55s cubic-bezier(.18,.84,.22,1)}
+        .track{display:flex;height:100%;transition:transform 440ms cubic-bezier(.18,.84,.22,1)}
         :host(.drag) .track{transition:none}
         figure{margin:0;flex:0 0 100%;height:100%}
         figure img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
-        .settle img{animation:clear .4s ease}
-        @keyframes clear{from{filter:blur(14px);transform:scale(1.04)}to{filter:blur(0);transform:scale(1)}}
-        .meta{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:12px 5px 0;transition:opacity .3s ease,transform .4s cubic-bezier(.2,.78,.26,1)}
+        .settle img{animation:clear 260ms ease}
+        @keyframes clear{from{filter:blur(8px);transform:scale(1.015)}to{filter:blur(0);transform:scale(1)}}
+        .meta{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:12px 5px 0;transition:opacity 300ms ease,transform 350ms cubic-bezier(.2,.78,.26,1)}
         .meta b{font-size:17px;font-weight:650;letter-spacing:-.01em}
         .meta span{color:#7a7a76;font-size:14px;white-space:nowrap}
-        .thumbs{display:flex;justify-content:center;align-items:center;gap:11px;padding:12px 0 0;transition:opacity .3s ease,transform .4s cubic-bezier(.2,.78,.26,1)}
-        .thumbs button{width:41px;height:41px;border-radius:50%;overflow:hidden;opacity:.55;transition:all .44s cubic-bezier(.18,1.37,.31,1);flex:none}
+        .thumbs{display:flex;justify-content:center;align-items:center;gap:11px;padding:12px 0 0;transition:opacity 300ms ease,transform 350ms cubic-bezier(.2,.78,.26,1)}
+        .thumbs button{width:41px;height:41px;border-radius:50%;overflow:hidden;opacity:.55;transition:all 440ms cubic-bezier(.18,1.37,.31,1);flex:none}
         .thumbs button img{width:100%;height:100%;object-fit:cover;display:block}
         .thumbs button.on{width:46px;height:46px;border-radius:13px;opacity:1;box-shadow:0 0 0 2px #fbfaf7,0 6px 18px rgb(0 0 0/.16)}
         :host(.fading) .meta,:host(.fading) .thumbs{opacity:0;transform:translateY(6px)}
@@ -60,6 +60,7 @@
         <div class="meta"><b></b><span></span></div>
         <div class="thumbs">${this.items.map(([t, , src], i) => `<button type="button" data-i="${i}" aria-label="查看 ${t}"><img src="${src}" alt=""></button>`).join('')}</div>
       </div>`;
+      this.items.forEach(([, , src]) => { const im = new Image(); im.src = src; im.decode?.().catch(() => {}); });
       this.stage = root.querySelector('.stage');
       this.track = root.querySelector('.track');
       this.titleEl = root.querySelector('.meta b');

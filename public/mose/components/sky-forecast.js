@@ -18,9 +18,9 @@
 :host{display:block;width:min(390px,100%);font-family:Inter,system-ui,-apple-system,sans-serif;color:#191a1e;-webkit-tap-highlight-color:transparent}
 *{box-sizing:border-box}button{font:inherit;cursor:pointer;border:0}
 .wrap{display:flex;flex-direction:column;align-items:center;gap:17px;padding:0 2px}
-.ticket{display:flex;width:100%;background:#f7f4ec;border-radius:16px;transform:rotate(-3deg);box-shadow:0 24px 48px rgba(60,55,40,.18);overflow:hidden}
+.ticket{display:flex;width:100%;background:#f7f4ec;border-radius:16px;box-shadow:0 24px 48px rgba(60,55,40,.18);overflow:hidden}
 .left{flex:1.25;padding:14px 16px 16px}
-.photo{height:118px;border-radius:10px;background:url(/mose/media/coast.webp) center/cover}
+.photo{height:127px;border-radius:10px;background:url(/mose/media/coast.webp) center/cover}
 .temp{font-size:26px;font-weight:800;margin-top:12px;letter-spacing:-.02em}
 .city{color:#6d6a61;font-size:15px;margin-top:2px}
 .right{width:152px;flex:none;border-left:2px dashed #cfc9b8;padding:14px 8px 12px;text-align:center;cursor:pointer;background:transparent;color:inherit}

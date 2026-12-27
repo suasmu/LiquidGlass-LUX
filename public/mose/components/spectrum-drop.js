@@ -51,7 +51,7 @@
         :host(:not([data-mk-pointer])) article:has(input:focus-visible){outline:2px solid #3869b8;outline-offset:4px}
         i{position:absolute;width:12px;height:20px;top:-3px;left:var(--h);translate:-50%;border-radius:12px;border:3px solid #fff3;box-shadow:0 1px 3px #0003;pointer-events:none}
         i:before{content:"";position:absolute;bottom:30px;left:50%;translate:-50%;rotate:45deg;width:30px;height:30px;border-radius:50% 50% 20% 50%;background:var(--color);box-shadow:inset 0 0 9.2px white,0 0 0 3px #fff3}
-        button{height:36px;flex:1;border-radius:11px;box-shadow:inset 0 0 9.2px white}
+        button{height:36px;flex:1;border-radius:999px;box-shadow:inset 0 0 9.2px white}
         button:hover{transform:translateY(-2px)}
         button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #fff3,inset 0 0 9.2px white,0 0 0 1px #eeeeee33}
         @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}

@@ -94,7 +94,8 @@
     .pins{position:absolute;inset:0;opacity:1;transition:opacity .18s .57s}
     .closed .pins{opacity:0;pointer-events:none;transition-delay:0s}
     .spot{width:max(24px,9cqw);height:max(24px,9cqw);position:absolute;transform:translate(-50%,-50%);border-radius:100%;z-index:1}
-    .spot i{height:5cqw;width:5cqw;display:grid;place-items:center;border:.68cqw solid #ffffff33;color:#fff;font-size:2.8cqw;font-weight:650;font-style:normal;border-radius:50%;background:#2563eb;box-shadow:0 .5cqw 1cqw #3c1e1233;transition:scale .32s var(--ease)}
+    .spot i{height:5cqw;width:5cqw;display:grid;place-items:center;border:.68cqw solid #ffffff33;color:#fff;font-size:2.8cqw;font-weight:650;font-style:normal;border-radius:50%;background:#2563eb;box-shadow:0 .5cqw 1cqw #3c1e1233;transition:scale .32s var(--ease),background .32s var(--ease)}
+    .mode-bike .spot:last-child i{background:#16a34a}
     .spot:first-child i{background:#202628}
     .spot:last-child i{width:8cqw;height:8cqw;border-radius:50% 50% 50% .8cqw;transform:translateY(-5cqw) rotate(-45deg);transform-origin:center center}
     .spot:last-child i:before{content:"";width:2.6cqw;height:2.6cqw;background:white;border-radius:50%}
@@ -111,7 +112,7 @@
     .name{font-weight:550;font-size:5cqw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
     output{margin-left:auto;display:flex;align-items:center;gap:1.5cqw;color:#535c62;white-space:nowrap;font-size:3.8cqw;font-variant-numeric:tabular-nums}
     output svg{width:4cqw;height:4cqw}
-    .fold{margin:3.6cqw auto 0;padding:0 4.5cqw;border-radius:99px;background:#fff;height:34px;min-height:34px;font-size:13.5px;font-weight:520;box-shadow:0 6px 18px #26364114,0 0 0 1px #777f8c22}
+    .fold{margin:3.6cqw auto 0;width:105px;padding:0;border-radius:99px;background:#fff;height:34px;min-height:34px;font-size:13.5px;font-weight:520;box-shadow:0 6px 18px #26364114,0 0 0 1px #777f8c22}
     .fold svg{width:16px;height:16px}
     .fold:hover{background:#f4f6f7}
     .closed .fold{background:#e3ecfd;color:#1d4ed8}
@@ -236,6 +237,10 @@
       const pick=(i,commit=false,initial=false)=>{
         if(shown!==i||initial){
           shown=i
+          const routeColor=i===3?'#16a34a':'#2563eb'
+          ink.style.stroke=routeColor
+          dot.style.fill=routeColor
+          $('article').classList.toggle('mode-bike',i===3)
           modes.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)))
           nav.style.setProperty('--mode',i)
           $('output span').textContent=minutes[i]+' min'

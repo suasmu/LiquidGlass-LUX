@@ -4,7 +4,8 @@
   // Mose current design (audit batch5, 2026-12-27): a black capsule stepper
   // "− 09:30 +" — each tap moves five minutes, holding repeats, dragging the
   // readout or scrolling over it steps too. Digits roll in the step
-  // direction. Natural size 342x78.
+  // direction (430ms; step buttons transition 420ms). Horizontal drag is
+  // guarded against accidental chained steps. Natural size 342x78.
   class El extends HTMLElement {
     static observedAttributes = ['hour', 'minute'];
     constructor() { super(); this.attachShadow({ mode: 'open' }); this._cl = []; }
@@ -21,7 +22,7 @@
 :host{display:block;width:min(342px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,sans-serif;color:#fff;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/342)}
 *{box-sizing:border-box}button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .capsule{width:calc(342*var(--u));height:calc(78*var(--u));border-radius:99px;background:linear-gradient(180deg,#26272c,#141518);display:flex;align-items:center;justify-content:space-between;padding:calc(9*var(--u));box-shadow:0 calc(18*var(--u)) calc(38*var(--u)) rgba(18,19,28,.35),inset 0 1px 0 rgba(255,255,255,.14)}
-.step{width:calc(60*var(--u));height:calc(60*var(--u));border-radius:50%;background:radial-gradient(circle at 38% 30%,#3a3b42,#1d1e23 72%);display:grid;place-items:center;color:#e8e9ed;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 calc(4*var(--u)) calc(12*var(--u)) rgba(0,0,0,.4);transition:transform 220ms cubic-bezier(.25,1.35,.35,1),background .2s;touch-action:none;user-select:none}
+.step{width:calc(60*var(--u));height:calc(60*var(--u));border-radius:50%;background:radial-gradient(circle at 38% 30%,#3a3b42,#1d1e23 72%);display:grid;place-items:center;color:#e8e9ed;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 calc(4*var(--u)) calc(12*var(--u)) rgba(0,0,0,.4);transition:transform 420ms cubic-bezier(.25,1.35,.35,1),background .2s;touch-action:none;user-select:none}
 .step:hover{transform:scale(1.06)}
 .step:active{transform:scale(.92)}
 .step svg{width:calc(22*var(--u));height:calc(22*var(--u))}
@@ -49,7 +50,7 @@
         if (dir && !reduced) digits.animate([
           { transform: `translateY(${dir > 0 ? 14 : -14}px)`, opacity: 0 },
           { transform: 'none', opacity: 1 }
-        ], { duration: 300, easing: 'cubic-bezier(.2,1.15,.3,1)' });
+        ], { duration: 430, easing: 'cubic-bezier(.2,1.15,.3,1)' });
       };
       const step = dir => {
         total = ((total + dir * 5) % 1440 + 1440) % 1440;
@@ -87,16 +88,21 @@
       let drag = null;
       const down = e => {
         if (e.button !== undefined && e.button !== 0) return;
-        drag = { x: e.clientX, acc: 0 };
+        drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, acc: 0, lastStep: 0 };
         readout.setPointerCapture(e.pointerId);
       };
       const move = e => {
         if (!drag) return;
+        // Vertical-dominant movement is a scroll/mis-touch, not a time drag.
+        if (Math.abs(e.clientY - drag.sy) > Math.abs(e.clientX - drag.sx) + 12) { drag = null; return; }
         drag.acc += e.clientX - drag.x; drag.x = e.clientX;
-        while (Math.abs(drag.acc) >= 26) {
-          const dir = Math.sign(drag.acc);
-          step(dir); drag.acc -= dir * 26;
-        }
+        // One step per move at most, 30px dead-zone, and a cooldown between
+        // drag steps: a fast flick cannot chain through many steps at once.
+        const now = performance.now();
+        if (Math.abs(drag.acc) >= 30 && now - drag.lastStep >= 160) {
+          step(Math.sign(drag.acc));
+          drag.acc = 0; drag.lastStep = now;
+        } else if (Math.abs(drag.acc) > 30) drag.acc = Math.sign(drag.acc) * 30;
       };
       const up = () => { drag = null; };
       const wheel = e => { e.preventDefault(); step(e.deltaY + e.deltaX > 0 ? 1 : -1); };

@@ -19,13 +19,14 @@ const FOCUS: Record<string, number> = {
   'cart-burst': .82, 'drift-voice': .795, 'photo-deck': .81, 'sound-island': .8,
   'market-candles': .82, 'city-ride': .83, 'season-split': .93, 'scene-lens': .88,
   'like-counter': .34, 'venue-map': .84, 'toast-stack': .69, 'orbit-cards': .83,
+  'radial-tools': .524, 'ripple-clap': .752, 'signal-orb': .753, 'color-pour': .61,
 }
 function pieceScale(slug: string, w: number, h: number) {
   if (!w || !h) return 1
   if (slug === 'scene-lens') return Math.min(800 / w, 500 / h)
   const small = SMALL.has(slug)
   const ratio = ['tide-slider', 'comet-rating', 'issue-reader'].includes(slug) ? .97 : FOCUS[slug] ?? (small ? .425 : .795)
-  return Math.min(800 * ratio / w, 500 * ratio / h, small ? 2.6 : 1.38)
+  return Math.min(800 * ratio / w, 500 * ratio / h, small ? 2.6 : slug === 'color-pour' ? 1.9 : 1.38)
 }
 
 const root = ref<HTMLElement>()
@@ -131,7 +132,7 @@ onBeforeUnmount(() => {
 
 <template>
   <span ref="root" class="mose-live" :class="{ on: live }" @pointerdown="onPointerDown" @pointerup="onPointerUp" @click.capture="onClickCapture" @wheel.capture.stop @dragstart.prevent>
-    <img class="mose-live-poster" :src="'/mose/thumbs/' + slug + '.webp?v=20261227j'" :alt="alt" loading="lazy" decoding="async" fetchpriority="low" draggable="false" />
+    <img class="mose-live-poster" :src="'/mose/thumbs/' + slug + '.webp?v=20261227k'" :alt="alt" loading="lazy" decoding="async" fetchpriority="low" draggable="false" />
     <span ref="stage" class="mose-live-stage" :style="{ transform: `translate(-50%, -50%) scale(${scale})` }" aria-hidden="true" />
   </span>
 </template>
