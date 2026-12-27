@@ -80,7 +80,7 @@ export function releaseLive(slot: LiveSlot) {
 // 组件 JS 全局唯一入口：列表活演示、展开弹窗、详情、首页展开共用同一份
 // 注册与同一条带版本 URL。旧代码各处自建 loaded Map 并发时重复插 script，
 // 源码/色值/下载又 fetch 无版本 URL，同一组件被请求两次（无版本 + ?v=）。
-export const MOSE_VERSION = '20261227i'
+export const MOSE_VERSION = '20261227j'
 export const moseComponentUrl = (slug: string) => `/mose/components/${slug}.js?v=${MOSE_VERSION}`
 const scriptCache = new Map<string, Promise<void>>()
 export function loadMoseComponent(slug: string) {

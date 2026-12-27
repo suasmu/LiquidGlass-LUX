@@ -29,8 +29,8 @@
         :host([data-mk-pointer]) :is(:focus,:focus-within){outline:none!important}
         :host{display:block;width:min(780px,100%);aspect-ratio:4/3;container-type:inline-size;font-family:"Inter Tight",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
         *{box-sizing:border-box}
-        button{width:100%;aspect-ratio:4/3;display:grid;place-items:center;position:relative;overflow:hidden;isolation:isolate;border:0;padding:0;border-radius:5.4cqw;background:#101014;color:white;cursor:grab;touch-action:none;font:inherit;user-select:none;box-shadow:inset 0 1px #fff4,0 12px 32px #181d781c}
-        button::before{content:'';position:absolute;inset:3.2cqw;border-radius:3.4cqw;background:radial-gradient(circle closest-side at center,#2b6fdd,#4572ed 50%,#6075fd);z-index:-1}
+        button{width:100%;aspect-ratio:4/3;display:grid;place-items:center;position:relative;overflow:hidden;isolation:isolate;border:0;padding:0;border-radius:5.4cqw;background:radial-gradient(circle closest-side at center,#2b6fdd,#4572ed 50%,#6075fd);color:white;cursor:grab;touch-action:none;font:inherit;user-select:none;box-shadow:inset 0 1px #fff4,0 12px 32px #181d781c}
+        button::before{content:'';position:absolute;inset:0;border-radius:5.4cqw;background:radial-gradient(circle closest-side at center,#2b6fdd,#4572ed 50%,#6075fd);z-index:-1}
         button:active{cursor:grabbing}
         button:focus-visible{outline:2px solid #3869b8;outline-offset:4px}
         h2{position:absolute;inset:auto 16%;font-size:10.8cqw;line-height:.96;font-weight:400;letter-spacing:0;margin:0;transition:.46s cubic-bezier(.12,.87,.16,1.18);overflow-wrap:anywhere;pointer-events:auto;cursor:pointer}

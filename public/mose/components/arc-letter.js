@@ -22,12 +22,12 @@
 *{box-sizing:border-box}button{font:inherit}
 .card{position:relative;aspect-ratio:490/338;border-radius:32px;overflow:hidden;background:linear-gradient(128deg,#0872f4 0%,#2f93ff 34%,#55abff 62%,#bfdcff 100%);box-shadow:0 30px 60px rgba(20,70,160,.32),inset 0 1px 0 rgba(255,255,255,.5)}
 .card::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 55% at 78% 88%,rgba(255,255,255,.5),transparent 65%),radial-gradient(55% 45% at 12% 8%,rgba(255,255,255,.28),transparent 60%);pointer-events:none}
-.pill{position:absolute;left:50%;top:56%;translate:-50% -50%;width:46%;aspect-ratio:225/122;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.13));box-shadow:inset 0 2px 3px rgba(255,255,255,.75),inset 0 -14px 24px rgba(30,110,230,.28),0 18px 34px rgba(10,70,170,.35);backdrop-filter:blur(3px)}
-.avatar{position:absolute;left:50%;top:56%;translate:-50% -50%;width:27.5%;aspect-ratio:1;border-radius:50%;border:4px solid #fff;padding:0;overflow:hidden;cursor:pointer;background:#cfd6dd;box-shadow:0 14px 30px rgba(10,60,140,.4);transition:scale .2s cubic-bezier(.2,1.3,.35,1);z-index:3}
+.pill{position:absolute;left:50%;top:56%;translate:-50% -50%;width:44%;aspect-ratio:225/122;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.13));box-shadow:inset 0 2px 3px rgba(255,255,255,.75),inset 0 -14px 24px rgba(30,110,230,.28),0 18px 34px rgba(10,70,170,.35);backdrop-filter:blur(3px)}
+.avatar{position:absolute;left:50%;top:56%;translate:-50% -50%;width:24%;aspect-ratio:1;border-radius:50%;border:4px solid #fff;padding:0;overflow:hidden;cursor:pointer;background:#cfd6dd;box-shadow:0 14px 30px rgba(10,60,140,.4);transition:scale .2s cubic-bezier(.2,1.3,.35,1);z-index:3}
 .avatar:hover{scale:1.035}.avatar:active{scale:.96}
 .avatar:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .avatar img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(1)}
-.ball{position:absolute;left:50%;top:56%;width:13.5%;aspect-ratio:1;border-radius:50%;border:0;background:radial-gradient(circle at 32% 26%,#fff,#eef1f5 72%);box-shadow:0 14px 26px rgba(10,60,140,.38),inset 0 -4px 8px rgba(120,140,170,.25);display:grid;place-items:center;cursor:pointer;opacity:0;pointer-events:none;z-index:2;color:#14161a}
+.ball{position:absolute;left:50%;top:56%;width:9.6%;aspect-ratio:1;border-radius:50%;border:0;background:radial-gradient(circle at 32% 26%,#fff,#eef1f5 72%);box-shadow:0 14px 26px rgba(10,60,140,.38),inset 0 -4px 8px rgba(120,140,170,.25);display:grid;place-items:center;cursor:pointer;opacity:0;pointer-events:none;z-index:2;color:#14161a}
 .ball svg{width:52%;height:52%}
 .ball .red{color:#ff2442;font-weight:800;font-size:clamp(10px,2.9cqw,15px);letter-spacing:.02em}
 .card{container-type:inline-size}
@@ -45,9 +45,9 @@
       avatar.setAttribute('aria-label', label + ' — social links');
       // Rest spots (px offsets from card centre at 490 design width, scaled by cqw via %):
       const spots = [
-        { x: 0, y: -19.5, name: 'x' },      // X above
-        { x: -24, y: 7.5, name: 'xiaohongshu' }, // left, resting on pill base line
-        { x: 24, y: 7.5, name: 'github' }     // right
+        { x: -7, y: -13.5, name: 'x' },      // X above
+        { x: -16.5, y: 5, name: 'xiaohongshu' }, // left, resting on pill base line
+        { x: 16.5, y: 5, name: 'github' }     // right
       ];
       let open = false, anims = [];
       const release = () => {

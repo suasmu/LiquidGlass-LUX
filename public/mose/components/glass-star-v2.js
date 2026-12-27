@@ -85,7 +85,7 @@ canvas{width:100%;height:auto;display:block}
         const left=P(0,1),front=P(1,1),right=P(1,0),back=P(0,0);
         const dn=p=>[p[0],p[1]+DEPTH];
         // characters behind box
-        chars.filter(c=>c.state!=='in'&&c.y<400).sort((a,b)=>a.y-b.y).forEach(c=>{
+        chars.filter(c=>c.state!=='in'&&c.state!=='row'&&c.y<400).sort((a,b)=>a.y-b.y).forEach(c=>{
           const hgt=Math.max(0,c.landY-c.y), sa=Math.max(0,0.16-hgt*0.00045);
           if(sa>0.01){ctx.fillStyle=`rgba(60,45,30,${sa})`;ctx.beginPath();
           ctx.ellipse(c.landX,c.landY+38,30,8,0,0,7);ctx.fill();}drawChar(c);});
@@ -131,7 +131,7 @@ canvas{width:100%;height:auto;display:block}
         ctx.strokeStyle='rgba(255,235,200,.5)';ctx.lineWidth=3;
         ctx.beginPath();ctx.moveTo(left[0],left[1]);ctx.lineTo(front[0],front[1]);ctx.lineTo(right[0],right[1]);ctx.stroke();
         // characters in front
-        chars.filter(c=>c.state!=='in'&&c.y>=400).sort((a,b)=>a.y-b.y).forEach(c=>{
+        chars.filter(c=>c.state!=='in'&&c.state!=='row'&&c.y>=400).sort((a,b)=>a.y-b.y).forEach(c=>{
           const hgt=Math.max(0,c.landY-c.y), sa=Math.max(0,0.16-hgt*0.00045);
           if(sa>0.01){ctx.fillStyle=`rgba(60,45,30,${sa})`;ctx.beginPath();
           ctx.ellipse(c.landX,c.landY+38,30,8,0,0,7);ctx.fill();}drawChar(c);});
@@ -237,7 +237,7 @@ canvas{width:100%;height:auto;display:block}
       on(btn,'pointerleave',()=>{pointerInside=false;});
       on(btn,'pointerdown',e=>{
         btn.focus({preventScroll:true});
-        const mode=tabHit(e)?'tab':(torn>=3&&charHit(e)?'char':'none');
+        const mode=torn<3?'tab':(charHit(e)?'char':'none');
         drag={x:e.clientX,y:e.clientY,moved:0,mode,char:mode==='char'?charHit(e):null};
         btn.setPointerCapture(e.pointerId);
       });
