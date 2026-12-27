@@ -322,8 +322,8 @@ async function flipIn() {
     const sx = Math.max(o.w / r.width, .04), sy = Math.max(o.h / r.height, .04)
     const endRadius = mobile ? 22 : 28
     track(preview.animate([
-      { transform: `translate(${o.x - r.left}px,${o.y - r.top}px) scale(${sx},${sy})`, transformOrigin: '0 0', opacity: .25, borderRadius: `${Math.min(17 / sx, 96)}px / ${Math.min(17 / sy, 96)}px`, boxShadow: '0 8px 24px rgb(30 50 90/.10)' },
-      { transform: 'none', transformOrigin: '0 0', opacity: 1, borderRadius: endRadius + 'px', boxShadow: '0 24px 80px rgb(0 0 0/.16)' },
+      { transform: `translate(${o.x - r.left}px,${o.y - r.top}px) scale(${sx},${sy})`, transformOrigin: '0 0', opacity: 1 },
+      { transform: 'none', transformOrigin: '0 0', opacity: 1 },
     ], { duration: 380, easing: FLIP_EASE, fill: 'both' }))
     // 组件随预览框一起从卡片尺寸长大（mose shared 元素同款）；旧反向缩放
     // 让 host 在打开期达稳定尺寸 1.84–2.5 倍（batch3 实测过冲），已去掉
@@ -334,12 +334,15 @@ async function flipIn() {
     ], { duration: 380, easing: FLIP_EASE, fill: 'both' }))
   }
   preview.querySelectorAll('.mose-stage-tools,.mose-hint').forEach(el => el.animate(
-    [{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay: 120, easing: FLIP_EASE, fill: 'backwards' }))
-  // 右栏 400ms translateX(24px) 滑入，延迟 50ms 跟在左卡后面（mose 左先右后）
+    [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 210, easing: 'ease-out', fill: 'backwards' }))
+  // 右栏 400ms linear translateX(24px) 滑入（mose ASIDE 实测，无延迟）
   track(info.animate([
     { transform: mobile ? 'translateY(24px)' : 'translateX(24px)', transformOrigin: '100% 50%', opacity: 0 },
     { transform: 'none', transformOrigin: '100% 50%', opacity: 1 },
-  ], { duration: 400, delay: 50, easing: FLIP_EASE, fill: 'both' }))
+  ], { duration: 400, easing: FLIP_EASE, fill: 'both' }))
+  // mose 右栏内层：标题 400ms linear 0.25+blur(3px) 清晰，正文 300ms ease-out 0.25 淡入
+  info.querySelector('h2')?.animate([{ opacity: .25, filter: 'blur(3px)' }, { opacity: 1, filter: 'blur(0px)' }], { duration: 400, easing: 'linear', fill: 'backwards' })
+  info.querySelectorAll('.mose-dual-body,.mose-dual-foot').forEach(el => el.animate([{ opacity: .25 }, { opacity: 1 }], { duration: 300, easing: 'ease-out', fill: 'backwards' }))
   modalEntering.value = false
   // 动画结束后取消 fill 并释放合成层，避免图层按起始小尺寸光栅化后放大发糊（时序不变）
   void Promise.allSettled(anims.map(a => a.finished)).then(() => {
@@ -392,8 +395,9 @@ function closeRandom(instant = false) {
       const sx = Math.max(o.w / r.width, .04), sy = Math.max(o.h / r.height, .04)
       const endRadius = mobile ? 22 : 28
       preview.animate([
-        { transform: 'none', transformOrigin: '0 0', opacity: 1, borderRadius: endRadius + 'px', boxShadow: '0 24px 80px rgb(0 0 0/.16)' },
-        { transform: `translate(${o.x - r.left}px,${o.y - r.top}px) scale(${sx},${sy})`, transformOrigin: '0 0', opacity: 0, borderRadius: `${Math.min(17 / sx, 96)}px / ${Math.min(17 / sy, 96)}px`, boxShadow: '0 8px 24px rgb(30 50 90/.10)' },
+        { transform: 'none', transformOrigin: '0 0', opacity: 1, offset: 0 },
+        { opacity: 1, offset: .82 },
+        { transform: `translate(${o.x - r.left}px,${o.y - r.top}px) scale(${sx},${sy})`, transformOrigin: '0 0', opacity: 0, offset: 1 },
       ], { duration: 380, easing: FLIP_EASE, fill: 'forwards' })
       // 组件随预览框一起缩回卡片尺寸，不做反向缩放（见 flipIn 过冲修复）
     } else {
@@ -446,7 +450,7 @@ onBeforeUnmount(() => { mountSeq++; randomSeq++; host.value?.replaceChildren(); 
 onMounted(async () => {
   window.addEventListener('resize', onWindowResize, { passive: true })
   try {
-    const res = await fetch('/mose/catalog.json?v=20261227i'); if (!res.ok) throw new Error(String(res.status))
+    const res = await fetch('/mose/catalog.json?v=20261227j'); if (!res.ok) throw new Error(String(res.status))
     items.value = await res.json(); void mount()
     window.addEventListener('keydown', onKeydown); document.addEventListener('pointerdown', closeMenus)
     if (!current.value) { try { const back = JSON.parse(sessionStorage.getItem('suasm:mose-return') || 'null'); if (back) requestAnimationFrame(() => scrollTo(0, back.y || 0)) } catch {} }

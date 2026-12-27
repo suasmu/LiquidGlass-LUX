@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // 与交互页双栏弹窗同一套展开效果（对齐 mose）：左预览从缩略图位置 FLIP 展开
 // 380ms cubic-bezier(.22,.85,.21,1)，组件本体反向缩放不拉伸，右栏 400ms
-// translateX(24px) 延迟 50ms 滑入；关闭左卡 380ms 缩回原卡，右栏 480ms 慢慢消失。
+// translateX(24px) 400ms linear 滑入（标题 blur 清晰、正文 0.25 淡入）；关闭左卡 380ms 缩回原卡，右栏 480ms 慢慢消失。
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ChevronLeft, ChevronRight, Maximize, Minimize, MousePointer2, X } from 'lucide-vue-next'
 
@@ -50,8 +50,8 @@ async function flipIn() {
     const sx = Math.max(o.w / r.width, .04), sy = Math.max(o.h / r.height, .04)
     const endRadius = mobile() ? 22 : 28
     track(preview.animate([
-      { transform: `translate(${o.x - r.left}px,${o.y - r.top}px) scale(${sx},${sy})`, transformOrigin: '0 0', opacity: .25, borderRadius: `${Math.min(17 / sx, 96)}px / ${Math.min(17 / sy, 96)}px`, boxShadow: '0 8px 24px rgb(30 50 90/.10)' },
-      { transform: 'none', transformOrigin: '0 0', opacity: 1, borderRadius: endRadius + 'px', boxShadow: '0 24px 80px rgb(0 0 0/.16)' },
+      { transform: `translate(${o.x - r.left}px,${o.y - r.top}px) scale(${sx},${sy})`, transformOrigin: '0 0', opacity: 1 },
+      { transform: 'none', transformOrigin: '0 0', opacity: 1 },
     ], { duration: 380, easing: FLIP_EASE, fill: 'both' }))
     // 组件随预览框一起从卡片尺寸长大（mose shared 元素同款）；旧反向缩放
     // 让 host 在打开期达稳定尺寸 1.84–2.5 倍（batch3 实测过冲），已去掉
@@ -62,11 +62,14 @@ async function flipIn() {
     ], { duration: 380, easing: FLIP_EASE, fill: 'both' }))
   }
   preview.querySelectorAll('.expand-tools,.expand-hint').forEach(el => el.animate(
-    [{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay: 120, easing: FLIP_EASE, fill: 'backwards' }))
+    [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 210, easing: 'ease-out', fill: 'backwards' }))
   track(info.animate([
     { transform: mobile() ? 'translateY(24px)' : 'translateX(24px)', transformOrigin: '100% 50%', opacity: 0 },
     { transform: 'none', transformOrigin: '100% 50%', opacity: 1 },
-  ], { duration: 400, delay: 50, easing: FLIP_EASE, fill: 'both' }))
+  ], { duration: 400, easing: FLIP_EASE, fill: 'both' }))
+  // mose 右栏内层：标题 400ms linear 0.25+blur(3px) 清晰，正文 300ms ease-out 0.25 淡入
+  info.querySelector('h2')?.animate([{ opacity: .25, filter: 'blur(3px)' }, { opacity: 1, filter: 'blur(0px)' }], { duration: 400, easing: 'linear', fill: 'backwards' })
+  info.querySelectorAll('.expand-body,.expand-foot').forEach(el => el.animate([{ opacity: .25 }, { opacity: 1 }], { duration: 300, easing: 'ease-out', fill: 'backwards' }))
   entering.value = false
   // 动画结束后取消 fill 并释放合成层，避免按展开起始小尺寸光栅化的图层被放大后发糊
   void Promise.allSettled(anims.map(a => a.finished)).then(() => {
@@ -94,8 +97,9 @@ function close() {
     const sx = Math.max(o.w / r.width, .04), sy = Math.max(o.h / r.height, .04)
     const endRadius = mobile() ? 22 : 28
     preview.animate([
-      { transform: 'none', transformOrigin: '0 0', opacity: 1, borderRadius: endRadius + 'px', boxShadow: '0 24px 80px rgb(0 0 0/.16)' },
-      { transform: `translate(${o.x - r.left}px,${o.y - r.top}px) scale(${sx},${sy})`, transformOrigin: '0 0', opacity: 0, borderRadius: `${Math.min(17 / sx, 96)}px / ${Math.min(17 / sy, 96)}px`, boxShadow: '0 8px 24px rgb(30 50 90/.10)' },
+      { transform: 'none', transformOrigin: '0 0', opacity: 1, offset: 0 },
+      { opacity: 1, offset: .82 },
+      { transform: `translate(${o.x - r.left}px,${o.y - r.top}px) scale(${sx},${sy})`, transformOrigin: '0 0', opacity: 0, offset: 1 },
     ], { duration: 380, easing: FLIP_EASE, fill: 'forwards' })
     // 组件随预览框一起缩回卡片尺寸，不做反向缩放（见 flipIn 过冲修复）
   } else {
