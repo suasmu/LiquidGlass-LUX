@@ -38,8 +38,8 @@ h3{margin:0 0 calc(18*var(--u));text-align:center;font-size:calc(16.5*var(--u));
 .panel-head b{font-weight:560}
 .stage{position:relative;flex:1;min-height:calc(194*var(--u));overflow:hidden}
 .current{position:absolute;left:calc(16*var(--u));top:50%;transform:translateY(-50%);font-size:calc(15*var(--u));font-weight:540;color:#e8e9ed}
-.diag{position:absolute;left:46%;top:44%;width:calc(150*var(--u))}
-.opt{position:absolute;left:0;display:flex;align-items:center;gap:calc(9*var(--u));padding:calc(5*var(--u)) calc(8*var(--u));border-radius:99px;font-size:calc(13.5*var(--u));color:#8f9099;white-space:nowrap;transition:transform 460ms cubic-bezier(.3,1.2,.35,1),color .3s,opacity .3s}
+.diag{position:absolute;left:47%;top:50%;width:calc(150*var(--u))}
+.opt{position:absolute;left:0;top:0;display:flex;align-items:center;gap:calc(9*var(--u));padding:calc(5*var(--u)) calc(8*var(--u));border-radius:99px;font-size:calc(13.5*var(--u));color:#8f9099;white-space:nowrap;transition:transform 460ms cubic-bezier(.3,1.2,.35,1),color .3s,opacity .3s}
 .opt i{width:calc(11*var(--u));height:calc(11*var(--u));border-radius:50%;border:1.6px solid #55565e;flex:none;transition:background .25s,border-color .25s,box-shadow .25s}
 .opt.on{color:#fff;font-weight:580}
 .opt.on i{background:#2f7bff;border-color:#2f7bff;box-shadow:0 0 0 calc(3.5*var(--u)) rgba(47,123,255,.28)}
@@ -96,8 +96,10 @@ button:focus{outline:none}button:focus-visible{outline:2px solid #2f7bff;outline
         $('.ratio-val').textContent = RATIOS[ratio];
         opts.forEach((el, i) => {
           const off = i - style;
-          // diagonal run: each step drops and drifts left, tilting with distance
-          el.style.transform = `translate(calc(${-off * 13}*var(--u)),calc(${off * 37}*var(--u) - 50%)) rotate(${off * -9}deg)`;
+          // Diagonal run, group partly re-centred as the selection moves
+          // ((style-2)*18 pulls the tail back in) with a 28u step, so all
+          // five options stay inside the stage at either end, unclipped.
+          el.style.transform = `translate(calc(${-off * 11}*var(--u)),calc(${off * 28 + (style - 2) * 18}*var(--u) - 50%)) rotate(${off * -4}deg)`;
           el.style.opacity = Math.abs(off) > 2 ? '.35' : '1';
           el.classList.toggle('on', i === style);
           el.setAttribute('aria-checked', String(i === style));
@@ -108,6 +110,22 @@ button:focus{outline:none}button:focus-visible{outline:2px solid #2f7bff;outline
         el.addEventListener('click', on);
         this._cl.push(() => el.removeEventListener('click', on));
       });
+      // Wheel over the styles stage steps the selection (one step per
+      // accumulated gesture, clamped at both ends).
+      const stage = $('.stage');
+      let wheelAcc = 0, wheelLockUntil = 0;
+      const onWheel = e => {
+        e.preventDefault();
+        const now = performance.now();
+        if (now < wheelLockUntil) return;
+        wheelAcc += e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
+        if (Math.abs(wheelAcc) < 24) return;
+        const next = Math.min(STYLES.length - 1, Math.max(0, style + Math.sign(wheelAcc)));
+        wheelAcc = 0; wheelLockUntil = now + 220;
+        if (next !== style) { style = next; render(); }
+      };
+      stage.addEventListener('wheel', onWheel, { passive: false });
+      this._cl.push(() => stage.removeEventListener('wheel', onWheel));
       const ratioBtn = $('.ratio');
       const cycle = () => {
         ratio = (ratio + 1) % RATIOS.length; render();

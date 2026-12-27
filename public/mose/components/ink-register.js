@@ -72,7 +72,7 @@ ${photos.map(p => `<div class="frame" role="option"><img src="/mose/media/${p}.w
       on(stage, 'pointermove', e => {
         if (dragY === null) return;
         const dy = e.clientY - dragY;
-        if (Math.abs(dy) > 4) moved = true;
+        if (Math.abs(dy) > 10) moved = true;
         pos = dragPos - dy / 128;
         shown = pos; render();
       });
@@ -82,8 +82,8 @@ ${photos.map(p => `<div class="frame" role="option"><img src="/mose/media/${p}.w
           // Tap upper / lower frame to roll toward it.
           const r = stage.getBoundingClientRect();
           const rel = (e.clientY - r.top) / r.height;
-          if (rel < .36) go(Math.round(pos) - 1);
-          else if (rel > .64) go(Math.round(pos) + 1);
+          if (rel < .5) go(Math.round(pos) - 1);
+          else go(Math.round(pos) + 1);
         } else go(Math.round(pos));
         dragY = null;
       };

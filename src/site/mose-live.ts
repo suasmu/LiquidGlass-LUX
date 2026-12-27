@@ -55,6 +55,16 @@ function pump() {
   }
 }
 
+// 窗口缩放后卡片进出视口、离中心距离全变：rAF 合并一次重排调度，
+// 否则放大/缩小窗口后活演示名额还留在旧位置的卡片上（新进视口的不活、
+// 已出视口的占着名额）。模块级只挂一个监听。
+let resizeQueued = false
+if (typeof window !== 'undefined') window.addEventListener('resize', () => {
+  if (resizeQueued) return
+  resizeQueued = true
+  requestAnimationFrame(() => { resizeQueued = false; pump() })
+}, { passive: true })
+
 export function registerLiveSlot(slot: LiveSlot) { slots.add(slot) }
 export function unregisterLiveSlot(slot: LiveSlot) {
   slots.delete(slot)
@@ -67,16 +77,31 @@ export function releaseLive(slot: LiveSlot) {
   if (slot.live) { slot.live = false; slot.unmount(); pump() }
 }
 
-// 组件脚本全局只加载一次（列表活演示与展开共用同一份注册）
+// 组件 JS 全局唯一入口：列表活演示、展开弹窗、详情、首页展开共用同一份
+// 注册与同一条带版本 URL。旧代码各处自建 loaded Map 并发时重复插 script，
+// 源码/色值/下载又 fetch 无版本 URL，同一组件被请求两次（无版本 + ?v=）。
+export const MOSE_VERSION = '20261227i'
+export const moseComponentUrl = (slug: string) => `/mose/components/${slug}.js?v=${MOSE_VERSION}`
 const scriptCache = new Map<string, Promise<void>>()
 export function loadMoseComponent(slug: string) {
   if (customElements.get('motion-' + slug)) return Promise.resolve()
   if (!scriptCache.has(slug)) scriptCache.set(slug, new Promise((resolve, reject) => {
     const s = document.createElement('script')
-    s.src = `/mose/components/${slug}.js?v=20261227h`
+    s.src = moseComponentUrl(slug)
     s.onload = () => resolve()
     s.onerror = () => { scriptCache.delete(slug); reject(new Error(slug)) }
     document.head.append(s)
   }))
   return scriptCache.get(slug)!
+}
+// 源码文本与 script 同 URL + force-cache（命中 script 的 HTTP 缓存，不再发
+// 第二次网络请求），且 Promise 级去重：源码页、色值提取、下载包共用一份。
+const sourceCache = new Map<string, Promise<string>>()
+export function fetchMoseComponentSource(slug: string) {
+  if (!sourceCache.has(slug)) sourceCache.set(slug, (async () => {
+    const res = await fetch(moseComponentUrl(slug), { cache: 'force-cache' })
+    if (!res.ok) throw new Error(slug + ' ' + res.status)
+    return res.text()
+  })().catch(err => { sourceCache.delete(slug); throw err }))
+  return sourceCache.get(slug)!
 }

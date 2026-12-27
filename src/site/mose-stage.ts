@@ -4,14 +4,23 @@
 // 超出舞台才等比缩小适配。scene-lens/tide-slider 在 mose 铺满舞台，单独满幅。
 // 旧逻辑只按自然高 ≤96 放大，漏了 status-badges/page-rail/V2 组等一大批
 // scalable 组件（展开小 26–43%），又误放大 time-roller（mose 自然尺寸）。
-// 用 offsetWidth/offsetHeight（布局尺寸，不受 FLIP transform 影响）测自然尺寸，
-// 并按 slug+example 缓存，重复打开、上下切换回来都是同一个 zoom。
+// 用 offsetWidth/offsetHeight（布局尺寸，不受 FLIP transform 影响）测自然尺寸。
+//
+// 缓存只存「未被舞台宽度约束」的自然尺寸：窄屏先打开时 width:min(X,100%)
+// 组件量到的是被压窄的宽（如 pattern-press-v2 设计 480 量成 302），旧逻辑
+// 把它缓存后放大预览/拉宽窗口仍按 302×1.36 显示，组件放大不起来；反过来
+// 宽屏量到的自然尺寸在窄屏直接 zoom 缩小，标签不重排、字小一截。现规则：
+// - 舞台够宽（availW ≥ 缓存自然宽）：用缓存，zoom 按 1.36/1 对齐 mose；
+// - 舞台变窄（availW < 自然宽）：按当前 availW 重新量测让组件内部重排
+//   （min(X,100%) 组件回流到舞台宽、zoom 回到 ≤1），固定宽组件量测仍是
+//   固定宽，zoom=availW/w 等比缩小不裁切；窄屏量测不覆盖自然尺寸缓存，
+//   拉宽/放大预览后立刻恢复 1.36。
 const naturalCache = new Map<string, [number, number]>()
 
 // mose scalable 且实测 zoom 1.36 的组件（含 V2 组 77–85 除 ink-register-v2，
 // 其 mose 原件 zoom=1；track-lab-v2 原件宽高比不同，按 1.36 规则对齐）
 const SCALE_136 = new Set([
-  'status-badges', 'page-rail', 'search-field', 'issue-reader', 'code-boxes',
+  'page-rail', 'search-field', 'issue-reader', 'code-boxes',
   'color-pour', 'comet-rating', 'iris-lock', 'font-lab', 'gel-switch',
   'pattern-press-v2', 'print-raster-v2', 'vapor-bloom-v2', 'aureole-v2',
   'flare-mesh-v2', 'track-lab-v2', 'iris-lock-v2', 'glass-star-v2',
@@ -32,24 +41,38 @@ export function fitStageZoom(host: HTMLElement | null | undefined, stage: HTMLEl
   // 网格列撑满宿主：否则 width:min(X,100%) 组件的百分比对着 shrink-to-fit
   // 的 auto 列解析，量成 min-content（gel-switch 180 而非设计宽 345）
   host.style.gridTemplateColumns = 'minmax(0,1fr)'
+  host.style.maxWidth = 'none'
+  // 可用区按舞台真实 padding 算（双栏 64/24、详情 64/16/58、窄屏 56/12/20、
+  // 满幅 0），旧逻辑写死 -48/-128，窄屏白白少算一截、详情又多算；
+  // 底部 hint 悬浮占位至少留 44，避免组件压到提示文字上
+  const cs = getComputedStyle(stage)
+  const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)
+  const padTop = parseFloat(cs.paddingTop)
+  const padBottom = parseFloat(cs.paddingBottom)
+  const full = FULL_BLEED.has(slug)
+  const availW = Math.max(200, stage.clientWidth - (full && padX === 0 ? 0 : padX))
+  const availH = Math.max(160, stage.clientHeight - padTop - (full && padBottom === 0 ? 0 : Math.max(padBottom, 44)))
   const key = slug + '\n' + example
-  let natural = slug ? naturalCache.get(key) : undefined
-  if (!natural) {
+  const cached = slug ? naturalCache.get(key) : undefined
+  let natural: [number, number] | undefined
+  if (cached && availW >= cached[0]) {
+    natural = cached
+  } else {
     host.style.zoom = '1'
     // 先给宿主舞台可用宽再测：width:min(X,100%) 的响应式组件在 shrink-to-fit
-    // 宿主里会量成 min-content（如 gel-switch 180 而非设计宽 345），zoom 随之偏小
-    host.style.width = Math.max(200, stage.clientWidth - 48) + 'px'
+    // 宿主里会量成 min-content（如 gel-switch 180 而非设计宽 345），zoom 随之偏小；
+    // 窄屏则正好让它按舞台宽回流重排，标签不溢出
+    host.style.width = availW + 'px'
     // 强制布局后读 offset 尺寸：transform（FLIP 反向缩放）不影响布局尺寸，测宽稳定
     const w = el.offsetWidth || el.scrollWidth
     const h = el.offsetHeight || el.scrollHeight
     if (!w || !h) return
     natural = [w, h]
-    if (slug) naturalCache.set(key, natural)
+    // 只有量测宽没顶到舞台可用宽（未被约束）才缓存为自然尺寸；
+    // 顶格说明可能被 min(X,100%) 压窄，缓存了会毒化之后的放大预览
+    if (slug && w < availW - 1) naturalCache.set(key, natural)
   }
   const [w, h] = natural
-  const full = FULL_BLEED.has(slug)
-  const availW = Math.max(200, stage.clientWidth - (full ? 0 : 48))
-  const availH = Math.max(160, stage.clientHeight - (full ? 0 : 128))
   const base = full
     ? Math.min(availW / w, availH / h)
     : SCALE_RATIO[slug] ?? (SCALE_136.has(slug) || (h <= 96 && !SCALE_1.has(slug)) ? 1.36 : 1)

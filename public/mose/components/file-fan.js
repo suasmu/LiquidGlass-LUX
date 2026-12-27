@@ -25,7 +25,7 @@
         button:active{transform:scale(.985)}
         button{transition:transform .7s cubic-bezier(.18,.87,.25,1)}
       </style>
-      <button type="button" aria-label="切换流体色彩"><canvas width="216" height="216"></canvas><span class="rim"></span></button>`;
+      <button type="button" aria-label="切换流体色彩"><canvas width="648" height="648"></canvas><span class="rim"></span></button>`;
       this.canvas = root.querySelector('canvas');
       this.ctx = this.canvas.getContext('2d');
       root.querySelector('button').onclick = () => {
@@ -44,6 +44,8 @@
     }
     draw(now) {
       const { ctx } = this, S = 216, t = (now - this.t0) / 1000;
+      // Backing store is 648 (2x the 324 CSS size); draw in 216 logical units.
+      ctx.setTransform(3, 0, 0, 3, 0, 0);
       const mix = this.mixStart ? Math.min(1, (now - this.mixStart) / 700) : 1;
       const ease = mix * mix * (3 - 2 * mix);
       ctx.clearRect(0, 0, S, S);

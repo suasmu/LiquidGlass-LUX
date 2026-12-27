@@ -5,7 +5,7 @@
   template.innerHTML = `<style>
         :host{-webkit-tap-highlight-color:transparent}
         :host([data-mk-pointer]) :is(:focus,:focus-within){outline:none!important}
-    :host {display:inline-block;vertical-align:middle;max-width:100%;width:380px;container-type:inline-size;text-align:left;color-scheme:light}
+    :host {display:inline-block;vertical-align:middle;max-width:100%;width:min(380px,100%);min-width:0;container-type:inline-size;text-align:left;color-scheme:light}
     :host([hidden]),[hidden] {display:none!important}
     *,*::before,*::after {box-sizing:border-box}
     .panel {display:block;position:relative;isolation:isolate;overflow:hidden;background:#fff;color:#1c1c1d;padding:6cqw;border-radius:7cqw;box-shadow:inset 0 0 0 1px #777f8c33;font:450 clamp(12px,4cqw,16px)/1.4 "Inter Tight",-apple-system,BlinkMacSystemFont,"Inter","Segoe UI","PingFang SC",sans-serif;font-variant-numeric:tabular-nums;font-kerning:normal;-webkit-font-smoothing:antialiased;letter-spacing:0;-webkit-tap-highlight-color:transparent}
@@ -26,7 +26,7 @@
     .tabs [aria-pressed=true] {background:#fff;color:#111;box-shadow:0 0 0 1px #777f8c33,0 1px 2px #0000000a}
     input[type=range] {width:100%;accent-color:#18181a;min-height:30px;display:block}
     .panel{background:#fff;border-radius:7cqw}
-    input.title{border:0;background:none;width:100%;padding:5cqw 0;line-height:1.25;cursor:text;text-align:left;transition:letter-spacing .14s,font-size .16s,font-weight .23s ease-out}
+    input.title{display:block;border:0;background:none;width:100%;min-width:0;max-width:100%;padding:4cqw 0;line-height:1.2;overflow:visible;text-overflow:clip;cursor:text;text-align:left;transition:letter-spacing .14s,font-size .16s,font-weight .23s ease-out}
     label{display:block;margin-top:3cqw;font-size:.87em}
     input[type=range]{--rail:color-mix(in srgb,currentColor 15%,transparent);--ink:#18181a;appearance:none;background:none;touch-action:pan-y}
     input[type=range]::-webkit-slider-runnable-track{height:4px;background:linear-gradient(to right,var(--ink) 0 var(--pos),var(--rail) var(--pos));border-radius:8px}
@@ -88,6 +88,7 @@
         item.setAttribute('aria-pressed', String(i === index)))
 
       const field=$('.title'),ranges=$$('input[type=range]'),labels=$$('output')
+      const stacks={'system-ui':'"Inter Tight",-apple-system,BlinkMacSystemFont,"Inter","Segoe UI","PingFang SC",sans-serif','Georgia':'Georgia,"Times New Roman",serif','monospace':'ui-monospace,SFMono-Regular,Menlo,monospace'}
       let family='system-ui'
       field.value=initial.slice(0,12)
       ranges[0].step=100
@@ -95,9 +96,9 @@
       function draw(notify){
         const text=field.value,weight=+ranges[0].value,tracking=+ranges[1].value/100
         const ctx=measure
-        ctx.font=weight+' 100px '+family
-        const size=Math.min(27,8350/Math.max(10,ctx.measureText(text).width+text.length*tracking*100))
-        Object.assign(field.style,{fontFamily:family,fontWeight:weight,letterSpacing:tracking+'em',fontSize:size+'cqw',height:'42cqw'})
+        ctx.font=weight+' 100px '+stacks[family]
+        const size=Math.min(27,8000/Math.max(10,ctx.measureText(text).width+text.length*tracking*100))
+        Object.assign(field.style,{fontFamily:stacks[family],fontWeight:weight,letterSpacing:tracking+'em',fontSize:size+'cqw',height:'auto',minHeight:'42cqw'})
         labels[0].textContent=weight;labels[1].textContent=tracking+' em'
         if(notify)emit({text,family,weight,tracking})
       }

@@ -5,7 +5,7 @@
   template.innerHTML = `<style>
         :host{-webkit-tap-highlight-color:transparent}
         :host([data-mk-pointer]) :is(:focus,:focus-within){outline:none!important}
-    :host {display:inline-block;vertical-align:middle;max-width:100%;width:370px;container-type:inline-size;text-align:left;color-scheme:light}
+    :host {display:inline-block;vertical-align:middle;width:min(370px,100%);min-width:0;box-sizing:border-box;container-type:inline-size;text-align:left;color-scheme:light}
     :host([hidden]),[hidden] {display:none!important}
     *,*::before,*::after {box-sizing:border-box}
     .panel {display:block;position:relative;isolation:isolate;overflow:hidden;background:#fff;color:#1c1c1d;padding:6cqw;border-radius:7cqw;box-shadow:inset 0 0 0 1px #777f8c33;font:400 clamp(12px,4cqw,16px)/1.4 "Inter Tight",-apple-system,BlinkMacSystemFont,"Inter","Segoe UI","PingFang SC",sans-serif;font-variant-numeric:tabular-nums;font-kerning:normal;-webkit-font-smoothing:antialiased;letter-spacing:0;-webkit-tap-highlight-color:transparent}
@@ -33,6 +33,10 @@
     @keyframes seat{0%{scale:.92}60%{scale:1.05}100%{scale:1}}
     footer b{font-weight:400}
     output{font-size:1.55em;letter-spacing:0}
+    .panel{min-width:0;max-width:100%}header,main,footer{min-width:0;max-width:100%}
+    header b{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+    main{grid-template-columns:repeat(8,minmax(0,1fr))}main button{min-width:0;padding-inline:0}
+    footer b,footer output{min-width:0}
     @media (prefers-reduced-motion:reduce) {*,*::before,*::after {animation:none!important;transition:none!important}}
   </style>
   <section class="panel">

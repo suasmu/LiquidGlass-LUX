@@ -6,6 +6,7 @@ import { moseDefaultIcons, moseIconPaths } from './mose-icons'
 import { GlassSearch, GlassTabs } from '../components'
 import MoseLiveThumb from './MoseLiveThumb.vue'
 import { fitStageZoom } from './mose-stage'
+import { fetchMoseComponentSource, loadMoseComponent } from './mose-live'
 
 interface MoseItem {
   slug: string; title: string; zh: string; desc: string; hint: string; prompt: string
@@ -105,14 +106,13 @@ function toggleSave(item: MoseItem) {
 async function copyText() {
   try { await navigator.clipboard.writeText(tabText.value); copied.value = tab.value; showToast(tab.value === 'prompt' ? '已复制 AI 提示词' : tab.value === 'mcp' ? '已复制 MCP 数据' : '已复制完整代码'); setTimeout(() => copied.value = '', 1600) } catch { copied.value = '' }
 }
-const loaded = new Map<string, Promise<void>>()
-function loadComponent(slug: string) {
-  if (customElements.get('motion-' + slug)) return Promise.resolve()
-  if (!loaded.has(slug)) loaded.set(slug, new Promise((resolve, reject) => {
-    const s = document.createElement('script'); s.src = `/mose/components/${slug}.js?v=20261227h`
-    s.onload = () => resolve(); s.onerror = () => reject(new Error(slug)); document.head.append(s)
-  }))
-  return loaded.get(slug)!
+// 与列表活演示/展开弹窗共用同一加载器：并发预加载+打开不重复请求同一 JS
+const loadComponent = loadMoseComponent
+// 详情舞台缩放与展开弹窗同一规则（mose-stage.ts）：V2 组等 scalable 组件
+// zoom 1.36、窄屏回流/等比缩小不裁切。旧详情 mount 从不 fit，组件只有
+// 自然尺寸，点「放大预览」舞台变大组件也不放大。
+function fitDetailZoom() {
+  fitStageZoom(host.value, stage.value, current.value?.slug || '', current.value ? exampleOf(current.value) : '')
 }
 let mountSeq = 0
 async function mount() {
@@ -130,15 +130,15 @@ async function mount() {
     if (seqId !== mountSeq || current.value?.slug !== slug || !host.value) return
     const tpl = document.createElement('template'); tpl.innerHTML = exampleOf(current.value)
     const el = tpl.content.firstElementChild
-    if (el && el.localName === 'motion-' + current.value.slug) host.value.replaceChildren(el)
+    if (el && el.localName === 'motion-' + current.value.slug) { host.value.replaceChildren(el); fitDetailZoom(); requestAnimationFrame(() => requestAnimationFrame(fitDetailZoom)); setTimeout(fitDetailZoom, 160) }
   } catch { if (host.value) host.value.textContent = '组件加载失败，请刷新重试。' } finally { if (seqId === mountSeq && current.value?.slug === slug) stageLoading.value = false }
 }
 function preload(item: MoseItem) { pending.value = item; void loadComponent(item.slug).catch(() => {}) }
-function fullscreen() { stageFull.value = !stageFull.value; document.body.style.overflow = stageFull.value ? 'hidden' : '' }
+function fullscreen() { stageFull.value = !stageFull.value; document.body.style.overflow = stageFull.value ? 'hidden' : ''; requestAnimationFrame(() => requestAnimationFrame(fitDetailZoom)) }
 function resetStage() { void mount(); showToast('已复位') }
 const seq = computed(() => filtered.value.includes(current.value as MoseItem) && filtered.value.length > 1 ? filtered.value : ordered.value)
 function stepDetail(dir: number) { if (!current.value) return; const at = seq.value.indexOf(current.value); void router.push('/interaction/' + seq.value[(at + dir + seq.value.length) % seq.value.length].slug) }
-async function loadSource() { if (!current.value) return; sourceText.value = '源码加载中…'; try { sourceText.value = await (await fetch('/mose/components/' + current.value.slug + '.js')).text() } catch { sourceText.value = '源码加载失败，请刷新重试。' } }
+async function loadSource() { if (!current.value) return; sourceText.value = '源码加载中…'; try { sourceText.value = await fetchMoseComponentSource(current.value.slug) } catch { sourceText.value = '源码加载失败，请刷新重试。' } }
 // 参数调整（原站 tune/settings）
 function parseAttrs(html: string) { const t = document.createElement('template'); t.innerHTML = html; return Object.fromEntries(Array.from(t.content.firstElementChild?.attributes || [], a => [a.name, a.value])) }
 const paramItem = ref<MoseItem>()
@@ -178,7 +178,7 @@ function zipStore(files: { name: string; data: Uint8Array }[]) {
 }
 async function componentFiles(i: MoseItem, prefixDir = '') {
   const enc = new TextEncoder()
-  const js = (await (await fetch('/mose/components/' + i.slug + '.js')).text()).replaceAll('/mose/media/', 'media/')
+  const js = (await fetchMoseComponentSource(i.slug)).replaceAll('/mose/media/', 'media/')
   const files = [{ name: prefixDir + i.slug + '.js', data: enc.encode(js) }, { name: prefixDir + 'prompt.txt', data: enc.encode(promptOf(i)) },
     { name: prefixDir + 'demo.html', data: enc.encode('<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><title>' + i.zh + '</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#f2f2f1"><script src="./' + i.slug + '.js"><\/script>' + exampleOf(i) + '</body></html>') }]
   for (const m of new Set(js.match(/media\/[\w.-]+\.(?:webp|png|mp3|jpg|wav)/g) || [])) {
@@ -212,6 +212,25 @@ let randomSeq = 0
 function fitModalZoom() {
   const host = randomHost.value
   fitStageZoom(host, host?.closest('.mose-modal-stage') as HTMLElement | null, randomItem.value?.slug || '', randomItem.value ? exampleOf(randomItem.value) : '')
+}
+// 窗口缩放重排：详情/弹窗舞台按新尺寸重新 fit（窄屏组件回流、标签不溢出，
+// 拉宽恢复 1.36），分类/文档标签溢出时把选中项滚回可视区。旧逻辑只在
+// 打开/切换放大时 fit，缩放窗口后组件尺寸与标签位置都停在旧布局。
+let resizeQueued = false
+function onWindowResize() {
+  if (resizeQueued) return
+  resizeQueued = true
+  requestAnimationFrame(() => {
+    resizeQueued = false
+    fitDetailZoom(); fitModalZoom()
+    for (const sel of ['.mose-category-tabs', '.mose-tabs']) {
+      const bar = document.querySelector<HTMLElement>(sel)
+      const on = bar?.querySelector<HTMLElement>('button.on')
+      if (bar && on && bar.scrollWidth > bar.clientWidth + 1) {
+        bar.scrollLeft = Math.max(0, on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2)
+      }
+    }
+  })
 }
 async function mountRandom() {
   const seqId = ++randomSeq
@@ -260,7 +279,7 @@ function extractTones(source: string) {
 async function loadTones(item: MoseItem) {
   const hit = toneCache.get(item.slug); if (hit) { modalTones.value = hit; return }
   try {
-    const text = await (await fetch('/mose/components/' + item.slug + '.js')).text()
+    const text = await fetchMoseComponentSource(item.slug)
     const tones = extractTones(text); toneCache.set(item.slug, tones)
     if (randomItem.value?.slug === item.slug) modalTones.value = tones
   } catch { /* 取不到源码时保留默认色值 */ }
@@ -418,10 +437,11 @@ watch(sentinel, el => {
   }, { rootMargin: '600px' })
   sentinelObserver.observe(el)
 })
-onBeforeUnmount(() => { mountSeq++; randomSeq++; host.value?.replaceChildren(); randomHost.value?.replaceChildren(); sentinelObserver?.disconnect(); clearTimeout(toastTimer); document.body.style.overflow = ''; window.removeEventListener('keydown', onKeydown); document.removeEventListener('pointerdown', closeMenus) })
+onBeforeUnmount(() => { mountSeq++; randomSeq++; host.value?.replaceChildren(); randomHost.value?.replaceChildren(); sentinelObserver?.disconnect(); clearTimeout(toastTimer); document.body.style.overflow = ''; window.removeEventListener('keydown', onKeydown); window.removeEventListener('resize', onWindowResize); document.removeEventListener('pointerdown', closeMenus) })
 onMounted(async () => {
+  window.addEventListener('resize', onWindowResize, { passive: true })
   try {
-    const res = await fetch('/mose/catalog.json?v=20261227h'); if (!res.ok) throw new Error(String(res.status))
+    const res = await fetch('/mose/catalog.json?v=20261227i'); if (!res.ok) throw new Error(String(res.status))
     items.value = await res.json(); void mount()
     window.addEventListener('keydown', onKeydown); document.addEventListener('pointerdown', closeMenus)
     if (!current.value) { try { const back = JSON.parse(sessionStorage.getItem('suasm:mose-return') || 'null'); if (back) requestAnimationFrame(() => scrollTo(0, back.y || 0)) } catch {} }
@@ -838,11 +858,11 @@ onMounted(async () => {
 @media(prefers-reduced-motion:reduce){.mose-skeleton span{animation:none}}
 
 /* 演示尺寸统一：大图类与其它分类同演示区，组件 contain 居中不撑满、不放大（原默认上限 620，8/5 比例） */
-.mose-stage.artwork,.mose-modal-stage.artwork{--motion-width:min(620px,100%,max(320px,calc((100dvh - 240px)*1.6)));--motion-radius:22px}
+.mose-stage.artwork,.mose-modal-stage.artwork{--motion-width:min(620px,100%,max(min(320px,100%),calc((100dvh - 240px)*1.6)));--motion-radius:22px}
 .mose-stage.artwork .mose-host,.mose-modal-stage.artwork .mose-host{width:100%;justify-items:center}
 .mose-stage.artwork .mose-host>*,.mose-modal-stage.artwork .mose-host>*{width:var(--motion-width);max-width:620px;margin-inline:auto}
 .mose-stage.artwork[data-widget=scene-lens] .mose-host>*,.mose-modal-stage.artwork[data-widget=scene-lens] .mose-host>*{width:min(580px,var(--motion-width));max-width:580px}
-.mose-stage.full.artwork{--motion-width:min(1100px,100%,max(320px,calc((100dvh - 160px)*1.6)))}
+.mose-stage.full.artwork{--motion-width:min(1100px,100%,max(min(320px,100%),calc((100dvh - 160px)*1.6)))}
 .mose-stage.full.artwork .mose-host>*{width:var(--motion-width);max-width:1100px}
 .mose-stage[data-widget=filter-chip]{min-height:515px}
 .mose-modal-stage[data-widget=filter-chip]{min-height:510px}
@@ -1132,4 +1152,28 @@ onMounted(async () => {
 }
 .mose-card:active{transform:scale(.982)}
 @media(prefers-reduced-motion:reduce){.mose-card{transition:none}.mose-card:active{transform:none}}
+/* 全局缩放/溢出修正：fitStageZoom 已按舞台可用区封顶 zoom，窄屏再叠
+   transform:scale(.86) 会让 V2 组只剩 1.17 且放大预览不放大，去掉第二重缩小 */
+@media(max-width:900px){.mose-dual-preview .mose-host{transform:none}}
+.mose-dual-preview.full .mose-host{transform:none}
+/* 标签栏窗口缩放重排：分类标签可收缩横滚、按钮不被压扁，搜索框可收缩，
+   否则中间宽度整行 min-content 撑出视口、标签被裁 */
+.mose-category-tabs{flex:1 1 auto;min-width:0}
+.mose-category-tabs button{flex:none}
+.mose-catalog-search{flex:0 1 240px;min-width:min(240px,100%)}
+.mose-tabs{min-width:0;scrollbar-width:none}
+.mose-tabs::-webkit-scrollbar{display:none}
+.mose-tabs>button{flex:none;white-space:nowrap}
+.mose-card,.mose-meta div{min-width:0}
+.mose-meta a{overflow-wrap:anywhere}
+.mose-host{min-width:0}
+.mose-stage,.mose-modal-stage{box-sizing:border-box;max-width:100%}
+.mose-hint{box-sizing:border-box;overflow-wrap:anywhere}
+.mose-dual-tabs button{min-width:0;padding:0 4px;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:760px){
+.mose-catalog-search{flex:1 1 100%;min-width:0}
+.mose-tabs{flex-wrap:nowrap;overflow-x:auto}
+.mose-stage{padding:56px 12px 52px}
+.mose-dual-preview .mose-modal-stage{padding:56px 12px 20px}
+}
 </style>

@@ -5,7 +5,7 @@
   template.innerHTML = `<style>
         :host{-webkit-tap-highlight-color:transparent}
         :host([data-mk-pointer]) :is(:focus,:focus-within){outline:none!important}
-    :host {display:inline-block;vertical-align:middle;max-width:100%;width:370px;container-type:inline-size;text-align:left;color-scheme:light}
+    :host {display:inline-block;vertical-align:middle;width:min(370px,100%);min-width:0;box-sizing:border-box;container-type:inline-size;text-align:left;color-scheme:light}
     :host([hidden]),[hidden] {display:none!important}
     *,*::before,*::after {box-sizing:border-box}
     .panel {display:block;position:relative;isolation:isolate;overflow:hidden;background:#fff;color:#1c1c1d;padding:6cqw;border-radius:7cqw;box-shadow:inset 0 0 0 1px #777f8c33;font:450 clamp(12px,4cqw,16px)/1.4 "Inter Tight",-apple-system,BlinkMacSystemFont,"Inter","Segoe UI","PingFang SC",sans-serif;font-variant-numeric:tabular-nums;font-kerning:normal;-webkit-font-smoothing:antialiased;letter-spacing:0;-webkit-tap-highlight-color:transparent}
@@ -33,6 +33,9 @@
     nav [aria-pressed=true]{background:#3b3a39}
     .pill{width:100%;background:#dfff75;color:#101116}
     nav button{border-radius:4cqw}.pill{font-weight:430;border-radius:3.7cqw}.pill:disabled{background:#2c614c;color:white;opacity:1}
+    .panel{min-width:0;max-width:100%}header,nav,main{min-width:0;max-width:100%}
+    header .title{flex:1 1 auto;min-width:0}nav button{min-width:0;padding-inline:0}
+    main{grid-template-columns:repeat(3,minmax(0,1fr))}main button{min-width:0;padding-inline:0}.pill{min-width:0}
     @media (prefers-reduced-motion:reduce) {*,*::before,*::after {animation:none!important;transition:none!important}}
   </style>
   <section class="panel">

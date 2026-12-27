@@ -5,7 +5,7 @@
   template.innerHTML = `<style>
         :host{-webkit-tap-highlight-color:transparent}
         :host([data-mk-pointer]) :is(:focus,:focus-within){outline:none!important}
-    :host {display:inline-block;vertical-align:middle;max-width:100%;width:405px;container-type:inline-size;text-align:left;color-scheme:light}
+    :host {display:inline-block;vertical-align:middle;width:min(405px,100%);min-width:0;box-sizing:border-box;container-type:inline-size;text-align:left;color-scheme:light}
     :host([hidden]),[hidden] {display:none!important}
     *,*::before,*::after {box-sizing:border-box}
     .panel {display:block;position:relative;isolation:isolate;overflow:hidden;background:#fff;color:#1c1c1d;padding:6cqw;border-radius:7cqw;box-shadow:inset 0 0 0 1px #14141233;font:400 clamp(12px,4cqw,16px)/1.4 "Inter Tight",-apple-system,BlinkMacSystemFont,"Inter","Segoe UI","PingFang SC",sans-serif;font-variant-numeric:tabular-nums;font-kerning:normal;-webkit-font-smoothing:antialiased;letter-spacing:0;-webkit-tap-highlight-color:transparent}
@@ -45,6 +45,9 @@
     input[type=range]:is(:hover,:active)::-webkit-slider-thumb{scale:1.16}
     input[type=range]:is(:hover,:active)::-moz-range-thumb{scale:1.16}
     main button:active:not(:disabled){scale:1}.tabs{background:#ffffff0d}output{font-size:.94em}
+    .panel{min-width:0;max-width:100%}main,main button,footer,nav{min-width:0;max-width:100%}
+    footer input[type=range]{flex:1 1 auto;width:auto;min-width:0}footer output{flex:none;text-align:right}
+    .tabs button{min-width:0;padding-inline:0}
     @media (prefers-reduced-motion:reduce) {*,*::before,*::after {animation:none!important;transition:none!important}}
   </style>
   <section class="panel">

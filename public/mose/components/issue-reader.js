@@ -28,10 +28,10 @@
 .shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 46%,rgba(10,14,22,.34) 50%,rgba(255,255,255,.22) 53%,transparent 60%);opacity:0}
 .count{position:absolute;right:14px;bottom:12px;padding:5px 11px;border-radius:99px;background:rgba(16,20,28,.42);color:#fff;font-size:12.5px;font-variant-numeric:tabular-nums;backdrop-filter:blur(8px);opacity:0;transition:opacity .25s;pointer-events:none}
 .card:hover .count,.card.dragging .count,.card:focus-within .count{opacity:1}
-.arrow{position:absolute;top:50%;translate:0 -50%;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.86);color:#22262e;display:grid;place-items:center;cursor:pointer;opacity:0;transition:opacity .22s,scale .18s;box-shadow:0 6px 16px rgba(20,26,38,.25);z-index:5}
+.arrow{position:absolute;top:50%;translate:0 -50%;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.86);color:#22262e;display:grid;place-items:center;cursor:pointer;opacity:.95;transition:opacity .22s,scale .18s;box-shadow:0 6px 16px rgba(20,26,38,.25);z-index:5}
 .arrow svg{width:18px;height:18px}
 .arrow.prev{left:12px}.arrow.next{right:12px}
-.card:hover .arrow,.arrow:focus-visible{opacity:1}
+.card:hover .arrow{opacity:1}.arrow:focus-visible{opacity:1;outline:2px solid #3869b8;outline-offset:2px}
 .arrow:hover{scale:1.08}.arrow:active{scale:.94}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>

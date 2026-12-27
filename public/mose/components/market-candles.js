@@ -33,10 +33,10 @@
     i,em{position:absolute;display:block;width:47%;background:currentColor;border-radius:2px;transition:top .46s cubic-bezier(.2,.87,.23,1),height .46s cubic-bezier(.2,.87,.23,1),background-color .32s}
     em{width:1.5px}
     .rail,time{position:absolute;pointer-events:none;transition:transform .24s cubic-bezier(.19,.89,.27,1)}
-    .rail{opacity:0;top:32px;bottom:0;width:calc(100% / 19);background:#ffffff0e;border:1px solid #ffffff33;border-radius:8px}
-    .plot.on .rail{opacity:1}
-    time{top:0;left:0;font-size:11px;border-radius:8px;padding:4px 8px;background:#36383e;color:#f5f5f7;opacity:0;transition:transform .24s cubic-bezier(.19,.89,.27,1),opacity .16s}
-    .plot.on time{opacity:1}
+    .rail{opacity:0;visibility:hidden;top:32px;bottom:0;width:calc(100% / 19);background:#ffffff0e;border:1px solid #ffffff33;border-radius:8px;transition:transform .24s cubic-bezier(.19,.89,.27,1),opacity .16s,visibility 0s .16s}
+    .plot.on .rail{opacity:1;visibility:visible;transition:transform .24s cubic-bezier(.19,.89,.27,1),opacity .16s,visibility 0s}
+    time{top:0;left:0;font-size:11px;border-radius:8px;padding:4px 8px;background:#36383e;color:#f5f5f7;opacity:0;visibility:hidden;transition:transform .24s cubic-bezier(.19,.89,.27,1),opacity .16s,visibility 0s .16s}
+    .plot.on time{opacity:1;visibility:visible;transition:transform .24s cubic-bezier(.19,.89,.27,1),opacity .16s,visibility 0s}
     @container(max-width:340px){article{padding:16px}header{font-size:12px}.summary{gap:6px}}
     @media(prefers-reduced-motion:reduce){*,*:before{transition:none!important}}
   </style>
@@ -70,7 +70,7 @@
         chart.append(el);
         return el;
       });
-      let values=[],period=0,previous=0,selected=-1;
+      let values=[],period=0,previous=0,selected=-1,clearTimer=0;
       // Each digit rolls independently. A new pointer sample interrupts the previous roll.
       const slots=Array.from('$00.00',char=>{
         if(char!=='0'){price.append(char);return null}
@@ -105,6 +105,13 @@
         $('.rail').style.transform='translateX('+(selected*100)+'%)';
       };
       const select=(i,notify=true)=>{
+        if(i<0){
+          // Always clear the label, even if already deselected, so a stale
+          // time can never linger after touch end / leave / period switch.
+          plot.classList.remove('on');
+          clearTimeout(clearTimer);
+          clearTimer=setTimeout(()=>{if(selected<0)tip.textContent=''},200);
+        }else clearTimeout(clearTimer);
         if(i===selected)return;
         if(selected>=0)buttons[selected].removeAttribute('aria-current');
         selected=i;plot.classList.toggle('on',i>=0);
@@ -154,14 +161,18 @@
         const r=chart.getBoundingClientRect();
         select(Math.max(0,Math.min(18,Math.floor((e.clientX-r.left)*19/r.width))));
       };
-      chart.onpointerleave=e=>{if(e.pointerType==='mouse')select(-1,false)};
+      chart.onpointerleave=()=>select(-1,false);
+      chart.onpointerup=chart.onpointercancel=e=>{if(e.pointerType!=='mouse')select(-1,false)};
       chart.onfocusout=e=>{if(!chart.contains(e.relatedTarget))select(-1,false)};
+      this._onBlur=()=>select(-1,false);
+      this._clearTipTimer=()=>clearTimeout(clearTimer);
+      addEventListener('blur',this._onBlur);
       root.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{if(i!==period)render(i,true)});
       this.resize=new ResizeObserver(position);
       render(0,false);
     }
     connectedCallback(){this.attributeChangedCallback();this.resize.observe(this)}
-    disconnectedCallback(){this.resize.disconnect()}
+    disconnectedCallback(){this.resize.disconnect();removeEventListener('blur',this._onBlur);this._clearTipTimer?.()}
     attributeChangedCallback(){this.shadowRoot.querySelector('b').textContent=this.getAttribute('symbol')||'FLUX'}
   });
 })();

@@ -52,21 +52,29 @@ ${photos.map((p, i) => `<button class="card" data-i="${i}" aria-label="Photo ${i
         p += (target - p) * (reduced ? 1 : 0.17);
         if (Math.abs(target - p) < 0.0005) p = target;
         render();
-        if (p !== target) raf = requestAnimationFrame(tick);
+        if (p !== target) { raf = requestAnimationFrame(tick); this._raf = raf; }
         else {
           const idx = ((Math.round(p) % N) + N) % N;
           if (idx !== lastEmit) { lastEmit = idx; this.emit({ value: idx, label: `Photo ${idx + 1}` }); }
         }
       };
-      const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+      const kick = () => { if (!raf) { raf = requestAnimationFrame(tick); this._raf = raf; } };
       this._raf = 0;
       const on = (el, ev, f, opt) => { el.addEventListener(ev, f, opt); this._cl.push(() => el.removeEventListener(ev, f, opt)); };
-      // Click upper/lower strip: one step toward it; centre does nothing.
+      // Tap upper/lower strip: one step toward it; centre does nothing.
+      // Handled on pointerup, not click: setPointerCapture on the stage
+      // retargets the click to the stage, so card click handlers never
+      // fired for mouse/touch (no switch, no event). Card click is kept
+      // for keyboard activation only (detail === 0).
       let drag = null, suppressClick = false;
-      cards.forEach((el, i) => on(el, 'click', () => {
-        if (suppressClick) return;
+      const stepToward = i => {
         const d = wrap(i - Math.round(target));
-        if (Math.abs(d) > 0.5) { target += Math.sign(d); kick(); }
+        if (Math.abs(d) > 0.5) { target += Math.sign(d); kick(); return true; }
+        return false;
+      };
+      cards.forEach((el, i) => on(el, 'click', e => {
+        if (e.detail !== 0 || suppressClick) return;
+        stepToward(i);
       }));
       on(stage, 'pointerdown', e => {
         if (!e.isPrimary || e.button !== 0) return;
@@ -80,12 +88,25 @@ ${photos.map((p, i) => `<button class="card" data-i="${i}" aria-label="Photo ${i
         target = drag.t - dy / 100; // 100px = 1 step, vertical only
         kick();
       });
-      const endDrag = () => {
+      const endDrag = e => {
         if (!drag) return;
-        suppressClick = drag.moved;
-        if (drag.moved) target = Math.round(target); // snap to nearest
-        drag = null; kick();
-        setTimeout(() => { suppressClick = false; }, 0);
+        const wasDrag = drag.moved;
+        drag = null;
+        suppressClick = true;
+        if (wasDrag) target = Math.round(target); // snap to nearest
+        else if (e && e.type === 'pointerup') {
+          // Tap: hit-test the strip actually under the pointer, with a
+          // top/bottom zone fallback for the 3D-projected edges.
+          const hit = root.elementFromPoint(e.clientX, e.clientY);
+          const card = hit && hit.closest ? hit.closest('.card') : null;
+          if (!card || !stepToward(+card.dataset.i)) {
+            const r = stage.getBoundingClientRect();
+            const dy = e.clientY - (r.top + r.height / 2);
+            if (Math.abs(dy) > r.height * 0.2) { target += Math.sign(dy); kick(); }
+          }
+        }
+        kick();
+        setTimeout(() => { suppressClick = false; }, 80);
       };
       on(stage, 'pointerup', endDrag);
       on(stage, 'pointercancel', endDrag);

@@ -44,9 +44,14 @@ let pieceObserver: ResizeObserver | undefined
 function fit() {
   const el = root.value
   if (!el || !el.clientWidth) return
-  scale.value = el.clientWidth / 800
+  // 800×500 舞台与 800×500 海报同一 contain 规则：宽高都算，取小者，
+  // 否则卡片比例变化（窄屏/嵌入）时活演示与海报大小对不上、边缘裁切
+  scale.value = el.clientHeight ? Math.min(el.clientWidth / 800, el.clientHeight / 500) : el.clientWidth / 800
   const leaf = stage.value?.firstElementChild as HTMLElement | null
-  if (leaf) leaf.style.transform = `scale(${pieceScale(props.slug, leaf.offsetWidth, leaf.offsetHeight)})`
+  if (leaf && leaf.offsetWidth && leaf.offsetHeight) {
+    leaf.style.transformOrigin = '50% 50%'
+    leaf.style.transform = `scale(${pieceScale(props.slug, leaf.offsetWidth, leaf.offsetHeight)})`
+  }
 }
 
 async function mount() {
@@ -65,8 +70,9 @@ async function mount() {
   pieceObserver?.disconnect()
   pieceObserver = new ResizeObserver(fit)
   pieceObserver.observe(el)
-  // 等组件首帧画出来再淡出海报，避免闪白
-  requestAnimationFrame(() => requestAnimationFrame(() => { if (my === seq) live.value = true }))
+  // 等组件首帧画出来再淡出海报，避免闪白；淡出前再 fit 一次，
+  // 组件内部异步布局（字体/图片/画布）改了自然尺寸时 piece scale 跟上
+  requestAnimationFrame(() => requestAnimationFrame(() => { if (my === seq) { fit(); live.value = true } }))
 }
 
 function unmount() {
@@ -125,7 +131,7 @@ onBeforeUnmount(() => {
 
 <template>
   <span ref="root" class="mose-live" :class="{ on: live }" @pointerdown="onPointerDown" @pointerup="onPointerUp" @click.capture="onClickCapture" @wheel.capture.stop @dragstart.prevent>
-    <img class="mose-live-poster" :src="'/mose/thumbs/' + slug + '.webp?v=20261227h'" :alt="alt" loading="lazy" decoding="async" fetchpriority="low" draggable="false" />
+    <img class="mose-live-poster" :src="'/mose/thumbs/' + slug + '.webp?v=20261227i'" :alt="alt" loading="lazy" decoding="async" fetchpriority="low" draggable="false" />
     <span ref="stage" class="mose-live-stage" :style="{ transform: `translate(-50%, -50%) scale(${scale})` }" aria-hidden="true" />
   </span>
 </template>
@@ -136,6 +142,8 @@ onBeforeUnmount(() => {
 .mose-live.on .mose-live-poster{opacity:0}
 .mose-live-stage{position:absolute;left:50%;top:50%;width:800px;height:500px;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .35s ease;pointer-events:none}
 .mose-live.on .mose-live-stage{opacity:1;pointer-events:auto}
-.mose-live-stage>*{margin-inline:auto}
+/* flex:none 防组件被 800 舞台压窄回流（标签重排成与海报/展开不同的版式），
+   自然尺寸量测才准，超出部分由 pieceScale 等比缩进 ratio 框不裁切 */
+.mose-live-stage>*{margin-inline:auto;flex:none;max-width:none}
 @media(prefers-reduced-motion:reduce){.mose-live-poster,.mose-live-stage{transition:none}}
 </style>

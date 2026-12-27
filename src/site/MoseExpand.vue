@@ -1,10 +1,11 @@
 <script setup lang="ts">
 // 首页交互组件展开：与交互页双栏弹窗一致（左真实组件可玩、右 AI 提示词/MCP/使用场景）。
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { Check, Contrast, Copy, RotateCcw, SlidersHorizontal } from 'lucide-vue-next'
 import ExpandModal, { type ExpandOrigin } from './ExpandModal.vue'
 import { fitStageZoom } from './mose-stage'
+import { loadMoseComponent } from './mose-live'
 
 export interface MoseExpandItem {
   slug: string; title: string; zh: string; desc: string; hint: string; prompt: string
@@ -28,18 +29,8 @@ const modal = ref<InstanceType<typeof ExpandModal>>()
 const endpoint = computed(() => `https://suasm.com/api/mcp/${current.value.slug}`)
 const mcpConfig = computed(() => JSON.stringify({ mcpServers: { ['suasm-' + current.value.slug]: { url: endpoint.value } } }, null, 2))
 
-const loaded = new Map<string, Promise<void>>()
-function loadComponent(slug: string) {
-  if (customElements.get('motion-' + slug)) return Promise.resolve()
-  if (!loaded.has(slug)) loaded.set(slug, new Promise((resolve, reject) => {
-    const s = document.createElement('script')
-    s.src = `/mose/components/${slug}.js?v=20261227h`
-    s.onload = () => resolve()
-    s.onerror = () => reject(new Error(slug))
-    document.head.append(s)
-  }))
-  return loaded.get(slug)!
-}
+// 与列表活演示/详情共用同一加载器：并发打开时不重复插 script 请求同一 JS
+const loadComponent = loadMoseComponent
 let seq = 0
 async function mount() {
   const id = ++seq
@@ -69,12 +60,25 @@ async function mount() {
 function fitZoom() {
   fitStageZoom(host.value, host.value?.closest('.expand-stage') as HTMLElement | null, current.value.slug, current.value.example)
 }
+let stageObserver: ResizeObserver | undefined
+let resizeQueued = false
+function onResize() {
+  if (resizeQueued) return
+  resizeQueued = true
+  requestAnimationFrame(() => { resizeQueued = false; fitZoom() })
+}
 onMounted(() => {
   mount()
-  // 放大/退出放大时舞台尺寸变化，重新适配组件缩放
-  const ro = new ResizeObserver(() => requestAnimationFrame(fitZoom))
+  // 放大/退出放大、窗口缩放时舞台尺寸变化，重新适配组件缩放与内部重排
+  // （窄屏回流、拉宽/放大恢复 mose 1.36，见 mose-stage.ts 缓存规则）
+  stageObserver = new ResizeObserver(onResize)
   const stage = host.value?.closest('.expand-stage')
-  if (stage) ro.observe(stage)
+  if (stage) stageObserver.observe(stage)
+  window.addEventListener('resize', onResize, { passive: true })
+})
+onBeforeUnmount(() => {
+  stageObserver?.disconnect()
+  window.removeEventListener('resize', onResize)
 })
 watch(current, mount)
 
@@ -168,8 +172,12 @@ function detail() {
 /* 舞台是居中网格，宿主默认靠内容撑宽：百分比宽组件会量成 0 被压成竖条。
    给宿主定宽、组件按自然宽（与交互页弹窗一致），再由 fitZoom 放大适配。 */
 :global(.expand-host:has(.mose-expand-wrap)){width:100%}
-.mose-expand-wrap{position:relative;display:grid;place-items:center;width:100%}
-.mose-expand-host{display:grid;place-items:center;width:100%}
+/* ExpandModal 窄屏给 host transform:scale(.86)，与 fitStageZoom 的 zoom
+   叠加后 V2 组只剩 1.36×.86≈1.17、放大预览也不放大；zoom 已按舞台
+   可用区封顶不裁切，这里去掉第二重缩小（只作用于 mose 框架） */
+:global(.expand-overlay.frame-mose .expand-host){transform:none}
+.mose-expand-wrap{position:relative;display:grid;place-items:center;width:100%;min-width:0}
+.mose-expand-host{display:grid;place-items:center;width:100%;min-width:0}
 .mose-expand-host :deep(> *){max-width:100%;margin-inline:auto}
 .mose-expand-loading{margin:0;color:#8a8b90;font-size:14px}
 .mose-expand-wrap.dark{background:#1e1f20;border-radius:20px;padding:32px}

@@ -75,7 +75,7 @@ function shuffleIndexPreview() {
 // 首页交互组件每次刷新随机抽十八张，两排各九张、互不重复
 async function shuffleInteractionPreview() {
   try {
-    const res = await fetch('/mose/catalog.json?v=20261227h')
+    const res = await fetch('/mose/catalog.json?v=20261227i')
     if (!res.ok) return
     const items = await res.json() as { slug: string; zh: string; title: string }[]
     moseItems.value = items
@@ -193,7 +193,7 @@ function explore() {
               <li v-for="item in row" :key="item.slug">
                 <button type="button" class="home-interaction-card" :tabindex="copy === 2 ? -1 : undefined"
                   :aria-label="t('展开 ' + item.name, 'Expand ' + item.nameEn)" @click="openMose(item.slug, $event)">
-                  <img :src="'/mose/thumbs/' + item.slug + '.webp?v=20261227h'" :data-mose-thumb="item.slug" :alt="copy === 2 ? '' : t(item.name, item.nameEn)" loading="lazy" decoding="async" draggable="false">
+                  <img :src="'/mose/thumbs/' + item.slug + '.webp?v=20261227i'" :data-mose-thumb="item.slug" :alt="copy === 2 ? '' : t(item.name, item.nameEn)" loading="lazy" decoding="async" draggable="false">
                   <span>{{ t(item.name, item.nameEn) }}</span>
                 </button>
               </li>

@@ -6,6 +6,7 @@
   // pulls a liquid droplet link from the center; picking one collapses the
   // ring into a small cluster at the lower right and the center disc takes
   // that ball's icon. Clicking the disc (or a small ball) re-expands.
+  // Mose starts expanded (ring around the disc); no hover auto-expand.
   // Natural size 500x390.
   const BALLS = [
     // label, angle deg (0 = right, ccw negative up), hue pair, icon paths
@@ -28,7 +29,7 @@
       const root = this.shadowRoot;
       const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const power = Math.min(100, Math.max(0, parseFloat(this.getAttribute('power')) || 78));
-      let picked = -1, hover = -1, open = false;
+      let picked = -1, hover = -1, open = true, prevHover = -1, stagger = false;
       root.innerHTML = `<style>
 :host{display:block;width:min(500px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,sans-serif;color:#fff;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/500)}
 *{box-sizing:border-box}button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
@@ -48,14 +49,18 @@ svg.links{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-eve
  background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.95),var(--c1) 34%,var(--c2) 68%,var(--c3));
  box-shadow:0 calc(12*var(--u)) calc(26*var(--u)) rgba(40,25,40,.32),inset 0 0 0 1.5px rgba(255,255,255,.75),inset calc(-8*var(--u)) calc(-10*var(--u)) calc(18*var(--u)) rgba(255,255,255,.35);
  transition:transform 400ms cubic-bezier(.3,1.28,.35,1),opacity .3s;will-change:transform}
-.ball svg{filter:drop-shadow(0 1px 3px rgba(30,20,40,.45))}
+.ball svg{width:calc(26*var(--u));height:auto;filter:drop-shadow(0 1px 3px rgba(30,20,40,.45))}
+.center svg{width:calc(34*var(--u));height:auto}
+.surface.picked .center svg{width:calc(40*var(--u))}
+svg.links{transform-origin:50% 50%}
+.surface.boot *{transition:none!important}
 .ball:focus{outline:none}.ball:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .center:focus{outline:none}.center:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .caption{position:absolute;left:0;right:0;bottom:calc(16*var(--u));z-index:3;text-align:center;font-size:calc(13.5*var(--u));font-weight:560;letter-spacing:.02em;text-shadow:0 1px 8px rgba(30,20,25,.55);opacity:0;transition:opacity .3s;pointer-events:none}
 .caption.on{opacity:1}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
 </style>
-<div class="surface">
+<div class="surface boot">
   <img src="/mose/media/flower.webp" alt="">
   <svg class="links" viewBox="0 0 500 390" aria-hidden="true"></svg>
   ${BALLS.map(([label, , [c1, c2, c3], paths], i) =>
@@ -64,7 +69,7 @@ svg.links{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-eve
   <div class="caption"></div>
 </div>`;
       const $ = s => root.querySelector(s), $$ = s => [...root.querySelectorAll(s)];
-      const balls = $$('.ball'), center = $('.center'), caption = $('.caption'), links = $('.links');
+      const balls = $$('.ball'), center = $('.center'), caption = $('.caption'), links = $('.links'), surface = $('.surface');
       const R = 118, CX = 250, CY = 195;
       const pos = i => {
         const a = BALLS[i][1] * Math.PI / 180;
@@ -81,6 +86,7 @@ svg.links{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-eve
             x = CX + 62 + 52 * Math.cos(a); y = CY + 58 + 52 * Math.sin(a); s = .52; el.style.opacity = ''; el.style.pointerEvents = '';
             if (i === picked) s = .6;
           }
+          el.style.transitionDelay = stagger ? `${i * 28}ms` : '0ms';
           el.style.transform = `translate(calc(${x - 250}*var(--u) - 50%),calc(${y - 195}*var(--u) - 50%)) scale(${s})`;
           el.style.zIndex = i === hover ? 4 : 2;
         });
@@ -89,25 +95,35 @@ svg.links{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-eve
           const [x, y] = pos(hover);
           const mx = (CX + x) / 2, my = (CY + y) / 2;
           links.innerHTML = `<path d="M${CX} ${CY} Q${mx} ${my} ${x} ${y}" stroke="rgba(255,255,255,.5)" stroke-width="17" stroke-linecap="round" fill="none"/><circle cx="${mx}" cy="${my}" r="13" fill="rgba(255,255,255,.45)"/>`;
+          // Droplet grows out of the disc instead of teleporting in.
+          if (hover !== prevHover && !reduced) links.animate(
+            [{ opacity: 0, transform: 'scale(.55)' }, { opacity: 1, transform: 'scale(1)' }],
+            { duration: 280, easing: 'cubic-bezier(.2,.9,.3,1)' });
         } else links.innerHTML = '';
+        prevHover = hover; stagger = false;
         caption.textContent = picked >= 0 ? BALLS[picked][0] : (hover >= 0 ? BALLS[hover][0] : '');
         caption.classList.toggle('on', open && (picked >= 0 || hover >= 0));
-        root.querySelector('.surface').classList.toggle('closed', !open);
+        surface.classList.toggle('closed', !open);
       };
       const setCenter = () => {
-        center.innerHTML = picked < 0
-          ? ico('<path d="M6 6l12 12M18 6L6 18"/>', 34)
-          : ico(BALLS[picked][3], 40);
-        center.setAttribute('aria-label', picked < 0 ? 'Close reactions' : `${BALLS[picked][0]} selected, tap to reopen`);
-        root.querySelector('.surface').classList.toggle('picked', picked >= 0);
+        center.innerHTML = picked >= 0
+          ? ico(BALLS[picked][3], 40)
+          : ico(open ? '<path d="M6 6l12 12M18 6L6 18"/>' : '<path d="M12 5v14M5 12h14"/>', 34);
+        center.setAttribute('aria-label', picked >= 0 ? `${BALLS[picked][0]} selected, tap to reopen`
+          : open ? 'Close reactions' : 'Open reactions');
+        surface.classList.toggle('picked', picked >= 0);
+        const svg = center.querySelector('svg');
+        if (svg && !reduced && !surface.classList.contains('boot')) svg.animate(
+          [{ transform: 'scale(.4) rotate(-30deg)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+          { duration: 320, easing: 'cubic-bezier(.3,1.3,.35,1)' });
       };
       const pick = i => {
-        picked = i; hover = -1; setCenter(); place();
+        picked = i; hover = -1; stagger = true; setCenter(); place();
         const [x, y] = pos(i);
         this.emit({ x: Math.round(x / 5), y: Math.round(y / 3.9), power, index: i, label: BALLS[i][0] });
       };
-      const expand = () => { open = true; picked = -1; setCenter(); place(); };
-      const collapse = () => { open = false; picked = -1; hover = -1; setCenter(); place(); };
+      const expand = () => { open = true; picked = -1; stagger = true; setCenter(); place(); };
+      const collapse = () => { open = false; picked = -1; hover = -1; stagger = true; setCenter(); place(); };
       balls.forEach((el, i) => {
         const enter = () => { hover = i; place(); };
         const leave = () => { if (hover === i) { hover = -1; place(); } };
@@ -126,13 +142,15 @@ svg.links{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-eve
         });
       });
       const centerClick = () => { if (!open || picked >= 0) expand(); else collapse(); };
-      const surface = root.querySelector('.surface');
-      const surfaceEnter = e => { if (e.pointerType === 'mouse' && !open) expand(); };
-      surface.addEventListener('pointerenter', surfaceEnter);
-      this._cl.push(() => surface.removeEventListener('pointerenter', surfaceEnter));
       center.addEventListener('click', centerClick);
       this._cl.push(() => center.removeEventListener('click', centerClick));
-      place();
+      // First paint is already the expanded ring, with transitions off so
+      // mount/zoom sizing cannot make the balls fly in or teleport.
+      setCenter(); place();
+      let bootRaf = requestAnimationFrame(() => {
+        bootRaf = requestAnimationFrame(() => surface.classList.remove('boot'));
+      });
+      this._cl.push(() => cancelAnimationFrame(bootRaf));
     }
   }
   customElements.define(tag, El);

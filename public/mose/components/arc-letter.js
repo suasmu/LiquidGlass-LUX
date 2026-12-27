@@ -73,18 +73,32 @@
         });
         this.emit({ open: true });
       };
+      const close = () => {
+        if (!open) return;
+        open = false;
+        avatar.setAttribute('aria-expanded', 'false');
+        anims.forEach(a => a.cancel()); anims = [];
+        balls.forEach((ball, i) => {
+          ball.style.pointerEvents = 'none';
+          if (reduced) { ball.style.opacity = '0'; ball.style.translate = '-50% -50%'; return; }
+          const s = spots[i];
+          const a = ball.animate([
+            { translate: `calc(-50% + ${s.x}cqw) calc(-50% + ${s.y}cqw)`, scale: 1, opacity: 1 },
+            { translate: '-50% -50%', scale: .3, opacity: 0 }
+          ], { duration: 320 / speed, delay: i * 45 / speed, easing: 'cubic-bezier(.4,0,.7,.4)', fill: 'backwards' });
+          a.onfinish = () => { if (!open) { ball.style.opacity = '0'; ball.style.translate = '-50% -50%'; } };
+          anims.push(a);
+        });
+        this.emit({ open: false });
+      };
       const on = (el, ev, f) => { el.addEventListener(ev, f); this._cl.push(() => el.removeEventListener(ev, f)); };
-      on(avatar, 'click', release);
+      on(avatar, 'click', () => open ? close() : release());
       balls.forEach((ball, i) => on(ball, 'click', () => {
         if (!reduced) ball.animate([{ scale: 1 }, { scale: 1.14 }, { scale: 1 }], { duration: 340, easing: 'ease-out' });
         this.emit({ open, social: spots[i].name });
       }));
       on(root.querySelector('.card'), 'keydown', e => {
-        if (e.key === 'Escape' && open) {
-          open = false; avatar.setAttribute('aria-expanded', 'false');
-          balls.forEach(b => { b.style.opacity = '0'; b.style.pointerEvents = 'none'; });
-          this.emit({ open: false });
-        }
+        if (e.key === 'Escape') close();
       });
     }
   }

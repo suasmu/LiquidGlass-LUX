@@ -30,11 +30,11 @@
   header{height:20cqw;padding:0 6cqw;font-size:4.6cqw}
   output{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
   header b{white-space:nowrap}
-  button{position:relative;width:100%;height:25cqw;touch-action:pan-y;overflow:hidden;perspective:550px;border-radius:0 0 5.8cqw 5.8cqw}
+  button{position:relative;width:100%;height:25cqw;touch-action:none;overflow:hidden;perspective:550px;border-radius:0 0 5.8cqw 5.8cqw}
   button b{display:flex;align-items:center;gap:1.4cqw;font-size:5cqw;letter-spacing:0;rotate:-4deg;color:#422908;border:1.5px solid #422b2233;padding:1.3cqw 3cqw;border-radius:2cqw;opacity:0;scale:1.26;transition:opacity .23s,scale .34s var(--spring)}
   button b svg{width:5.3cqw}
   button[aria-pressed=true] b{opacity:.9;scale:1;transition-delay:.09s}
-  aside{position:absolute;inset:0;transform-origin:100% 0;will-change:transform;transition:transform .52s cubic-bezier(.17,.88,.24,1.05);background:white;padding:0 6cqw;cursor:grab}
+  aside{position:absolute;inset:0;transform-origin:100% 0;will-change:transform;transition:transform .52s cubic-bezier(.17,.88,.24,1.05);background:white;padding:0 6cqw;cursor:grab;touch-action:none}
   aside:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(96deg,#1113,#fff0 24%,#1111 35%,#fff0 62%);opacity:var(--curl,0)}
   aside svg:first-child{height:12cqw;width:62%}
   aside svg:last-child{height:11cqw;width:11cqw;background:#f4f4f3;padding:2cqw;border-radius:50%;transition:translate .23s var(--ease)}
@@ -111,12 +111,13 @@
         if(e.button!==0||!e.isPrimary)return
         skip=false
         if(used)return
-        drag={id:e.pointerId,x:e.clientX,t:e.timeStamp}
-        btn.setPointerCapture(e.pointerId)
+        drag={id:e.pointerId,x:e.clientX,t:e.timeStamp,dx:0}
+        try{btn.setPointerCapture(e.pointerId)}catch{}
       }
       btn.onpointermove=e=>{
         if(e.pointerId!==drag?.id)return
         const dx=e.clientX-drag.x
+        drag.dx=dx
         if(!skip&&Math.abs(dx)<5)return
         skip=true
         const u=Math.min(1,Math.max(-.04,dx/btn.getBoundingClientRect().width))
@@ -125,13 +126,17 @@
         strip.style.setProperty('--curl',Math.min(1,u*2))
       }
       const reset=()=>{drag=null;strip.removeAttribute('style')}
-      btn.onpointercancel=btn.onlostpointercapture=e=>{if(e.pointerId===drag?.id)reset()}
-      btn.onpointerup=e=>{
+      // A quarter-width pull (or a short flick) tears the stub off. Evaluate the
+      // same way on cancel/lost-capture so a drag the browser interrupts after
+      // passing the threshold still tears instead of silently snapping back.
+      const finish=(e,dx)=>{
         if(e.pointerId!==drag?.id)return
-        const dx=e.clientX-drag.x,v=dx/Math.max(1,e.timeStamp-drag.t)
-        if(skip&&(dx>btn.getBoundingClientRect().width*.35||dx>20&&v>.48))toggle()
+        const v=dx/Math.max(1,e.timeStamp-drag.t)
+        if(skip&&(dx>btn.getBoundingClientRect().width*.25||dx>20&&v>.35))toggle()
         reset()
       }
+      btn.onpointerup=e=>finish(e,e.clientX-drag?.x)
+      btn.onpointercancel=btn.onlostpointercapture=e=>finish(e,drag?.dx??0)
       btn.onclick=e=>{if(!e.detail||!skip)toggle();skip=false}
     }
     connectedCallback(){this.sync()}

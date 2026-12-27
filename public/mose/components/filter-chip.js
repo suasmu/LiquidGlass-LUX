@@ -152,18 +152,19 @@ SOFTWARE.
         open(false);
         render(true);
       };
-      root.onkeydown = e => {
+      const onKeydown = e => {
         if (e.key === 'Escape' && !panel.hidden) {
           e.stopPropagation();
           open(false);
-          main.focus();
+          main.focus({preventScroll:true});
         }
       };
+      document.addEventListener('keydown', onKeydown, true);
       const outside = e => { if (!e.composedPath().includes(host)) open(false); };
       document.addEventListener('pointerdown', outside, true);
       document.addEventListener('focusin', outside, true);
       host.dispose = () => {
-        root.onkeydown = null;
+        document.removeEventListener('keydown', onKeydown, true);
         document.removeEventListener('pointerdown', outside, true);
         document.removeEventListener('focusin', outside, true);
       };

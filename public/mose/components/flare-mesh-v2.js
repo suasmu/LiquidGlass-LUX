@@ -85,7 +85,7 @@ nav button:focus-visible{outline:2px solid #5883ff;outline-offset:3px}
       const names = ['Route', 'Detail', 'Globe'];
       let mode = clamp(parseInt(this.getAttribute('view')) || 0, 0, 2);
       let b = mode === 1 ? 1 : 0, M = mode === 2 ? 1 : 0;      // detail / globe mixes
-      let q = 0, S = .28, gYaw = 0, vel = 0, raf = 0, last = 0, visible = true;
+      let q = 0, S = .28, gYaw = 0, vel = 0, raf = 0, last = 0, visible = true, labelFade = 1;
       const targets = () => [mode === 1 ? 1 : 0, mode === 2 ? 1 : 0];
 
       const project = (lon, lat, yaw) => {
@@ -131,8 +131,8 @@ nav button:focus-visible{outline:2px solid #5883ff;outline-offset:3px}
           const dot = ([x, y], r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); };
           dot(pts[0], 5, '#ff961e');
           dot(pts[pts.length - 1], 3.75, '#fff');
-          if (b > .5) {
-            ctx.globalAlpha = (1 - M) * (b - .5) * 2;
+          if (mode === 1 && b > .5) {
+            ctx.globalAlpha = (1 - M) * (b - .5) * 2 * labelFade;
             ctx.fillStyle = '#eee'; ctx.font = '500 12px system-ui,sans-serif'; ctx.textAlign = 'center';
             ctx.fillText('\u25BC112 ft', pts[0][0], pts[0][1] - 14);
             ctx.fillText('\u25B2476 ft', pts[98][0], pts[98][1] - 14);
@@ -159,7 +159,8 @@ nav button:focus-visible{outline:2px solid #5883ff;outline-offset:3px}
             const [x, y, z] = project(lon, lat, yaw);
             if (z <= 0) continue;
             ctx.fillStyle = '#ffa535'; ctx.beginPath(); ctx.arc(x, y, 3, 0, 7); ctx.fill();
-            if (z > .24 && !shown.some(([sx, sy]) => Math.abs(sx - x) < 71 && Math.abs(sy - y) < 22)) {
+            if (mode === 2 && M > .72 && z > .24 && !shown.some(([sx, sy]) => Math.abs(sx - x) < 71 && Math.abs(sy - y) < 22)) {
+              ctx.globalAlpha = M * labelFade;
               shown.push([x, y]);
               ctx.fillStyle = 'rgba(9,10,16,.8)';
               ctx.beginPath(); ctx.roundRect(x - 34, y - 32, 68, 20, 9); ctx.fill();
@@ -173,14 +174,18 @@ nav button:focus-visible{outline:2px solid #5883ff;outline-offset:3px}
       };
       const frame = now => {
         raf = 0;
-        const dt = clamp(last ? (now - last) / 1000 : 0, 0, .04); last = now;
+        const rawDt = last ? (now - last) / 1000 : 0; last = now;
+        const dt = clamp(rawDt, 0, .04); // motion integration stays capped
         const [tb, tM] = targets();
-        if (reduced) { b = tb; M = tM; }
+        if (reduced) { b = tb; M = tM; labelFade = 1; }
         else {
-          const k = 1 - Math.exp(-dt * 8);
+          // Mix uses real elapsed time: capping it at .04 stretched the
+          // crossfade to seconds at low fps, so labels lingered as ghosts.
+          const k = 1 - Math.exp(-clamp(rawDt, 0, .25) * 11);
           b += (tb - b) * k; M += (tM - M) * k;
-          if (Math.abs(tb - b) < .002) b = tb;
-          if (Math.abs(tM - M) < .002) M = tM;
+          if (Math.abs(tb - b) < .005) b = tb;
+          if (Math.abs(tM - M) < .005) M = tM;
+          labelFade = Math.min(1, labelFade + clamp(rawDt, 0, .25) / .18);
         }
         if (!reduced && mode === 2) gYaw += .09 * dt;
         if (vel) {
@@ -190,14 +195,14 @@ nav button:focus-visible{outline:2px solid #5883ff;outline-offset:3px}
           if (Math.abs(vel) < .005) vel = 0;
         }
         draw();
-        const busy = b !== tb || M !== tM || vel !== 0 || (mode === 2 && !reduced);
+        const busy = b !== tb || M !== tM || vel !== 0 || labelFade < 1 || (mode === 2 && !reduced);
         if (busy && visible && !document.hidden) raf = requestAnimationFrame(frame);
         else last = 0;
         this._raf = raf;
       };
       const kick = () => { if (!raf && visible) raf = requestAnimationFrame(frame); };
       const setMode = (m, emitIt = true) => {
-        if (m === mode && emitIt) { /* still refresh pressed state below */ }
+        if (m !== mode) labelFade = 0; // outgoing labels cut at once, no ghost
         mode = m;
         btns.forEach((el, i) => el.setAttribute('aria-pressed', String(i === mode)));
         if (emitIt) this.emit({ value: mode, label: names[mode] });

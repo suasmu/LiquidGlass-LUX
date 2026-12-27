@@ -20,7 +20,7 @@
       root.innerHTML=`<style>
 :host{display:block;width:min(632px,100%);font-family:Inter,system-ui,-apple-system,sans-serif;color:#18191e;-webkit-tap-highlight-color:transparent}
 *{box-sizing:border-box}
-button{position:relative;width:100%;display:block;border:0;background:none;padding:0;cursor:grab;touch-action:none;user-select:none}
+button{position:relative;width:100%;display:block;border:0;background:none;padding:0;cursor:default;touch-action:none;user-select:none}
 button:active{cursor:grabbing}
 button:focus{outline:none}button:focus-visible{outline:2px solid rgba(90,90,100,.45);outline-offset:3px;border-radius:12px}
 canvas{width:100%;height:auto;display:block}
@@ -171,6 +171,13 @@ canvas{width:100%;height:auto;display:block}
             c.rot=c.restRot+Math.sin(t*Math.PI)*(c.spin||1)*0.9*(1-t);
             c.scale=0.55+0.45*e;
             if(t>=1){c.state='landed';c.y=c.landY;c.rot=c.restRot;c.scale=1;}
+          }else if(c.state==='home'){busy=true;
+            c.t+=dt/(reduced?1:380);
+            const t=Math.min(1,c.t), e=1-Math.pow(1-t,2);
+            c.x=c.fromX+(c.landX-c.fromX)*e;
+            c.y=c.fromY+(c.landY-c.fromY)*e-Math.sin(Math.PI*t)*70;
+            c.rot=c.restRot*e;
+            if(t>=1){c.state='landed';c.x=c.landX;c.y=c.landY;c.rot=c.restRot;}
           }else if(c.state==='back'){busy=true;
             c.t+=dt/(reduced?1:460);
             const t=Math.min(1,c.t), e=t*t;
@@ -195,42 +202,97 @@ canvas{width:100%;height:auto;display:block}
         this.emit({value:torn,remaining:remaining()});
         label();kick();
       };
-      const retrieve=()=>{
+      const retrieve=picked=>{
         const out=chars.filter(c=>c.state==='landed'||c.state==='out');
         if(!out.length)return;
-        const c=out[out.length-1];
+        const c=picked&&out.includes(picked)?picked:out[out.length-1];
         c.state='back';c.t=0;c.fromX=c.x;c.fromY=c.y;
         this.emit({value:torn,remaining:remaining()});
         label();kick();
       };
       const on=(el,ev,f)=>{el.addEventListener(ev,f);this._cl.push(()=>el.removeEventListener(ev,f));};
-      on(btn,'pointerdown',e=>{drag={x:e.clientX,y:e.clientY,moved:0};btn.setPointerCapture(e.pointerId);});
+      // Only the orange tab tears; only a landed character retrieves.
+      // Clicks anywhere else do nothing, and a started peel always
+      // completes on release (no tear/reseal flip-flopping).
+      const tabHit=e=>{
+        if(torn>=3||flap)return false;
+        const r=btn.getBoundingClientRect();
+        const px=(e.clientX-r.left)/r.width*100, py=(e.clientY-r.top)/r.height*100;
+        return Math.abs(px-(58.6+torn*7.86))<=7.5&&Math.abs(py-(53.1-torn*6.3))<=10;
+      };
+      const charHit=e=>{
+        const r=btn.getBoundingClientRect();
+        const x=(e.clientX-r.left)/r.width*W, y=(e.clientY-r.top)/r.height*H;
+        let best=null,bd=52;
+        chars.forEach(c=>{if(c.state!=='landed')return;
+          const d=Math.hypot(c.x-x,c.y-y); if(d<bd){bd=d;best=c;}});
+        return best;
+      };
+      const toCanvas=e=>{
+        const r=btn.getBoundingClientRect();
+        return [(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H];
+      };
+      let pointerInside=false;
+      on(btn,'pointerenter',()=>{pointerInside=true;});
+      on(btn,'pointerleave',()=>{pointerInside=false;});
+      on(btn,'pointerdown',e=>{
+        btn.focus({preventScroll:true});
+        const mode=tabHit(e)?'tab':(torn>=3&&charHit(e)?'char':'none');
+        drag={x:e.clientX,y:e.clientY,moved:0,mode,char:mode==='char'?charHit(e):null};
+        btn.setPointerCapture(e.pointerId);
+      });
       on(btn,'pointermove',e=>{
-        if(!drag||torn>=3)return;
+        if(!drag){ // hover affordance only over the tab / a character
+          btn.style.cursor=(tabHit(e)||(torn>=3&&charHit(e)))?'grab':'default';
+          return;
+        }
         const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
         drag.moved=Math.max(drag.moved,Math.hypot(dx,dy));
-        if(drag.moved>8&&!flap)tear();
-        if(flap){flap.t=Math.max(0,Math.min(1,drag.moved/170));flap.k=1-Math.pow(1-flap.t,3);}
-        draw();
+        if(drag.mode==='tab'){
+          if(drag.moved>8&&!flap)tear();
+          if(flap){flap.t=Math.max(0,Math.min(1,drag.moved/170));flap.k=1-Math.pow(1-flap.t,3);draw();}
+        }else if(drag.mode==='char'&&drag.char&&drag.moved>6){
+          const [x,y]=toCanvas(e); drag.char.x=x; drag.char.y=y; draw();
+        }
       });
-      on(btn,'pointerup',e=>{
+      const finishDrag=e=>{
         if(!drag)return;
-        const d=drag.moved; drag=null;
-        if(flap){if(d>90){flap.t=Math.max(flap.t,0.55);kick();} // long drag completes peel
-          else{ // short drag springs back: un-tear
-            const st=flap.strip;flap=null;torn=st;
-            chars.filter(c=>c.strip===st).forEach(c=>{c.state='in';});
-            label();draw();}}
-        else if(torn<3&&d<6){tear();} // plain click tears
+        const d=drag; drag=null;
+        if(d.mode==='tab'){
+          if(flap){flap.t=Math.max(flap.t,0.55);kick();} // release completes the peel
+          else if(d.moved<6)tear(); // plain click on the tab
+        }else if(d.mode==='char'&&d.char){
+          if(d.moved<6)retrieve(d.char); // click a character: it goes back in
+          else{
+            const [x,y]=toCanvas(e);
+            // dropped over the box top: retrieve; otherwise fly home
+            if(x>230&&x<900&&y>80&&y<540)retrieve(d.char);
+            else{d.char.state='home';d.char.t=0;d.char.fromX=d.char.x;d.char.fromY=d.char.y;kick();}
+          }
+        }
+      };
+      on(btn,'pointerup',finishDrag);
+      on(btn,'pointercancel',e=>{
+        if(flap){drag=null;flap.t=Math.max(flap.t,0.55);kick();return;}
+        finishDrag(e);
       });
-      on(btn,'pointercancel',()=>{drag=null;tabOff=[0,0];
-        if(flap){const st=flap.strip;flap=null;torn=st;
-          chars.filter(c=>c.strip===st).forEach(c=>{c.state='in';});label();}
-        draw();});
+      const act=()=>{ if(torn<3)tear(); else retrieve(); };
       on(btn,'keydown',e=>{
-        if(e.key==='Enter'||e.key===' '){e.preventDefault();
-          if(torn<3)tear();else retrieve();}
+        if(e.key==='Enter'||e.key===' '){e.preventDefault();act();}
       });
+      // First Enter often lands before the button has focus (the click
+      // that opened the expanded view focused something else), so it did
+      // nothing. While the pointer is over the box, Enter acts here too;
+      // the focused-button path above stays authoritative when focused.
+      const docKey=e=>{
+        if(e.key!=='Enter'||!pointerInside)return;
+        if(root.activeElement===btn)return;
+        const t=e.composedPath&&e.composedPath()[0];
+        if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;
+        e.preventDefault();act();
+      };
+      document.addEventListener('keydown',docKey);
+      this._cl.push(()=>document.removeEventListener('keydown',docKey));
       draw();label();
     }
   }

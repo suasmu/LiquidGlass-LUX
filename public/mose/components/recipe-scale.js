@@ -10,11 +10,11 @@
     render() {
       const root = this.shadowRoot;
       root.innerHTML = `<style>
-        :host{display:block;width:min(100%,424px);margin-inline:auto;font:400 14px/1.35 "Inter Tight",-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;-webkit-tap-highlight-color:transparent}
+        :host{display:block;width:min(100%,409px);margin-inline:auto;font:400 14px/1.35 "Inter Tight",-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;-webkit-tap-highlight-color:transparent}
         *{box-sizing:border-box}button{font:inherit;border:0;cursor:pointer;padding:0;background:none}
         button:focus-visible{outline:2px solid #3869b8;outline-offset:2px;border-radius:12px}
         .panel{border-radius:28px;padding:51px 21px;background:linear-gradient(180deg,#f6c9b8 0%,#eec3cf 22%,#c9b8dd 48%,#6d5a86 76%,#2c2138 100%);box-shadow:0 24px 52px rgb(60 40 80/.22)}
-        .globe{position:relative;height:314px;border-radius:20px;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;
+        .globe{position:relative;height:299px;border-radius:20px;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;
           background:linear-gradient(180deg,#fdf6ec 0%,#f7ead9 34%,#e9dccf 62%,#b9a8bd 100%);
           box-shadow:inset 0 1px 0 rgb(255 255 255/.8),inset 0 -34px 54px rgb(80 55 95/.28),0 18px 38px rgb(50 32 66/.24)}
         .globe:active{cursor:grabbing}
@@ -23,7 +23,7 @@
         .cell{position:absolute;left:0;top:0;width:54px;height:55px;display:grid;place-items:center;font-size:34px;line-height:1;will-change:transform,opacity}
         .cell span{display:block;transition:transform .46s cubic-bezier(.18,1.4,.25,1);pointer-events:none}
         .cell:hover span{transform:scale(1.22) rotate(-6deg)}
-        @media(max-width:424px){.panel{padding:38px 14px}.globe{height:280px}}
+        @media(max-width:409px){.panel{padding:38px 14px}.globe{height:265px}}
         @media(prefers-reduced-motion:reduce){.cell span{transition:none}}
       </style>
       <div class="panel"><div class="globe" role="group" aria-label="表情滚筒" tabindex="0"></div></div>`;
@@ -34,8 +34,8 @@
         b.className = 'cell';
         b.type = 'button';
         b.innerHTML = '<span></span>';
-        b.onclick = () => {
-          if (this.moved > 6) return;
+        b.onclick = e => {
+          if (e.detail && this.moved > 6) return;
           this.dispatchEvent(new CustomEvent('emoji-change', { bubbles: true, composed: true, detail: { emoji: b.dataset.emoji } }));
           b.animate([{ transform: b.style.transform }, { transform: b.style.transform + ' scale(1.3)' }, { transform: b.style.transform }], { duration: 340, easing: 'cubic-bezier(.18,1.4,.25,1)' });
         };
@@ -48,12 +48,16 @@
       this.globe.addEventListener('pointerdown', e => {
         startX = lastX = e.clientX; startOffset = this.offset; this.moved = 0; this.vel = 0; lastT = performance.now();
         cancelAnimationFrame(this.raf);
-        this.globe.setPointerCapture(e.pointerId);
+        // Capture only once this is a drag: capturing on pointerdown retargets
+        // the click to the globe, so a tap on an emoji never reaches its button.
       });
       this.globe.addEventListener('pointermove', e => {
         if (startX === null) return;
         const dx = e.clientX - startX;
         this.moved = Math.max(this.moved, Math.abs(dx));
+        if (this.moved > 6 && !this.globe.hasPointerCapture(e.pointerId)) {
+          try { this.globe.setPointerCapture(e.pointerId); } catch {}
+        }
         const now = performance.now();
         if (now > lastT) this.vel = (e.clientX - lastX) / (now - lastT);
         lastX = e.clientX; lastT = now;
@@ -85,7 +89,7 @@
       });
     }
     paint() {
-      const W = this.globe.clientWidth || 382, H = this.globe.clientHeight || 314;
+      const W = this.globe.clientWidth || 367, H = this.globe.clientHeight || 299;
       const frac = ((this.offset % 1) + 1) % 1;
       const base = Math.floor(this.offset);
       for (const { el, row, col } of this.cells) {

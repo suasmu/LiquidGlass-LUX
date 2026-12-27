@@ -18,7 +18,7 @@
     .glass:after{background:conic-gradient(from -65deg,transparent 0deg,white 18deg,#fff8 50deg,transparent 75deg,#fff1 140deg,#fffff4 182deg,transparent 213deg,#fffa 291deg,transparent 338deg);mask:radial-gradient(closest-side,transparent 93%,black 97%,transparent 100%)}
     @media(forced-colors:active){.glass{border:1px solid CanvasText}}
   </style><button type="button" aria-label="拖动玻璃球，或用方向键移动，回车居中">
-    <img src="/mose/media/coast.webp" alt="" draggable="false"><div class="lens"><div class="glass"><canvas></canvas></div></div>
+    <img src="/mose/media/coast.webp" alt="" draggable="false"><div class="lens"><div class="glass"><canvas width="480" height="480"></canvas></div></div>
   </button>`;
   const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
   customElements.define(tag,class extends HTMLElement {
@@ -43,17 +43,29 @@
       let w,h,r,pixels,buffer,offsets,zoom=2,span;
       const motion=matchMedia('(prefers-reduced-motion: reduce)');
       // Precompute the radial source coordinates and RGB offsets once per size.
-      const prepare=()=>{
-        if(!photo.naturalWidth||!stage.clientWidth)return;
+      let lastKey='';
+      const sizeCanvas=()=>{
+        if(!stage.clientWidth)return 0;
         w=stage.clientWidth;h=stage.clientHeight;r=ball.offsetWidth/2;
         const pixelRatio=Math.min(2,window.devicePixelRatio||1,1440/w);
-        source.width=Math.round(w*pixelRatio);source.height=Math.round(h*pixelRatio);
+        span=clamp(Math.round(r*2*pixelRatio),96,720);
+        if(glass.width!==span||glass.height!==span)glass.width=glass.height=span;
+        return pixelRatio;
+      };
+      const prepare=()=>{
+        const pixelRatio=sizeCanvas();
+        if(!pixelRatio)return;
+        if(!photo.naturalWidth){draw();return}
+        zoom=clamp(+this.getAttribute('zoom')||2,1.2,4);
+        const sw=Math.round(w*pixelRatio),sh=Math.round(h*pixelRatio);
+        const key=sw+'x'+sh+':'+span+':'+zoom;
+        if(pixels&&key===lastKey){draw();return}
+        lastKey=key;
+        source.width=sw;source.height=sh;
         const factor=Math.max(source.width/photo.naturalWidth,source.height/photo.naturalHeight);
         const pw=photo.naturalWidth*factor,ph=photo.naturalHeight*factor;
         context.drawImage(photo,(source.width-pw)/2,(source.height-ph)/2,pw,ph);
         pixels=context.getImageData(0,0,source.width,source.height).data;
-        zoom=clamp(+this.getAttribute('zoom')||2,1.2,4);
-        span=glass.width=glass.height=clamp(Math.round(r*2*pixelRatio),96,720);
         buffer=output.createImageData(span,span);
         offsets=new Float32Array(span*span*4);
         const radius=r*pixelRatio;
@@ -69,9 +81,9 @@
         draw();
       };
       const draw=()=>{
-        if(!pixels)return;
-        const left=x*w-r,top=y*h-r,sw=source.width,sh=source.height,cx=x*sw,cy=y*sh;
-        ball.style.transform='translate3d('+left+'px,'+top+'px,0) scale('+scale+')';
+        if(w&&h&&r)ball.style.transform='translate3d('+(x*w-r)+'px,'+(y*h-r)+'px,0) scale('+scale+')';
+        if(!pixels||!buffer)return;
+        const sw=source.width,sh=source.height,cx=x*sw,cy=y*sh;
         const result=buffer.data;
         for(let k=0;k<result.length;k+=4){
           if(!result[k+3])continue;
@@ -128,7 +140,7 @@
       this.observe=()=>resize.observe(stage);
       this.release=()=>{resize.disconnect();cancelAnimationFrame(frame);frame=0;drag=null;pixels=null};
     }
-    connectedCallback(){this.observe()}
+    connectedCallback(){this.refresh();this.observe()}
     disconnectedCallback(){this.release()}
     attributeChangedCallback(){if(this.isConnected)this.refresh()}
   })

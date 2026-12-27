@@ -48,7 +48,7 @@
         strong,span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
         strong{color:#fff;font-size:20px;font-weight:600;letter-spacing:0;line-height:1.2}
         span{color:#dedede;margin-top:4px;font-size:15px;font-weight:460}
-        .lower{max-height:200px;overflow:visible;transition:max-height .43s var(--ease),opacity .2s .08s,transform .4s var(--ease)}
+        .lower{max-height:200px;overflow:visible;visibility:visible;transition:max-height .43s var(--ease),opacity .2s .08s,transform .4s var(--ease),visibility 0s}
         .wave{display:block;width:100%;height:32px;margin-bottom:-10px;pointer-events:none;opacity:0}
         .seek{position:relative;height:24px;display:flex;align-items:center;--position:0%}
         .rail{position:relative;width:100%;height:4px;background:#ffffff42;border-radius:100px;pointer-events:none;transition:height .21s var(--ease)}
@@ -90,7 +90,7 @@
         }
         .compact{width:232px;padding:8px 12px;border-radius:42px}
         .compact .cover{width:44px;border-radius:50%}
-        .compact .lower{opacity:0;max-height:0;transform:translateY(-10px);pointer-events:none;transition:max-height .4s var(--ease),opacity .14s,transform .32s var(--ease)}
+        .compact .lower{opacity:0;max-height:0;transform:translateY(-10px);pointer-events:none;visibility:hidden;transition:max-height .4s var(--ease),opacity .14s,transform .32s var(--ease),visibility 0s .4s}
         .compact .mini{display:grid;height:36px;width:36px;animation:swap .35s .05s both var(--ease)}
         .compact .mini svg{width:17px}
         .compact header{justify-content:space-between;gap:10px}
@@ -111,7 +111,7 @@
         <div class="lower">
           <canvas class="wave" aria-hidden="true"></canvas>
           <div class="seek"><div class="rail" aria-hidden="true"><i></i></div><input type="range" aria-label="播放进度" min="0" max="1000" value="0"></div>
-          <div class="time"><time>0:00</time><time>0:00</time></div>
+          <div class="time"><time>0:00</time><time>0:20</time></div>
           <footer>
             <button type="button" class="small mute" aria-label="静音" aria-pressed="false"></button>
             <button type="button" class="back" aria-label="后退 5 秒">${seek(false)}</button>
@@ -325,9 +325,15 @@
       else if (name==='compact') this.layout(value==='true');
     }
     layout(compact){
-      const $ = this.$;
+      const $ = this.$, lower=$('.lower');
       $('.player').classList.toggle('compact',compact);
-      $('.lower').inert=compact;
+      // Hidden controls must leave the tab order entirely: inert alone is not
+      // honoured everywhere, so also drop tabindex and hide from AT.
+      if (compact && lower.contains(this.shadowRoot.activeElement)) $('.cover').focus({preventScroll:true});
+      lower.inert=compact;
+      lower.setAttribute('aria-hidden',String(compact));
+      for (const el of lower.querySelectorAll('button,input')) el.tabIndex=compact?-1:0;
+      $('.mini').tabIndex=compact?0:-1;
       this.update();
       {
         const el=$('.cover');
@@ -354,7 +360,7 @@
       this.seekBar.style.setProperty('--position',ratio*100+'%');
       this.slider.value=ratio*1000;
       this.slider.disabled=!end;
-      const current=clock(t),duration=clock(end);
+      const current=clock(t),duration=end?clock(end):'0:20';
       if(this.elapsed.textContent!==current||this.duration.textContent!==duration||!this.slider.hasAttribute('aria-valuetext')){
         // Only move the changed digits. Scrubbing and reduced motion use immediate text.
         if (current!==this.elapsed.textContent) {

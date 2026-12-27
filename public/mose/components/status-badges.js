@@ -12,20 +12,19 @@
     button {border:0; padding:0; background:none; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent}
     button:disabled {cursor:default}
     button:focus-visible {outline:2px solid #3869b8; outline-offset:2px}
-    svg {display:block;flex:none}
-    :host {width:485px;container-type:inline-size}
-    .set,.group {display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
-    button {background:var(--bg); color:var(--fg);display:flex;gap:8px;align-items:center;padding:12px 16px; border-radius:40px; font-size:16px;font-weight:430; white-space:nowrap;transition:transform .25s cubic-bezier(.2,1.12,.3,1),box-shadow .2s;animation:arrive .37s cubic-bezier(.25,1.13,.3,1) backwards;animation-delay:var(--delay)}
-    button:hover {transform:translateY(-1px)}
-    .changed[aria-pressed="true"] {filter:saturate(1.25);transform:translateY(-2px)}
+    svg {display:block;flex:none;width:3.918cqw;height:3.918cqw}
+    /* 内部尺寸按485设计宽换算cqw：660时为1.361倍(660x215)，窄屏等比收缩不裁切 */
+    :host {width:min(660px,100%);max-width:100%;min-width:0;container-type:inline-size}
+    .set,.group {display:flex;align-items:center;justify-content:center;gap:2.474cqw;flex-wrap:wrap}
+    button {background:var(--bg); color:var(--fg);display:flex;gap:1.649cqw;align-items:center;padding:2.474cqw 3.299cqw; border-radius:8.247cqw; font-size:3.299cqw;font-weight:430; white-space:nowrap;transition:transform .25s cubic-bezier(.2,1.12,.3,1),box-shadow .2s;animation:arrive .37s cubic-bezier(.25,1.13,.3,1) backwards;animation-delay:var(--delay)}
+    button:hover {transform:translateY(-.206cqw)}
+    .changed[aria-pressed="true"] {filter:saturate(1.25);transform:translateY(-.412cqw)}
     button:active {transform:scale(.97)}
     button[data-key="progress"] svg {stroke-dasharray:2.9 4.17;animation:turn 2s linear infinite}
     button[data-key="success"][aria-pressed="true"] svg {animation:bounce .35s}
     @keyframes turn {to {transform:rotate(360deg)}}
     @keyframes bounce {50% {transform:scale(1.18)}}
-    @keyframes arrive {from {opacity:0;scale:.91;translate:0 5px}}
-    @container(max-width:458px){button{font-size:14px;gap:6px; padding:12px 14px;border-radius:40px}svg{width:18px}.set,.group{gap:8px}}
-    @container(max-width:357px){.group{display:contents}}
+    @keyframes arrive {from {opacity:0;scale:.91;translate:0 1.031cqw}}
     @media (prefers-reduced-motion:reduce) {
       *,*::before,*::after {animation:none!important; transition:none!important}
     }
@@ -33,7 +32,7 @@
         :host{font-family:"Inter Tight",-apple-system,BlinkMacSystemFont,"Inter","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-optical-sizing:auto;font-kerning:normal;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;text-rendering:optimizeLegibility}
         :where(button,input,select,textarea){font-family:inherit;font-variant-numeric:inherit}
         :where(button,[role=button],input):focus-visible{outline:2px solid #3869b8;outline-offset:3px}
-        .group{row-gap:10px}
+        .group{row-gap:2.062cqw}
         @media(hover:hover) and (prefers-reduced-motion:no-preference){
           button:not(:disabled):hover{filter:brightness(1.045)}
           button:not(:disabled):active{filter:brightness(.94)}
