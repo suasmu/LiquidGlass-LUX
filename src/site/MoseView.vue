@@ -7,7 +7,7 @@ import { GlassSearch, GlassTabs } from '../components'
 
 interface MoseItem {
   slug: string; title: string; zh: string; desc: string; hint: string; prompt: string
-  props: string[][]; events: string[][]; example: string; group: string; origin?: string; icon?: string
+  props: string[][]; events: string[][]; example: string; group: string; origin?: string; icon?: string; addedDate?: string
 }
 const route = useRoute(); const router = useRouter()
 const props = defineProps<{ embedded?: boolean }>()
@@ -38,6 +38,8 @@ const groupOptions = computed(() => groups.value.map(g => ({ value: g, label: g 
 const searchLayers = computed(() => [{ value: 'interaction', label: '交互组件', items: items.value.map(i => ({ value: i.slug, label: i.zh, description: i.title, keywords: [i.title, i.slug, i.group] })) }])
 const origins = computed(() => [...new Set(items.value.map(i => i.origin).filter(Boolean))].sort() as string[])
 const ordered = computed(() => categoryOrder.flatMap(g => items.value.filter(i => i.group === g)))
+const todayLocal = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') }
+const isFresh = (i: MoseItem) => i.addedDate === todayLocal()
 const iconOf = (i: MoseItem) => moseIconPaths[i.icon || moseDefaultIcons[i.slug] || ''] || []
 const exampleOf = (i: MoseItem) => custom.value[i.slug]?.example || i.example
 const promptOf = (i: MoseItem) => custom.value[i.slug]?.prompt || i.prompt
@@ -438,7 +440,7 @@ watch(sentinel, el => {
 onBeforeUnmount(() => { mountSeq++; randomSeq++; host.value?.replaceChildren(); randomHost.value?.replaceChildren(); sentinelObserver?.disconnect(); clearTimeout(toastTimer); document.body.style.overflow = ''; window.removeEventListener('keydown', onKeydown); document.removeEventListener('pointerdown', closeMenus) })
 onMounted(async () => {
   try {
-    const res = await fetch('/mose/catalog.json'); if (!res.ok) throw new Error(String(res.status))
+    const res = await fetch('/mose/catalog.json?v=20261227b'); if (!res.ok) throw new Error(String(res.status))
     items.value = await res.json(); void mount()
     window.addEventListener('keydown', onKeydown); document.addEventListener('pointerdown', closeMenus)
     if (!current.value) { try { const back = JSON.parse(sessionStorage.getItem('suasm:mose-return') || 'null'); if (back) requestAnimationFrame(() => scrollTo(0, back.y || 0)) } catch {} }
@@ -495,7 +497,7 @@ onMounted(async () => {
           <div class="mose-thumb" :data-slug="i.slug">
             <a :href="'/interaction/' + i.slug" :aria-label="i.zh + ' · ' + i.title" @click.prevent="rememberCard(i); openPeek(i, $event)">
               <img :src="'/mose/thumbs/' + i.slug + '.webp?v=20261225'" :alt="i.zh" loading="lazy" decoding="async" fetchpriority="low" />
-              <span v-if="i.slug === 'drift-voice'" class="mose-fresh">新</span>
+              <span v-if="isFresh(i)" class="mose-fresh">新</span>
             </a>
             <button class="mose-expand" title="放大体验" :aria-label="'放大体验 ' + i.zh" @click="openPeek(i, $event)"><svg data-kubai="Expand" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M10.5 10.5L4 4M4 9.657L4 4L9.657 4" data-part="a1"/><path d="M13.5 13.5L20 20M20 14.343L20 20L14.343 20" data-part="a2"/></svg></button>
           </div>

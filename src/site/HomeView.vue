@@ -75,7 +75,7 @@ function shuffleIndexPreview() {
 // 首页交互组件每次刷新随机抽十八张，两排各九张、互不重复
 async function shuffleInteractionPreview() {
   try {
-    const res = await fetch('/mose/catalog.json')
+    const res = await fetch('/mose/catalog.json?v=20261227b')
     if (!res.ok) return
     const items = await res.json() as { slug: string; zh: string; title: string }[]
     moseItems.value = items

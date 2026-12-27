@@ -523,7 +523,8 @@
  },
  {
   "title": "Sky Forecast V2",
-  "zh": "天气穿搭票 · 新版",
+  "zh": "天气穿搭票",
+  "addedDate": "2026-12-27",
   "desc": "暖灰色的天气票根用虚线隔开两栏，右侧随天气旋转切换雨衣、短袖与羽绒服。",
   "hint": "点天气或拖动衣服切换三种天气",
   "example": "<motion-sky-forecast-v2></motion-sky-forecast-v2>",
@@ -2246,7 +2247,8 @@
  },
  {
   "title": "Pattern Press V2",
-  "zh": "照片卡堆 · 新版",
+  "zh": "照片卡堆",
+  "addedDate": "2026-12-27",
   "desc": "柔光白色卡片错落堆叠，沿弧形标签切换照片。",
   "hint": "点弧形标签切换照片",
   "example": "<motion-pattern-press-v2></motion-pattern-press-v2>",
@@ -2271,7 +2273,8 @@
  },
  {
   "title": "Print Raster V2",
-  "zh": "四联照片 · 新版",
+  "zh": "四联照片",
+  "addedDate": "2026-12-27",
   "desc": "四张竖版照片可拖拽换序，中间手柄调整分栏宽度。",
   "hint": "拖动照片换序，拖中间手柄调宽",
   "example": "<motion-print-raster-v2></motion-print-raster-v2>",
@@ -2296,7 +2299,8 @@
  },
  {
   "title": "Vapor Bloom V2",
-  "zh": "存储扫描卡 · 新版",
+  "zh": "存储扫描卡",
+  "addedDate": "2026-12-27",
   "desc": "渐变雾光上的存储卡，点按扫描并清理缓存。",
   "hint": "点卡片运行扫描，再点复位",
   "example": "<motion-vapor-bloom-v2></motion-vapor-bloom-v2>",
@@ -2321,7 +2325,8 @@
  },
  {
   "title": "Ink Register V2",
-  "zh": "照片滚筒 · 新版",
+  "zh": "照片滚筒",
+  "addedDate": "2026-12-27",
   "desc": "九张照片沿横轴滚筒上下卷动，中央一张平铺。",
   "hint": "上下拖动或点上下条切换",
   "example": "<motion-ink-register-v2></motion-ink-register-v2>",
@@ -2346,7 +2351,8 @@
  },
  {
   "title": "Aureole V2",
-  "zh": "证件读卡器 · 新版",
+  "zh": "证件读卡器",
+  "addedDate": "2026-12-27",
   "desc": "蓝色证件半露于黑色读卡器，点击插卡逐行点亮。",
   "hint": "点击插卡，再点退卡",
   "example": "<motion-aureole-v2></motion-aureole-v2>",
@@ -2371,7 +2377,8 @@
  },
  {
   "title": "Flare Mesh V2",
-  "zh": "路线地球 · 新版",
+  "zh": "路线地球",
+  "addedDate": "2026-12-27",
   "desc": "路线、高程与地球三种视图切换，可拖动倾斜。",
   "hint": "切换 Route、Detail 和 Globe，拖动转动",
   "example": "<motion-flare-mesh-v2></motion-flare-mesh-v2>",
@@ -2396,7 +2403,8 @@
  },
  {
   "title": "Track Lab V2",
-  "zh": "照片转盘 · 新版",
+  "zh": "照片转盘",
+  "addedDate": "2026-12-27",
   "desc": "十张竖幅照片沿水平圆环排布，拖动带惯性吸附。",
   "hint": "拖动、点击两侧或用方向键切换",
   "example": "<motion-track-lab-v2></motion-track-lab-v2>",
@@ -2421,7 +2429,8 @@
  },
  {
   "title": "Iris Lock V2",
-  "zh": "腊肠犬密码 · 新版",
+  "zh": "腊肠犬密码",
+  "addedDate": "2026-12-27",
   "desc": "像素腊肠犬随密码长度伸长，达标吐舌。",
   "hint": "输入密码观察小狗变化",
   "example": "<motion-iris-lock-v2></motion-iris-lock-v2>",
@@ -2446,7 +2455,8 @@
  },
  {
   "title": "Glass Star V2",
-  "zh": "拆箱惊喜 · 新版",
+  "zh": "拆箱惊喜",
+  "addedDate": "2026-12-27",
   "desc": "等距纸箱三条拉片逐条撕开，角色弹出落环。",
   "hint": "点拉片撕开，按回车收回",
   "example": "<motion-glass-star-v2></motion-glass-star-v2>",
