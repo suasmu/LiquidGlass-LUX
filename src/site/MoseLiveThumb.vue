@@ -9,38 +9,14 @@ import { loadMoseComponent, registerLiveSlot, releaseLive, unregisterLiveSlot, w
 // 滚轮不进组件（防组件 preventDefault 劫持页面滚动），展开后才可滚轮交互。
 const props = defineProps<{ slug: string; example: string; alt: string }>()
 
-// 组件自然尺寸（900px 容器实测，2026-12-27 全 85 个），按此定宽渲染再等比缩放进卡片，
-// 避免容器查询重排；不在表内时挂载后实测兜底。
-const NATURAL: Record<string, [number, number]> = {
-  'drift-voice': [336, 343], 'photo-deck': [410, 333], 'task-card': [460, 411], 'sound-island': [396, 244],
-  'drop-zone': [396, 330], 'toast-stack': [395, 359], 'city-ride': [396, 422], 'gate-pass': [370, 268],
-  'grain-pass': [294, 362], 'invoice-fold': [335, 260], 'progress-card': [248, 104], 'edition-picker': [366, 420],
-  'file-fan': [324, 324], 'recipe-scale': [424, 416], 'season-split': [540, 355], 'sky-forecast': [390, 279],
-  'sky-forecast-v2': [354, 324], 'spine-shelf': [452, 334], 'studio-index': [466, 334], 'venue-map': [370, 352],
-  'action-cluster': [580, 188], 'status-badges': [485, 158], 'glass-star': [860, 632], 'orbit-cards': [780, 585],
-  'card-mockup': [412, 309], 'cart-burst': [316, 400], 'contour-globe': [620, 388], 'pearl-shell': [620, 388],
-  'pixel-lens': [465, 581], 'radial-tools': [412, 239], 'ripple-clap': [394, 370], 'scene-lens': [580, 363],
-  'signal-orb': [571, 371], 'vinyl-shelf': [490, 394], 'ai-button': [152, 56], 'align-switch': [255, 76],
-  'like-counter': [97, 56], 'filter-chip': [178, 56], 'avatar-chip': [168, 56], 'live-status': [126, 56],
-  'search-field': [535, 334], 'upload-button': [134, 56], 'arc-letter': [490, 338], 'font-lab': [380, 385],
-  'ink-register': [380, 349], 'issue-reader': [420, 290], 'code-boxes': [370, 115], 'color-pour': [262, 147],
-  'comet-rating': [340, 193], 'gel-switch': [345, 194], 'iris-lock': [368, 288], 'month-ribbon': [345, 311],
-  'neon-launch': [236, 60], 'origin-picker': [335, 197], 'page-rail': [420, 294], 'plan-meter': [333, 291],
-  'spectrum-drop': [330, 203], 'split-bill': [338, 327], 'studio-booking': [370, 355], 'tide-slider': [760, 626],
-  'cookie-dial': [319, 374], 'crop-studio': [405, 362], 'film-tickets': [370, 387], 'fold-notes': [344, 246],
-  'issue-stack': [348, 284], 'layer-canvas': [390, 364], 'mail-lanes': [570, 399], 'market-candles': [420, 302],
-  'photo-light': [500, 390], 'project-estimate': [445, 289], 'prompt-console': [372, 526], 'pulse-area': [400, 285],
-  'release-track': [350, 378], 'scroll-map': [442, 196], 'time-roller': [342, 78], 'week-planner': [380, 164],
-  'pattern-press-v2': [480, 312], 'print-raster-v2': [535, 348], 'vapor-bloom-v2': [470, 305], 'ink-register-v2': [517, 475],
-  'aureole-v2': [430, 280], 'flare-mesh-v2': [444, 376], 'track-lab-v2': [560, 352], 'iris-lock-v2': [368, 326],
-  'glass-star-v2': [632, 465],
-}
+// mose.lol 实测（2026-12-27，1728 视口）：cover 449×304，centerpiece 为 800×500 舞台
+// transform scale(0.56125)=449/800 居中；1440 视口 cover 412×278、scale=412/800。
+// 本站按同一舞台比例渲染，不再按各组件自然尺寸 fit 到 94%（那会每张大小不一）。
 
 const root = ref<HTMLElement>()
 const stage = ref<HTMLElement>()
 const live = ref(false)
 const scale = ref(0.5)
-const natural = ref<[number, number]>(NATURAL[props.slug] || [480, 320])
 
 let mountObserver: IntersectionObserver | undefined
 let unmountObserver: IntersectionObserver | undefined
@@ -52,7 +28,7 @@ let suppressClick = false
 function fit() {
   const el = root.value
   if (!el || !el.clientWidth) return
-  scale.value = Math.min((el.clientWidth * 0.94) / natural.value[0], (el.clientHeight * 0.94) / natural.value[1])
+  scale.value = el.clientWidth / 800
 }
 
 async function mount() {
@@ -67,9 +43,6 @@ async function mount() {
   const el = tpl.content.firstElementChild as HTMLElement | null
   if (!el || el.localName !== 'motion-' + props.slug) return
   stage.value.replaceChildren(el)
-  if (!NATURAL[props.slug] && el.offsetWidth && el.offsetHeight) {
-    natural.value = [el.offsetWidth, el.offsetHeight]
-  }
   fit()
   // 等组件首帧画出来再淡出海报，避免闪白
   requestAnimationFrame(() => requestAnimationFrame(() => { if (my === seq) live.value = true }))
@@ -130,16 +103,16 @@ onBeforeUnmount(() => {
 
 <template>
   <span ref="root" class="mose-live" :class="{ on: live }" @pointerdown="onPointerDown" @pointerup="onPointerUp" @click.capture="onClickCapture" @wheel.capture.stop @dragstart.prevent>
-    <img class="mose-live-poster" :src="'/mose/thumbs/' + slug + '.webp?v=20261227f'" :alt="alt" loading="lazy" decoding="async" fetchpriority="low" draggable="false" />
-    <span ref="stage" class="mose-live-stage" :style="{ width: natural[0] + 'px', transform: `translate(-50%, -50%) scale(${scale})` }" aria-hidden="true" />
+    <img class="mose-live-poster" :src="'/mose/thumbs/' + slug + '.webp?v=20261227g'" :alt="alt" loading="lazy" decoding="async" fetchpriority="low" draggable="false" />
+    <span ref="stage" class="mose-live-stage" :style="{ transform: `translate(-50%, -50%) scale(${scale})` }" aria-hidden="true" />
   </span>
 </template>
 
 <style scoped>
 .mose-live{position:relative;display:block;width:100%;height:100%;overflow:hidden;touch-action:pan-y}
-.mose-live-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:opacity .35s ease}
+.mose-live-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;transition:opacity .35s ease}
 .mose-live.on .mose-live-poster{opacity:0}
-.mose-live-stage{position:absolute;left:50%;top:50%;display:block;opacity:0;transition:opacity .35s ease;pointer-events:none}
+.mose-live-stage{position:absolute;left:50%;top:50%;width:800px;height:500px;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .35s ease;pointer-events:none}
 .mose-live.on .mose-live-stage{opacity:1;pointer-events:auto}
 .mose-live-stage>*{margin-inline:auto}
 @media(prefers-reduced-motion:reduce){.mose-live-poster,.mose-live-stage{transition:none}}
