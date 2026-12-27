@@ -20,11 +20,12 @@ const brand = ref<HTMLElement>()
 const curtain = ref<HTMLElement>()
 let stopIntro: (() => void) | undefined
 const navItems = [
-  { section: 'home', to: '/', label: '首页', labelEn: 'Home' },
-  { section: 'components', to: '/components', label: '组件', labelEn: 'Components' },
-  { section: 'interaction', to: '/interaction', label: '交互', labelEn: 'Interaction' },
-  { section: 'guide', to: '/guide', label: '快速开始', labelEn: 'Quick start' },
-  { section: 'playground', to: '/playground', label: '实验室', labelEn: 'Playground' },
+  { section: 'work', to: '/', label: 'Work', labelEn: 'Work' },
+  { section: 'interaction', to: '/interaction', label: 'Craft', labelEn: 'Craft' },
+  { section: 'components', to: '/components', label: 'Components', labelEn: 'Components' },
+  { section: 'guide', to: '/guide', label: 'Tools', labelEn: 'Tools' },
+  { section: 'notes', to: '/guide/changelog', label: 'Notes', labelEn: 'Notes' },
+  { section: 'about', to: '/#about', label: 'About', labelEn: 'About' },
 ]
 let mosePreloaded = false
 function preloadMose() {
@@ -32,13 +33,13 @@ function preloadMose() {
   void import('./MoseView.vue')
   void fetch('/mose/catalog.json?v=20261227b').catch(() => { mosePreloaded = false })
 }
-const activeNav = computed(() => navItems.find(item => item.section === (route.path === '/' ? 'home' : route.meta.section))?.section ?? null)
+const activeNav = computed(() => navItems.find(item => item.section === (route.path === '/' ? (route.hash === '#about' ? 'about' : 'work') : route.meta.section))?.section ?? null)
 const tabItems = computed(() => navItems.map(item => ({ value: item.to, label: t(item.label, item.labelEn) })))
 const currentTab = computed(() => navItems.find(item => item.section === activeNav.value)?.to ?? null)
 const mobileOpen = ref(false)
 const compactNav = ref(false)
 watch(locale, (lang, _, cleanup) => {
-  const narrow = window.matchMedia(lang === 'en' ? '(max-width: 1080px)' : '(max-width: 994px)')
+  const narrow = window.matchMedia('(max-width: 1180px)')
   const sync = () => { compactNav.value = narrow.matches; mobileOpen.value = false }
   sync()
   narrow.addEventListener('change', sync)
@@ -213,8 +214,8 @@ onUnmounted(() => {
     </div>
   </header>
 
-  <SiteLight v-if="activeNav === 'home' || activeNav === 'components' || activeNav === 'interaction' || activeNav === 'guide'"
-    :class="{ 'site-light-still': activeNav !== 'home' }" />
+  <SiteLight v-if="activeNav === 'work' || activeNav === 'about' || activeNav === 'components' || activeNav === 'interaction' || activeNav === 'guide'"
+    :class="{ 'site-light-still': activeNav !== 'work' && activeNav !== 'about' }" />
   <main id="main" tabindex="-1"><RouterView /></main>
 
   <SiteFooter />
