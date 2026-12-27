@@ -60,6 +60,11 @@ function originOf(e: Event, selector: string): ExpandOrigin | null {
 function openGlass(slug: string, e: Event) {
   glassExpand.value = { slug, origin: originOf(e, '.home-index-stage') }
 }
+function thumbRetry(e: Event) {
+  const img = e.currentTarget as HTMLImageElement
+  if (!img.dataset.retried) { img.dataset.retried = '1'; img.src = img.src.split('?')[0] }
+  else img.style.visibility = 'hidden'
+}
 async function openMose(slug: string, e: Event) {
   const origin = originOf(e, 'img')
   if (!moseItems.value.length) await shuffleInteractionPreview()
@@ -75,7 +80,7 @@ function shuffleIndexPreview() {
 // 首页交互组件每次刷新随机抽十八张，两排各九张、互不重复
 async function shuffleInteractionPreview() {
   try {
-    const res = await fetch('/mose/catalog.json?v=20261227k')
+    const res = await fetch('/mose/catalog.json?v=20261227l')
     if (!res.ok) return
     const items = await res.json() as { slug: string; zh: string; title: string }[]
     moseItems.value = items
@@ -193,7 +198,7 @@ function explore() {
               <li v-for="item in row" :key="item.slug">
                 <button type="button" class="home-interaction-card" :tabindex="copy === 2 ? -1 : undefined"
                   :aria-label="t('展开 ' + item.name, 'Expand ' + item.nameEn)" @click="openMose(item.slug, $event)">
-                  <img :src="'/mose/thumbs/' + item.slug + '.webp?v=20261227k'" :data-mose-thumb="item.slug" :alt="copy === 2 ? '' : t(item.name, item.nameEn)" loading="lazy" decoding="async" draggable="false">
+                  <img :src="'/mose/thumbs/' + item.slug + '.webp?v=20261227l'" :data-mose-thumb="item.slug" alt="" aria-hidden="true" decoding="async" draggable="false" @error="thumbRetry">
                   <span>{{ t(item.name, item.nameEn) }}</span>
                 </button>
               </li>

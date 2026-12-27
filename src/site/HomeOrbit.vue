@@ -45,7 +45,7 @@ const order = (() => {
 function loadInteraction(slug: string) {
   if (customElements.get('motion-' + slug)) return
   const script = document.createElement('script')
-  script.src = `/mose/components/${slug}.js?v=20261227k`
+  script.src = `/mose/components/${slug}.js?v=20261227l`
   document.head.append(script)
 }
 const save = () => new Promise<void>(resolve => setTimeout(resolve, 650))

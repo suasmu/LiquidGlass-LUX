@@ -100,6 +100,8 @@
       on(root.querySelector('.card'), 'keydown', e => {
         if (e.key === 'Escape') close();
       });
+      // 初始就展开三颗社交球，缩略图/首屏不只剩头像；点头像可收起再放出
+      requestAnimationFrame(() => { if (this.isConnected && !open) release(); });
     }
   }
   customElements.define(tag, El);
