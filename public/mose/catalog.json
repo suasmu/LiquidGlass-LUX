@@ -49,7 +49,7 @@
     "翻页时提供 index 和 title"
    ]
   ],
-  "example": "<motion-photo-deck index=\"0\"></motion-photo-deck>",
+  "example": "<motion-photo-deck index=\"1\"></motion-photo-deck>",
   "slug": "photo-deck",
   "group": "卡片与媒体"
  },

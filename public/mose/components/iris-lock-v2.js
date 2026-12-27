@@ -20,7 +20,7 @@
 .yard{position:relative;height:188px;border-radius:18px;background:#17171c;background-image:radial-gradient(rgba(255,255,255,.055) 1px,transparent 1.4px);background-size:5px 5px;overflow:hidden;box-shadow:inset 0 2px 10px rgba(0,0,0,.55)}
 .word{position:absolute;left:20px;top:16px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:27px;font-weight:800;letter-spacing:.06em;color:transparent;background-image:radial-gradient(#f2f0ea 1.6px,rgba(242,240,234,.25) 1.7px);background-size:4.5px 4.5px;-webkit-background-clip:text;background-clip:text}
 .yard canvas{position:absolute;left:12px;right:12px;bottom:12px;width:calc(100% - 24px);height:auto;image-rendering:pixelated}
-.field{display:flex;align-items:center;gap:8px;margin-top:14px;height:56px;padding:0 8px 0 18px;background:#fff;border:1px solid #dadbdd;border-radius:16px;box-shadow:0 3px 5px rgba(0,0,0,.13);transition:border-color .2s,box-shadow .2s}
+.field{display:flex;align-items:center;gap:8px;margin-top:14px;height:56px;padding:0 8px 0 18px;background:#fff;border:1px solid #dadbdd;border-radius:16px;box-shadow:0 3px 5px rgba(0,0,0,.13);transition:border-color .25s,box-shadow .25s}
 .field:focus-within{border-color:#222;box-shadow:0 0 0 4px rgba(0,0,0,.067)}
 .field input{flex:1;min-width:0;border:0;outline:none;background:none;font:inherit;font-size:16px;color:#20211f}
 .field input::placeholder{color:#a7a7ad}
@@ -28,10 +28,10 @@
 .eye svg{width:22px;height:22px}
 .eye:focus-visible{outline:2px solid #5883ff;outline-offset:2px}
 .foot{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding:0 4px 2px}
-.hint{font-size:14.5px;color:#4e4e53;transition:color .25s}
+.hint{font-size:14.5px;color:#4e4e53;transition:color .4s}
 .foot.ok .hint{color:#1e9563}
 .track{display:flex;gap:6px}
-.track b{width:27px;height:5px;border-radius:99px;background:#eeeef0;transition:background .25s}
+.track b{width:27px;height:5px;border-radius:99px;background:#eeeef0;transition:background .4s}
 .track b.lit{background:#fb9c4f}
 .foot.ok .track b.lit{background:#36b982}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

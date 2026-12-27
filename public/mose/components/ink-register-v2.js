@@ -6,7 +6,7 @@
   // elliptical cylinder translateY=167.2sin, translateZ=-152(1-cos) at 517px host,
   // opacity=clamp(1-|deg|/110.29), drag 100px = 1 step, lerp 0.17/frame.
   const STEP = 44.118, N = 9;
-  const photos = ['coast', 'amber', 'alpine', 'pocket-lake', 'pocket-peak',
+  const photos = ['pink', 'amber', 'alpine', 'pocket-lake', 'pocket-peak',
     'pocket-shore', 'sage', 'pearl', 'flower'];
   class El extends HTMLElement {
     static observedAttributes = ['label'];

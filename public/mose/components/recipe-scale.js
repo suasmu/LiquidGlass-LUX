@@ -21,7 +21,7 @@
         .globe::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
           background:radial-gradient(ellipse 72% 62% at 50% 46%,transparent 58%,rgb(70 48 84/.22) 100%),radial-gradient(circle at 28% 16%,rgb(255 255 255/.55),transparent 42%)}
         .cell{position:absolute;left:0;top:0;width:54px;height:55px;display:grid;place-items:center;font-size:34px;line-height:1;will-change:transform,opacity}
-        .cell span{display:block;transition:transform .3s cubic-bezier(.18,1.4,.25,1);pointer-events:none}
+        .cell span{display:block;transition:transform .46s cubic-bezier(.18,1.4,.25,1);pointer-events:none}
         .cell:hover span{transform:scale(1.22) rotate(-6deg)}
         @media(max-width:424px){.panel{padding:38px 14px}.globe{height:280px}}
         @media(prefers-reduced-motion:reduce){.cell span{transition:none}}

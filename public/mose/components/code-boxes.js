@@ -22,13 +22,13 @@
 *{box-sizing:border-box}
 .wrap{position:relative;padding:10px 0 4px}
 .boxes{display:flex;gap:10px;justify-content:center}
-.box{width:52px;height:62px;border-radius:14px;background:#f7f6f2;border:1.5px solid #efeee9;display:grid;place-items:center;cursor:text;transition:border-color .18s,background .25s,transform .18s}
+.box{width:52px;height:62px;border-radius:14px;background:#f7f6f2;border:1.5px solid #efeee9;display:grid;place-items:center;cursor:text;transition:border-color .27s,background .36s,transform .27s}
 .box.active{border-color:#8f8f8a;background:#fbfaf7}
 .box.filled{border-color:#e6e5de}
 .box.ok{background:#e9f6ee;border-color:#bfe6cf}
 .box span{font:600 27px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:transparent;background-image:radial-gradient(circle,#54554f 1.7px,transparent 1.9px);background-size:5.2px 5.2px;-webkit-background-clip:text;background-clip:text}
 .box:not(.filled) span{background-image:radial-gradient(circle,#bdbdb4 1.7px,transparent 1.9px)}
-.box.pop span{animation:pop .3s cubic-bezier(.2,1.5,.35,1)}
+.box.pop span{animation:pop .38s cubic-bezier(.2,1.5,.35,1)}
 @keyframes pop{0%{scale:.4;opacity:0}100%{scale:1;opacity:1}}
 .shake{animation:shake .42s ease}
 @keyframes shake{0%,100%{translate:0}20%{translate:-7px}45%{translate:6px}70%{translate:-4px}88%{translate:2px}}
@@ -45,6 +45,8 @@ input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;outlin
       const input = root.querySelector('input');
       const boxes = [...root.querySelectorAll('.box')];
       const wrap = root.querySelector('.wrap');
+      const hint = root.querySelector('.hint');
+      let resetTimer = 0;
       let focused = false;
       const render = () => {
         const v = input.value;
@@ -72,7 +74,11 @@ input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;outlin
           if (!ok && !reduced) { wrap.classList.remove('shake'); void wrap.offsetWidth; wrap.classList.add('shake'); }
           this.emit(ok ? 'code-complete' : 'code-error', { value: v });
           this.emit('motion-change', { value: v, complete: ok });
-          if (!ok) setTimeout(() => { input.value = ''; boxes.forEach(b => b.classList.remove('ok')); render(); }, 650);
+          if (ok) {
+            hint.textContent = 'Verified \u00b7 Complete';
+            clearTimeout(resetTimer);
+            resetTimer = setTimeout(() => { input.value = ''; boxes.forEach(b => b.classList.remove('ok')); hint.innerHTML = 'Demo code &middot; ' + demo; render(); }, 2500);
+          } else setTimeout(() => { input.value = ''; boxes.forEach(b => b.classList.remove('ok')); render(); }, 650);
         } else boxes.forEach(b => b.classList.remove('ok'));
       });
       render();

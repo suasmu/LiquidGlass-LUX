@@ -53,11 +53,8 @@ async function flipIn() {
       { transform: `translate(${o.x - r.left}px,${o.y - r.top}px) scale(${sx},${sy})`, transformOrigin: '0 0', opacity: .25, borderRadius: `${Math.min(17 / sx, 96)}px / ${Math.min(17 / sy, 96)}px`, boxShadow: '0 8px 24px rgb(30 50 90/.10)' },
       { transform: 'none', transformOrigin: '0 0', opacity: 1, borderRadius: endRadius + 'px', boxShadow: '0 24px 80px rgb(0 0 0/.16)' },
     ], { duration: 380, easing: FLIP_EASE, fill: 'both' }))
-    const base = mobile() ? .86 : 1
-    track(hostEl.value?.animate([
-      { transform: `scale(${Math.min(base / sx, 3)},${Math.min(base / sy, 3)})` },
-      { transform: `scale(${base})` },
-    ], { duration: 380, easing: FLIP_EASE, fill: 'both' }))
+    // 组件随预览框一起从卡片尺寸长大（mose shared 元素同款）；旧反向缩放
+    // 让 host 在打开期达稳定尺寸 1.84–2.5 倍（batch3 实测过冲），已去掉
   } else {
     track(preview.animate([
       { transform: 'translateY(24px) scale(.98)', opacity: 0 },
@@ -100,11 +97,7 @@ function close() {
       { transform: 'none', transformOrigin: '0 0', opacity: 1, borderRadius: endRadius + 'px', boxShadow: '0 24px 80px rgb(0 0 0/.16)' },
       { transform: `translate(${o.x - r.left}px,${o.y - r.top}px) scale(${sx},${sy})`, transformOrigin: '0 0', opacity: 0, borderRadius: `${Math.min(17 / sx, 96)}px / ${Math.min(17 / sy, 96)}px`, boxShadow: '0 8px 24px rgb(30 50 90/.10)' },
     ], { duration: 380, easing: FLIP_EASE, fill: 'forwards' })
-    const base = mobile() ? .86 : 1
-    hostEl.value?.animate([
-      { transform: `scale(${base})` },
-      { transform: `scale(${Math.min(base / sx, 3)},${Math.min(base / sy, 3)})` },
-    ], { duration: 380, easing: FLIP_EASE, fill: 'forwards' })
+    // 组件随预览框一起缩回卡片尺寸，不做反向缩放（见 flipIn 过冲修复）
   } else {
     preview.animate([
       { transform: 'none', opacity: 1 },

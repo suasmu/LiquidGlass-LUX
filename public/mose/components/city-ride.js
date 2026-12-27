@@ -129,7 +129,7 @@
       <div class="paper">
       ${[0,1,2].map(i=>`<div class="leaf l${i}">
         <div class="face"><svg viewBox="${132*i} 0 132 232" preserveAspectRatio="none" aria-hidden="true"><use href="#itinerary"/></svg></div>
-        ${i===1?'':`<div class="back" aria-hidden="true"><div class="key"><b>San<br>Francisco</b><span>Bay walk</span><svg viewBox="120 0 160 162"><use href="#itinerary"/></svg></div></div>`}
+        ${i===1?'':`<div class="back" aria-hidden="true"><div class="key"><b>San<br>Francisco</b><span>Bay route</span><svg viewBox="120 0 160 162"><use href="#itinerary"/></svg></div></div>`}
       </div>`).join('')}
       </div>
       <div class="pins">
@@ -170,7 +170,7 @@
       const road=$('#route'),dot=$('.traveler'),ink=$('.ink')
       const fold=$('.fold'),unfold=$('.unfold')
       let selected=0,shown=0,drag,closed=false,latched=-1
-      const minutes=[7,12,34,18]
+      const minutes=[7,12,34,12]
       const show=i=>{
         pins.forEach((p,j)=>p.setAttribute('aria-pressed',String(i===j)))
         note.classList.toggle('visible',i>=0)

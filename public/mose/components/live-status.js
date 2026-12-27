@@ -14,10 +14,10 @@
     button:disabled {cursor:default}
     button:focus-visible {outline:2px solid #3869b8; outline-offset:2px}
     svg {display:block;flex:none}
-    button {height:56px;background-color:var(--bg);color:var(--ink);padding:0 22px;display:flex;gap:12px;justify-content:center;align-items:center;font-size:17px;border-radius:36px;min-width:126px;transition:background-color .45s ease,color .45s ease,transform .2s}
+    button {height:56px;background-color:var(--bg);color:var(--ink);padding:0 22px;display:flex;gap:12px;justify-content:center;align-items:center;font-size:17px;border-radius:36px;min-width:126px;transition:background-color .25s ease,color .25s ease,transform .2s}
     i {position:relative;width:9px;height:9px;background:var(--dot);border-radius:50%}
     .breathe i::after {content:"";position:absolute;inset:0;background:var(--dot);border-radius:50%;animation:pulse 1.8s ease-out infinite}
-    span span {display:inline-block;animation:in .32s cubic-bezier(.19,1.22,.33,1) backwards}
+    span span {display:inline-block;animation:in .25s cubic-bezier(.19,1.22,.33,1) backwards}
     @keyframes pulse {from {transform:scale(.9);opacity:.6} 75%,100% {transform:scale(2.3);opacity:0}}
     @keyframes in {from {opacity:0;transform:translateY(4px)}}
     @media (prefers-reduced-motion:reduce) {

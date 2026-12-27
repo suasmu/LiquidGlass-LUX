@@ -36,7 +36,7 @@
         .counter{position:absolute;left:50%;top:4cqw;translate:-50%;width:59.6cqw;height:15.7cqw;border-radius:4.6cqw;
           background:linear-gradient(180deg,#24252a,#141418 55%,#0b0b0e);box-shadow:inset 0 1px 0 #ffffff26,0 2.5cqw 5cqw #14161c2e}
         .counter canvas{display:block;width:100%;height:100%}
-        .hand{position:absolute;left:50%;top:34%;width:43cqw;translate:-50%;transform-origin:50% 78%;
+        .hand{transition:transform .28s,background .24s;position:absolute;left:50%;top:34%;width:43cqw;translate:-50%;transform-origin:50% 78%;
           filter:drop-shadow(0 2.2cqw 2.4cqw #1c1e2638);will-change:transform}
         .hand svg{display:block;width:100%;height:auto;overflow:visible}
         .ring{position:absolute;left:50%;top:63%;width:10cqw;aspect-ratio:1;border:.55cqw solid #8a8f95;border-radius:50%;
@@ -99,16 +99,10 @@
       const ctx = this.canvas.getContext('2d');
       ctx.scale(dpr, dpr);
       const text = String(this.count).padStart(6, '0').slice(-6);
-      const cell = Math.min(w / 42, h / 11.5), dot = cell * .34;
-      const totalW = cell * (6 * 6 - 1), x0 = (w - totalW) / 2, y0 = (h - cell * 7) / 2;
-      [...text].forEach((ch, i) => {
-        DIGITS[ch].forEach((row, y) => [...row].forEach((bit, x) => {
-          ctx.beginPath();
-          ctx.arc(x0 + (i * 6 + x) * cell + cell / 2, y0 + y * cell + cell / 2, dot, 0, Math.PI * 2);
-          ctx.fillStyle = bit === '1' ? '#c3cad4' : '#ffffff14';
-          ctx.fill();
-        }));
-      });
+      ctx.fillStyle = '#e8ecf2';
+      ctx.font = `600 ${Math.round(h * .52)}px "Inter Tight",-apple-system,sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(text.split('').join('\u2009'), w / 2, h / 2 + 1);
       this.button.setAttribute('aria-label', `点击手掌击掌计数，当前 ${this.count} 次`);
     }
     clap() {

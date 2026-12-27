@@ -37,7 +37,7 @@ canvas{width:100%;height:auto;display:block}
       // paper grain, generated once
       const grain=document.createElement('canvas'); grain.width=grain.height=256;
       const g=grain.getContext('2d');
-      for(let i=0;i<9000;i++){g.fillStyle=`rgba(${Math.random()<.5?'60,40,20':'255,240,220'},${Math.random()*.14})`;
+      for(let i=0;i<16000;i++){g.fillStyle=`rgba(${Math.random()<.5?'60,40,20':'255,240,220'},${.08+Math.random()*.26})`;
         g.fillRect(Math.random()*256,Math.random()*256,1.6,1.6);}
       const grainPat=ctx.createPattern(grain,'repeat');
       let torn=0, anim=null, drag=null, tabOff=[0,0], flap=null;
@@ -109,7 +109,7 @@ canvas{width:100%;height:auto;display:block}
           if(flap&&flap.strip===i)continue;
           band(i,'#d0ae81');
           const v=1-(i+1)/3;
-          if(i<2){ctx.save();ctx.setLineDash([9,8]);ctx.strokeStyle='rgba(110,78,44,.6)';ctx.lineWidth=2.5;
+          if(i<2){ctx.save();ctx.setLineDash([9,8]);ctx.strokeStyle='rgba(96,64,32,.85)';ctx.lineWidth=3.5;
             ctx.beginPath();const a=P(0.02,v),b=P(0.98,v);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.restore();}
         }
         if(torn>0&&torn<3)jagged(1-torn/3);

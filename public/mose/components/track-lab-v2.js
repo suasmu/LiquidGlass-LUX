@@ -4,8 +4,8 @@
   // Ten portrait works on a horizontal ring. Per card angle a (36deg apart):
   // tx = 42*sin(a) % of stage, rotateY = -70*sin(a) deg, scale = .84+.16*cos(a).
   // Snap/inertia settle lerps 27.4% of the remaining angle per 60fps frame.
-  const photos = ['coast','amber','alpine','den','flower','mono','pearl','pink','sage','cover'];
-  const names = ['Coast','Amber','Alpine','Den','Bloom','Mono','Pearl','Pink','Sage','Cover'];
+  const photos = ['amber','coast','alpine','den','flower','mono','pearl','pink','sage','cover'];
+  const names = ['Amber','Coast','Alpine','Den','Bloom','Mono','Pearl','Pink','Sage','Cover'];
   const STEP = 36, LERP = 0.274;
   class El extends HTMLElement {
     static observedAttributes = ['label'];
@@ -24,7 +24,7 @@
 .card{position:absolute;left:50%;top:50%;width:32%;aspect-ratio:3/4.15;border-radius:14px;overflow:hidden;background:#dfe3ea;box-shadow:0 18px 36px rgba(30,35,55,.20);will-change:transform;pointer-events:none}
 .card img{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none}
 .cap{position:absolute;left:0;right:0;bottom:0;padding:22px 12px 10px;color:#fff;font-size:13px;font-weight:650;letter-spacing:.02em;background:linear-gradient(transparent,rgba(10,12,20,.55))}
-.dots{display:flex;gap:6px;justify-content:center;padding:14px 0 2px}
+.dots{display:none}
 .dots i{width:6px;height:6px;border-radius:99px;background:#c9cedb;transition:all .3s}
 .dots i.on{width:18px;background:#18191e}
 @media(prefers-reduced-motion:reduce){.dots i{transition:none}}

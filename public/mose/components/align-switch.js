@@ -15,7 +15,7 @@
     button:focus-visible {outline:2px solid #3869b8; outline-offset:2px}
     svg {display:block;flex:none}
     :host {width:255px}
-    div {position:relative;display:flex;padding:7px;gap:0;border-radius:23px;isolation:isolate;touch-action:pan-y;user-select:none;background:radial-gradient(90% 160% at calc(12% + var(--p,0)*38%) 0%,#ffb3c8 0%,transparent 55%),radial-gradient(90% 170% at calc(88% - var(--p,0)*38%) 110%,#ff9d7a 0%,transparent 55%),linear-gradient(100deg,#f06292,#c2189b 52%,#8e24c9);background-size:170% 170%;box-shadow:0 16px 32px rgba(214,51,132,.38),inset 0 1px 0 rgba(255,255,255,.55);transition:background-position .5s ease}
+    div {position:relative;display:flex;padding:7px;gap:0;border-radius:23px;isolation:isolate;touch-action:pan-y;user-select:none;background:radial-gradient(90% 160% at calc(12% + var(--p,0)*38%) 0%,#ffb3c8 0%,transparent 55%),radial-gradient(90% 170% at calc(88% - var(--p,0)*38%) 110%,#ff9d7a 0%,transparent 55%),linear-gradient(100deg,#f6a5c0,#e58bb8 52%,#b18fd6);background-size:170% 170%;box-shadow:0 16px 32px rgba(214,51,132,.38),inset 0 1px 0 rgba(255,255,255,.55);transition:background-position .28s ease}
     button {display:grid;place-items:center;flex:1;height:62px;border-radius:17px;touch-action:pan-y;color:#fff}
     button[aria-checked="true"] {cursor:grab}
     button svg {pointer-events:none}

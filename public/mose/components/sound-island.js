@@ -41,7 +41,7 @@
         button:active{transform:scale(.92)}
         svg{display:block;width:22px;height:22px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
         header{display:flex;align-items:center;gap:16px;transition:gap .42s var(--ease)}
-        .cover{width:64px;aspect-ratio:1;flex:none;border-radius:14px;overflow:hidden;background:#555;transition:width .45s var(--ease),border-radius .46s var(--ease),transform .32s var(--ease)}
+        .cover{width:64px;aspect-ratio:1;flex:none;border-radius:50%;overflow:hidden;background:#555;transition:width .45s var(--ease),border-radius .46s var(--ease),transform .32s var(--ease)}
         img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .45s var(--ease)}
         .cover:hover img{transform:scale(1.08)}
         section{flex:1;min-width:0;animation:swap .28s .09s both var(--ease)}
@@ -49,7 +49,7 @@
         strong{color:#fff;font-size:20px;font-weight:600;letter-spacing:0;line-height:1.2}
         span{color:#dedede;margin-top:4px;font-size:15px;font-weight:460}
         .lower{max-height:200px;overflow:visible;transition:max-height .43s var(--ease),opacity .2s .08s,transform .4s var(--ease)}
-        .wave{display:block;width:100%;height:44px;margin-bottom:-10px;pointer-events:none}
+        .wave{display:block;width:100%;height:32px;margin-bottom:-10px;pointer-events:none;opacity:0}
         .seek{position:relative;height:24px;display:flex;align-items:center;--position:0%}
         .rail{position:relative;width:100%;height:4px;background:#ffffff42;border-radius:100px;pointer-events:none;transition:height .21s var(--ease)}
         .rail i{position:absolute;inset:0 auto 0 0;width:var(--position);background:#fff;border-radius:inherit}
@@ -67,11 +67,11 @@
         .time{font-variant-numeric:tabular-nums;font-weight:520;font-size:13px;color:#e3e3e3;pointer-events:none}
         time{overflow:hidden;line-height:1.4}time em{display:inline-block;font-style:normal}
         footer{margin:8px -8px -4px}
-        footer button{width:44px;height:44px;position:relative}
+        footer button{width:44px;height:44px;position:relative;background:#454545;border-radius:50%;display:grid;place-items:center}
         .small{color:#fff}
         .small svg{width:20px;height:20px}
         .small[aria-pressed=true]{color:#333;background:#fff}
-        .play,.mini{width:52px;height:52px;background:white;color:#333}
+        .play,.mini{width:52px;height:52px;background:#555;color:#fff}
         .play svg,.mini svg{stroke:none;animation:swap .21s var(--ease)}
         .mini{display:none;flex:none}
         @container(max-width:348px){

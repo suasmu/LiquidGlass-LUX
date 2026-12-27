@@ -73,7 +73,7 @@ export function loadMoseComponent(slug: string) {
   if (customElements.get('motion-' + slug)) return Promise.resolve()
   if (!scriptCache.has(slug)) scriptCache.set(slug, new Promise((resolve, reject) => {
     const s = document.createElement('script')
-    s.src = `/mose/components/${slug}.js?v=20261227f`
+    s.src = `/mose/components/${slug}.js?v=20261227h`
     s.onload = () => resolve()
     s.onerror = () => { scriptCache.delete(slug); reject(new Error(slug)) }
     document.head.append(s)

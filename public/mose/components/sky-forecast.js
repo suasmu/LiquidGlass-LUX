@@ -17,7 +17,7 @@
       root.innerHTML=`<style>
 :host{display:block;width:min(390px,100%);font-family:Inter,system-ui,-apple-system,sans-serif;color:#191a1e;-webkit-tap-highlight-color:transparent}
 *{box-sizing:border-box}button{font:inherit;cursor:pointer;border:0}
-.wrap{display:flex;flex-direction:column;align-items:center;gap:20px;padding:3px 2px}
+.wrap{display:flex;flex-direction:column;align-items:center;gap:17px;padding:0 2px}
 .ticket{display:flex;width:100%;background:#f7f4ec;border-radius:16px;transform:rotate(-3deg);box-shadow:0 24px 48px rgba(60,55,40,.18);overflow:hidden}
 .left{flex:1.25;padding:14px 16px 16px}
 .photo{height:118px;border-radius:10px;background:url(/mose/media/coast.webp) center/cover}

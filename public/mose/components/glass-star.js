@@ -9,9 +9,9 @@
   const poly = pts => pts.map(p => p.map(n => Math.round(n * 10) / 10).join(',')).join(' ');
   const stripPoly = v0 => poly([pt(0, v0), pt(1, v0), pt(1, v0 + 1 / 3), pt(0, v0 + 1 / 3)]);
   const CHARACTERS = [
-    { shape: 'circle', fill: '#5883ff', land: [255, 548] },
-    { shape: 'square', fill: '#f3532d', land: [430, 562] },
-    { shape: 'circle', fill: '#6654ec', land: [605, 548] }
+    { shape: 'circle', fill: '#5883ff', land: [305, 318] },
+    { shape: 'square', fill: '#f3532d', land: [430, 292] },
+    { shape: 'circle', fill: '#6654ec', land: [555, 318] }
   ];
   const character = (c, i) => `
     <g class="char" data-i="${i}" opacity="0">
@@ -78,12 +78,11 @@
             const [x1, y1] = pt(0, v), [x2, y2] = pt(1, v);
             return `<line class="tearline" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#8a653c" stroke-width="2.4" stroke-dasharray="7 6" opacity=".75"/>`;
           }).join('')}
-          <g clip-path="url(#boxclip)" opacity=".16"><rect x="160" y="70" width="540" height="440" filter="url(#grain)"/></g>
+          <g clip-path="url(#boxclip)" opacity=".32"><rect x="160" y="70" width="540" height="440" filter="url(#grain)"/></g>
           <polyline points="${poly([pt(1, 0), pt(0, 0), pt(0, 1)])}" fill="none" stroke="#7d5a34" stroke-width="2" opacity=".45"/>
           ${CHARACTERS.map(character).join('')}
           <g class="tab">
-            <rect x="-34" y="-17" width="68" height="34" rx="5" fill="#ff664e"/>
-            <path d="M-18 -17 L-8 17 M-2 -17 L8 17 M14 -17 L24 17" stroke="#e04a33" stroke-width="4"/>
+            <rect x="-34" y="-17" width="68" height="34" rx="5" fill="#f97316"/>
           </g>
         </svg>
       </div>`;
@@ -194,7 +193,7 @@
       this.tab.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, fill: 'forwards' });
       char.setAttribute('opacity', '1');
       char.setAttribute('transform', `translate(${sx} ${sy})`);
-      const apexX = (sx + c.land[0]) / 2, apexY = Math.min(sy, c.land[1]) - 215;
+      const apexX = (sx + c.land[0]) / 2, apexY = Math.min(sy, c.land[1]) - 95;
       char.animate([
         { transform: `translate(${sx}px,${sy}px) scale(.45)`, offset: 0 },
         { transform: `translate(${apexX}px,${apexY}px) scale(1.04) rotate(${i % 2 ? 9 : -9}deg)`, offset: .52 },

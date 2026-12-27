@@ -33,7 +33,7 @@ function loadComponent(slug: string) {
   if (customElements.get('motion-' + slug)) return Promise.resolve()
   if (!loaded.has(slug)) loaded.set(slug, new Promise((resolve, reject) => {
     const s = document.createElement('script')
-    s.src = `/mose/components/${slug}.js?v=20261227f`
+    s.src = `/mose/components/${slug}.js?v=20261227h`
     s.onload = () => resolve()
     s.onerror = () => reject(new Error(slug))
     document.head.append(s)
@@ -57,7 +57,7 @@ async function mount() {
     const el = tpl.content.firstElementChild
     if (el && el.localName === 'motion-' + slug) {
       host.value.replaceChildren(el)
-      requestAnimationFrame(() => requestAnimationFrame(fitZoom))
+      fitZoom(); requestAnimationFrame(() => requestAnimationFrame(fitZoom)); setTimeout(fitZoom, 160)
     }
   } catch {
     if (host.value) host.value.textContent = '组件加载失败，请换一个试试。'

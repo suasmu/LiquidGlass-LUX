@@ -2,7 +2,7 @@
   const tag = 'motion-file-fan';
   if (customElements.get(tag)) return;
   const palettes = [
-    ['#22c55e', '#a3e635', '#facc15', '#14b8a6', '#84cc16'],
+    ['#bef264', '#d9f99d', '#facc15', '#a3e635', '#84cc16'],
     ['#ec4899', '#a855f7', '#38bdf8', '#6366f1', '#f472b6'],
     ['#f97316', '#ef4444', '#facc15', '#fb7185', '#f59e0b'],
     ['#06b6d4', '#3b82f6', '#2dd4bf', '#a5f3fc', '#2563eb']
@@ -23,7 +23,7 @@
           box-shadow:inset 0 0 0 2px rgb(255 255 255/.55),inset 0 -26px 44px rgb(0 60 40/.16),inset 0 22px 36px rgb(255 255 255/.35),0 24px 48px rgb(30 60 50/.16);
           background:radial-gradient(circle at 30% 22%,rgb(255 255 255/.5),transparent 34%),radial-gradient(circle at 50% 118%,rgb(0 40 30/.22),transparent 52%)}
         button:active{transform:scale(.985)}
-        button{transition:transform .3s cubic-bezier(.18,.87,.25,1)}
+        button{transition:transform .7s cubic-bezier(.18,.87,.25,1)}
       </style>
       <button type="button" aria-label="切换流体色彩"><canvas width="216" height="216"></canvas><span class="rim"></span></button>`;
       this.canvas = root.querySelector('canvas');
@@ -33,6 +33,7 @@
         this.palette = (this.palette + 1) % palettes.length;
         this.mixStart = performance.now();
         this.dispatchEvent(new CustomEvent('blorb-change', { bubbles: true, composed: true, detail: { palette: this.palette } }));
+        this.dispatchEvent(new CustomEvent('palette-change', { bubbles: true, composed: true, detail: { index: this.palette } }));
       };
       const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const frame = now => {
@@ -43,7 +44,7 @@
     }
     draw(now) {
       const { ctx } = this, S = 216, t = (now - this.t0) / 1000;
-      const mix = this.mixStart ? Math.min(1, (now - this.mixStart) / 900) : 1;
+      const mix = this.mixStart ? Math.min(1, (now - this.mixStart) / 700) : 1;
       const ease = mix * mix * (3 - 2 * mix);
       ctx.clearRect(0, 0, S, S);
       ctx.save();

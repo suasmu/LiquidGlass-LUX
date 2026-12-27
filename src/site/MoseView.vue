@@ -109,7 +109,7 @@ const loaded = new Map<string, Promise<void>>()
 function loadComponent(slug: string) {
   if (customElements.get('motion-' + slug)) return Promise.resolve()
   if (!loaded.has(slug)) loaded.set(slug, new Promise((resolve, reject) => {
-    const s = document.createElement('script'); s.src = `/mose/components/${slug}.js?v=20261227f`
+    const s = document.createElement('script'); s.src = `/mose/components/${slug}.js?v=20261227h`
     s.onload = () => resolve(); s.onerror = () => reject(new Error(slug)); document.head.append(s)
   }))
   return loaded.get(slug)!
@@ -229,7 +229,7 @@ async function mountRandom() {
     const el = tpl.content.firstElementChild
     if (el && el.localName === 'motion-' + slug) {
       randomHost.value.replaceChildren(el)
-      requestAnimationFrame(() => requestAnimationFrame(fitModalZoom))
+      fitModalZoom(); requestAnimationFrame(() => requestAnimationFrame(fitModalZoom)); setTimeout(fitModalZoom, 160)
     }
   } catch { if (randomHost.value) randomHost.value.textContent = '组件加载失败，请换一个试试。' }
   finally { if (randomItem.value?.slug === slug) randomLoading.value = false }
@@ -306,13 +306,8 @@ async function flipIn() {
       { transform: `translate(${o.x - r.left}px,${o.y - r.top}px) scale(${sx},${sy})`, transformOrigin: '0 0', opacity: .25, borderRadius: `${Math.min(17 / sx, 96)}px / ${Math.min(17 / sy, 96)}px`, boxShadow: '0 8px 24px rgb(30 50 90/.10)' },
       { transform: 'none', transformOrigin: '0 0', opacity: 1, borderRadius: endRadius + 'px', boxShadow: '0 24px 80px rgb(0 0 0/.16)' },
     ], { duration: 380, easing: FLIP_EASE, fill: 'both' }))
-    // 组件本体反向缩放保持原尺寸居中，不随框拉伸；工具条与提示不参与反向缩放，稍后淡入
-    const host = preview.querySelector('.mose-host') as HTMLElement | null
-    const base = mobile ? .86 : 1
-    track(host?.animate([
-      { transform: `scale(${Math.min(base / sx, 3)},${Math.min(base / sy, 3)})` },
-      { transform: `scale(${base})` },
-    ], { duration: 380, easing: FLIP_EASE, fill: 'both' }))
+    // 组件随预览框一起从卡片尺寸长大（mose shared 元素同款）；旧反向缩放
+    // 让 host 在打开期达稳定尺寸 1.84–2.5 倍（batch3 实测过冲），已去掉
   } else {
     track(preview.animate([
       { transform: 'translateY(24px) scale(.98)', opacity: 0 },
@@ -381,12 +376,7 @@ function closeRandom(instant = false) {
         { transform: 'none', transformOrigin: '0 0', opacity: 1, borderRadius: endRadius + 'px', boxShadow: '0 24px 80px rgb(0 0 0/.16)' },
         { transform: `translate(${o.x - r.left}px,${o.y - r.top}px) scale(${sx},${sy})`, transformOrigin: '0 0', opacity: 0, borderRadius: `${Math.min(17 / sx, 96)}px / ${Math.min(17 / sy, 96)}px`, boxShadow: '0 8px 24px rgb(30 50 90/.10)' },
       ], { duration: 380, easing: FLIP_EASE, fill: 'forwards' })
-      const host = preview.querySelector('.mose-host') as HTMLElement | null
-      const base = mobile ? .86 : 1
-      host?.animate([
-        { transform: `scale(${base})` },
-        { transform: `scale(${Math.min(base / sx, 3)},${Math.min(base / sy, 3)})` },
-      ], { duration: 380, easing: FLIP_EASE, fill: 'forwards' })
+      // 组件随预览框一起缩回卡片尺寸，不做反向缩放（见 flipIn 过冲修复）
     } else {
       preview.animate([
         { transform: 'none', opacity: 1 },
@@ -431,7 +421,7 @@ watch(sentinel, el => {
 onBeforeUnmount(() => { mountSeq++; randomSeq++; host.value?.replaceChildren(); randomHost.value?.replaceChildren(); sentinelObserver?.disconnect(); clearTimeout(toastTimer); document.body.style.overflow = ''; window.removeEventListener('keydown', onKeydown); document.removeEventListener('pointerdown', closeMenus) })
 onMounted(async () => {
   try {
-    const res = await fetch('/mose/catalog.json?v=20261227f'); if (!res.ok) throw new Error(String(res.status))
+    const res = await fetch('/mose/catalog.json?v=20261227h'); if (!res.ok) throw new Error(String(res.status))
     items.value = await res.json(); void mount()
     window.addEventListener('keydown', onKeydown); document.addEventListener('pointerdown', closeMenus)
     if (!current.value) { try { const back = JSON.parse(sessionStorage.getItem('suasm:mose-return') || 'null'); if (back) requestAnimationFrame(() => scrollTo(0, back.y || 0)) } catch {} }
@@ -1005,6 +995,8 @@ onMounted(async () => {
 .mose-dual{display:grid;grid-template-columns:minmax(0,1040px) min(390px,23vw);grid-template-rows:minmax(0,1fr);gap:30px;justify-content:center;align-items:center;width:100%;height:100svh;padding:clamp(20px,1.7vw,34px);box-sizing:border-box;animation:mose-appear .23s ease-out}
 .mose-dual-preview{min-width:0;width:min(1040px,100%);height:min(960px,calc(100svh - 160px));margin:auto;min-height:0;border-radius:28px;overflow:hidden;background:#f3f5f8;box-shadow:0 24px 80px rgb(0 0 0/.16)}
 .mose-dual-preview .mose-modal-stage{height:100%;min-height:0;border-radius:28px;padding:64px 24px;background:#f3f5f8;animation:none}
+/* scene-lens/tide-slider 满幅铺满舞台（mose 同款），不留舞台内边距 */
+.mose-dual-preview .mose-modal-stage[data-widget=scene-lens],.mose-dual-preview .mose-modal-stage[data-widget=tide-slider]{padding:0;overflow:hidden}
 .mose-dual-preview .mose-stage-tools{top:24px;right:24px;padding:6px;gap:6px;background:#fff;border:0;border-radius:999px;box-shadow:0 2px 14px rgb(0 0 0/.06)}
 .mose-dual-preview .mose-stage-tools button{width:40px;height:40px;border-radius:50%}
 .mose-dual-preview .mose-modal-stage.swap{background:#1e1f20;color:#f7f7fa}

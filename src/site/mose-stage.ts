@@ -1,23 +1,44 @@
-// 展开舞台缩放：对齐 mose 的自然尺寸 scale 逻辑（audit85 实测）。
-// mose 左舞台 1235×840；本站舞台 1040 宽为用户定版（窄 195px），不改舞台，
-// 只对齐组件 scale：自然尺寸 scale=1 呈现，小控件（自然高 ≤96，
-// ai-button/like-counter/neon-launch 等实测）放大 1.36 封顶，font-lab 同为实测 1.36；
-// 超出舞台才等比缩小适配。
-// 旧逻辑统一 zoom 至 1.5，且用 getBoundingClientRect 测宽：FLIP 反向缩放
-// transform 未结束时测宽被放大，zoom 算小，重复打开尺寸漂移（batch3/4）。
-// 这里改用 offsetWidth/offsetHeight（布局尺寸，不受 transform 影响）测自然尺寸，
+// 展开舞台缩放：对齐 mose 的 scalable 规则（audit85 五批实测，2026-12-27）。
+// mose 在视口 ≥1180×810 时给 scalable 组件 zoom:1.36，其余自然尺寸；
+// 本站舞台 1040 宽为用户定版（窄于 mose 1235），不改舞台，只对齐组件 zoom，
+// 超出舞台才等比缩小适配。scene-lens/tide-slider 在 mose 铺满舞台，单独满幅。
+// 旧逻辑只按自然高 ≤96 放大，漏了 status-badges/page-rail/V2 组等一大批
+// scalable 组件（展开小 26–43%），又误放大 time-roller（mose 自然尺寸）。
+// 用 offsetWidth/offsetHeight（布局尺寸，不受 FLIP transform 影响）测自然尺寸，
 // 并按 slug+example 缓存，重复打开、上下切换回来都是同一个 zoom。
 const naturalCache = new Map<string, [number, number]>()
-const SCALE_136 = new Set(['font-lab'])
+
+// mose scalable 且实测 zoom 1.36 的组件（含 V2 组 77–85 除 ink-register-v2，
+// 其 mose 原件 zoom=1；track-lab-v2 原件宽高比不同，按 1.36 规则对齐）
+const SCALE_136 = new Set([
+  'status-badges', 'page-rail', 'search-field', 'issue-reader', 'code-boxes',
+  'color-pour', 'comet-rating', 'iris-lock', 'font-lab', 'gel-switch',
+  'pattern-press-v2', 'print-raster-v2', 'vapor-bloom-v2', 'aureole-v2',
+  'flare-mesh-v2', 'track-lab-v2', 'iris-lock-v2', 'glass-star-v2',
+])
+// 自然高 ≤96 的小控件 mose 同样 1.36，但 time-roller 实测自然尺寸，排除
+const SCALE_1 = new Set(['time-roller'])
+// artwork 满幅：组件铺满舞台（mose scene-lens 1020×638、tide-slider 满面板）
+const FULL_BLEED = new Set(['scene-lens', 'tide-slider'])
+// 实测展开宽与本站当前宽的比值修正（响应式组件，zoom 按倍率叠加）
+const SCALE_RATIO: Record<string, number> = {
+  'arc-letter': 666 / 620, // mose 666×460 vs 本站 620×428
+  'ink-register': 517 / 620, // mose 517×475 vs 本站 620×668（更宽更扁，收回）
+}
 
 export function fitStageZoom(host: HTMLElement | null | undefined, stage: HTMLElement | null | undefined, slug = '', example = '') {
   const el = host?.firstElementChild as HTMLElement | null
   if (!host || !stage || !el) return
+  // 网格列撑满宿主：否则 width:min(X,100%) 组件的百分比对着 shrink-to-fit
+  // 的 auto 列解析，量成 min-content（gel-switch 180 而非设计宽 345）
+  host.style.gridTemplateColumns = 'minmax(0,1fr)'
   const key = slug + '\n' + example
   let natural = slug ? naturalCache.get(key) : undefined
   if (!natural) {
     host.style.zoom = '1'
-    host.style.width = ''
+    // 先给宿主舞台可用宽再测：width:min(X,100%) 的响应式组件在 shrink-to-fit
+    // 宿主里会量成 min-content（如 gel-switch 180 而非设计宽 345），zoom 随之偏小
+    host.style.width = Math.max(200, stage.clientWidth - 48) + 'px'
     // 强制布局后读 offset 尺寸：transform（FLIP 反向缩放）不影响布局尺寸，测宽稳定
     const w = el.offsetWidth || el.scrollWidth
     const h = el.offsetHeight || el.scrollHeight
@@ -26,9 +47,12 @@ export function fitStageZoom(host: HTMLElement | null | undefined, stage: HTMLEl
     if (slug) naturalCache.set(key, natural)
   }
   const [w, h] = natural
-  const availW = Math.max(200, stage.clientWidth - 48)
-  const availH = Math.max(160, stage.clientHeight - 128)
-  const base = h <= 96 || SCALE_136.has(slug) ? 1.36 : 1
+  const full = FULL_BLEED.has(slug)
+  const availW = Math.max(200, stage.clientWidth - (full ? 0 : 48))
+  const availH = Math.max(160, stage.clientHeight - (full ? 0 : 128))
+  const base = full
+    ? Math.min(availW / w, availH / h)
+    : SCALE_RATIO[slug] ?? (SCALE_136.has(slug) || (h <= 96 && !SCALE_1.has(slug)) ? 1.36 : 1)
   const z = Math.max(.2, Math.min(base, availW / w, availH / h))
   host.style.width = Math.ceil(w) + 'px'
   host.style.zoom = String(+z.toFixed(3))

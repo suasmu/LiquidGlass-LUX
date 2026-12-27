@@ -36,7 +36,7 @@
  animation:spin 17s linear infinite}
 @keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
 .art{position:absolute;left:50%;top:50%;width:calc(300*var(--u));height:calc(202*var(--u));border-radius:calc(20*var(--u));
- transition:transform 620ms cubic-bezier(0.18,1.28,0.31,1)}
+ transition:transform 480ms cubic-bezier(0.18,1.28,0.31,1)}
 .art.a{background:linear-gradient(150deg,#ffffff,#e8eaf6);transform:translate(-50%,-50%) rotate(-7deg)}
 .art.b{background:linear-gradient(150deg,#b9c6f5,#93a5ec);transform:translate(-50%,-50%) rotate(7deg)}
 .surface:hover .art.a,.surface:focus-within .art.a{transform:translate(-50%,-50%) rotate(-17deg)}
@@ -51,7 +51,7 @@
 .dots{margin-top:auto;display:flex;gap:calc(3.4*var(--u))}
 .col{display:flex;flex-direction:column;gap:calc(3.6*var(--u));flex:1}
 .col i{display:block;height:calc(3.6*var(--u));border-radius:99px;background:var(--c);opacity:.8;
- transition:background 420ms ease var(--d),opacity 420ms ease var(--d)}
+ transition:background 450ms ease var(--d),opacity 450ms ease var(--d)}
 .surface.done .col i{opacity:1}
 .sub{margin-top:calc(14*var(--u));font-size:calc(13.5*var(--u));font-weight:480;opacity:.62;transition:opacity 300ms ease}
 .surface.busy .num{opacity:.55;filter:blur(calc(5*var(--u)))}

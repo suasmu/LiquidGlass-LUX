@@ -52,9 +52,9 @@ SOFTWARE.
     .cold:after{background:#244b812e}
     section{height:100%;width:2px;background:white;left:var(--split);translate:-50%;position:absolute;display:grid;place-items:center;box-shadow:0 0 4px #11263b20}
     i{position:absolute;top:50%;translate:var(--pad,0) -50%;background:#fffffff7;color:#19222c;box-shadow:0 0 0 1px #777f8c33,0 3px 8px #18293d29;
-      display:flex;align-items:center;justify-content:center;width:clamp(34px,8.6cqw,49px);aspect-ratio:1;border-radius:50%;
-      transition:scale .32s var(--spring),border-radius .32s var(--spring)}
-    svg{width:39%;height:auto;flex:none;transition:transform .26s var(--spring)}
+      display:flex;align-items:center;justify-content:center;width:clamp(18px,4.4cqw,24px);aspect-ratio:1;border-radius:50%;
+      transition:scale .38s var(--spring),border-radius .38s var(--spring)}
+    svg{display:none;width:39%;height:auto;flex:none;transition:transform .38s var(--spring)}
     svg+svg{margin-left:-9%}
     article:hover i{scale:1.065}
     article:active i{border-radius:40%;scale:.93}
@@ -104,6 +104,7 @@ SOFTWARE.
         stage.style.setProperty('--pad','clamp('+(50)+'% - '+x+'cqw,0px,'+(100-x)+'cqw - 50%)');
         labels[0].style.opacity=Math.min(1,Math.max(0,(x-16)/8));
         labels[1].style.opacity=Math.min(1,Math.max(0,(84-x)/8));
+        labels[0].textContent='Dusk \u00b7 '+Math.round(x)+'%';
       };
       const change=(x,smooth,fire)=>{
         cancelAnimationFrame(this.frame);

@@ -26,17 +26,19 @@
           background:
             radial-gradient(circle at 30% 32%,#c9f7dd 0 12%,transparent 34%),
             radial-gradient(circle at 68% 24%,#4ade80 0 16%,transparent 42%),
-            radial-gradient(circle at 76% 70%,#059669 0 20%,transparent 48%),
-            radial-gradient(circle at 28% 78%,#0d9488 0 18%,transparent 46%),
+            radial-gradient(circle at 76% 70%,#6ee7b7 0 20%,transparent 48%),
+            radial-gradient(circle at 28% 78%,#5eead4 0 18%,transparent 46%),
             radial-gradient(circle at 52% 52%,#86efac 0 14%,transparent 40%),
-            linear-gradient(140deg,#34d399,#059669 55%,#064e3b);
+            linear-gradient(140deg,#a7f3d0,#34d399 55%,#10b981);
           animation:spin 8s linear infinite}
         .orb .blob.b2{inset:-30%;opacity:.78;animation:spin 4s linear infinite reverse;
-          background:radial-gradient(circle at 24% 60%,#ecfdf5 0 10%,transparent 32%),radial-gradient(circle at 78% 34%,#065f46 0 14%,transparent 38%),radial-gradient(circle at 55% 82%,#34d399 0 16%,transparent 42%)}
+          background:radial-gradient(circle at 24% 60%,#ecfdf5 0 10%,transparent 32%),radial-gradient(circle at 78% 34%,#34d399 0 14%,transparent 38%),radial-gradient(circle at 55% 82%,#34d399 0 16%,transparent 42%)}
         .orb .gloss{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 24%,rgb(255 255 255/.32),transparent 42%),radial-gradient(circle at 50% 115%,rgb(4 47 36/.35),transparent 55%)}
         @keyframes spin{to{transform:rotate(360deg)}}
         .core{position:absolute;inset:0;display:grid;place-items:center;color:#fff;pointer-events:none}
-        .dots{display:flex;gap:5px}
+        .dots{position:relative;width:36px;height:36px}
+        .dots i{position:absolute;left:50%;top:50%;margin:-2.5px}
+        .dots i:nth-child(1){transform:translate(0,-16px)}.dots i:nth-child(2){transform:translate(11px,-11px)}.dots i:nth-child(3){transform:translate(16px,0)}.dots i:nth-child(4){transform:translate(11px,11px)}.dots i:nth-child(5){transform:translate(0,16px)}.dots i:nth-child(6){transform:translate(-11px,11px)}.dots i:nth-child(7){transform:translate(-16px,0)}.dots i:nth-child(8){transform:translate(-11px,-11px)}
         .dots i{width:5px;height:5px;border-radius:50%;background:#fff;opacity:.35;animation:pulse 1.35s linear infinite}
         .dots i:nth-child(2){animation-delay:.18s}.dots i:nth-child(3){animation-delay:.36s}
         @keyframes pulse{0%,100%{opacity:.3;transform:scale(.8)}35%{opacity:1;transform:scale(1.15)}}
@@ -61,10 +63,10 @@
       <div class="card">
         <button class="orb" type="button" aria-label="播放">
           <span class="field"><span class="blob"></span><span class="blob b2"></span><span class="gloss"></span></span>
-          <span class="core"><span class="dots"><i></i><i></i><i></i></span>
+          <span class="core"><span class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
           <span class="bars">${[0,1,2,3,4,5,6].map(i => `<i style="animation-delay:${-i * 0.19}s"></i>`).join('')}</span></span>
         </button>
-        <div class="status" role="status"><span class="word">Thinking</span><span class="ell"><i>.</i><i>.</i><i>.</i></span></div>
+        <div class="status" role="status"><span class="word">Thinking</span></div>
         <div class="controls">
           <button class="side mute" type="button" aria-label="切换静音" aria-pressed="false">${mic}</button>
           <button class="main toggle" type="button" aria-label="播放">${play}</button>

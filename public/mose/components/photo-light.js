@@ -28,15 +28,18 @@
       const root = this.shadowRoot;
       const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const power = Math.min(100, Math.max(0, parseFloat(this.getAttribute('power')) || 78));
-      let picked = -1, hover = -1;
+      let picked = -1, hover = -1, open = false;
       root.innerHTML = `<style>
 :host{display:block;width:min(500px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,sans-serif;color:#fff;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/500)}
 *{box-sizing:border-box}button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .surface{position:relative;width:calc(500*var(--u));height:calc(390*var(--u));border-radius:calc(28*var(--u));overflow:hidden;background:#8a7f78}
-.surface>img{position:absolute;inset:calc(-40*var(--u));width:calc(580*var(--u));height:calc(470*var(--u));object-fit:cover;filter:blur(calc(16*var(--u))) saturate(.82) brightness(1.06) hue-rotate(-14deg)}
+.surface>img{position:absolute;inset:calc(-40*var(--u));width:calc(580*var(--u));height:calc(470*var(--u));object-fit:cover;filter:blur(calc(16*var(--u))) saturate(.82) brightness(1.06) hue-rotate(-14deg);transition:filter .4s ease}
+.surface.closed>img{filter:blur(0) saturate(1) brightness(1)}
 .surface::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 55% at 50% 46%,rgba(255,190,200,.14),rgba(40,30,35,.24))}
 svg.links{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
-.center{position:absolute;left:50%;top:50%;z-index:3;width:calc(104*var(--u));height:calc(104*var(--u));border-radius:50%;transform:translate(-50%,-50%);background:rgba(43,38,40,.72);backdrop-filter:blur(6px);display:grid;place-items:center;color:#fff;box-shadow:0 calc(14*var(--u)) calc(34*var(--u)) rgba(30,20,25,.35),inset 0 0 0 1px rgba(255,255,255,.16);transition:transform 620ms cubic-bezier(.3,1.28,.35,1),background .3s}
+.center{position:absolute;left:50%;top:50%;z-index:3;width:calc(104*var(--u));height:calc(104*var(--u));border-radius:50%;transform:translate(-50%,-50%);background:rgba(43,38,40,.72);backdrop-filter:blur(6px);display:grid;place-items:center;color:#fff;box-shadow:0 calc(14*var(--u)) calc(34*var(--u)) rgba(30,20,25,.35),inset 0 0 0 1px rgba(255,255,255,.16);transition:transform 400ms cubic-bezier(.3,1.28,.35,1),background .3s}
+.surface.closed .center{transform:translate(calc(-50% + 202*var(--u)),calc(-50% + 147*var(--u))) scale(.38)}
+.surface.closed .center:hover{transform:translate(calc(-50% + 202*var(--u)),calc(-50% + 147*var(--u))) scale(.42)}
 .center:hover{transform:translate(-50%,-50%) scale(1.05)}
 .center:active{transform:translate(-50%,-50%) scale(.95)}
 .surface.picked .center{transform:translate(calc(-50% + 62*var(--u)),calc(-50% + 58*var(--u))) scale(.86)}
@@ -44,7 +47,7 @@ svg.links{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-eve
 .ball{position:absolute;left:50%;top:50%;z-index:2;width:calc(66*var(--u));height:calc(66*var(--u));border-radius:50%;display:grid;place-items:center;color:#fff;
  background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.95),var(--c1) 34%,var(--c2) 68%,var(--c3));
  box-shadow:0 calc(12*var(--u)) calc(26*var(--u)) rgba(40,25,40,.32),inset 0 0 0 1.5px rgba(255,255,255,.75),inset calc(-8*var(--u)) calc(-10*var(--u)) calc(18*var(--u)) rgba(255,255,255,.35);
- transition:transform 620ms cubic-bezier(.3,1.28,.35,1),opacity .3s;will-change:transform}
+ transition:transform 400ms cubic-bezier(.3,1.28,.35,1),opacity .3s;will-change:transform}
 .ball svg{filter:drop-shadow(0 1px 3px rgba(30,20,40,.45))}
 .ball:focus{outline:none}.ball:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .center:focus{outline:none}.center:focus-visible{outline:2px solid #fff;outline-offset:3px}
@@ -70,24 +73,26 @@ svg.links{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-eve
       const place = () => {
         balls.forEach((el, i) => {
           let x, y, s = 1;
-          if (picked < 0) { [x, y] = pos(i); if (i === hover) s = 1.16; }
+          if (!open) { x = 452; y = 342; s = 0; el.style.opacity = '0'; el.style.pointerEvents = 'none'; }
+          else if (picked < 0) { [x, y] = pos(i); if (i === hover) s = 1.16; el.style.opacity = ''; el.style.pointerEvents = ''; }
           else {
             // collapse into a small ring at the lower right of the center disc
             const a = BALLS[i][1] * Math.PI / 180;
-            x = CX + 62 + 52 * Math.cos(a); y = CY + 58 + 52 * Math.sin(a); s = .52;
+            x = CX + 62 + 52 * Math.cos(a); y = CY + 58 + 52 * Math.sin(a); s = .52; el.style.opacity = ''; el.style.pointerEvents = '';
             if (i === picked) s = .6;
           }
           el.style.transform = `translate(calc(${x - 250}*var(--u) - 50%),calc(${y - 195}*var(--u) - 50%)) scale(${s})`;
           el.style.zIndex = i === hover ? 4 : 2;
         });
         // liquid droplet link center -> hovered ball (gooey tapered stroke)
-        if (hover >= 0 && picked < 0) {
+        if (open && hover >= 0 && picked < 0) {
           const [x, y] = pos(hover);
           const mx = (CX + x) / 2, my = (CY + y) / 2;
           links.innerHTML = `<path d="M${CX} ${CY} Q${mx} ${my} ${x} ${y}" stroke="rgba(255,255,255,.5)" stroke-width="17" stroke-linecap="round" fill="none"/><circle cx="${mx}" cy="${my}" r="13" fill="rgba(255,255,255,.45)"/>`;
         } else links.innerHTML = '';
         caption.textContent = picked >= 0 ? BALLS[picked][0] : (hover >= 0 ? BALLS[hover][0] : '');
-        caption.classList.toggle('on', picked >= 0 || hover >= 0);
+        caption.classList.toggle('on', open && (picked >= 0 || hover >= 0));
+        root.querySelector('.surface').classList.toggle('closed', !open);
       };
       const setCenter = () => {
         center.innerHTML = picked < 0
@@ -101,7 +106,8 @@ svg.links{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-eve
         const [x, y] = pos(i);
         this.emit({ x: Math.round(x / 5), y: Math.round(y / 3.9), power, index: i, label: BALLS[i][0] });
       };
-      const expand = () => { picked = -1; setCenter(); place(); };
+      const expand = () => { open = true; picked = -1; setCenter(); place(); };
+      const collapse = () => { open = false; picked = -1; hover = -1; setCenter(); place(); };
       balls.forEach((el, i) => {
         const enter = () => { hover = i; place(); };
         const leave = () => { if (hover === i) { hover = -1; place(); } };
@@ -119,7 +125,11 @@ svg.links{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-eve
           el.removeEventListener('click', click);
         });
       });
-      const centerClick = () => { if (picked >= 0) expand(); };
+      const centerClick = () => { if (!open || picked >= 0) expand(); else collapse(); };
+      const surface = root.querySelector('.surface');
+      const surfaceEnter = e => { if (e.pointerType === 'mouse' && !open) expand(); };
+      surface.addEventListener('pointerenter', surfaceEnter);
+      this._cl.push(() => surface.removeEventListener('pointerenter', surfaceEnter));
       center.addEventListener('click', centerClick);
       this._cl.push(() => center.removeEventListener('click', centerClick));
       place();

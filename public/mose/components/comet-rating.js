@@ -23,14 +23,14 @@
 :host{display:block;width:min(340px,100%);font:500 16px/1.4 "Inter Tight",-apple-system,BlinkMacSystemFont,"Inter","Segoe UI","PingFang SC",system-ui,sans-serif;color:#26272a;-webkit-tap-highlight-color:transparent}
 *{box-sizing:border-box}button{font:inherit}
 .arc{position:relative;height:168px;transform-origin:50% 90%}
-.disc{position:absolute;translate:-50% -50%;border-radius:50%;border:3px solid #fff;padding:0;display:grid;place-items:center;cursor:pointer;color:#fff;background:radial-gradient(circle at 34% 28%,#e3e3df,#c9c9c4 78%);box-shadow:0 12px 24px rgba(90,70,30,.18),inset 0 -5px 10px rgba(0,0,0,.08);transition:background .3s,scale .22s cubic-bezier(.2,1.4,.35,1)}
+.disc{position:absolute;translate:-50% -50%;border-radius:50%;border:3px solid #fff;padding:0;display:grid;place-items:center;cursor:pointer;color:#fff;background:radial-gradient(circle at 34% 28%,#e3e3df,#c9c9c4 78%);box-shadow:0 12px 24px rgba(90,70,30,.18),inset 0 -5px 10px rgba(0,0,0,.08);transition:background .4s,scale .4s cubic-bezier(.2,1.4,.35,1)}
 .disc svg{width:56%;height:56%;filter:drop-shadow(0 2px 3px rgba(120,70,0,.25))}
 .disc.lit{background:radial-gradient(circle at 34% 28%,#ffc65c,#ff9d1c 62%,#f58a00)}
 .disc:hover{scale:1.09}
 .disc:active{scale:.93}
 .disc:focus-visible{outline:2px solid #f58a00;outline-offset:3px}
 .read{text-align:center;font-size:16.5px;font-weight:560;font-variant-numeric:tabular-nums;margin-top:2px}
-.read span{transition:filter .3s,opacity .3s}
+.read span{transition:filter .6s,opacity .6s}
 .read.blur span{filter:blur(5px);opacity:.45}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>

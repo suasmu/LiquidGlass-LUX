@@ -41,13 +41,13 @@ SOFTWARE.
     .heart {position:relative}
     svg {fill:transparent;transition:color .16s,fill .16s}
     button:hover svg {color:#fa3766}
-    button[aria-pressed=true] {background:#ffe6ef;color:#d81051;border-color:#fecee133;transition:transform .24s cubic-bezier(.22,1.15,.34,1),background-color .3s,border-color .3s,color .45s ease .9s}
-    button[aria-pressed=true] svg {color:#fa3766;fill:#fa3766;transition:color .3s,fill .45s ease .9s}
-    i {position:absolute;left:45%;top:45%;height:8px;width:5px;border-radius:2px;opacity:0;pointer-events:none;animation:burst .63s ease-out}
+    button[aria-pressed=true] {background:#ffe6ef;color:#d81051;border-color:#fecee133;transition:transform .24s cubic-bezier(.22,1.15,.34,1),background-color .3s,border-color .3s,color .16s ease}
+    button[aria-pressed=true] svg {color:#fa3766;fill:#fa3766;transition:color .3s,fill .16s ease}
+    i {position:absolute;left:45%;top:45%;height:8px;width:5px;border-radius:2px;opacity:0;pointer-events:none;animation:burst .21s ease-out}
     .count {display:grid;align-items:center;overflow:hidden;line-height:1.25}
     .count span {grid-area:1/1}
-    .new {animation:slide .31s cubic-bezier(.15,1,.28,1)}
-    .old {animation:fade .22s ease-in forwards}
+    .new {animation:slide .21s cubic-bezier(.15,1,.28,1)}
+    .old {animation:fade .16s ease-in forwards}
     @keyframes burst {0% {opacity:0;transform:scale(.15)} 22% {opacity:1} to {opacity:0;transform:translate(var(--x),var(--y)) rotate(245deg) scale(.62)}}
     @keyframes slide {from {opacity:0;transform:translateY(var(--dy))}}
     @keyframes fade {to {opacity:0;transform:translateY(calc(-1 * var(--dy)))}}

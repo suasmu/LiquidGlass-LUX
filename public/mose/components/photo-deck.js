@@ -6,7 +6,7 @@
     ['Sage', 'Oct 15, 2026', '/mose/media/sage.webp'],
     ['Amber', 'Oct 16, 2026', '/mose/media/amber.webp'],
     ['Alpine', 'Sep 17, 2026', '/mose/media/alpine.webp'],
-    ['Coastline', 'Sep 2, 2026', '/mose/media/coast.webp'],
+    ['Sardinia', 'Oct 18, 2026', '/mose/media/coast.webp'],
     ['Cover', 'Aug 21, 2026', '/mose/media/cover.webp']
   ];
   class PhotoDeck extends HTMLElement {

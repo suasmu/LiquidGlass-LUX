@@ -9,9 +9,24 @@ import { loadMoseComponent, registerLiveSlot, releaseLive, unregisterLiveSlot, w
 // 滚轮不进组件（防组件 preventDefault 劫持页面滚动），展开后才可滚轮交互。
 const props = defineProps<{ slug: string; example: string; alt: string }>()
 
-// mose.lol 实测（2026-12-27，1728 视口）：cover 449×304，centerpiece 为 800×500 舞台
-// transform scale(0.56125)=449/800 居中；1440 视口 cover 412×278、scale=412/800。
-// 本站按同一舞台比例渲染，不再按各组件自然尺寸 fit 到 94%（那会每张大小不一）。
+// mose.lol 列表缩放（audit85 五批实测，2026-12-27）：800×500 舞台 scale=cover/800
+// 居中，组件再按逐组件 piece scale 缩放——fit 进 800×500 的 ratio 框
+// （默认 .795、小控件 .425、个别 focus 系数），封顶 small 2.6 / 其余 1.38，
+// artwork 满幅。旧逻辑只有舞台固定 0.515，小组件列表明显偏小、大组件溢出裁切。
+const SMALL = new Set(['ai-button', 'align-switch', 'like-counter', 'filter-chip', 'avatar-chip', 'live-status', 'upload-button', 'neon-launch'])
+const FOCUS: Record<string, number> = {
+  'search-field': .82, 'neon-launch': .56, 'sky-forecast': .81, 'split-bill': .764,
+  'cart-burst': .82, 'drift-voice': .795, 'photo-deck': .81, 'sound-island': .8,
+  'market-candles': .82, 'city-ride': .83, 'season-split': .93, 'scene-lens': .88,
+  'like-counter': .34, 'venue-map': .84, 'toast-stack': .69, 'orbit-cards': .83,
+}
+function pieceScale(slug: string, w: number, h: number) {
+  if (!w || !h) return 1
+  if (slug === 'scene-lens') return Math.max(802 / w, 502 / h)
+  const small = SMALL.has(slug)
+  const ratio = ['tide-slider', 'comet-rating', 'issue-reader'].includes(slug) ? .97 : FOCUS[slug] ?? (small ? .425 : .795)
+  return Math.min(800 * ratio / w, 500 * ratio / h, small ? 2.6 : 1.38)
+}
 
 const root = ref<HTMLElement>()
 const stage = ref<HTMLElement>()
@@ -25,10 +40,13 @@ let seq = 0
 let downAt: [number, number] | undefined
 let suppressClick = false
 
+let pieceObserver: ResizeObserver | undefined
 function fit() {
   const el = root.value
   if (!el || !el.clientWidth) return
   scale.value = el.clientWidth / 800
+  const leaf = stage.value?.firstElementChild as HTMLElement | null
+  if (leaf) leaf.style.transform = `scale(${pieceScale(props.slug, leaf.offsetWidth, leaf.offsetHeight)})`
 }
 
 async function mount() {
@@ -44,12 +62,16 @@ async function mount() {
   if (!el || el.localName !== 'motion-' + props.slug) return
   stage.value.replaceChildren(el)
   fit()
+  pieceObserver?.disconnect()
+  pieceObserver = new ResizeObserver(fit)
+  pieceObserver.observe(el)
   // 等组件首帧画出来再淡出海报，避免闪白
   requestAnimationFrame(() => requestAnimationFrame(() => { if (my === seq) live.value = true }))
 }
 
 function unmount() {
   seq++
+  pieceObserver?.disconnect()
   live.value = false
   stage.value?.replaceChildren()
 }
@@ -103,7 +125,7 @@ onBeforeUnmount(() => {
 
 <template>
   <span ref="root" class="mose-live" :class="{ on: live }" @pointerdown="onPointerDown" @pointerup="onPointerUp" @click.capture="onClickCapture" @wheel.capture.stop @dragstart.prevent>
-    <img class="mose-live-poster" :src="'/mose/thumbs/' + slug + '.webp?v=20261227g'" :alt="alt" loading="lazy" decoding="async" fetchpriority="low" draggable="false" />
+    <img class="mose-live-poster" :src="'/mose/thumbs/' + slug + '.webp?v=20261227h'" :alt="alt" loading="lazy" decoding="async" fetchpriority="low" draggable="false" />
     <span ref="stage" class="mose-live-stage" :style="{ transform: `translate(-50%, -50%) scale(${scale})` }" aria-hidden="true" />
   </span>
 </template>
