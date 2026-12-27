@@ -40,7 +40,7 @@ const router = createRouter({
         { path: '', component: () => import('./GuideView.vue'), meta: { title: '安装与引入', titleEn: 'Installation', section: 'guide' } },
         { path: 'introduction', component: () => import('./IntroductionView.vue'), meta: { title: '简介', titleEn: 'Introduction', section: 'guide' } },
         { path: 'ai', component: () => import('./AgentGuideView.vue'), meta: { title: 'AI 接入', titleEn: 'For AI', section: 'guide' } },
-        { path: 'changelog', component: () => import('./ChangelogView.vue'), meta: { title: '更新日志', titleEn: 'Changelog', section: 'notes' } },
+        { path: 'changelog', component: () => import('./ChangelogView.vue'), meta: { title: '更新日志', titleEn: 'Changelog', section: 'guide' } },
         { path: '/components/:slug', component: () => import('./ComponentView.vue'), meta: { section: 'components' } },
       ],
     },
@@ -58,8 +58,8 @@ watch([router.currentRoute, locale], ([route]) => {
   const entry = catalog.find(item => item.slug === route.params.slug)
   const title = entry ? t(entry.name, entry.englishName) : locale.value === 'en' ? route.meta.titleEn : route.meta.title
   document.title = title ? title + ' · SUASM' : t(
-    'Jiang · SUASM — Design Engineer & Independent Maker',
-    'Jiang · SUASM — Design Engineer & Independent Maker',
+    'SUASM · LUX 3.7 液态玻璃组件库',
+    'SUASM · LUX 3.7 liquid glass components',
   )
 }, { immediate: true })
 

@@ -93,21 +93,6 @@ const features = computed(() => [
   { value: 'CSS', title: t('在更多浏览器中使用', 'Works in more browsers'), description: t('浏览器无法使用 WebGL2 时，组件会以 CSS 样式显示，依然可以操作。', 'Components fall back to interactive CSS styles when WebGL2 is unavailable.') },
 ])
 
-const works = computed(() => [
-  { name: 'LUX', meta: '2026 · Components · Live', desc: t('30 个液态玻璃组件，实时折射背景。', '30 liquid-glass components with real-time refraction.'), to: '/components' },
-  { name: 'Craft', meta: '2026 · Interaction · Live', desc: t('85 个可实玩的交互组件，带 AI 提示词与 MCP。', '85 playable interaction studies with AI prompts and MCP.'), to: '/interaction' },
-  { name: 'SUASM Source', meta: '2026 · iOS Tools · Live', desc: t('精选 iOS 工具软件源，77 个应用持续同步。', 'A curated iOS tool source with 77 apps, kept in sync.'), href: 'https://suasm.com/appstore' },
-  { name: 'SUASN', meta: '2026 · Desktop · Building', desc: t('给电商创作者的桌面工具，正在开发。', 'A desktop tool for commerce creators, in development.'), to: '/#now' },
-  { name: 'AI Office', meta: '2026 · Experiment · Live', desc: t('AI 打工团队办公室，多智能体协作实验。', 'An AI team office experiment in multi-agent collaboration.'), to: '/#now' },
-  { name: 'Glass Guide', meta: '2026 · Product · Live', desc: t('iOS 液态玻璃微信美化教程。', 'An iOS liquid-glass customization guide.'), to: '/#about' },
-])
-const nowItems = computed(() => [
-  t('开发 SUASN 桌面工具', 'Building SUASN, a desktop tool'),
-  t('逐帧打磨 85 个交互组件', 'Refining 85 interaction components frame by frame'),
-  t('维护 SUASM 软件源同步', 'Maintaining the SUASM source sync'),
-  t('探索 AI 辅助的设计工程', 'Exploring AI-assisted design engineering'),
-])
-
 function sliderElement() {
   return entrance.value?.querySelector('[role="slider"]')
 }
@@ -147,13 +132,12 @@ function explore() {
   <section class="hero" aria-labelledby="hero-title">
     <HeroGlass />
     <div class="page-wrap hero-inner">
-      <p class="hero-eyebrow">Jiang — SUASM®</p>
       <h1 id="hero-title" :aria-label="headline"><span v-for="(part, i) in parts" :key="i">{{ part }}</span></h1>
-      <p>{{ t('Design engineer & independent maker building liquid-glass interfaces and small tools under SUASM. 做液态玻璃界面、交互组件和独立产品。', 'Design engineer & independent maker building liquid-glass interfaces and small tools under SUASM.') }}</p>
+      <p>{{ t('LUX 3.7 液态玻璃组件，实时折射背景。', 'Liquid glass components for LUX 3.7 with real-time refraction.') }}</p>
       <div ref="entrance" class="hero-entrance" @pointerdown.once.passive="preloadCatalogDemos" @focusin.once="preloadCatalogDemos">
         <div data-sweep-keep>
           <GlassSlideToConfirm
-            :label="t('滑动探索 Craft', 'Slide to explore Craft')"
+            :label="t('滑动探索组件', 'Slide to explore')"
             :pending-label="t('正在打开', 'Opening')"
             :success-label="t('正在打开', 'Opening')"
             :fill="false"
@@ -168,35 +152,10 @@ function explore() {
   </section>
 
   <HomeOrbit />
-  <section id="work" class="home-section" aria-labelledby="home-work-title">
-    <div class="page-wrap home-work">
-      <p class="home-kicker">Selected Work</p>
-      <h2 id="home-work-title">{{ t('精选作品', 'Selected work') }}<span>{{ t('。少而准，每个都能打开使用。', '. Few, precise, and usable.') }}</span></h2>
-      <ul class="work-list">
-        <li v-for="work in works" :key="work.name">
-          <RouterLink v-if="work.to" :to="work.to" class="work-row">
-            <strong>{{ work.name }}</strong><span class="work-desc">{{ work.desc }}</span><small>{{ work.meta }}</small><span aria-hidden="true">↗</span>
-          </RouterLink>
-          <a v-else :href="work.href" class="work-row">
-            <strong>{{ work.name }}</strong><span class="work-desc">{{ work.desc }}</span><small>{{ work.meta }}</small><span aria-hidden="true">↗</span>
-          </a>
-        </li>
-      </ul>
-    </div>
-  </section>
-
-  <section id="now" class="home-section" aria-labelledby="home-now-title">
-    <div class="page-wrap home-now">
-      <p class="home-kicker">Now — Dec 2026</p>
-      <h2 id="home-now-title">{{ t('正在做', 'Now') }}</h2>
-      <ul><li v-for="item in nowItems" :key="item">{{ item }}</li></ul>
-    </div>
-  </section>
-
 
   <section class="home-section home-index-section" aria-labelledby="home-index-title">
     <div class="page-wrap home-index">
-      <h2 id="home-index-title">{{ t('LUX 组件一览', 'LUX Components') }}<span>{{ t('。每个组件各司其职，从按钮到页面过渡。', '. From buttons to page transitions.') }}</span></h2>
+      <h2 id="home-index-title">{{ t('组件一览', 'Component index') }}<span>{{ t('。每个组件各司其职，从按钮到页面过渡。', '. From buttons to page transitions.') }}</span></h2>
       <nav :aria-label="t('首页组件索引', 'Homepage component index')">
         <BendMarquee><div ref="indexMarquee" class="home-index-marquee" :class="{ 'is-offscreen': indexOffscreen || !!glassExpand }">
           <div v-for="(row, rowIndex) in indexRows" :key="rowIndex" class="home-index-row" :class="{ reverse: rowIndex === 1 }">
@@ -226,7 +185,7 @@ function explore() {
 
   <section class="home-section" aria-labelledby="home-interaction-title">
     <div class="page-wrap home-interaction">
-      <h2 id="home-interaction-title">{{ t('Craft 交互组件', 'Craft — Interaction') }}<span>{{ t('。85 个可实玩的交互组件，点开就能体验。', '. 85 playable interaction components.') }}</span></h2>
+      <h2 id="home-interaction-title">{{ t('交互组件', 'Interaction components') }}<span>{{ t('。96 个可实玩的交互组件，点开就能体验。', '. 96 playable interaction components.') }}</span></h2>
       <div class="home-interaction-marquee" :class="{ 'is-paused': !!moseExpand }">
         <div v-for="(row, rowIndex) in interactionRows" :key="rowIndex" class="home-interaction-row" :class="{ reverse: rowIndex === 1 }">
           <div class="home-interaction-track">
@@ -242,7 +201,7 @@ function explore() {
           </div>
         </div>
       </div>
-      <RouterLink class="glass-pill-link home-interaction-all" to="/interaction">{{ t('查看全部 85 个交互组件', 'View all 85 interaction components') }}</RouterLink>
+      <RouterLink class="glass-pill-link home-interaction-all" to="/interaction">{{ t('查看全部 96 个交互组件', 'View all 96 interaction components') }}</RouterLink>
     </div>
   </section>
 
@@ -268,22 +227,6 @@ function explore() {
   </section>
 
   <HomeInstall />
-
-
-  <section id="about" class="home-section" aria-labelledby="home-about-title">
-    <div class="page-wrap home-about">
-      <p class="home-kicker">About · Connect</p>
-      <h2 id="home-about-title">Jiang</h2>
-      <p>{{ t('独立创作者，在 SUASM 厂牌下做液态玻璃界面、交互组件和独立产品。作品先行，逐帧打磨。', 'Independent maker building liquid-glass interfaces, interaction components, and small products under SUASM.') }}</p>
-      <nav class="connect-row" :aria-label="t('联系方式', 'Connect')">
-        <a class="glass-pill-link" href="https://github.com/suasmu/LiquidGlass-LUX">GitHub</a>
-        <RouterLink class="glass-pill-link" to="/interaction">Craft</RouterLink>
-        <RouterLink class="glass-pill-link" to="/components">Components</RouterLink>
-        <a class="glass-pill-link" href="https://suasm.com/appstore">SUASM Source</a>
-        <RouterLink class="glass-pill-link" to="/guide/changelog">Notes</RouterLink>
-      </nav>
-    </div>
-  </section>
 
   <GlassExpand v-if="glassExpand" :slug="glassExpand.slug" :origin="glassExpand.origin"
     :return-selector="`[data-index-thumb=&quot;${glassExpand.slug}&quot;]`" @close="glassExpand = null" />
