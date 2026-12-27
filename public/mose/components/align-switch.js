@@ -14,12 +14,12 @@
     button:disabled {cursor:default}
     button:focus-visible {outline:2px solid #3869b8; outline-offset:2px}
     svg {display:block;flex:none}
-    :host {width:210px}
-    div {position:relative;display:flex;padding:6px;gap:0;background:var(--control-surface,#e9ebe7);border-radius:18px;isolation:isolate;touch-action:pan-y;user-select:none}
-    button {display:grid;place-items:center;flex:1;height:44px;border-radius:13px;touch-action:pan-y}
+    :host {width:255px}
+    div {position:relative;display:flex;padding:7px;gap:0;border-radius:23px;isolation:isolate;touch-action:pan-y;user-select:none;background:radial-gradient(90% 160% at calc(12% + var(--p,0)*38%) 0%,#ffb3c8 0%,transparent 55%),radial-gradient(90% 170% at calc(88% - var(--p,0)*38%) 110%,#ff9d7a 0%,transparent 55%),linear-gradient(100deg,#f06292,#c2189b 52%,#8e24c9);background-size:170% 170%;box-shadow:0 16px 32px rgba(214,51,132,.38),inset 0 1px 0 rgba(255,255,255,.55);transition:background-position .5s ease}
+    button {display:grid;place-items:center;flex:1;height:62px;border-radius:17px;touch-action:pan-y;color:#fff}
     button[aria-checked="true"] {cursor:grab}
     button svg {pointer-events:none}
-    i {position:absolute;background:white;border-radius:13px;border:1px solid #777f8c33;box-shadow:0 1px 2px #17201709;top:6px;bottom:6px;width:calc((100% - 12px) / 3);left:6px;z-index:-1;transition:transform .36s cubic-bezier(.21,1.23,.32,1)}
+    i {position:absolute;background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.16));backdrop-filter:blur(2px);border-radius:17px;border:1.5px solid rgba(255,255,255,.75);box-shadow:0 8px 18px rgba(140,10,90,.35),inset 0 1px 0 rgba(255,255,255,.8);top:7px;bottom:7px;width:calc((100% - 14px) / 3);left:7px;z-index:-1;transition:transform .42s cubic-bezier(.21,1.23,.32,1)}
     .drag i {transition:none}
     .drag button {cursor:grabbing}
     @media (prefers-reduced-motion:reduce) {
@@ -35,7 +35,7 @@
           button:not(:disabled):active{filter:brightness(.94)}
         }
         @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:.001ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
-    button{color:var(--control-muted,#74776f);transition:color .22s,transform .19s}button:hover,button[aria-checked=true]{color:#1f211d}button[aria-checked=true] svg{animation:focus .23s ease-out}@keyframes focus{from{opacity:.48;translate:0 2px}}
+    button{color:rgba(255,255,255,.92);transition:color .22s,transform .19s}button:hover,button[aria-checked=true]{color:#fff}button[aria-checked=true] svg{animation:focus .23s ease-out}@keyframes focus{from{opacity:.48;translate:0 2px}}
       </style>
   <div role="radiogroup" aria-label="Text alignment"><i></i></div>`;
 
@@ -92,7 +92,7 @@
         return b;
       });
       function position(value) {
-        $('i').style.transform = 'translateX(' + (100*value) + '%)';
+        $('i').style.transform = 'translateX(' + (100*value) + '%)'; group.style.setProperty('--p', value);
       }
       function select(index, initial=false) {
         const changed = index !== active;

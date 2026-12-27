@@ -1,83 +1,91 @@
 (() => {
   const tag = 'motion-gel-switch';
   if (customElements.get(tag)) return;
-
-  class GelSwitchControl extends HTMLElement {
-    static observedAttributes = ["night"];
-    constructor() {
-      super();
-      this.attachShadow({mode:'open'});
-      // Focus stays on the control during drag. Only keyboard navigation needs a ring.
-      const keyboard = () => this.removeAttribute('data-mk-pointer');
-      this.addEventListener('pointerdown', () => {
-        this.setAttribute('data-mk-pointer', '');
-      }, true);
-      this.addEventListener('keydown', event => {
-        if (/^(Tab|Arrow|Home|End|Page)/.test(event.key)) keyboard();
-      }, true);
-      this.addEventListener('blur', keyboard);
-    }
+  // Refraction-ripple card with a mono "Light mode / Night mode" capsule.
+  // Switching blurs the whole card through while the label scrambles over.
+  class El extends HTMLElement {
+    static observedAttributes = ['night'];
+    constructor() { super(); this.attachShadow({ mode: 'open' }); this._cl = []; }
     connectedCallback() { this.mount(); }
-    disconnectedCallback() { this.release?.(); }
-    attributeChangedCallback(_,previous,next) {
-      if (this.isConnected && previous!==next) this.mount();
+    disconnectedCallback() { this._cl.forEach(f => f()); this._cl = []; clearInterval(this._scramble); }
+    attributeChangedCallback(n, a, b) { if (this.isConnected && a !== b && this._ready) this.mount(); }
+    emit(d) {
+      this.dispatchEvent(new CustomEvent('sky-change', { bubbles: true, composed: true, detail: d }));
+      this.dispatchEvent(new CustomEvent('motion-change', { bubbles: true, composed: true, detail: d }));
     }
     mount() {
-      this.release?.();
-      const root=this.shadowRoot;
-      root.innerHTML=`<style>
-        :host{-webkit-tap-highlight-color:transparent}
-        :host([data-mk-pointer]) :is(:focus,:focus-within){outline:none!important}
-        :host{display:block;width:min(180px,100%);container-type:inline-size;font:430 15px/1.38 "Inter Tight",-apple-system,BlinkMacSystemFont,"Inter","Segoe UI","PingFang SC",system-ui,sans-serif;letter-spacing:0;font-optical-sizing:auto;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;color:#20211f;color-scheme:light;text-align:left}
-        *{box-sizing:border-box}
-        button,input{font:inherit;letter-spacing:inherit;color:inherit}
-        button{border:0;background:none;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:scale .24s cubic-bezier(.17,.84,.32,1.15),transform .28s cubic-bezier(.2,1.14,.4,1),color .17s,background-color .2s,box-shadow .2s;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
-        button:active:not(:disabled){scale:.965;transition-duration:.085s}button:disabled{opacity:.45;cursor:default}
-        :focus-visible{outline:2px solid #3869b8;outline-offset:3px}
-        svg{display:block;flex:none}
-        .wrap{display:grid;place-items:center}
-        button{position:relative;isolation:isolate;width:100%;aspect-ratio:2;overflow:hidden;background:#333;border-radius:100px}
-        button:before,button:after{content:"";position:absolute;inset:0;background-size:cover;background-position:center;transition:opacity .56s ease,transform .78s cubic-bezier(.2,.72,.24,1)}
-        button:before{background-image:url("/mose/media/pocket-lake.webp")}
-        button:after{background-image:linear-gradient(#0b152876,#0a142b97),url("/mose/media/pocket-peak.webp");opacity:0;transform:scale(1.16) translateX(6%)}
-        [aria-checked=true]:before{transform:scale(1.16) translateX(-6%)}
-        [aria-checked=true]:after{opacity:1;transform:none}
-        span{position:absolute;z-index:1;left:5%;width:42%;aspect-ratio:1;border-radius:50%;color:#333;backdrop-filter:blur(6px);background-color:#ffffffa6;background-image:radial-gradient(ellipse at 36% 15%,#fff9,transparent 40%),radial-gradient(circle,transparent 38%,#2254652b 64%,#eaffff94 69%);box-shadow:0 4px 8px #00254527,inset 1px 2px 3px #ffffffe0,inset -1px -2px 2px #fff9;transition:left .5s cubic-bezier(.22,1.1,.35,1),transform .55s cubic-bezier(.27,.85,.35,1),color .3s,background-color .42s}
-        [aria-checked=true] span{left:53%;transform:rotate(180deg);color:#fff;background-color:#10131859}
-        svg{width:17cqw;height:17cqw}svg+svg{rotate:180deg}
-        :host([compact]) button{aspect-ratio:2.85}
-        :host([compact]) span{left:3.5%;width:28cqw}
-        :host([compact]) [aria-checked=true] span{left:calc(96.5% - 28cqw)}
-        :host([compact]) svg{width:13cqw;height:13cqw}
-        @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
-      </style>
-      <button role="switch" aria-label="Night mode"><span class="wrap"><svg data-icon="Sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 12a5 5 0 1 0 10 0a5 5 0 1 0-10 0M12 1v2M12 21v2M1 12h2M21 12h2M4 4l1.5 1.5M20 20l-1.5-1.5M4 20l1.5-1.5M20 4l-1.5 1.5"/></svg><svg data-icon="Moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13a9 9 0 1 1-10-10A8 8 0 0 0 21 13Z"/></svg></span></button>`;
-      const $=selector=>root.querySelector(selector);
-      const $$=selector=>Array.from(root.querySelectorAll(selector));
-      const attr=(key,fallback)=>this.getAttribute(key)??fallback;
-      const num=(key,fallback,min,max)=>{
-        const n=Number(attr(key,fallback));
-        return Number.isFinite(n)?Math.min(max,Math.max(min,n)):fallback;
+      this._cl.forEach(f => f()); this._cl = [];
+      this._ready = true;
+      const root = this.shadowRoot;
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let night = this.getAttribute('night') === 'true';
+      root.innerHTML = `<style>
+:host{display:block;width:min(345px,100%);font:500 15px/1.4 "Inter Tight",-apple-system,BlinkMacSystemFont,"Inter","Segoe UI","PingFang SC",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box}button{font:inherit}
+.card{position:relative;width:100%;aspect-ratio:345/194;border:0;border-radius:24px;overflow:hidden;cursor:pointer;padding:0;display:grid;place-items:center;box-shadow:0 26px 52px rgba(40,60,90,.26),inset 0 1px 0 rgba(255,255,255,.65);transition:filter .55s ease,scale .3s cubic-bezier(.2,1.2,.35,1)}
+.card:active{scale:.985}
+.card:focus-visible{outline:2px solid #3869b8;outline-offset:3px}
+.ripples{position:absolute;inset:-18%;filter:blur(2.6px);transition:opacity .8s ease,transform 1.1s cubic-bezier(.25,.8,.3,1)}
+.ripples.light{background:
+  repeating-radial-gradient(circle at 22% 108%,rgba(120,205,215,.2) 0 13px,rgba(210,245,240,.08) 13px 30px),
+  repeating-radial-gradient(circle at 88% -12%,rgba(255,205,225,.18) 0 12px,rgba(255,240,246,.07) 12px 28px),
+  linear-gradient(118deg,#f4f7cf 0%,#cdeeda 30%,#bfe6ee 58%,#d9e4f7 82%,#f6dcee 100%)}
+.ripples.dark{background:
+  repeating-radial-gradient(circle at 22% 108%,rgba(70,130,175,.22) 0 13px,rgba(16,34,58,.08) 13px 30px),
+  repeating-radial-gradient(circle at 88% -12%,rgba(90,120,190,.16) 0 12px,rgba(10,20,44,.07) 12px 28px),
+  linear-gradient(118deg,#0d2138 0%,#12314d 38%,#0c2742 68%,#081a30 100%);
+  opacity:0;transform:scale(1.12) rotate(2deg)}
+.card.night .ripples.dark{opacity:1;transform:none}
+.card.night .ripples.light{opacity:0;transform:scale(1.1) rotate(-2deg)}
+.card.blurring{filter:blur(13px) saturate(1.25)}
+.capsule{position:relative;z-index:1;background:linear-gradient(180deg,#232428,#101114);color:#f2f2f3;border-radius:99px;padding:13px 32px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;font-weight:600;letter-spacing:.01em;box-shadow:0 14px 28px rgba(10,16,28,.4),inset 0 1px 0 rgba(255,255,255,.28);min-width:148px;text-align:center;transition:background .5s,color .5s}
+.card.night .capsule{background:linear-gradient(180deg,rgba(38,52,74,.92),rgba(16,28,46,.94));color:#dce9f7}
+:host([compact]){width:100%;height:100%}
+:host([compact]) .card{height:100%;aspect-ratio:auto;border-radius:20px;box-shadow:none}
+:host([compact]) .capsule{min-width:0;padding:5px 13px;font-size:11px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<button class="card" type="button" role="switch" aria-label="Night mode">
+  <span class="ripples light"></span><span class="ripples dark"></span>
+  <span class="capsule"></span>
+</button>`;
+      const card = root.querySelector('.card');
+      const capsule = root.querySelector('.capsule');
+      const label = () => (night ? 'Night mode' : 'Light mode');
+      const paint = () => {
+        card.classList.toggle('night', night);
+        card.setAttribute('aria-checked', String(night));
+        capsule.textContent = label();
       };
-      const emit=detail=>this.dispatchEvent(new CustomEvent('sky-change',{detail,bubbles:true,composed:true}));
-      const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const cleanup=[];
-      this.release=()=>cleanup.splice(0).forEach(fn=>fn());
-      let night=attr('night','false')==='true';
-      const b=$('button');
-      function draw(){
-       b.setAttribute('aria-checked',night);
-       $$('svg').forEach((s,i)=>s.style.display=i===+night?'block':'none');
-      }
-      draw();
-      b.onpointerdown=()=>{if(!reduced)$('span').style.scale='1.08'};
-      b.onpointerleave=b.onpointerup=b.onpointercancel=()=>$('span').style.scale='';
-      b.onclick=()=>{
-       night=!night;draw();
-       if(!reduced)$('span').animate([{scale:'1'},{scale:'1.24 .82'},{scale:'.92 1.08'},{scale:'1.04 .97'},{scale:'1'}],{duration:540,easing:'ease-out'});
-       emit({night});
+      const scrambleTo = text => {
+        clearInterval(this._scramble);
+        if (reduced) { capsule.textContent = text; return; }
+        const glyphs = '!<>-_\\/[]{}=+*^?#01';
+        let frame = 0;
+        const total = 16;
+        this._scramble = setInterval(() => {
+          frame++;
+          const settled = Math.floor((frame / total) * text.length);
+          capsule.textContent = [...text].map((ch, i) =>
+            i < settled || ch === ' ' ? ch : glyphs[Math.floor(Math.random() * glyphs.length)]).join('');
+          if (frame >= total) { clearInterval(this._scramble); capsule.textContent = text; }
+        }, 42);
       };
+      const toggle = () => {
+        night = !night;
+        card.classList.toggle('night', night);
+        card.setAttribute('aria-checked', String(night));
+        if (!reduced) {
+          card.classList.add('blurring');
+          setTimeout(() => card.classList.remove('blurring'), 430);
+        }
+        scrambleTo(label());
+        this.emit({ night });
+      };
+      card.addEventListener('click', toggle);
+      this._cl.push(() => card.removeEventListener('click', toggle));
+      paint();
     }
   }
-  customElements.define(tag,GelSwitchControl);
+  customElements.define(tag, El);
 })();

@@ -1,104 +1,150 @@
 (() => {
-  const tag = 'motion-prompt-console'
-  if (customElements.get(tag)) return
-  const template = document.createElement('template')
-  template.innerHTML = `<style>
-        :host{-webkit-tap-highlight-color:transparent}
-        :host([data-mk-pointer]) :is(:focus,:focus-within){outline:none!important}
-    :host {display:inline-block;vertical-align:middle;max-width:100%;width:410px;container-type:inline-size;text-align:left;color-scheme:light}
-    :host([hidden]),[hidden] {display:none!important}
-    *,*::before,*::after {box-sizing:border-box}
-    .panel {display:block;position:relative;isolation:isolate;overflow:hidden;background:#fff;color:#1c1c1d;padding:6cqw;border-radius:7cqw;box-shadow:inset 0 0 0 1px #777f8c33;font:400 clamp(12px,4cqw,16px)/1.4 "Inter Tight",-apple-system,BlinkMacSystemFont,"Inter","Segoe UI","PingFang SC",sans-serif;font-variant-numeric:tabular-nums;font-kerning:normal;-webkit-font-smoothing:antialiased;letter-spacing:0;-webkit-tap-highlight-color:transparent}
-    button,input,select {font:inherit;font-variant-numeric:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0;cursor:pointer;touch-action:manipulation}
-    button {border:0;background:none;display:inline-flex;justify-content:center;align-items:center;gap:1.5cqw;border-radius:100px;transition:scale .18s ease-out,transform .28s cubic-bezier(.2,.8,.2,1),background-color .22s,color .22s,filter .18s}
-    @media(hover:hover) {button:hover:not(:disabled) {filter:brightness(.966)}}
-    button:active:not(:disabled) {scale:.965;transition-duration:90ms}
-    button:disabled {opacity:.42;cursor:default}
-    button:focus-visible,input:focus-visible,select:focus-visible {outline:2px solid #3869b8;outline-offset:2px}
-    svg {display:block;flex-shrink:0}
-    b,strong {font-weight:500}
-    .row {display:flex;align-items:center;justify-content:space-between;gap:2cqw}
-    .mono {font:400 clamp(10px,3.1cqw,13px)/1.3 ui-monospace,Menlo,monospace;letter-spacing:0;text-transform:uppercase}
-    .title {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    small {font-size:.86em;opacity:.68;letter-spacing:0}
-    .pill {padding:2.5cqw 4cqw;background:#19191a;color:white;min-height:37px;font-weight:500}
-    .tabs {display:flex;gap:1cqw;padding:1cqw;border-radius:20cqw;background:#80808024}
-    .tabs button,.adjust button {flex:1;min-height:34px;font-size:.92em}
-    .tabs [aria-pressed=true] {background:#fff;color:#111;box-shadow:0 0 0 1px #777f8c33,0 1px 2px #0000000a}
-    .panel{background:#212221;color:white}
-    input{display:block;background:#191a19;padding:4cqw;width:100%;border:1px solid #ffffff33;border-radius:3cqw;margin:5cqw 0;cursor:text}
-    nav{margin:4cqw 0}
-    .pill{background:#f7f8fa;color:#191a19;width:100%}
-    output{display:block;color:#eeeae0;font-size:.9em;margin-top:4cqw;overflow-wrap:anywhere;user-select:all}
-    header b{font-size:1.06em;font-weight:500}.tabs{background:#ffffff0c;color:#fffc}.pill{font-weight:500}.pill svg{transition:translate .27s cubic-bezier(.25,.7,.25,1)}.pill:hover svg{translate:2px -2px}output{line-height:1.54}
-    @media (prefers-reduced-motion:reduce) {*,*::before,*::after {animation:none!important;transition:none!important}}
-  </style>
-  <section class="panel">
-    <header class="row"><b class="title"></b><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72"/><path d="m14 7 3 3"/><path d="M5 6v4"/><path d="M19 14v4"/><path d="M10 2v2"/><path d="M7 8H3"/><path d="M21 16h-4"/><path d="M11 3H9"/></svg></header><input aria-label="Image subject" maxlength="80">
-    <nav class="tabs"><button type="button" aria-pressed="true">Studio</button><button type="button" aria-pressed="false">Analog</button><button type="button" aria-pressed="false">Dreamy</button></nav>
-    <nav class="tabs"><button type="button" aria-pressed="true">1:1</button><button type="button" aria-pressed="false">3:2</button><button type="button" aria-pressed="false">9:16</button></nav><button type="button" class="pill">Build prompt <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></button>
-    <output hidden></output>
-  </section>`
-
-  customElements.define(tag, class extends HTMLElement {
-    static observedAttributes = ['subject']
-
-    constructor() {
-      super()
-      this.attachShadow({ mode: 'open' })
-      // Focus stays on the control during drag. Only keyboard navigation needs a ring.
-      const keyboard = () => this.removeAttribute('data-mk-pointer');
-      this.addEventListener('pointerdown', () => {
-        this.setAttribute('data-mk-pointer', '');
-      }, true);
-      this.addEventListener('keydown', event => {
-        if (/^(Tab|Arrow|Home|End|Page)/.test(event.key)) keyboard();
-      }, true);
-      this.addEventListener('blur', keyboard);
+  const tag = 'motion-prompt-console';
+  if (customElements.get(tag)) return;
+  // Mose current design (audit batch5, 2026-12-27): a narrow tall black
+  // "Image prompt" card. Subject row on top, then a Styles panel where the
+  // options run diagonally with radio dots and the current style is named
+  // on the left, an Aspect ratio row, and Reset all + blue Build prompt.
+  // Natural size 372x496.
+  const STYLES = ['Studio', 'Analog', 'Dreamy', 'Editorial', 'Cinematic'];
+  const RATIOS = ['1:1', '4:3', '3:4', '16:9', '9:16'];
+  const ico = (paths, size = 15) =>
+    `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+  class El extends HTMLElement {
+    static observedAttributes = ['subject'];
+    constructor() { super(); this.attachShadow({ mode: 'open' }); this._cl = []; }
+    connectedCallback() { this.mount(); }
+    disconnectedCallback() { this._cl.forEach(f => f()); this._cl = []; }
+    emit(d) { this.dispatchEvent(new CustomEvent('prompt-build', { bubbles: true, composed: true, detail: d })); }
+    mount() {
+      const root = this.shadowRoot;
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let style = 0, ratio = 0;
+      const subject0 = this.getAttribute('subject')?.trim() || 'A silver chair';
+      root.innerHTML = `<style>
+:host{display:block;width:min(372px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,sans-serif;color:#f4f4f6;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/372)}
+*{box-sizing:border-box}button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+.card{width:calc(372*var(--u));min-height:calc(496*var(--u));background:#101114;border-radius:calc(24*var(--u));padding:calc(20*var(--u)) calc(16*var(--u)) calc(16*var(--u));display:flex;flex-direction:column;box-shadow:0 calc(24*var(--u)) calc(50*var(--u)) rgba(15,16,25,.35)}
+h3{margin:0 0 calc(18*var(--u));text-align:center;font-size:calc(16.5*var(--u));font-weight:600}
+.row{display:flex;align-items:center;gap:calc(8*var(--u));background:#1b1c20;border-radius:calc(13*var(--u));padding:calc(13*var(--u)) calc(14*var(--u));font-size:calc(13.5*var(--u))}
+.row .ic{color:#9a9ba4;display:grid;place-items:center}
+.row label{color:#c9cad1;font-weight:520}
+.row input{flex:1;min-width:0;background:none;border:0;outline:none;text-align:right;font-weight:540;color:#fff}
+.row input::placeholder{color:#6d6e76}
+.panel{margin-top:calc(12*var(--u));background:#17181c;border-radius:calc(16*var(--u));padding:calc(14*var(--u)) calc(14*var(--u)) calc(8*var(--u));flex:1;display:flex;flex-direction:column}
+.panel-head{display:flex;align-items:center;gap:calc(8*var(--u));font-size:calc(13.5*var(--u))}
+.panel-head .ic{color:#9a9ba4;display:grid;place-items:center}
+.panel-head label{flex:1;color:#c9cad1;font-weight:520}
+.panel-head b{font-weight:560}
+.stage{position:relative;flex:1;min-height:calc(238*var(--u));overflow:hidden}
+.current{position:absolute;left:calc(16*var(--u));top:50%;transform:translateY(-50%);font-size:calc(15*var(--u));font-weight:540;color:#e8e9ed}
+.diag{position:absolute;left:46%;top:44%;width:calc(150*var(--u))}
+.opt{position:absolute;left:0;display:flex;align-items:center;gap:calc(9*var(--u));padding:calc(5*var(--u)) calc(8*var(--u));border-radius:99px;font-size:calc(13.5*var(--u));color:#8f9099;white-space:nowrap;transition:transform 560ms cubic-bezier(.3,1.2,.35,1),color .3s,opacity .3s}
+.opt i{width:calc(11*var(--u));height:calc(11*var(--u));border-radius:50%;border:1.6px solid #55565e;flex:none;transition:background .25s,border-color .25s,box-shadow .25s}
+.opt.on{color:#fff;font-weight:580}
+.opt.on i{background:#2f7bff;border-color:#2f7bff;box-shadow:0 0 0 calc(3.5*var(--u)) rgba(47,123,255,.28)}
+.opt:hover{color:#d8d9df}
+.ratio{margin-top:calc(12*var(--u));width:100%;text-align:left}
+.ratio b{margin-left:auto;font-weight:560;font-variant-numeric:tabular-nums}
+.result{margin-top:calc(12*var(--u));background:#1b1c20;border:1px solid rgba(47,123,255,.4);border-radius:calc(13*var(--u));padding:calc(12*var(--u)) calc(14*var(--u));font-size:calc(13*var(--u));line-height:1.55;color:#dfe6ff;display:none}
+.result.on{display:block}
+.result small{display:block;margin-top:calc(6*var(--u));color:#8fb4ff;font-size:calc(11.5*var(--u));font-weight:560}
+.foot{display:flex;align-items:center;justify-content:space-between;margin-top:calc(16*var(--u))}
+.reset{font-size:calc(13.5*var(--u));color:#c9cad1;font-weight:520;padding:calc(8*var(--u)) calc(6*var(--u));border-radius:8px}
+.reset:hover{color:#fff}
+.build{background:#1f6bff;color:#fff;font-size:calc(14*var(--u));font-weight:600;padding:calc(11*var(--u)) calc(22*var(--u));border-radius:99px;box-shadow:0 calc(8*var(--u)) calc(20*var(--u)) rgba(31,107,255,.4);transition:transform 240ms cubic-bezier(.25,1.35,.35,1),background .2s}
+.build:hover{background:#2f7bff;transform:translateY(-1px)}
+.build:active{transform:scale(.95)}
+button:focus{outline:none}button:focus-visible{outline:2px solid #2f7bff;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+<div class="card">
+  <h3>Image prompt</h3>
+  <div class="row">
+    <span class="ic">${ico('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3"/>')}</span>
+    <label for="subject">Subject</label>
+    <input id="subject" type="text" autocomplete="off" spellcheck="false">
+  </div>
+  <div class="panel">
+    <div class="panel-head">
+      <span class="ic">${ico('<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2"/>')}</span>
+      <label>Styles</label><b class="style-name"></b>
+    </div>
+    <div class="stage" role="radiogroup" aria-label="Style">
+      <div class="current"></div>
+      <div class="diag">
+        ${STYLES.map((s, i) => `<button class="opt" role="radio" data-i="${i}"><i></i>${s}</button>`).join('')}
+      </div>
+    </div>
+  </div>
+  <button class="row ratio" aria-label="Aspect ratio, tap to change">
+    <span class="ic">${ico('<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/>')}</span>
+    <label>Aspect ratio</label><b class="ratio-val"></b>
+  </button>
+  <div class="result" role="status"></div>
+  <div class="foot">
+    <button class="reset">Reset all</button>
+    <button class="build">Build prompt</button>
+  </div>
+</div>`;
+      const $ = s => root.querySelector(s), $$ = s => [...root.querySelectorAll(s)];
+      const input = $('#subject'), opts = $$('.opt'), result = $('.result');
+      input.value = subject0;
+      const render = () => {
+        $('.style-name').textContent = STYLES[style];
+        $('.current').textContent = STYLES[style];
+        $('.ratio-val').textContent = RATIOS[ratio];
+        opts.forEach((el, i) => {
+          const off = i - style;
+          // diagonal run: each step drops and drifts left, tilting with distance
+          el.style.transform = `translate(calc(${-off * 13}*var(--u)),calc(${off * 37}*var(--u) - 50%)) rotate(${off * -9}deg)`;
+          el.style.opacity = Math.abs(off) > 2 ? '.35' : '1';
+          el.classList.toggle('on', i === style);
+          el.setAttribute('aria-checked', String(i === style));
+        });
+      };
+      opts.forEach((el, i) => {
+        const on = () => { style = i; render(); };
+        el.addEventListener('click', on);
+        this._cl.push(() => el.removeEventListener('click', on));
+      });
+      const ratioBtn = $('.ratio');
+      const cycle = () => {
+        ratio = (ratio + 1) % RATIOS.length; render();
+        if (!reduced) $('.ratio-val').animate(
+          [{ transform: 'translateY(6px)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+          { duration: 280, easing: 'cubic-bezier(.2,.9,.3,1)' });
+      };
+      ratioBtn.addEventListener('click', cycle);
+      const build = () => {
+        const subject = input.value.trim() || subject0;
+        const prompt = `${subject}, ${STYLES[style].toLowerCase()} lighting, ${STYLES[style] === 'Analog' ? 'film grain, warm tones' : STYLES[style] === 'Dreamy' ? 'soft glow, pastel haze' : STYLES[style] === 'Editorial' ? 'clean composition, magazine finish' : STYLES[style] === 'Cinematic' ? 'anamorphic, dramatic contrast' : 'crisp detail, neutral backdrop'}, aspect ratio ${RATIOS[ratio]}`;
+        result.innerHTML = `${prompt}<small>Tap Build prompt again to copy</small>`;
+        const wasOn = result.classList.contains('on');
+        result.classList.add('on');
+        if (wasOn && navigator.clipboard) {
+          navigator.clipboard.writeText(prompt).then(() => {
+            result.querySelector('small').textContent = 'Copied to clipboard';
+          }).catch(() => {});
+        }
+        if (!reduced) result.animate(
+          [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }],
+          { duration: 380, easing: 'cubic-bezier(.2,.9,.3,1)' });
+        this.emit({ subject, style: STYLES[style], ratio: RATIOS[ratio], prompt });
+      };
+      $('.build').addEventListener('click', build);
+      const reset = () => {
+        style = 0; ratio = 0; input.value = subject0;
+        result.classList.remove('on'); render();
+      };
+      $('.reset').addEventListener('click', reset);
+      this._cl.push(() => {
+        ratioBtn.removeEventListener('click', cycle);
+        $('.build').removeEventListener('click', build);
+        $('.reset').removeEventListener('click', reset);
+      });
+      render();
     }
-
-    connectedCallback() { this.render() }
-    disconnectedCallback() { this.cleanup?.() }
-    attributeChangedCallback() { if (this.isConnected) this.render() }
-
-    render() {
-      this.cleanup?.()
-      const root = this.shadowRoot
-      root.replaceChildren(template.content.cloneNode(true))
-      const $ = selector => root.querySelector(selector)
-      const $$ = selector => Array.from(root.querySelectorAll(selector))
-      const raw = this.getAttribute('subject')?.trim()
-      const initial = raw || "A silver chair"
-      $('.title').textContent = initial
-      const emit = detail => this.dispatchEvent(new CustomEvent('prompt-build', {
-        bubbles: true, composed: true, detail
-      }))
-      const flash = (node, y=5, delay=0) => {
-        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-        node.getAnimations().filter(a=>a.id==='reveal').forEach(a=>a.cancel())
-        node.animate([{opacity:.24,translate:'0 '+y+'px'}, {opacity:1,translate:'0 0'}],
-          {id:'reveal',duration:310,delay,fill:'backwards',easing:'cubic-bezier(.2,.78,.22,1)'})
-      }
-      const select = (items, index) => items.forEach((item, i) =>
-        item.setAttribute('aria-pressed', String(i === index)))
-
-      const field=$('input'),result=$('output')
-      field.value=initial
-      $('.title').textContent='Image prompt'
-      const reset=()=>{result.hidden=true;$('.pill').disabled=!field.value.trim()}
-      field.oninput=reset
-      $$('nav').forEach(nav=>{
-        const list=Array.from(nav.children)
-        list.forEach((el,i)=>el.onclick=()=>{select(list,i);reset()})
-      })
-      $('.pill').onclick=()=>{
-        const subject=field.value.trim()
-        const [style,ratio]=$$('[aria-pressed=true]').map(el=>el.textContent)
-        const lighting={Studio:'softbox light, seamless backdrop, crisp edges',Analog:'35mm film, silver grain, golden hour',Dreamy:'diffused bloom, pearlescent haze, pastel light'}
-        const prompt=subject+', '+lighting[style]+', aspect ratio '+ratio
-        result.hidden=false;result.textContent=prompt;flash(result)
-        emit({subject,style,ratio,prompt})
-      }
-    }
-  })
-})()
+  }
+  customElements.define(tag, El);
+})();

@@ -1,144 +1,222 @@
 (() => {
   const tag = 'motion-glass-star';
   if (customElements.get(tag)) return;
-  // One turn is a 12 × 10 atlas. Only the selected frame is composited.
-  const atlas = new Image();
-  atlas.src = '/mose/media/prism.webp';
-  const wrap = n => (n % 120 + 120) % 120;
+  // Mose 现版：等距视角牛皮纸盒，三段可撕的纸质封口带细碎毛边和橙色拉片；
+  // 内有不同颜色的圆形和圆角方块角色，每个身体只有两只眼睛。
+  // 自然尺寸即展开尺寸 860×632，SVG 随宿主宽度缩放，不硬缩放。
+  const F = [430, 366], A = [-247, -141], B = [243, -141]; // 顶面：前角 + 两条边向量
+  const pt = (u, v) => [F[0] + A[0] * u + B[0] * v, F[1] + A[1] * u + B[1] * v];
+  const poly = pts => pts.map(p => p.map(n => Math.round(n * 10) / 10).join(',')).join(' ');
+  const stripPoly = v0 => poly([pt(0, v0), pt(1, v0), pt(1, v0 + 1 / 3), pt(0, v0 + 1 / 3)]);
+  const CHARACTERS = [
+    { shape: 'circle', fill: '#5883ff', land: [255, 548] },
+    { shape: 'square', fill: '#f3532d', land: [430, 562] },
+    { shape: 'circle', fill: '#6654ec', land: [605, 548] }
+  ];
+  const character = (c, i) => `
+    <g class="char" data-i="${i}" opacity="0">
+      ${c.shape === 'circle'
+        ? `<circle cx="0" cy="0" r="44" fill="${c.fill}"/>`
+        : `<rect x="-43" y="-43" width="86" height="86" rx="25" fill="${c.fill}" transform="rotate(-6)"/>`}
+      <ellipse cx="-16" cy="-24" rx="17" ry="10" fill="#ffffff" opacity=".32" transform="rotate(-24 -16 -24)"/>
+      <ellipse cx="-14" cy="2" rx="5.5" ry="9" fill="#18191e"/>
+      <ellipse cx="14" cy="2" rx="5.5" ry="9" fill="#18191e"/>
+    </g>`;
 
   class GlassStar extends HTMLElement {
-    static get observedAttributes() { return ['angle', 'size']; }
     constructor() {
       super();
-      const root = this.attachShadow({mode:'open'});
-      // Focus stays on the control during drag. Only keyboard navigation needs a ring.
+      const root = this.attachShadow({ mode: 'open' });
       const keyboard = () => this.removeAttribute('data-mk-pointer');
-      this.addEventListener('pointerdown', () => {
-        this.setAttribute('data-mk-pointer', '');
-      }, true);
-      this.addEventListener('keydown', event => {
-        if (/^(Tab|Arrow|Home|End|Page)/.test(event.key)) keyboard();
-      }, true);
+      this.addEventListener('pointerdown', () => this.setAttribute('data-mk-pointer', ''), true);
+      this.addEventListener('keydown', e => { if (/^(Tab|Arrow|Home|End|Page)/.test(e.key)) keyboard(); }, true);
       this.addEventListener('blur', keyboard);
+      const top = poly([pt(0, 0), pt(1, 0), pt(1, 1), pt(0, 1)]);
+      const leftFace = poly([pt(1, 0), pt(0, 0), [430, 489], [183, 348]]);
+      const rightFace = poly([pt(0, 0), pt(0, 1), [673, 348], [430, 489]]);
       root.innerHTML = `<style>
         :host{-webkit-tap-highlight-color:transparent}
         :host([data-mk-pointer]) :is(:focus,:focus-within){outline:none!important}
-        :host {display:block; width:var(--prism-size,320px); max-width:100%; aspect-ratio:1}
-        button {position:relative; display:block; width:100%; height:100%; border:0; background:none;
-          padding:0; border-radius:50%; overflow:clip; user-select:none; touch-action:none; cursor:grab; -webkit-tap-highlight-color:transparent}
-        button:active {cursor:grabbing}
-        button:focus-visible {outline:2px solid #3869b8; outline-offset:5px}
-        .ring {position:absolute; inset:1.8%; border-radius:50%; background:
-          repeating-conic-gradient(from -.38deg, #87898d78 0 .76deg, transparent .76deg 30deg);
-          mask:radial-gradient(circle at center, transparent 65%, black 65.3%,black 70.5%,transparent 70.8%)}
-        .fine {background:repeating-conic-gradient(from -.2deg,#94999f71 0 .4deg,transparent .4deg 6deg);
-          mask:radial-gradient(circle at center, transparent 67.8%, black 68%,black 70.5%,transparent 70.8%)}
-        .pointer {position:absolute; inset:2%}
-        .pointer::after {content:''; display:block; width:3.2%; aspect-ratio:1; background:#3460ff;
-          border-radius:50%; margin:.2% auto; box-shadow:0 0 0 3px #5089ff33}
-        .base {position:absolute; left:22%; bottom:7%; width:56%; height:7%;
-          background:radial-gradient(ellipse, #131c3036,transparent 69%); filter:blur(3px)}
-        canvas {position:absolute; top:5%; left:8%; width:84%; height:84%; transition:scale .25s;
-          filter:drop-shadow(0 4px 9px #1118200a)}
-        button:hover canvas {scale:1.04}
-        button:active canvas {scale:.94}
-        @media(prefers-reduced-motion:reduce) {canvas {transition:none}}
-
-        :host{font-family:"Inter Tight",-apple-system,BlinkMacSystemFont,"Inter","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-optical-sizing:auto;font-kerning:normal;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;text-rendering:optimizeLegibility}
-        :where(button,input,select,textarea){font-family:inherit;font-variant-numeric:inherit}
-        :where(button,[role=button],input):focus-visible{outline:2px solid #3869b8;outline-offset:3px}
-        .ring{cursor:grab}.ring:active{cursor:grabbing}
-        @media(hover:hover) and (prefers-reduced-motion:no-preference){
-          button:not(:disabled):hover{filter:brightness(1.045)}
-          button:not(:disabled):active{filter:brightness(.94)}
-        }
-        @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:.001ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+        :host{display:block;width:min(100%,860px);container-type:inline-size;color:#18191e;color-scheme:light;
+          font:500 14px/1.35 "Inter Tight",-apple-system,BlinkMacSystemFont,"Inter","Segoe UI","PingFang SC",sans-serif;letter-spacing:0}
+        *{box-sizing:border-box}
+        .stage{position:relative;width:100%;aspect-ratio:860/632;cursor:grab;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}
+        .stage:active{cursor:grabbing}
+        .stage:focus-visible{outline:2px solid #5883ff;outline-offset:4px;border-radius:4cqw}
+        svg{display:block;width:100%;height:100%;overflow:visible}
+        .strip,.tab,.char{will-change:transform,opacity}
+        .char{transform-box:fill-box;transform-origin:50% 50%}
       </style>
-      <button type="button" aria-label="旋转玻璃星，可拖动或按左右方向键">
-        <span class="ring"></span><span class="ring fine"></span><span class="pointer"></span>
-        <span class="base"></span><canvas width="320" height="320"></canvas>
-      </button>`;
-      this.button = root.querySelector('button');
-      this.pointer = root.querySelector('.pointer');
-      this.ctx = root.querySelector('canvas').getContext('2d');
+      <div class="stage" role="button" tabindex="0"
+        aria-label="从顶部拉片向左上拖动。短拖回弹，拉开后角色依抛物线跳出并落地回弹。每次也可点击撕开一条，全部打开后点击重置。">
+        <svg viewBox="0 0 860 632" aria-hidden="true">
+          <defs>
+            <linearGradient id="top" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#d8ae77"/><stop offset="1" stop-color="#c69a61"/>
+            </linearGradient>
+            <linearGradient id="left" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#c99f68"/><stop offset="1" stop-color="#b08654"/>
+            </linearGradient>
+            <linearGradient id="right" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ab8250"/><stop offset="1" stop-color="#8d683f"/>
+            </linearGradient>
+            <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" result="n"/>
+              <feColorMatrix in="n" type="matrix" values="0 0 0 0 .32  0 0 0 0 .22  0 0 0 0 .1  0 0 0 .5 0"/>
+              <feComposite operator="in" in2="SourceGraphic"/></filter>
+            <filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="16"/></filter>
+            <clipPath id="boxclip">
+              <polygon points="${top}"/><polygon points="${leftFace}"/><polygon points="${rightFace}"/>
+            </clipPath>
+          </defs>
+          <ellipse cx="430" cy="508" rx="272" ry="40" fill="#3a2c1c" opacity=".11" filter="url(#soft)"/>
+          <polygon points="${leftFace}" fill="url(#left)"/>
+          <polygon points="${rightFace}" fill="url(#right)"/>
+          <polygon points="${top}" fill="#86643c"/>
+          <polygon class="slot" points="${top}" fill="#4a3319" opacity="0"/>
+          ${[0, 1, 2].map(i => `<polygon class="strip" data-i="${i}" points="${stripPoly(i / 3)}" fill="url(#top)"/>`).join('')}
+          ${[1 / 3, 2 / 3].map(v => {
+            const [x1, y1] = pt(0, v), [x2, y2] = pt(1, v);
+            return `<line class="tearline" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#8a653c" stroke-width="2.4" stroke-dasharray="7 6" opacity=".75"/>`;
+          }).join('')}
+          <g clip-path="url(#boxclip)" opacity=".16"><rect x="160" y="70" width="540" height="440" filter="url(#grain)"/></g>
+          <polyline points="${poly([pt(1, 0), pt(0, 0), pt(0, 1)])}" fill="none" stroke="#7d5a34" stroke-width="2" opacity=".45"/>
+          ${CHARACTERS.map(character).join('')}
+          <g class="tab">
+            <rect x="-34" y="-17" width="68" height="34" rx="5" fill="#ff664e"/>
+            <path d="M-18 -17 L-8 17 M-2 -17 L8 17 M14 -17 L24 17" stroke="#e04a33" stroke-width="4"/>
+          </g>
+        </svg>
+      </div>`;
+      this.stage = root.querySelector('.stage');
+      this.strips = [...root.querySelectorAll('.strip')];
+      this.tearlines = [...root.querySelectorAll('.tearline')];
+      this.chars = [...root.querySelectorAll('.char')];
+      this.tab = root.querySelector('.tab');
+      this.slotEl = root.querySelector('.slot');
       this.reduced = matchMedia('(prefers-reduced-motion: reduce)');
-      this.frame = 0;
-      this.button.onpointerdown = e => {
-        if (!e.isPrimary || e.button !== 0) return;
-        this.button.setPointerCapture(e.pointerId);
-        cancelAnimationFrame(this.raf);
-        this.drag = {id:e.pointerId, x:e.clientX, start:e.clientX, t:e.timeStamp, speed:0};
-        this.moved = false;
-      };
-      this.button.onpointermove = e => {
+      this.opened = 0; this.busy = false; this.drag = null;
+      this.placeTab(0);
+      this.stage.addEventListener('pointerdown', e => {
+        if (!e.isPrimary || e.button !== 0 || this.busy) return;
+        this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, progress: 0 };
+        try { this.stage.setPointerCapture(e.pointerId); } catch {}
+      });
+      this.stage.addEventListener('pointermove', e => {
+        const d = this.drag;
+        if (!d || e.pointerId !== d.id || this.opened >= 3) return;
+        const scale = 860 / (this.stage.clientWidth || 860);
+        const dx = (e.clientX - d.x) * scale, dy = (e.clientY - d.y) * scale;
+        // 沿封口向左上拉：投影到拉片方向
+        d.progress = Math.max(0, Math.min(1, (-dx * .87 - dy * .5) / 250));
+        this.applyPull(d.progress);
+      });
+      const release = e => {
         const d = this.drag;
         if (!d || e.pointerId !== d.id) return;
-        const delta = (e.clientX - d.x) * 120 / Math.max(this.clientWidth,1);
-        d.speed = Math.max(-.55, Math.min(.55, delta / Math.max(5, e.timeStamp - d.t)));
-        d.t = e.timeStamp;
-        d.x = e.clientX;
-        if (Math.abs(d.start - d.x) > 3) this.moved = true;
-        this.draw(this.frame + delta);
-      };
-      this.button.onlostpointercapture = e => {
-        const d = this.drag;
-        if (!d || d.id !== e.pointerId) return;
         this.drag = null;
-        if (this.moved) this.animate(e.timeStamp - d.t > 110 ? 0 : d.speed * 210);
+        const moved = Math.hypot(e.clientX - d.x, e.clientY - d.y);
+        if (this.opened >= 3) { if (moved < 8) this.reset(); return; }
+        if (d.progress >= .42) this.tear();
+        else if (moved < 8 && e.timeStamp - d.t < 500) this.tear(); // 点击撕开一条
+        else this.rebound(d.progress);
       };
-      this.button.onclick = e => {
-        if (!e.detail || !this.moved) this.animate(60);
-      };
-      this.button.onkeydown = e => {
-        if (!['ArrowRight','ArrowLeft','Home'].includes(e.key)) return;
+      this.stage.addEventListener('pointerup', release);
+      this.stage.addEventListener('pointercancel', release);
+      this.stage.addEventListener('keydown', e => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
         e.preventDefault();
-        this.animate(e.key === 'Home' ? -this.frame : e.key === 'ArrowRight' ? 5 : -5);
-      };
+        if (this.busy) return;
+        if (this.opened >= 3) this.reset(); else this.tear();
+      });
     }
-    connectedCallback() {
-      this.attributeChangedCallback('size');
-      this.attributeChangedCallback('angle');
-      this.loaded = () => {
-        this.draw(this.frame);
-        if (!this.reduced.matches && !this.drag && !this.hasAttribute('angle')) this.animate(60, false);
-      };
-      if (atlas.naturalWidth) this.loaded();
-      else atlas.addEventListener('load', this.loaded, {once:true});
+    tabPoint(i) { return pt(0, i / 3 + 1 / 6); }
+    placeTab(i, progress = 0) {
+      if (i >= 3) { this.tab.setAttribute('opacity', '0'); return; }
+      const [x, y] = this.tabPoint(i);
+      const pullX = A[0] * .55 * progress, pullY = A[1] * .55 * progress;
+      this.tab.setAttribute('opacity', '1');
+      this.tab.setAttribute('transform', `translate(${x + pullX} ${y + pullY + 8}) rotate(-30)`);
     }
-    disconnectedCallback() {
-      atlas.removeEventListener('load', this.loaded);
-      cancelAnimationFrame(this.raf);
-      this.drag = null;
+    applyPull(progress) {
+      const i = this.opened;
+      if (i >= 3) return;
+      const strip = this.strips[i];
+      strip.style.transform = `translate(${A[0] * .55 * progress}px,${A[1] * .55 * progress}px) rotate(${-3 * progress}deg)`;
+      strip.style.opacity = String(1 - progress * .25);
+      this.slotEl.setAttribute('opacity', String(progress * .9));
+      const c = CHARACTERS[i], [sx, sy] = pt(.5, i / 3 + 1 / 6);
+      const char = this.chars[i];
+      char.setAttribute('opacity', progress > .12 ? '1' : '0');
+      char.setAttribute('transform', `translate(${sx} ${sy - progress * 46}) scale(${.35 + progress * .5})`);
+      this.placeTab(i, progress);
     }
-    attributeChangedCallback(name) {
-      if (name === 'size') {
-        this.style.setProperty('--prism-size', Math.min(410, Math.max(80, Number(this.getAttribute('size')) || 320))+'px');
-      } else {
-        cancelAnimationFrame(this.raf);
-        const angle = Number(this.getAttribute('angle'));
-        this.draw(Number.isFinite(angle) ? angle/3 : 0);
-      }
-    }
-    draw(frame) {
-      this.frame = wrap(frame);
-      const i = wrap(Math.round(frame));
-      this.pointer.style.transform = 'rotate('+frame*3+'deg)';
-      if (!atlas.naturalWidth) return;
-      this.ctx.clearRect(0,0,320,320);
-      this.ctx.drawImage(atlas, i%12*320, Math.floor(i/12)*320, 320,320, 0,0,320,320);
-    }
-    animate(delta, notify=true) {
-      cancelAnimationFrame(this.raf);
-      const from = this.frame, start = performance.now();
+    rebound(from) {
+      const strip = this.strips[this.opened];
+      if (this.reduced.matches || from <= 0) { this.applyPull(0); this.chars[this.opened]?.setAttribute('opacity', '0'); return; }
+      const start = performance.now();
       const step = now => {
-        const p = this.reduced.matches || !delta ? 1 : Math.min(1,(now-start)/Math.min(950,160+Math.abs(delta)*10));
-        this.draw(from + delta*(1-(1-p)**3));
-        if (p < 1) this.raf = requestAnimationFrame(step);
-        else if (notify) this.dispatchEvent(new CustomEvent('spin-end', {
-          detail:{angle:wrap(Math.round(this.frame))*3}, bubbles:true, composed:true
+        const t = Math.min(1, (now - start) / 380);
+        const ease = 1 - Math.pow(1 - t, 3) + Math.sin(t * Math.PI) * .06 * (1 - t);
+        this.applyPull(from * (1 - ease));
+        if (t < 1) requestAnimationFrame(step);
+        else { this.applyPull(0); this.chars[this.opened]?.setAttribute('opacity', '0'); strip.style.opacity = '1'; }
+      };
+      requestAnimationFrame(step);
+    }
+    tear() {
+      const i = this.opened;
+      if (i >= 3 || this.busy) return;
+      this.busy = true;
+      const strip = this.strips[i], char = this.chars[i], c = CHARACTERS[i];
+      const [sx, sy] = pt(.5, i / 3 + 1 / 6);
+      let finished = false;
+      const done = () => { if (finished) return; finished = true; this.tab.getAnimations().forEach(a => a.cancel()); finish(); };
+      const finish = () => {
+        strip.style.opacity = '0'; strip.style.transform = '';
+        char.setAttribute('opacity', '1');
+        char.setAttribute('transform', `translate(${c.land[0]} ${c.land[1]})`);
+        this.opened += 1; this.busy = false;
+        this.slotEl.setAttribute('opacity', String(this.opened / 3 * .38));
+        this.tearlines.forEach((line, j) => line.setAttribute('opacity', j < this.opened ? '0' : '.75'));
+        this.placeTab(this.opened);
+        this.stage.setAttribute('aria-label', this.opened >= 3
+          ? '全部打开，点击重置。'
+          : `已撕开 ${this.opened} 条，继续向左上拖动拉片，或点击撕开下一条。`);
+        this.dispatchEvent(new CustomEvent('tear-change', {
+          bubbles: true, composed: true, detail: { opened: this.opened, total: 3 }
         }));
       };
-      step(start);
+      if (this.reduced.matches) { finish(); return; }
+      strip.animate([
+        { transform: strip.style.transform || 'none', opacity: 1 },
+        { transform: `translate(${A[0] * .95}px,${A[1] * .95 - 60}px) rotate(-14deg)`, opacity: 0 }
+      ], { duration: 520, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'forwards' });
+      this.tab.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, fill: 'forwards' });
+      char.setAttribute('opacity', '1');
+      char.setAttribute('transform', `translate(${sx} ${sy})`);
+      const apexX = (sx + c.land[0]) / 2, apexY = Math.min(sy, c.land[1]) - 215;
+      char.animate([
+        { transform: `translate(${sx}px,${sy}px) scale(.45)`, offset: 0 },
+        { transform: `translate(${apexX}px,${apexY}px) scale(1.04) rotate(${i % 2 ? 9 : -9}deg)`, offset: .52 },
+        { transform: `translate(${c.land[0]}px,${c.land[1]}px) scale(1.14,.8)`, offset: .8 },
+        { transform: `translate(${c.land[0]}px,${c.land[1] - 26}px) scale(.96,1.06)`, offset: .91 },
+        { transform: `translate(${c.land[0]}px,${c.land[1]}px) scale(1)`, offset: 1 }
+      ], { duration: 780, easing: 'cubic-bezier(.28,.72,.32,1)' }).onfinish = done;
+      setTimeout(done, 950); // 动画帧被节流时兜底落位
+    }
+    reset() {
+      if (this.busy) return;
+      this.opened = 0;
+      this.strips.forEach(s => { s.getAnimations().forEach(a => a.cancel()); s.style.opacity = '1'; s.style.transform = ''; });
+      this.chars.forEach(c => c.setAttribute('opacity', '0'));
+      this.tearlines.forEach(line => line.setAttribute('opacity', '.75'));
+      this.slotEl.setAttribute('opacity', '0');
+      this.placeTab(0);
+      this.stage.setAttribute('aria-label',
+        '从顶部拉片向左上拖动。短拖回弹，拉开后角色依抛物线跳出并落地回弹。每次也可点击撕开一条，全部打开后点击重置。');
+      this.dispatchEvent(new CustomEvent('tear-change', {
+        bubbles: true, composed: true, detail: { opened: 0, total: 3 }
+      }));
     }
   }
   customElements.define(tag, GlassStar);

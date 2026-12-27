@@ -21,7 +21,7 @@
 .stage{position:relative;height:330px;perspective:900px;overflow:hidden;border-radius:20px;background:linear-gradient(180deg,#f4f6fa,#e9edf4);cursor:grab;touch-action:none;user-select:none}
 .stage:active{cursor:grabbing}
 .stage:focus{outline:none}.stage:focus-visible{outline:2px solid #5883ff;outline-offset:3px}
-.card{position:absolute;left:50%;top:50%;width:32%;aspect-ratio:3/4.15;border-radius:14px;overflow:hidden;background:#dfe3ea;box-shadow:0 18px 36px rgba(30,35,55,.20);will-change:transform,filter;pointer-events:none}
+.card{position:absolute;left:50%;top:50%;width:32%;aspect-ratio:3/4.15;border-radius:14px;overflow:hidden;background:#dfe3ea;box-shadow:0 18px 36px rgba(30,35,55,.20);will-change:transform;pointer-events:none}
 .card img{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none}
 .cap{position:absolute;left:0;right:0;bottom:0;padding:22px 12px 10px;color:#fff;font-size:13px;font-weight:650;letter-spacing:.02em;background:linear-gradient(transparent,rgba(10,12,20,.55))}
 .dots{display:flex;gap:6px;justify-content:center;padding:14px 0 2px}
@@ -45,7 +45,10 @@ ${photos.map((p,i)=>`<div class="card" role="option" aria-label="${names[i]}"><i
           c.style.transform=`translate(-50%,-50%) translateX(${tx.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
           c.style.zIndex=String(100+Math.round(co*50));
           const back=Math.max(0,-co);
-          c.style.filter=`brightness(${(0.72+0.28*((co+1)/2)).toFixed(3)}) saturate(${(1-back*0.45).toFixed(3)}) blur(${(back*1.6).toFixed(2)}px)`;
+          // No blur(): a per-frame blur filter on ten large cards (times the
+          // live-thumb + expanded copies) could take the whole page white
+          // under load (batch5). Brightness/saturate carry the depth alone.
+          c.style.filter=`brightness(${(0.72+0.28*((co+1)/2)).toFixed(3)}) saturate(${(1-back*0.45).toFixed(3)})`;
           c.setAttribute('aria-selected', i===idx?'true':'false');
         });
         dots.forEach((d,i)=>d.classList.toggle('on',i===idx));
@@ -54,14 +57,17 @@ ${photos.map((p,i)=>`<div class="card" role="option" aria-label="${names[i]}"><i
         const n=((Math.round(-target/STEP)%10)+10)%10;
         if(n!==idx){idx=n;this.emit({value:idx,label:names[idx]});}
       };
-      let prev=performance.now();
+      // The loop only runs while something is moving. The old version
+      // re-rendered ten filtered cards on every rAF forever (live thumb +
+      // expanded copy at once), which under load ended in a white page.
+      let prev=0, running=false;
       const loop=now=>{
-        const dt=Math.min(50,now-prev); prev=now;
+        const dt=prev?Math.min(50,now-prev):16.7; prev=now;
         if(!dragging){
           if(Math.abs(vel)>0.02){ // inertia, then hand over to snap
             base+=vel*(dt/16.7); vel*=Math.pow(0.94,dt/16.7);
             target=Math.round(base/STEP)*STEP;
-          }
+          }else vel=0;
           const k=reduced?1:1-Math.pow(1-LERP,dt/16.7); // 27.4%/frame lerp
           base+=(target-base)*k;
           if(Math.abs(target-base)<0.01){base=target;}
@@ -69,13 +75,15 @@ ${photos.map((p,i)=>`<div class="card" role="option" aria-label="${names[i]}"><i
         tilt+=(((dragging?vel*0.12:wrap180(target-base)*0.06))-tilt)*Math.min(1,dt/90);
         if(Math.abs(tilt)<0.001)tilt=0;
         render(); settleIdx();
-        this._raf=requestAnimationFrame(loop);
+        if(dragging||vel!==0||base!==target||tilt!==0){
+          this._raf=requestAnimationFrame(loop);
+        }else{ running=false; prev=0; this._raf=0; }
       };
-      this._raf=requestAnimationFrame(loop);
+      const kick=()=>{ if(!running){ running=true; prev=0; this._raf=requestAnimationFrame(loop); } };
       const on=(el,ev,f,o)=>{el.addEventListener(ev,f,o);this._cl.push(()=>el.removeEventListener(ev,f,o));};
       on(stage,'pointerdown',e=>{
         dragging=true;moved=0;downX=lastX=e.clientX;lastT=performance.now();vel=0;
-        stage.setPointerCapture(e.pointerId);
+        stage.setPointerCapture(e.pointerId); kick();
       });
       on(stage,'pointermove',e=>{
         if(!dragging)return;
@@ -84,7 +92,7 @@ ${photos.map((p,i)=>`<div class="card" role="option" aria-label="${names[i]}"><i
         const deg=dx*(STEP/150); // 150px drag = one card
         base+=deg; target=base;
         vel=vel*0.7+(deg/(dt/16.7))*0.3;
-        lastX=e.clientX;lastT=now;
+        lastX=e.clientX;lastT=now; kick();
       });
       const up=e=>{
         if(!dragging)return; dragging=false;
@@ -95,15 +103,16 @@ ${photos.map((p,i)=>`<div class="card" role="option" aria-label="${names[i]}"><i
         }else if(Math.abs(vel)<=0.02){
           target=Math.round(base/STEP)*STEP;
         } // else inertia carries, loop snaps
+        kick();
       };
       on(stage,'pointerup',up); on(stage,'pointercancel',up);
       on(stage,'wheel',e=>{
         e.preventDefault();
-        target=Math.round(target/STEP)*STEP+(e.deltaY+e.deltaX>0?-STEP:STEP); vel=0;
+        target=Math.round(target/STEP)*STEP+(e.deltaY+e.deltaX>0?-STEP:STEP); vel=0; kick();
       },{passive:false});
       on(stage,'keydown',e=>{
-        if(e.key==='ArrowRight'){target=Math.round(target/STEP)*STEP-STEP;vel=0;e.preventDefault();}
-        if(e.key==='ArrowLeft'){target=Math.round(target/STEP)*STEP+STEP;vel=0;e.preventDefault();}
+        if(e.key==='ArrowRight'){target=Math.round(target/STEP)*STEP-STEP;vel=0;e.preventDefault();kick();}
+        if(e.key==='ArrowLeft'){target=Math.round(target/STEP)*STEP+STEP;vel=0;e.preventDefault();kick();}
       });
       render();
     }

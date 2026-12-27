@@ -57,7 +57,10 @@ ${items.map((it, i) => `<div class="card" data-i="${i}" role="button" tabindex="
       const layout = () => {
         this._order.forEach((itemIdx, slot) => {
           const card = cards[itemIdx];
-          row.appendChild(card);
+          // Flex order, never appendChild: re-inserting the dragged card in
+          // the DOM drops its pointer capture, so pointerup never arrives
+          // and the card stays tilted/pressed instead of landing (batch5).
+          card.style.order = String(slot);
           card.style.width = `calc(${slot < 2 ? this._leftW : rightW()}*var(--u))`;
           card.style.marginLeft = slot === 2 ? 'calc(12*var(--u))' : '0';
           const outer = 'calc(19.53*var(--u))', inner = 'calc(10.16*var(--u))';
@@ -161,12 +164,14 @@ ${items.map((it, i) => `<div class="card" data-i="${i}" role="button" tabindex="
         card.addEventListener('pointermove', mv);
         card.addEventListener('pointerup', up);
         card.addEventListener('pointercancel', up);
+        card.addEventListener('lostpointercapture', up);
         card.addEventListener('keydown', key);
         this._cl.push(() => {
           card.removeEventListener('pointerdown', down);
           card.removeEventListener('pointermove', mv);
           card.removeEventListener('pointerup', up);
           card.removeEventListener('pointercancel', up);
+          card.removeEventListener('lostpointercapture', up);
           card.removeEventListener('keydown', key);
         });
       });

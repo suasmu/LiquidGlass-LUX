@@ -30,7 +30,7 @@ let mosePreloaded = false
 function preloadMose() {
   if (mosePreloaded) return; mosePreloaded = true
   void import('./MoseView.vue')
-  void fetch('/mose/catalog.json?v=20261227b').catch(() => { mosePreloaded = false })
+  void fetch('/mose/catalog.json?v=20261227f').catch(() => { mosePreloaded = false })
 }
 const activeNav = computed(() => navItems.find(item => item.section === (route.path === '/' ? 'home' : route.meta.section))?.section ?? null)
 const tabItems = computed(() => navItems.map(item => ({ value: item.to, label: t(item.label, item.labelEn) })))

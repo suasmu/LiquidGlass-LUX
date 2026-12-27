@@ -1,50 +1,34 @@
 [
  {
   "title": "Drift Voice",
-  "zh": "潮汐语音球",
-  "desc": "一颗随音量起伏的青瓷色云球。开始后，按钮展开成静音、暂停和结束。",
-  "hint": "点击 Start 开始本地模拟，点球体切换状态。不会调用麦克风。",
-  "example": "<motion-drift-voice label=\"Talk to Drift\"></motion-drift-voice>",
+  "zh": "翡翠语音球",
+  "desc": "一颗翡翠绿流体球在 Thinking 与 Speaking 间切换，球心三点呼吸、说话时化作声波柱。",
+  "hint": "点球体或播放钮切换状态，左右钮静音与重置。不会调用麦克风。",
+  "example": "<motion-drift-voice></motion-drift-voice>",
   "props": [
-   [
-    "label",
-    "string",
-    "Talk to Drift",
-    "卡片主标题"
-   ],
    [
     "state",
     "string",
-    "auto",
-    "auto 自动演示，或由宿主设定 idle、listening、thinking、speaking、paused"
-   ],
-   [
-    "level",
-    "number",
-    "",
-    "输入 0 至 1 的音量，留空自动模拟起伏"
+    "thinking",
+    "thinking 或 speaking，由宿主设定初始状态"
    ]
   ],
   "events": [
    [
     "voice-change",
-    "状态切换时提供 state、muted 和 seconds"
-   ],
-   [
-    "mute-change",
-    "静音切换时提供 state、muted 和 seconds"
+    "detail 含 state 与 muted"
    ]
   ],
-  "prompt": "编写原生独立 Web Component <motion-drift-voice>，用 Shadow DOM 隔离样式。宽度上限 336px 的白色语音会话卡，顶栏左侧标题和灰色短注，右侧用等宽数字计时。主体是一颗青瓷色云球，在 Canvas 里用球面投影、多层噪声和折射光渲染有深度的云雾流动。不要给卡片添加彩色投影。底部深色胶囊按钮在开始后分离成静音、暂停和结束三个圆按钮，支持键盘、触屏、焦点转移。自动模式中聆听 3.2 秒，思考 1.55 秒，回应 3.6 秒，循环演示。聆听时根据输入强度缓慢起伏，思考时加快旋转，回应时平滑转成雾青色。状态标签用短距离位移和透明度切换。页面隐藏或滚出屏幕时停止绘制，在减少动态效果偏好下保持静态。仅展示本地模拟，不读取麦克风，也不发起网络请求。宿主可以通过属性实时传入状态和音量。\n\n组件接口需要支持 label（string，默认 Talk to Drift）、state（string，默认 auto）、level（number，默认 ）。使用可冒泡且允许穿过 Shadow DOM 的 CustomEvent。voice-change 回调中，状态切换时提供 state、muted 和 seconds。mute-change 回调中，静音切换时提供 state、muted 和 seconds。\n\n鼠标点击或触控操作时不出现额外焦点框，保留键盘导航的焦点提示。界面描边使用 20% 不透明度，内容与图标不受影响。",
+  "prompt": "编写原生 Web Component <motion-drift-voice>，开放 Shadow DOM，宽 336px。白卡圆角 28px，中央 148px 翡翠绿流体球：多层径向渐变色块以 8s 与 4s 反向旋转并模糊融合，带高光与底部暗部。球下状态文字 Thinking 带三点呼吸动画；点球或下方深色播放钮切到 Speaking，球心三点换成 7 根声波柱（560ms 错相起伏），播放钮变暂停。左右 45px 浅灰圆钮为静音切换与重置。状态文字 650/400ms 滑移淡入淡出。支持键盘、触屏与减少动态偏好，派发 voice-change 事件。",
   "slug": "drift-voice",
   "group": "卡片与媒体"
  },
  {
   "title": "Photo Deck",
   "zh": "层叠相册",
-  "desc": "照片左右跟手滑动，拖动中标题、日期和缩略图隐去，新照片落位时逐渐清晰。",
+  "desc": "六张照片以圆形缩略图排开，选中项放大成圆角方块；初始停在 Sage。",
   "hint": "拖动、点击缩略图或按左右键翻图",
-  "prompt": "制作 motion-photo-deck 原生 Web Component。三幅 4:3 时尚人像以大圆角无投影的卡片排列。中央照片放大，邻图缩小至 88%、倾斜约 8°，在 540px 画布边缘裁切邻图。左上角显示半透明页码，底部不透明度 54% 的白色磨砂浮条上移渐入，带中等字重的标题、浅灰相册名和线条爱心。支持横向手势、键盘箭头、分页胶囊与前后按钮。上、下一张按钮使用相同的 40px 浅灰圆底和深色箭头，复用悬停、按压和禁用状态，只有到达端点时对应按钮变淡。松手时根据最近速度向前预测 95ms，越过 14% 宽度即翻页，边界时拖拽阻尼逐渐增加。每张照片单独记忆收藏状态，收藏时跳出珊瑚色心形与彩纸。支持 album、index、images，派发 photo-change 与 like-change。使用 Shadow DOM，适配窄屏和减少动态效果。字间距统一为 0。\n\n组件接口需要支持 album（string，默认 Portraits）、index（number，默认 0）、images（JSON，默认 内置人像）。使用可冒泡且允许穿过 Shadow DOM 的 CustomEvent。photo-change 回调中，detail.index 为当前页，从 0 起算。like-change 回调中，detail.index 为照片序号，detail.liked 为收藏状态。\n\n鼠标点击或触控操作时不出现额外焦点框，保留键盘导航的焦点提示。界面描边使用 20% 不透明度，内容与图标不受影响。",
+  "prompt": "编写原生 Web Component <motion-photo-deck>，开放 Shadow DOM，宽 410px。暖白卡内 377×213 大圆角照片，初始显示 Sage（Oct 15, 2026），下方左标题右日期，底部六枚 41px 圆形缩略图，选中项放大为 46px 圆角方块。翻页轨道 550ms 缓出，标题与缩略图 400ms 淡移，选中缩略图 440ms 弹性放大，新照片落位时由模糊变清晰。支持横向拖动、键盘左右键与点选缩略图，派发 photo-change 事件。",
   "props": [
    [
     "index",
@@ -71,41 +55,18 @@
  },
  {
   "title": "Task Card",
-  "zh": "折叠任务卡片",
-  "desc": "勾选任务时进度条同步推进，完成整组任务会触发一次彩纸庆祝。",
-  "hint": "勾选剩余任务，或点击分组标题展开清单。",
-  "prompt": "设计一组宽 364px 的日程清单，三个白色圆角分组用极淡灰线区分。Today 左侧放赭橙色清单图标，中等字重标题配浅灰计数胶囊。下方为灰色说明、4px 进度条和三行任务，右侧放26px 圆形摄影头像。勾选时深色方框轻微回弹，对勾逐笔绘制，删除线从左向右展开，计数文字上移渐入。勾选后已完成项滑到最下方，其余项在原位补齐，取消完成时恢复原始顺序，支持快速连续勾选。全部完成时进度条和计数变绿，并散开少量彩纸。Upcoming 与 Completed 可展开切换，三组以手风琴方式交替显示。用原生 JavaScript 实现独立 Web Component <motion-task-card>，样式封装在开放的 Shadow DOM 内，无需第三方依赖。支持键盘、触屏和鼠标，兼容 prefers-reduced-motion，窄屏自动适配。可配置属性为 heading（string，默认 Today，今日分组标题）、tasks（JSON，默认 内置三项，任务名称的 JSON 字符串数组，最多 20 个）、checked（number，默认 1，初始完成的前几项）。交互时派发可冒泡并穿过 Shadow DOM 的 CustomEvent，task-change 表示勾选变化，detail 为 { index, label, checked, completed, total }，index 从 0 开始，group-change 表示切换分组，detail.group 取 today、upcoming、completed 或 null。字间距统一为 0。\n\n鼠标点击或触控操作时不出现额外焦点框，保留键盘导航的焦点提示。界面描边使用 20% 不透明度，内容与图标不受影响。",
-  "props": [
-   [
-    "heading",
-    "string",
-    "Today",
-    "今日分组标题"
-   ],
-   [
-    "tasks",
-    "JSON",
-    "内置三项",
-    "任务名称的 JSON 字符串数组，最多 20 个"
-   ],
-   [
-    "checked",
-    "number",
-    "1",
-    "初始完成的前几项"
-   ]
-  ],
+  "zh": "本周任务卡",
+  "desc": "深色任务卡浮在黄昏渐变上，五项本周任务逐个勾选、删除线逐行划过。",
+  "hint": "点任意任务勾选，点右上对勾依次完成全部",
+  "prompt": "编写原生 Web Component <motion-task-card>，开放 Shadow DOM，宽 460px。外层黄昏渐变面板（深青到橙色地平线，带细网格），内嵌深色半透明卡：标题 This week，右上圆形对勾钮。五行 50px 任务（Go for a run 🏃、Book a dentist appointment、Call mom、Buy groceries、Renew passport），首行带琥珀色旗标，Call mom 带蓝色 Today 胶囊，Renew passport 带橙色 Tomorrow 胶囊。勾选时方框变蓝、对勾逐笔绘制、删除线 580ms 划过文字。点右上钮依次完成全部任务并逐个派发 task-change。",
+  "props": [],
   "events": [
    [
     "task-change",
-    "勾选变化，detail 为 { index, label, checked, completed, total }，index 从 0 开始"
-   ],
-   [
-    "group-change",
-    "切换分组，detail.group 取 today、upcoming、completed 或 null"
+    "detail 含 index、checked 与 completed 数组"
    ]
   ],
-  "example": "<motion-task-card heading=\"Today\" checked=\"1\"></motion-task-card>",
+  "example": "<motion-task-card></motion-task-card>",
   "slug": "task-card",
   "group": "卡片与媒体"
  },
@@ -210,43 +171,34 @@
  {
   "title": "Toast Stack",
   "zh": "层叠通知",
-  "desc": "通知依次弹出，关闭任一条后，其余通知会平滑补位。",
-  "hint": "向侧面滑动通知或点击关闭，底部按钮可重新播放。",
-  "prompt": "构建宽 374px 的竖向通知组。四条白色、淡灰描边的通知依次显示上传完成、新留言、链接将过期和已收藏。左侧为 35px 圆角图标底，依次为淡绿、灰、米杏与淡珊瑚，正文以 15px 标题和 13px 灰色说明分层。右侧是关闭按钮。各项相隔 65ms 依次上浮淡入，支持横向拖动。滑动未达宽度的 24% 则回位，超过则侧飞淡出，再折叠高度。点按底部圆形刷新按钮，图标旋转一周并恢复全部通知。用原生 JavaScript 实现独立 Web Component <motion-toast-stack>，样式封装在开放的 Shadow DOM 内，无需第三方依赖。支持键盘、触屏和鼠标，兼容 prefers-reduced-motion，窄屏自动适配。可配置属性为 count（number，默认 4，初始条数，范围 1 至 4）、messages（JSON，默认 内置通知，自定义通知的 JSON 数组，每项含 title 和 body 字符串）。交互时派发可冒泡并穿过 Shadow DOM 的 CustomEvent，toast-dismiss 表示关闭通知，detail 为 { index, title }，index 从 0 开始，toast-replay 表示重新播放，detail.count 为通知总数。字间距统一为 0。\n\n鼠标点击或触控操作时不出现额外焦点框，保留键盘导航的焦点提示。界面描边使用 20% 不透明度，内容与图标不受影响。",
-  "props": [
-   [
-    "count",
-    "number",
-    "4",
-    "初始条数，范围 1 至 4"
-   ],
-   [
-    "messages",
-    "JSON",
-    "内置通知",
-    "自定义通知的 JSON 数组，每项含 title 和 body 字符串"
-   ]
-  ],
+  "desc": "四条构建通知层叠成一摞，点开展开成列表，可逐条关闭或一键重播。",
+  "hint": "点通知展开，悬停关闭单条，底部圆钮重新播放",
+  "prompt": "编写原生 Web Component <motion-toast-stack>，开放 Shadow DOM，宽 395px、高 359px。四条白色通知（Session finished / Auth refactor +142 −38、Build 40% faster、Deploy failed、Tests passed）以缩放错位层叠成一摞，只露首条与后层上沿；首条左侧为绿红像素格图标。点击展开为四行列表（450ms 缓出），每条可 Retry 或关闭，关闭后其余补位。底部居中 27px 圆形重播钮恢复全部并派发 toast-replay。",
+  "props": [],
   "events": [
    [
-    "toast-dismiss",
-    "关闭通知，detail 为 { index, title }，index 从 0 开始"
+    "toast-replay",
+    "detail 含 count"
    ],
    [
-    "toast-replay",
-    "重新播放，detail.count 为通知总数"
+    "toast-dismiss",
+    "detail 含 title 与 remaining"
+   ],
+   [
+    "toast-retry",
+    "detail 含 title"
    ]
   ],
-  "example": "<motion-toast-stack count=\"4\"></motion-toast-stack>",
+  "example": "<motion-toast-stack></motion-toast-stack>",
   "slug": "toast-stack",
   "group": "卡片与媒体"
  },
  {
   "title": "City Ride",
   "zh": "折叠城市地图",
-  "desc": "沿着旧金山海湾查看路线，把半调印刷地图折回一张随身卡。",
-  "hint": "悬停或点按地标看随行笔记，点地图图标收折或展开，滑动选择出行方式。",
-  "prompt": "用原生 Web Component 开发 <motion-city-ride>。开放式 Shadow DOM 封装，Inter Tight 字体和系统中文回退，字间距为 0，默认宽 396px。描绘旧金山北岸的简化港区地图，以浅蓝半调点阵组成湾面，浅灰网点表现街区，保留白色街道、绿色公园、码头和织纹。橘红路线连接地点，编号标记与立体水滴图钉可悬停、点按或聚焦查看沿途笔记。默认展开，点击地图按钮，三等分画面的左右两片沿真实折缝依次翻转，收成略有倾斜的随身地图卡。点卡片可按反序展开。用同一份 SVG 地图切分视口，折叠时路线保持连续，翻面可见封皮。独立白色控制区展示目的地、分钟数、三档交通方式。黑色选中胶囊跟随拖动平移，切换路线时从起点重新描线，抵达时目的地图钉轻跳。支持触控、键盘方向键、减少动效和自适应宽度。默认 destination 为 Pier 37。出行选择松手才触发 route-change，detail 为 { destination, mode, minutes }。折叠变化触发 map-fold，detail 为 { folded }。两个事件均冒泡且穿过 Shadow DOM。\n\n组件接口需要支持 destination（string，默认 Pier 37）。使用可冒泡且允许穿过 Shadow DOM 的 CustomEvent。route-change 回调中，切换出行方式，detail 为 { destination, mode, minutes }。map-fold 回调中，收折或展开地图，detail.folded 表示折叠状态。\n\n鼠标点击或触控操作时不出现额外焦点框，保留键盘导航的焦点提示。界面描边使用 20% 不透明度，内容与图标不受影响。",
+  "desc": "沿旧金山海湾的蓝色路线查看地标笔记，地图可三折收起，四种出行方式切换。",
+  "hint": "悬停或点按地标看笔记，点 Fold map 收折，滑动选择出行方式",
+  "prompt": "编写原生 Web Component <motion-city-ride>，开放 Shadow DOM，宽 396px。半调点阵港区地图上蓝色路线连接 Aquatic Park、North Beach（Turn at the café.）、Waterfront（Stay on Bay Street.）与 Pier 37，编号标记与水滴图钉点按弹出笔记。下方白卡显示 Pier 37 与 7 min，四段出行方式 Drive / Transit / Walk / Bike 以白色滑块切换并重绘路线。卡下居中 Fold map 胶囊钮，地图三等分沿折缝翻转收成随身卡。派发 route-change 与 map-fold 事件。",
   "props": [
    [
     "destination",
@@ -356,38 +308,19 @@
   "slug": "invoice-fold"
  },
  {
-  "title": "Progress Card",
-  "zh": "传输进度卡",
-  "desc": "三张缩略图收拢在进度条旁，暂停、取消和重试都有即时反馈。",
-  "hint": "暂停进度或取消，点回转箭头重试",
-  "prompt": "构建 motion-progress-card 原生 Web Component。白色圆角面板、1px 浅灰描边、三张错叠旅拍照片、柔和灰色百分比、暂停与取消按钮。5px 炭黑水平进度条，完成转绿，暂停变灰。状态标题从下方 4px 处渐入，按钮图标轻微缩放。通过 requestAnimationFrame 计时。外部设置 value 切换为暂停显示，可用于同步宿主进度。支持暂停、继续、取消、重试、窄屏、减少动态和 ARIA 进度语义。仅演示进度，不发起请求。百分比用固定宽度和等宽数字，跨过整十时轻移 2px，不要让相邻元素跳动。字间距统一为 0。\n\n组件接口需要支持 value（number，默认 32）、label（string，默认 Uploading）、duration（number，默认 8400）。使用可冒泡且允许穿过 Shadow DOM 的 CustomEvent。progress-state 回调中，detail 包含 state（run、pause、cancel、complete）及 value。进度演示不上传文件。\n\n鼠标点击或触控操作时不出现额外焦点框，保留键盘导航的焦点提示。界面描边使用 20% 不透明度，内容与图标不受影响。",
-  "props": [
-   [
-    "value",
-    "number",
-    "32",
-    "省略时自动演示，显式赋值时暂停并同步为 0 到 100 的百分比"
-   ],
-   [
-    "label",
-    "string",
-    "Uploading",
-    "进行中的状态文字"
-   ],
-   [
-    "duration",
-    "number",
-    "8400",
-    "完整进度的模拟时长，单位 ms，最少 500"
-   ]
-  ],
+  "title": "Shader Icons",
+  "zh": "流光图标钮",
+  "desc": "三枚白色圆钮并排重叠，选中后彩虹流光描边环绕旋转。",
+  "hint": "点击任意图标选中，再点一次取消",
+  "prompt": "编写原生 Web Component <motion-progress-card>（Shader Icons），开放 Shadow DOM，宽 248px、高 104px。浅灰胶囊底内三枚 79px 白色圆钮轻微重叠，依次为橙棕色放射星芒、黑白等距立方体、黑色编织结图标。点击选中：圆钮弹性放大（340ms），外圈彩虹 conic 渐变描边以 3s 线性旋转，其余两枚缩小变淡；再点取消。派发 shader-change 事件。",
+  "props": [],
   "events": [
    [
-    "progress-state",
-    "detail 包含 state（run、pause、cancel、complete）及 value。进度演示不上传文件。"
+    "shader-change",
+    "detail 含 name 与 index，取消时 name 为 null"
    ]
   ],
-  "example": "<motion-progress-card duration=\"8400\"></motion-progress-card>",
+  "example": "<motion-progress-card></motion-progress-card>",
   "slug": "progress-card",
   "group": "卡片与媒体"
  },
@@ -418,54 +351,42 @@
   "slug": "edition-picker"
  },
  {
-  "title": "File Fan",
-  "zh": "文件扇面",
+  "title": "Blorbs",
+  "zh": "流体彩球",
   "group": "卡片与媒体",
-  "origin": "BeUI",
   "icon": "Files",
-  "desc": "一叠摄影样张，拖动选片并查看对应文件。",
-  "hint": "拖动或点选封面，点箭头收拢或展开。",
-  "prompt": "编写独立的原生 Web Component <motion-file-fan>，使用开放 Shadow DOM，最大宽度 378px。白底文件卡，三张不同的摄影封面带细白边与纸张接触阴影。以底部 85% 为轴展开，左右各旋转 15°。选中上浮，悬停轻提。横向拖动可拨动整叠相纸，抬手根据速度与距离选择，轻微回弹。下方显示文件名、大小和收合箭头。 使用 Inter Tight，保留系统字体回退。支持触屏、鼠标、键盘和窄屏，减少动态偏好下跳过位移动画。支持动态属性 selected，默认值 1。交互时派发可冒泡、可穿过 Shadow DOM 的 file-select 事件，detail.name 和 detail.index 是文件名和序号。字间距统一为 0。\n\n鼠标点击或触控操作时不出现额外焦点框，保留键盘导航的焦点提示。界面描边使用 20% 不透明度，内容与图标不受影响。",
-  "props": [
-   [
-    "selected",
-    "number",
-    "1",
-    "初始文档索引 0 至 2"
-   ]
-  ],
+  "desc": "一颗流体色块缓慢融合的彩球，点击切换整套配色。",
+  "hint": "点击彩球切换流体色彩",
+  "prompt": "编写原生 Web Component <motion-file-fan>（Blorbs），开放 Shadow DOM，324px 正圆。Canvas 绘制多团径向渐变色块缓慢漂移融合（绿、黄、青），带白色流线、高光与球面暗部，边缘有细白描边。点击整球在四套配色间以 900ms 交叉淡入切换，派发 blorb-change。尊重减少动态偏好时静止一帧。",
+  "props": [],
   "events": [
    [
-    "file-select",
-    "detail.name 和 detail.index 是文件名和序号"
+    "blorb-change",
+    "detail 含 palette 索引"
    ]
   ],
-  "example": "<motion-file-fan selected=\"1\"></motion-file-fan>",
+  "example": "<motion-file-fan></motion-file-fan>",
   "slug": "file-fan"
  },
  {
-  "title": "Recipe Scale",
-  "zh": "配方换算",
-  "desc": "调整柠檬意面的份数，自动换算克数并记录已备食材。",
-  "hint": "点加减号换算 1 至 6 份，点食材标记备齐。",
-  "prompt": "编写独立的原生 Web Component <motion-recipe-scale>，使用开放 Shadow DOM，最大宽度 360px。暖色自然光下的柠檬意面近摄作横幅，白卡下面仅保留一道菜名、一枚人数调节器和四行食材。每人意面、柠檬、黄油、帕玛森奶酪分别用 90、25、12、18 克。份量使用等宽数字，递增与递减时沿相反方向移动 5px，逐行错开 23ms。点选食材，圆形选择框变为亮黄色，勾号轻弹，文字上划过删除线。 使用 Inter Tight，保留系统字体回退。支持触屏、鼠标、键盘和窄屏，减少动态偏好下跳过位移动画。支持动态属性 servings，默认值 3。交互时派发可冒泡、可穿过 Shadow DOM 的 recipe-change 事件，detail 为 { servings, grams, ready }。字间距统一为 0。\n\n鼠标点击或触控操作时不出现额外焦点框，保留键盘导航的焦点提示。界面描边使用 20% 不透明度，内容与图标不受影响。",
-  "props": [
-   [
-    "servings",
-    "number",
-    "3",
-    "初始份数 1–6"
-   ]
-  ],
+  "title": "Emoji Globe",
+  "zh": "表情地球仪",
+  "desc": "表情贴在球面上排成滚筒，横向拖动旋转，中央放大、边缘收小。",
+  "hint": "横向拖动旋转滚筒，点击单个表情",
+  "prompt": "编写原生 Web Component <motion-recipe-scale>（Emoji Globe），开放 Shadow DOM，宽 424px。外层桃粉到深紫渐变面板，内嵌奶油色磨砂滚筒（382×314）。7×5 表情按球面投影排布：中央最大最亮，向四周缩小变淡并带球面暗角。横向拖动旋转滚筒，松手带惯性滑行，表情循环补位；点击单个表情弹性放大并派发 emoji-change。支持键盘左右键。",
+  "props": [],
   "events": [
    [
-    "recipe-change",
-    "detail 为 { servings, grams, ready }"
+    "emoji-change",
+    "detail 含 emoji"
+   ],
+   [
+    "globe-rotate",
+    "detail 含 offset"
    ]
   ],
-  "example": "<motion-recipe-scale servings=\"3\"></motion-recipe-scale>",
+  "example": "<motion-recipe-scale></motion-recipe-scale>",
   "group": "卡片与媒体",
-  "origin": "PinUI",
   "icon": "ChefHat",
   "slug": "recipe-scale"
  },
@@ -497,37 +418,10 @@
  },
  {
   "title": "Sky Forecast",
-  "zh": "分时天空",
-  "desc": "沿海岸拖动，观察一天中光线与气温的变化。",
-  "hint": "拖动照片，或点击下方时刻。",
-  "prompt": "开发一个可直接使用的原生 Web Component <motion-sky-forecast>。开放式 Shadow DOM 封装，宽度自适应，使用 Inter Tight 字体，保留系统无衬线回退。一个以海边真实风景为主体的白色分时天气组件。上方使用内嵌 coast.webp 照片，深色左侧光影保证白字清晰，显示城市、温度和简短天气。四个时段通过细腻摄影调色、日落侧光和镜头视差表现光照变化。白色底栏的时刻按钮分别有天气图标，选择后浅灰蓝色圆角滑块平滑跟随。用户拖动整张卡即可按水平方向承接四种时间，温度数字沿拖动方向轻微渐入。不要使用外部天气服务。支持键盘、指针和触控，遵循减少动态偏好。城市名通过 city 属性设置，默认为 San Francisco。触发冒泡且可穿过 Shadow DOM 的 hour-select 事件，detail 为 { city, hour, celsius }。字间距统一为 0。\n\n组件接口需要支持 city（string，默认 San Francisco）。使用可冒泡且允许穿过 Shadow DOM 的 CustomEvent。hour-select 回调中，detail 为 { city, hour, celsius }。\n\n鼠标点击或触控操作时不出现额外焦点框，保留键盘导航的焦点提示。界面描边使用 20% 不透明度，内容与图标不受影响。",
-  "props": [
-   [
-    "city",
-    "string",
-    "San Francisco",
-    "城市名"
-   ]
-  ],
-  "events": [
-   [
-    "hour-select",
-    "detail 为 { city, hour, celsius }"
-   ]
-  ],
-  "example": "<motion-sky-forecast city=\"Amalfi\"></motion-sky-forecast>",
-  "group": "卡片与媒体",
-  "origin": "PinUI",
-  "icon": "CloudSun",
-  "slug": "sky-forecast"
- },
- {
-  "title": "Sky Forecast V2",
   "zh": "天气穿搭票",
-  "addedDate": "2026-12-27",
   "desc": "暖灰色的天气票根用虚线隔开两栏，右侧随天气旋转切换雨衣、短袖与羽绒服。",
   "hint": "点天气或拖动衣服切换三种天气",
-  "example": "<motion-sky-forecast-v2></motion-sky-forecast-v2>",
+  "prompt": "编写原生独立 Web Component <motion-sky-forecast-v2>，用 Shadow DOM 隔离样式。暖灰色天气票根倾斜 -3°，虚线隔开两栏：左侧照片、温度天气与城市，右侧 ADMIT ONE 与衣服；下方雨、晴、雪三枚胶囊按钮，选中黑底。点击后照片与温度立即切换（14° Rain / 26° Clear / −4° Snow），衣服 rotateY 侧转 -92° 缩小至 .72、透明度 .3 停顿后弹回，约 1 秒。状态变化派发冒泡且 composed 的 motion-change 事件。",
   "props": [
    [
     "label",
@@ -542,10 +436,37 @@
     "detail 含 value、label 与 temperature"
    ]
   ],
-  "prompt": "编写原生独立 Web Component <motion-sky-forecast-v2>，用 Shadow DOM 隔离样式。暖灰色天气票根倾斜 -3°，虚线隔开两栏：左侧照片、温度天气与城市，右侧 ADMIT ONE 与衣服；下方雨、晴、雪三枚胶囊按钮，选中黑底。点击后照片与温度立即切换（14° Rain / 26° Clear / −4° Snow），衣服 rotateY 侧转 -92° 缩小至 .72、透明度 .3 停顿后弹回，约 1 秒。状态变化派发冒泡且 composed 的 motion-change 事件。",
+  "example": "<motion-sky-forecast></motion-sky-forecast>",
+  "group": "卡片与媒体",
+  "icon": "CloudSun",
+  "slug": "sky-forecast"
+ },
+ {
+  "title": "Sky Forecast V2",
+  "zh": "分时天空",
+  "addedDate": "2026-12-27",
+  "desc": "沿海岸拖动，观察一天中光线与气温的变化。",
+  "hint": "拖动照片，或点击下方时刻。",
+  "example": "<motion-sky-forecast-v2 city=\"Amalfi\"></motion-sky-forecast-v2>",
+  "props": [
+   [
+    "city",
+    "string",
+    "San Francisco",
+    "城市名"
+   ]
+  ],
+  "events": [
+   [
+    "hour-select",
+    "detail 为 { city, hour, celsius }"
+   ]
+  ],
+  "prompt": "开发一个可直接使用的原生 Web Component <motion-sky-forecast>。开放式 Shadow DOM 封装，宽度自适应，使用 Inter Tight 字体，保留系统无衬线回退。一个以海边真实风景为主体的白色分时天气组件。上方使用内嵌 coast.webp 照片，深色左侧光影保证白字清晰，显示城市、温度和简短天气。四个时段通过细腻摄影调色、日落侧光和镜头视差表现光照变化。白色底栏的时刻按钮分别有天气图标，选择后浅灰蓝色圆角滑块平滑跟随。用户拖动整张卡即可按水平方向承接四种时间，温度数字沿拖动方向轻微渐入。不要使用外部天气服务。支持键盘、指针和触控，遵循减少动态偏好。城市名通过 city 属性设置，默认为 San Francisco。触发冒泡且可穿过 Shadow DOM 的 hour-select 事件，detail 为 { city, hour, celsius }。字间距统一为 0。\n\n组件接口需要支持 city（string，默认 San Francisco）。使用可冒泡且允许穿过 Shadow DOM 的 CustomEvent。hour-select 回调中，detail 为 { city, hour, celsius }。\n\n鼠标点击或触控操作时不出现额外焦点框，保留键盘导航的焦点提示。界面描边使用 20% 不透明度，内容与图标不受影响。",
   "slug": "sky-forecast-v2",
   "group": "卡片与媒体",
-  "icon": "CloudSun"
+  "icon": "CloudSun",
+  "origin": "PinUI"
  },
  {
   "title": "Spine Shelf",
@@ -674,32 +595,19 @@
   "group": "动效与交互"
  },
  {
-  "title": "Glass Star",
-  "zh": "玻璃星旋钮",
-  "desc": "拖动蓝色玻璃星，观察折射高光随角度变化。",
-  "hint": "横向拖动旋转，轻点翻半圈",
-  "prompt": "用原生 JavaScript 和 Shadow DOM 实现独立组件 motion-glass-star。以透明背景的蓝色四角玻璃星为中心，周围绘制 60 道刻度、蓝色指示点和底部椭圆柔影。用 12 列 10 行、每格 320 像素的透明 WebP 序列图精灵表展示一整圈真实三维渲染。Canvas 每次只绘制当前格。横向拖动一倍组件宽度旋转 360°，通过 Pointer Capture 记录速度，释放后按惯性衰减。点击翻转 180°，左右键微调，Home 归零。支持 size、angle 属性，结束时抛出可冒泡的 spin-end 事件并带 angle。尊重减少动态效果设置，卸载时清除动画。\n\n组件接口需要支持 angle（number，默认 0）、size（number，默认 320）。使用可冒泡且允许穿过 Shadow DOM 的 CustomEvent。spin-end 回调中，交互结束，detail.angle 返回当前角度，步进 3°。\n\n鼠标点击或触控操作时不出现额外焦点框，保留键盘导航的焦点提示。界面描边使用 20% 不透明度，内容与图标不受影响。",
-  "props": [
-   [
-    "angle",
-    "number",
-    "0",
-    "初始角度。省略时会在入场后自动翻半圈"
-   ],
-   [
-    "size",
-    "number",
-    "320",
-    "直径，80 至 410 像素，随容器收缩"
-   ]
-  ],
+  "title": "Tear-open Box",
+  "zh": "拆箱惊喜",
+  "desc": "一只等距纸箱，拉开顶部拉片后角色依次弹出落地。",
+  "hint": "从顶部拉片向左上拖动，或点击逐条撕开；全部打开后点击重置",
+  "prompt": "编写原生 Web Component <motion-glass-star>（拆箱惊喜），开放 Shadow DOM，宽 860px。等距牛皮纸箱居中，顶面有虚线撕口与红色拉片，箱下柔和投影。从拉片向左上拖动撕开：短拖回弹，拉开后角色以抛物线跳出并落地回弹；也可点击逐条撕开共三条，全部打开后点击重置。派发 tear-change 事件（opened、total）。支持键盘与减少动态偏好。",
+  "props": [],
   "events": [
    [
-    "spin-end",
-    "交互结束，detail.angle 返回当前角度，步进 3°"
+    "tear-change",
+    "detail 含 opened 与 total（共 3 条）"
    ]
   ],
-  "example": "<motion-glass-star size=\"320\" angle=\"345\"></motion-glass-star>",
+  "example": "<motion-glass-star></motion-glass-star>",
   "slug": "glass-star",
   "group": "动效与交互"
  },
@@ -921,28 +829,28 @@
  },
  {
   "title": "Ripple Clap",
-  "zh": "击掌涟漪",
+  "zh": "击掌计数",
   "group": "动效与交互",
   "origin": "BeUI",
   "icon": "Hand",
-  "desc": "每次点赞都从掌心弹出一圈短线和彩色气泡。",
-  "hint": "点按掌印或按回车，连续点赞",
-  "prompt": "开发独立的原生 Web Component <motion-ripple-clap>，使用 Shadow DOM 隔离样式。用柠黄胶囊按钮搭配手掌线稿与等宽数字。点击时重新触发旋转挤压，在独立粒子上按极坐标发射环形短线，不堆积 DOM 节点。计数读数同步向上翻动。每次点赞都从掌心弹出一圈短线和彩色气泡。点按掌印或按回车，连续点赞。界面文案用系统无衬线字体，常规字重约 430，标题约 480，动态数字等宽。使用细描边图标、浅边框与克制的阴影。支持窄屏、键盘和触控，遵循 prefers-reduced-motion 设置。将count作为可调属性，交互时发送可冒泡并穿过 Shadow DOM 的 clap 事件，detail.count 为累计反馈数。 所有文字字间距保持 0。\n\n组件接口需要支持 count（number，默认 128）。使用可冒泡且允许穿过 Shadow DOM 的 CustomEvent。clap 回调中，detail.count 为累计反馈数。\n\n鼠标点击或触控操作时不出现额外焦点框，保留键盘导航的焦点提示。界面描边使用 20% 不透明度，内容与图标不受影响。",
+  "desc": "点阵计数牌下是一只线描手掌，每次击掌计数加一并弹出涟漪。",
+  "hint": "点击手掌击掌计数，初始 18 次",
+  "prompt": "编写原生 Web Component <motion-ripple-clap>，开放 Shadow DOM，宽 394px。顶部黑色点阵计数牌显示 000018，下方灰白线描手掌。点击手掌击掌：手掌弹性缩放、掌心弹出短线涟漪与彩色气泡，计数加一并派发 clap 事件（count）。支持键盘回车与减少动态偏好。",
   "props": [
    [
     "count",
     "number",
-    "128",
-    "起始点赞数"
+    "18",
+    "起始击掌数"
    ]
   ],
   "events": [
    [
     "clap",
-    "detail.count 为累计反馈数"
+    "detail 含 count"
    ]
   ],
-  "example": "<motion-ripple-clap count=\"128\"></motion-ripple-clap>",
+  "example": "<motion-ripple-clap count=\"18\"></motion-ripple-clap>",
   "slug": "ripple-clap"
  },
  {
@@ -972,29 +880,26 @@
   "slug": "scene-lens"
  },
  {
-  "title": "Signal Orb",
-  "zh": "声纹光球",
+  "title": "Blink Orb",
+  "zh": "眨眼白球",
   "group": "动效与交互",
   "origin": "Skecher UI",
   "icon": "AudioLines",
-  "desc": "半透明声波环绕光球，逐档切换节拍强度。",
-  "hint": "点击光球或按空格，从静止切到三个强度档位",
-  "prompt": "开发独立的原生 Web Component <motion-signal-orb>，使用 Shadow DOM 隔离样式。透明底声纹模式展示器。叠加三个偏心的径向渐变、玻璃内高光和倾斜环线，采用银白、薄荷青和深松绿色，频谱和文字随档位柔和切换。点击改变转速和峰值，静止时停止 CSS 动画，按钮下方展示同步跳动的频谱。仅模拟声波，无需录音权限。半透明声波环绕光球，逐档切换节拍强度。点击光球或按空格，从静止切到三个强度档位。界面文案用系统无衬线字体，常规字重约 430，标题约 480，动态数字等宽。使用细描边图标、浅边框与克制的阴影。支持窄屏、键盘和触控，遵循 prefers-reduced-motion 设置。将level作为可调属性，交互时发送可冒泡并穿过 Shadow DOM 的 signal-change 事件，detail.level 表示强度。 所有文字字间距保持 0。\n\n组件接口需要支持 level（number，默认 2）。使用可冒泡且允许穿过 Shadow DOM 的 CustomEvent。signal-change 回调中，detail.level 表示强度。\n\n鼠标点击或触控操作时不出现额外焦点框，保留键盘导航的焦点提示。界面描边使用 20% 不透明度，内容与图标不受影响。",
-  "props": [
-   [
-    "level",
-    "number",
-    "2",
-    "初始强度 0 至 3"
-   ]
-  ],
+  "desc": "深色卡中央一颗白色圆球两只竖眼，视线跟随鼠标、点击眨眼。",
+  "hint": "移动鼠标吸引视线，点击球体眨眼",
+  "prompt": "编写原生 Web Component <motion-signal-orb>（眨眼白球），开放 Shadow DOM，宽 571px。深色圆角卡中央白色球体带柔和阴影，两只黑色竖椭圆眼。移动鼠标时双眼跟随视线方向偏移，点击球体眨眼（眼睑合拢再睁开）并派发 blink 与 signal-change 事件。支持减少动态偏好。",
+  "props": [],
   "events": [
    [
+    "blink",
+    "眨眼时派发"
+   ],
+   [
     "signal-change",
-    "detail.level 表示强度"
+    "detail 含 blinking"
    ]
   ],
-  "example": "<motion-signal-orb level=\"2\"></motion-signal-orb>",
+  "example": "<motion-signal-orb></motion-signal-orb>",
   "slug": "signal-orb"
  },
  {
@@ -1221,10 +1126,10 @@
  },
  {
   "title": "Search Field",
-  "zh": "伸缩搜索框",
-  "desc": "聚焦时输入框展开，提交时放大镜变成对勾。",
-  "hint": "点击搜索框输入，按回车提交，按 Esc 清空或收起。",
-  "prompt": "实现一个高度 56px 的可伸缩搜索框。默认宽 158px、雾灰底、左侧灰色 Search 和右侧白色圆形放大镜按钮。聚焦时在 420ms 内扩展至 340px 并呈现浅灰绿细焦点边框，输入后出现清除图标。点击放大镜或按回车提交当前关键词，展示 850ms 对勾反馈，宿主可接收查询事件。保持中文输入法正常，Esc 优先清空内容，再次按下收起输入框。支持窄屏、纯键盘操作和清理计时器。用原生 JavaScript 实现独立组件 <motion-search-field>，样式封装在开放的 Shadow DOM。无需第三方依赖。兼容鼠标、触屏和键盘，为键盘焦点提供高对比度轮廓。用户设置 prefers-reduced-motion 时跳过动画。支持动态属性placeholder（string，默认Search，空值时的占位文案）、value（string，默认空，初始搜索词）。派发可冒泡并穿过 Shadow DOM 的 CustomEvent，query-change 表示搜索词变化，detail 为 { query }，query-submit 表示提交去除首尾空格的查询，detail 为 { query }，实际检索由宿主执行。 图标采用 Kubai Icons 的细线风格。如复用其 SVG 路径请保留所附 MIT 许可。 所有文字字间距保持 0。\n\n鼠标点击或触控操作时不出现额外焦点框，保留键盘导航的焦点提示。界面描边使用 20% 不透明度，内容与图标不受影响。",
+  "zh": "搜索卡",
+  "desc": "深色卡上大标题配搜索框，输入后蓝色 Search 钮提交。",
+  "hint": "输入关键词点 Search 或按回车，Esc 清空",
+  "prompt": "编写原生 Web Component <motion-search-field>，开放 Shadow DOM，宽 535px。深色圆角卡居中标题 What’s on your mind?，下方描边搜索框内嵌蓝色 Search 钮。输入派发 query-change，回车或点钮派发 query-submit 并显示对勾反馈，Esc 清空。",
   "props": [
    [
     "placeholder",
@@ -1242,11 +1147,11 @@
   "events": [
    [
     "query-change",
-    "搜索词变化，detail 为 { query }"
+    "detail 含 query"
    ],
    [
     "query-submit",
-    "提交去除首尾空格的查询，detail 为 { query }，实际检索由宿主执行"
+    "detail 含 query"
    ]
   ],
   "example": "<motion-search-field placeholder=\"Search\"></motion-search-field>",
@@ -1294,42 +1199,32 @@
   "group": "按钮与控件"
  },
  {
-  "title": "Arc Letter",
-  "zh": "弧线字标",
-  "desc": "一行字符沿彩虹色的弧形轨道舒展。",
-  "hint": "移动指针调整文字弯曲幅度和倾斜",
-  "prompt": "用原生 JavaScript 和开放式 Shadow DOM 制作 <motion-arc-letter>。在亮蓝色底上放置大型拱形字标。逐字采样二次曲线的基线和切线，按切线旋转字符。下方绘制五道等距的暖色、紫粉及奶油色弧形条纹，两侧以星形闪光点缀。可由上拱平滑拉至下弯。在 720 × 450 的设计坐标内绘制，按容器等比例缩放，自适应高像素密度屏。移动指针调整文字弯曲幅度和倾斜。支持方向键微调。切出视口或隐藏页面时暂停帧循环，卸载时清理，减少动态效果模式下默认静止。通过 label 自定义展示文字。不使用外部网络资源。播放时，首次出现及文案改变时按字形从左到右错开 160ms，单字用 270ms 的三次缓出从基线下方回位。展示区无额外播放按钮，点击只调整画面焦点。宿主可通过 playing 属性控制动画。\n\n组件接口需要支持 label（string，默认 AURORA）、speed（number，默认 1）、playing（boolean，默认 true）。使用可冒泡且允许穿过 Shadow DOM 的 CustomEvent。focus-change 回调中，拖动或按方向键时，detail.x 和 detail.y 为归一化坐标，范围 0 到 1。play-change 回调中，宿主修改 playing 时，detail.playing 表示当前动画开关状态。\n\n鼠标点击或触控操作时不出现额外焦点框，保留键盘导航的焦点提示。界面描边使用 20% 不透明度，内容与图标不受影响。",
+  "title": "Profile Links",
+  "zh": "主页链接卡",
+  "desc": "蓝渐变卡中央头像，每次点按头像三颗社交球弧线弹出落地滚动。",
+  "hint": "点击头像放出社交球，再点链接跳转",
+  "prompt": "编写原生 Web Component <motion-arc-letter>（主页链接卡），开放 Shadow DOM，宽 490px。蓝色渐变圆角卡中央圆形黑白头像，两侧半透明胶囊。点击头像展开 X、小红书、GitHub 三个社交链接钮，再点收起，派发 motion-change（open、social）。",
   "props": [
    [
     "label",
     "string",
-    "AURORA",
-    "主文字，建议不超过 6 个字符"
+    "Profile",
+    "无障碍标签"
    ],
    [
     "speed",
     "number",
     "1",
-    "自动动画的速度倍数，范围 0.1 到 3"
-   ],
-   [
-    "playing",
-    "boolean",
-    "true",
-    "初始是否播放，设为 false 后仍可用指针调整"
+    "动画速度倍数 0.4–2.5"
    ]
   ],
   "events": [
    [
-    "focus-change",
-    "拖动或按方向键时，detail.x 和 detail.y 为归一化坐标，范围 0 到 1"
-   ],
-   [
-    "play-change",
-    "宿主修改 playing 时，detail.playing 表示当前动画开关状态"
+    "motion-change",
+    "detail 含 open 与 social"
    ]
   ],
-  "example": "<motion-arc-letter label=\"AURORA\" speed=\"1\"></motion-arc-letter>",
+  "example": "<motion-arc-letter label=\"Profile\"></motion-arc-letter>",
   "origin": "Unslop",
   "group": "文字与排版",
   "icon": "Rainbow",
@@ -1362,68 +1257,38 @@
   "slug": "font-lab"
  },
  {
-  "title": "Ink Register",
-  "zh": "双色套印",
-  "desc": "青红油墨在压印字形边缘错位，移动指针对版。",
-  "hint": "移动指针控制两个色版的偏移",
-  "prompt": "用原生 JavaScript 和开放式 Shadow DOM 制作 <motion-ink-register>。在白色纸面直接套印青色和朱红色的粗体字。两层正片叠底，文字下方只有两枚同色定位圆，移动指针控制错位与旋转。在 720 × 450 的设计坐标内绘制，按容器等比例缩放，自适应高像素密度屏。移动指针控制两个色版的偏移。支持方向键微调。切出视口或隐藏页面时暂停帧循环，卸载时清理，减少动态效果模式下默认静止。通过 label 自定义展示文字。不使用外部网络资源。展示区无额外播放按钮，点击只调整画面焦点。宿主可通过 playing 属性控制动画。\n\n组件接口需要支持 label（string，默认 PRESS）、speed（number，默认 1）、playing（boolean，默认 true）。使用可冒泡且允许穿过 Shadow DOM 的 CustomEvent。focus-change 回调中，拖动或按方向键时，detail.x 和 detail.y 为归一化坐标，范围 0 到 1。play-change 回调中，宿主修改 playing 时，detail.playing 表示当前动画开关状态。\n\n鼠标点击或触控操作时不出现额外焦点框，保留键盘导航的焦点提示。界面描边使用 20% 不透明度，内容与图标不受影响。",
-  "props": [
-   [
-    "label",
-    "string",
-    "PRESS",
-    "主文字，建议不超过 5 个字符"
-   ],
-   [
-    "speed",
-    "number",
-    "1",
-    "自动动画的速度倍数，范围 0.1 到 3"
-   ],
-   [
-    "playing",
-    "boolean",
-    "true",
-    "初始是否播放，设为 false 后仍可用指针调整"
-   ]
-  ],
+  "title": "Photo Stack",
+  "zh": "照片叠摞",
+  "desc": "中央照片平展，上下邻图如圆柱面折起，滚动循环翻看。",
+  "hint": "上下拖动、滚轮或方向键滚动照片叠摞",
+  "prompt": "编写原生 Web Component <motion-ink-register>（照片叠摞），开放 Shadow DOM，宽 380px。三张照片（雪山、红底人像、晚霞山峦）以透视上下叠摞露出边缘，上下拖动或点击时顶图翻走、下一张升起循环，派发 motion-change（index）。支持键盘与减少动态偏好。",
+  "props": [],
   "events": [
    [
-    "focus-change",
-    "拖动或按方向键时，detail.x 和 detail.y 为归一化坐标，范围 0 到 1"
-   ],
-   [
-    "play-change",
-    "宿主修改 playing 时，detail.playing 表示当前动画开关状态"
+    "motion-change",
+    "detail 含 index"
    ]
   ],
-  "example": "<motion-ink-register label=\"PRESS\" speed=\"1\"></motion-ink-register>",
+  "example": "<motion-ink-register></motion-ink-register>",
   "origin": "Unslop",
   "group": "文字与排版",
   "icon": "Printer",
   "slug": "ink-register"
  },
  {
-  "title": "Issue Reader",
-  "zh": "杂志翻页",
-  "desc": "在双栏电子刊物中翻页，阅读进度同步前进。",
-  "hint": "左右滑动、点箭头或聚焦后用方向键翻页。",
-  "prompt": "用原生 JavaScript 和开放式 Shadow DOM 实现可独立引入的 <motion-issue-reader>。在白色双栏版面左侧放置 4:5 人像摄影，右侧居中排列标题与时间地点，不展示顶部刊名栏和数字页码。底部保留黑白箭头与黑色细进度线。默认宽度 430px，响应容器大小。左右滑动时让照片绕翻页方向的边缘转动，松手后依据速度与距离翻页或回弹。标题与地点错峰淡入，进度线缓动。支持按钮和方向键操作，遵循减少动态效果偏好。issue 属性用于无障碍刊名和事件数据，默认 Portrait Studies。派发可冒泡并穿过 Shadow DOM 的 page-change 事件，detail 为 { issue, page }，page 从 1 开始。\n\n组件接口需要支持 issue（string，默认 Portrait Studies）。使用可冒泡且允许穿过 Shadow DOM 的 CustomEvent。page-change 回调中，detail 为 { issue, page }，page 从 1 开始。\n\n鼠标点击或触控操作时不出现额外焦点框，保留键盘导航的焦点提示。界面描边使用 20% 不透明度，内容与图标不受影响。",
-  "props": [
-   [
-    "issue",
-    "string",
-    "Portrait Studies",
-    "无障碍刊名及事件标识"
-   ]
-  ],
+  "title": "Photo Reader",
+  "zh": "雪山翻页器",
+  "desc": "雪山照片卡左右翻页，左上角页码同步。",
+  "hint": "点左右箭头或聚焦后用方向键翻页",
+  "prompt": "编写原生 Web Component <motion-issue-reader>，开放 Shadow DOM，宽 420px。圆角照片卡以 3D 翻页切换六张风景照，左上角显示 01 / 06 页码，左右箭头钮翻页并派发 motion-change（index、total）。支持键盘方向键与减少动态偏好。",
+  "props": [],
   "events": [
    [
-    "page-change",
-    "detail 为 { issue, page }，page 从 1 开始"
+    "motion-change",
+    "detail 含 index 与 total"
    ]
   ],
-  "example": "<motion-issue-reader issue=\"Portrait Studies\"></motion-issue-reader>",
+  "example": "<motion-issue-reader></motion-issue-reader>",
   "group": "文字与排版",
   "origin": "Cue Design",
   "icon": "BookOpen",
@@ -1435,47 +1300,69 @@
   "group": "按钮与控件",
   "origin": "BeUI",
   "icon": "KeyRound",
-  "desc": "使用单个原生输入框接收验证码，逐格反馈输入进度。",
-  "hint": "点击方格后输入或粘贴数字，退格可修改",
-  "prompt": "开发独立的原生 Web Component <motion-code-boxes>，使用 Shadow DOM 隔离样式。六个浅灰圆角小格搭配当前格的浅色填充提示，已填入数字在浅灰绿色底上逐格入场。保留原生短信验证码自动填写、数字键盘与粘贴能力。过滤非数字，长度满足条件时只发一次完成事件，不联网。使用单个原生输入框接收验证码，逐格反馈输入进度。点击方格后输入或粘贴数字，退格可修改。界面文案用系统无衬线字体，常规字重约 430，标题约 480，动态数字等宽。使用细描边图标、浅边框与克制的阴影。支持窄屏、键盘和触控，遵循 prefers-reduced-motion 设置。将length作为可调属性，交互时发送可冒泡并穿过 Shadow DOM 的 code-complete 事件，detail.code 为填满后的数字字符串，实际验证交给宿主。 所有文字字间距保持 0。\n\n组件接口需要支持 length（number，默认 6）。使用可冒泡且允许穿过 Shadow DOM 的 CustomEvent。code-complete 回调中，detail.code 为填满后的数字字符串，实际验证交给宿主。\n\n鼠标点击或触控操作时不出现额外焦点框，保留键盘导航的焦点提示。界面描边使用 20% 不透明度，内容与图标不受影响。",
+  "desc": "六格验证码逐格填入，输对演示码变绿、输错抖动。",
+  "hint": "点击方格输入或粘贴数字，演示码 123456",
+  "prompt": "编写原生 Web Component <motion-code-boxes>，开放 Shadow DOM，宽 370px。六枚浅灰圆角方格居中，下方注 Demo code · 123456。点击后逐格输入或粘贴数字，当前格描边高亮，退格回退；输满与演示码一致变绿派发 code-complete，不一致抖动变红派发 code-error，输入中派发 code-change。",
   "props": [
    [
     "length",
     "number",
     "6",
-    "验证码位数，4 到 8"
+    "验证码位数 4–8"
+   ],
+   [
+    "code",
+    "string",
+    "123456",
+    "演示正确码"
    ]
   ],
   "events": [
    [
+    "code-change",
+    "detail 含 value"
+   ],
+   [
     "code-complete",
-    "detail.code 为填满后的数字字符串，实际验证交给宿主"
+    "输对时 detail 含 value"
+   ],
+   [
+    "code-error",
+    "输错时 detail 含 value"
+   ],
+   [
+    "motion-change",
+    "detail 含 value 与 complete"
    ]
   ],
-  "example": "<motion-code-boxes length=\"6\"></motion-code-boxes>",
+  "example": "<motion-code-boxes length=\"6\" code=\"123456\"></motion-code-boxes>",
   "slug": "code-boxes"
  },
  {
-  "title": "Color Pour",
-  "zh": "混色器",
-  "desc": "用两种颜色按比例混合出新色值。",
-  "hint": "左右拖动色样混色，点两端换色，点中间图标复制色值。",
-  "prompt": "342px 宽的白色混色器。珊瑚红 #FF6250 与奶油黄 #FFE377 两侧原色样张标注占比，中间色样用 12px 色码与右侧复制图标水平居中，三个色块四周叠加 9px 白色内发光。拖动大色样或下方渐变滑杆即时混色，色条宽度跟随比例调整，两端圆形原生颜色选择器可替换原色。用 RGB 分量线性插值和相对亮度决定前景颜色。复制成功后双页图标切换为对勾，1.25 秒复位。以原生 JavaScript 创建独立的 <motion-color-pour> 自定义元素，开放 Shadow DOM 封装样式，无第三方依赖，默认宽 342px 并响应窄容器。支持指针、触摸和键盘操作，尊重 prefers-reduced-motion。可配置属性为 ratio（number，默认 38，右侧颜色比例 0–100），运行时属性更新后重绘。派发可冒泡、可穿过 Shadow DOM 的 mix-change 自定义事件，detail 为 { colors, ratio, hex }。 常规标签 450 字重，辅助文字色约 68% 不透明度。面板仅用极浅描边分层，交互状态变化在 180–320ms 内缓出。 所有文字字间距保持 0。\n\n鼠标点击或触控操作时不出现额外焦点框，保留键盘导航的焦点提示。界面描边使用 20% 不透明度，内容与图标不受影响。",
+  "title": "Desk Light",
+  "zh": "台灯调光",
+  "desc": "深色台灯卡双滑杆调色温与亮度，太阳钮开关灯光晕染。",
+  "hint": "拖动色温与亮度滑杆，点右上太阳钮开关",
+  "prompt": "编写原生 Web Component <motion-color-pour>（台灯调光），开放 Shadow DOM，宽 262px。深色圆角卡标题 Desk light、右上太阳开关钮；上滑杆蓝到橙渐变调色温（白胶囊显示 3710 K），下滑杆调亮度（75%）。开关时卡面泛起对应色温光晕。拖动派发 color-change 与 motion-change（kelvin、brightness、on）。支持键盘方向键。",
   "props": [
    [
-    "ratio",
+    "kelvin",
     "number",
-    "38",
-    "右侧颜色比例 0–100"
+    "3710",
+    "初始色温 2200–6500K"
    ]
   ],
   "events": [
    [
-    "mix-change",
-    "detail 为 { colors, ratio, hex }"
+    "color-change",
+    "detail 含 kelvin、brightness、ratio 与 on"
+   ],
+   [
+    "motion-change",
+    "同 color-change"
    ]
   ],
-  "example": "<motion-color-pour ratio=\"38\"></motion-color-pour>",
+  "example": "<motion-color-pour kelvin=\"3710\"></motion-color-pour>",
   "group": "按钮与控件",
   "origin": "Uberdesigner",
   "icon": "PaintBucket",
@@ -1483,39 +1370,43 @@
  },
  {
   "title": "Comet Rating",
-  "zh": "星尾评分",
+  "zh": "弧形星评",
   "group": "按钮与控件",
   "origin": "BeUI",
   "icon": "Star",
-  "desc": "滑过星星预览分值，选中时金色星轨逐个点亮。",
-  "hint": "移过或点按星星，也能用左右键调整评分",
-  "prompt": "开发独立的原生 Web Component <motion-comet-rating>，使用 Shadow DOM 隔离样式。暖白色面板内排列五个带描边的星星。鼠标预览离开后恢复已选择的值。提交时星星按序弹跳，短评标签根据分值改变。用 aria-pressed 区分最终选择与预览。滑过星星预览分值，选中时亮黄色星轨逐个点亮。移过或点按星星，也能用左右键调整评分。界面文案用系统无衬线字体，常规字重约 430，标题约 480，动态数字等宽。使用细描边图标、浅边框与克制的阴影。支持窄屏、键盘和触控，遵循 prefers-reduced-motion 设置。将rating作为可调属性，交互时发送可冒泡并穿过 Shadow DOM 的 rating-change 事件，detail.rating 是用户提交的星级。 所有文字字间距保持 0。\n\n组件接口需要支持 rating（number，默认 4）。使用可冒泡且允许穿过 Shadow DOM 的 CustomEvent。rating-change 回调中，detail.rating 是用户提交的星级。\n\n鼠标点击或触控操作时不出现额外焦点框，保留键盘导航的焦点提示。界面描边使用 20% 不透明度，内容与图标不受影响。",
+  "desc": "五颗星沿弧线排布，选中星放大、已选星点亮成橙。",
+  "hint": "点击星星评分，或聚焦后用左右键",
+  "prompt": "编写原生 Web Component <motion-comet-rating>，开放 Shadow DOM，宽 340px。五颗星沿弧线排布，中央星最大；已选星为橙色渐变、未选为灰白，下方显示 4 / 5。点击或左右键改评分，星星弹性缩放，派发 rating-change 与 motion-change（rating）。",
   "props": [
    [
     "rating",
     "number",
     "4",
-    "默认星级，0 到 5"
+    "默认星级 0–5"
    ]
   ],
   "events": [
    [
     "rating-change",
-    "detail.rating 是用户提交的星级"
+    "detail 含 rating"
+   ],
+   [
+    "motion-change",
+    "同 rating-change"
    ]
   ],
   "example": "<motion-comet-rating rating=\"4\"></motion-comet-rating>",
   "slug": "comet-rating"
  },
  {
-  "title": "Gel Switch",
-  "zh": "昼夜果冻开关",
+  "title": "Light Mode",
+  "zh": "昼夜模式卡",
   "group": "按钮与控件",
   "origin": "EasyUI",
   "icon": "ToggleRight",
-  "desc": "拨动玻璃滑块，在湖景与暮色雪峰之间切换。",
-  "hint": "点击开关或按空格切换昼夜",
-  "prompt": "开发独立的原生 Web Component <motion-gel-switch>，使用 Shadow DOM 隔离样式。绘制大尺寸果冻质感的圆角胶囊，湖光与暮色雪峰两张实拍照片随开关移动交叉淡变，夜景叠暗色遮罩，确保玻璃滑块上的图标清晰。明亮的太阳和月亮在滑块内旋转过渡。使用 switch 语义传达选中状态。一拨切换湖景与暮色雪峰，玻璃滑块在惯性下短暂拉长。点击开关或按空格切换昼夜。界面文案用系统无衬线字体，常规字重约 430，标题约 480，动态数字等宽。使用细描边图标、浅边框与克制的阴影。支持窄屏、键盘和触控，遵循 prefers-reduced-motion 设置。将night作为可调属性，交互时发送可冒泡并穿过 Shadow DOM 的 sky-change 事件，detail.night 为夜间布尔值。 所有文字字间距保持 0。\n\n组件接口需要支持 night（string，默认 false）。使用可冒泡且允许穿过 Shadow DOM 的 CustomEvent。sky-change 回调中，detail.night 为夜间布尔值。\n\n鼠标点击或触控操作时不出现额外焦点框，保留键盘导航的焦点提示。界面描边使用 20% 不透明度，内容与图标不受影响。",
+  "desc": "虹彩波纹卡中央黑胶囊标 Light mode，点击切换昼夜。",
+  "hint": "点击卡片切换 Light/Dark mode",
+  "prompt": "编写原生 Web Component <motion-gel-switch>（昼夜模式卡），开放 Shadow DOM，宽 345px。虹彩同心波纹圆角卡，中央黑色胶囊显示 Light mode。点击整卡切换昼夜：波纹色调与胶囊文字翻转成 Dark mode，派发 sky-change 与 motion-change（night）。支持键盘空格。",
   "props": [
    [
     "night",
@@ -1527,21 +1418,25 @@
   "events": [
    [
     "sky-change",
-    "detail.night 为夜间布尔值"
+    "detail 含 night"
+   ],
+   [
+    "motion-change",
+    "同 sky-change"
    ]
   ],
   "example": "<motion-gel-switch night=\"false\"></motion-gel-switch>",
   "slug": "gel-switch"
  },
  {
-  "title": "Iris Lock",
-  "zh": "浮标密码框",
+  "title": "Password Snooze",
+  "zh": "密码贪睡兽",
   "group": "按钮与控件",
   "origin": "EasyUI",
   "icon": "Eye",
-  "desc": "聚焦时标签移到边框上，输入后保留，再次清空并离开时归位。",
-  "hint": "点击输入框，输入示例文字，使用眼睛图标切换显隐。",
-  "prompt": "用原生 JavaScript 和开放式 Shadow DOM 实现可独立引入的 <motion-iris-lock>。白色单行密码输入框，64px 高，18px 圆角，内部浅灰标签。聚焦或有值时标签在 300ms 内上浮至顶边，缩到 80%，标签背景完全透明，使用 fieldset 与不可见的 legend 在边框上留出随文字宽度变化的缺口，点击时没有外框，键盘导航时额外显示焦点提示。点击眼睛平滑眨眼切换输入类型，保留文本选择和光标。开始输入才在底部淡入八段长度刻度和字符数，按 target 字符数点亮。只派发可见性事件，禁止将输入内容暴露在自定义事件中。界面字距固定为 0，布局间距使用 2px 网格，支持触摸、键盘和减少动态效果模式。\n\n组件接口需要支持 label（string，默认 Password）、target（number，默认 12）。使用可冒泡且允许穿过 Shadow DOM 的 CustomEvent。visibility-change 回调中，detail.visible 为当前是否明文展示。\n\n鼠标点击或触控操作时不出现额外焦点框，保留键盘导航的焦点提示。界面描边使用 20% 不透明度，内容与图标不受影响。",
+  "desc": "点阵屏里的小怪兽随密码长度苏醒，输满 12 位点亮。",
+  "hint": "输入密码看小怪兽反应，点眼睛切换显隐",
+  "prompt": "编写原生 Web Component <motion-iris-lock>，开放 Shadow DOM，宽 368px。暖灰卡内黑色点阵屏显示 SNOOZE 与像素小怪兽，下方密码输入框带眼睛显隐钮，注 At least 12 characters。输入时小怪兽随长度逐格苏醒、点阵逐个点亮，输满目标长度显示完成态。派发 motion-change 与 visibility-change 事件。",
   "props": [
    [
     "label",
@@ -1558,8 +1453,12 @@
   ],
   "events": [
    [
+    "motion-change",
+    "detail 含 value.length、complete 与 visible"
+   ],
+   [
     "visibility-change",
-    "detail.visible 为当前是否明文展示"
+    "detail 含 visible"
    ]
   ],
   "example": "<motion-iris-lock label=\"Password\" target=\"12\"></motion-iris-lock>",
@@ -1650,35 +1549,29 @@
   "slug": "origin-picker"
  },
  {
-  "title": "Page Rail",
-  "zh": "滑轨分页",
+  "title": "Upcoming Bills",
+  "zh": "一周账单",
   "group": "按钮与控件",
   "origin": "EasyUI",
   "icon": "GalleryHorizontal",
-  "desc": "连续五页随当前页滚动，橙色底片追随选项。",
-  "hint": "点按页码或用左右键翻页",
-  "prompt": "开发独立的原生 Web Component <motion-page-rail>，使用 Shadow DOM 隔离样式。暖白色胶囊中放置两端翻页箭头，中央动态窗口显示相邻页码。背景圆点用 translateX 弹性滑行，接近边界自动冻结窗口并禁用越界箭头。连续五页随当前页滚动，带白色内发光的橙色底片追随选项。点按页码或用左右键翻页。界面文案用系统无衬线字体，常规字重约 430，标题约 480，动态数字等宽。使用细描边图标、浅边框与克制的阴影。支持窄屏、键盘和触控，遵循 prefers-reduced-motion 设置。将pages、current作为可调属性，交互时发送可冒泡并穿过 Shadow DOM 的 page-change 事件，detail.page 为当前页，起点为 1。 所有文字字间距保持 0。\n\n组件接口需要支持 pages（number，默认 12）、current（number，默认 2）。使用可冒泡且允许穿过 Shadow DOM 的 CustomEvent。page-change 回调中，detail.page 为当前页，起点为 1。\n\n鼠标点击或触控操作时不出现额外焦点框，保留键盘导航的焦点提示。界面描边使用 20% 不透明度，内容与图标不受影响。",
+  "desc": "雪山底上白卡列一周日期与账单圆点，点日期看当日账单。",
+  "hint": "点击日期查看当日账单",
+  "prompt": "编写原生 Web Component <motion-page-rail>（一周账单），开放 Shadow DOM，宽 420px。雪山照片底上两张白卡：上卡 Upcoming bills 与 Oct 12–18 一周日期，选中日黑胶囊高亮、日期下彩色圆点标账单数；下卡列当日账单（Studio rent $850、Cloud storage $9.90），无账单日显示空状态。点击日期切换并派发 page-change（page、day、bills）。",
   "props": [
-   [
-    "pages",
-    "number",
-    "12",
-    "总页数"
-   ],
    [
     "current",
     "number",
-    "2",
-    "起始页"
+    "3",
+    "初始选中第几天 1–7"
    ]
   ],
   "events": [
    [
     "page-change",
-    "detail.page 为当前页，起点为 1"
+    "detail 含 page、day 与 bills"
    ]
   ],
-  "example": "<motion-page-rail pages=\"12\" current=\"2\"></motion-page-rail>",
+  "example": "<motion-page-rail current=\"3\"></motion-page-rail>",
   "slug": "page-rail"
  },
  {
@@ -1786,29 +1679,22 @@
   "slug": "studio-booking"
  },
  {
-  "title": "Tide Slider",
-  "zh": "潮汐滑杆",
+  "title": "Mose Footer",
+  "zh": "软糖页脚",
   "group": "按钮与控件",
   "origin": "BeUI",
   "icon": "Waves",
-  "desc": "动态水面随百分比升降，用水波显示当前刻度。",
-  "hint": "在水槽内上下拖动或按上下方向键",
-  "prompt": "开发独立的原生 Web Component <motion-tide-slider>，使用 Shadow DOM 隔离样式。带白色内发光的浅灰圆角容器中绘制两层不同相位的鲜绿渐变 SVG 波浪，水平循环并随着输入值上下平移。底部的百分比随水位切换明暗以保证对比度。使用垂直方向的原生 range，保证 0 和 100 可达。动态水面随百分比升降，用水波显示当前刻度。在水槽内上下拖动或按上下方向键。界面文案用系统无衬线字体，常规字重约 430，标题约 480，动态数字等宽。使用细描边图标、浅边框与克制的阴影。支持窄屏、键盘和触控，遵循 prefers-reduced-motion 设置。将value作为可调属性，交互时发送可冒泡并穿过 Shadow DOM 的 tide-change 事件，detail.value 为水位 0 到 100。 所有文字字间距保持 0。\n\n组件接口需要支持 value（number，默认 62）。使用可冒泡且允许穿过 Shadow DOM 的 CustomEvent。tide-change 回调中，detail.value 为水位 0 到 100。\n\n鼠标点击或触控操作时不出现额外焦点框，保留键盘导航的焦点提示。界面描边使用 20% 不透明度，内容与图标不受影响。",
-  "props": [
-   [
-    "value",
-    "number",
-    "62",
-    "初始水位百分比"
-   ]
-  ],
+  "desc": "蓝底大字 Mose 页脚，八颗 3D 软糖环绕，底部三栏链接。",
+  "hint": "点软糖或底部链接",
+  "prompt": "编写原生 Web Component <motion-tide-slider>（Mose 页脚），开放 Shadow DOM，宽 760px。纯蓝面板中央白色衬线大字 Mose，八颗 3D 软糖（圆环、星星、三叶草、花、心、蝴蝶、葡萄、月亮）环绕漂浮可点。底部 Explore/Community/About 三栏胶囊标题与链接（组件库、收藏夹、GitHub、请求组件、隐私政策、回到顶部）。点击派发 tide-change 事件。",
+  "props": [],
   "events": [
    [
     "tide-change",
-    "detail.value 为水位 0 到 100"
+    "detail 含 value/index/label，点链接时含链接值与文字"
    ]
   ],
-  "example": "<motion-tide-slider value=\"62\"></motion-tide-slider>",
+  "example": "<motion-tide-slider></motion-tide-slider>",
   "slug": "tide-slider"
  },
  {
@@ -1974,26 +1860,26 @@
   "slug": "layer-canvas"
  },
  {
-  "title": "Mail Lanes",
-  "zh": "滑动收件箱",
+  "title": "Mail Dock",
+  "zh": "邮件停靠窗",
   "group": "工具与面板",
   "origin": "Skecher UI",
   "icon": "MailOpen",
-  "desc": "横向滑动一封邮件，露出已读和星标操作。",
-  "hint": "向左拖动邮件，或点按标题展开操作区",
-  "prompt": "开发独立的原生 Web Component <motion-mail-lanes>，使用 Shadow DOM 隔离样式。圆角白底收件箱，三行邮件使用色彩克制的摄影头像。左移只露出当前一行背后的两个彩色按钮。未读数和星标跟随状态即时更新。滑动经过阈值才吸附，触屏保留纵向滚动。横向滑动一封邮件，露出已读和星标操作。向左拖动邮件，或点按标题展开操作区。界面文案用系统无衬线字体，常规字重 400，标题字重 500，动态数字等宽。使用细描边图标、浅边框与克制的阴影。支持窄屏、键盘和触控，遵循 prefers-reduced-motion 设置。将folder作为可调属性，交互时发送可冒泡并穿过 Shadow DOM 的 mail-update 事件，detail.index、detail.read 与 detail.starred 表示行号、已读及星标状态。字间距统一为 0。\n\n组件接口需要支持 folder（string，默认 Inbox）。使用可冒泡且允许穿过 Shadow DOM 的 CustomEvent。mail-update 回调中，detail.index、detail.read 与 detail.starred 表示行号、已读及星标状态。\n\n鼠标点击或触控操作时不出现额外焦点框，保留键盘导航的焦点提示。界面描边使用 20% 不透明度，内容与图标不受影响。",
+  "desc": "收件箱小窗停靠在邮件详情旁，可左右换边、星标与已读切换。",
+  "hint": "点 Inbox/Starred 切页签，点邮件看详情，悬停点星标或已读",
+  "prompt": "编写原生 Web Component <motion-mail-lanes>，开放 Shadow DOM，宽 570px。浅灰面板左侧是当前邮件详情（发件人、标题、正文），右侧停靠收件箱小窗：顶部 Inbox/Starred 页签与搜索、换边钮，列表三封邮件带头像、时间、未读蓝点与星标。点邮件切换详情，星标与已读可切换，Starred 页签只显示星标邮件，换边钮把小窗停靠到另一侧。派发 mail-update 事件。",
   "props": [
    [
     "folder",
     "string",
     "Inbox",
-    "收件箱名称"
+    "初始页签，Inbox 或 Starred"
    ]
   ],
   "events": [
    [
     "mail-update",
-    "detail.index、detail.read 与 detail.starred 表示行号、已读及星标状态"
+    "detail 含 index、read、starred 与 folder"
    ]
   ],
   "example": "<motion-mail-lanes folder=\"Inbox\"></motion-mail-lanes>",
@@ -2026,23 +1912,23 @@
   "slug": "market-candles"
  },
  {
-  "title": "Photo Light",
-  "zh": "光斑编辑",
-  "desc": "移动局部补光中心，拖动滑轨改变光强。",
-  "hint": "触摸图片或使用方向键定位光斑。",
-  "prompt": "摄影调光工作台以浅蓝衬衫和深色帽子的写实人像为底，在图层上叠加径向明暗遮罩及暖色光斑。白色十字代表光源位置，按下时轻微放大，底部浅蓝色滑杆调节明暗。移动局部补光中心，拖动滑轨改变光强。触摸图片或使用方向键定位光斑。以原生 JavaScript 创建独立的 <motion-photo-light> 自定义元素，开放 Shadow DOM 封装样式，无第三方依赖，默认宽 410px 并响应窄容器。支持指针、触摸和键盘操作，尊重 prefers-reduced-motion。可配置属性为 power（number，默认 78，光强 0–100），运行时属性更新后重绘。派发可冒泡、可穿过 Shadow DOM 的 light-change 自定义事件，detail 为 { x, y, power }，坐标以百分比表示。 常规标签 400 字重，辅助文字色约 68% 不透明度。面板仅用极浅描边分层，交互状态变化在 180–320ms 内缓出。字间距统一为 0。\n\n鼠标点击或触控操作时不出现额外焦点框，保留键盘导航的焦点提示。界面描边使用 20% 不透明度，内容与图标不受影响。",
+  "title": "Reaction Wheel",
+  "zh": "反应轮盘",
+  "desc": "模糊彩底上六枚渐变反应钮环绕中央关闭钮，点选高亮。",
+  "hint": "点击任意反应钮选中，点中央 × 关闭",
+  "prompt": "编写原生 Web Component <motion-photo-light>（反应轮盘），开放 Shadow DOM，宽 500px。青粉模糊渐变底上，六枚圆形渐变钮（Like/Send/Sparkle/Dislike/Night/Comment）环绕中央深色 × 关闭钮。点击反应钮弹性放大高亮并派发 light-change（index、label、power），点 × 收起轮盘。",
   "props": [
    [
     "power",
     "number",
     "78",
-    "光强 0–100"
+    "初始强度 0–100"
    ]
   ],
   "events": [
    [
     "light-change",
-    "detail 为 { x, y, power }，坐标以百分比表示"
+    "detail 含 x、y、power、index 与 label"
    ]
   ],
   "example": "<motion-photo-light power=\"78\"></motion-photo-light>",
@@ -2053,22 +1939,22 @@
  },
  {
   "title": "Project Estimate",
-  "zh": "项目估算",
-  "desc": "组合工作范围，按投入天数估算预算。",
-  "hint": "勾选或移除服务项目。",
-  "prompt": "黑色报价面板，珊瑚橙、柔金与青绿色的三色圆环分段表示投入天数占比，中央显示总天数，右侧突出预算。下方列表勾选服务切换报价，单价来自属性。组合工作范围，按投入天数估算预算。勾选或移除服务项目。以原生 JavaScript 创建独立的 <motion-project-estimate> 自定义元素，开放 Shadow DOM 封装样式，无第三方依赖，默认宽 370px 并响应窄容器。支持指针、触摸和键盘操作，尊重 prefers-reduced-motion。可配置属性为 daily（number，默认 450，日费美元 1–9999），运行时属性更新后重绘。派发可冒泡、可穿过 Shadow DOM 的 estimate-change 自定义事件，detail 为 { services, days, budget }。 数字采用等宽数字特性，只对变化位做轻量错峰滚入，连点时采用最后一次输入，减少动效时直接更新。字间距统一为 0。\n\n鼠标点击或触控操作时不出现额外焦点框，保留键盘导航的焦点提示。界面描边使用 20% 不透明度，内容与图标不受影响。",
+  "zh": "项目估算卡",
+  "desc": "雪山背景上的磨砂估算卡，拖动滑杆改天数、预算与百分比同步。",
+  "hint": "拖动底部滑杆改天数，点对勾确认",
+  "prompt": "编写原生 Web Component <motion-project-estimate>，开放 Shadow DOM，宽 445px。雪山照片底上嵌磨砂玻璃卡：Project estimate、100%、8 days · $3,600，右上圆形对勾确认钮，底部滑杆拖动改天数，百分比与预算（天数×日费）实时同步。派发 estimate-change 事件。",
   "props": [
    [
     "daily",
     "number",
     "450",
-    "日费美元 1–9999"
+    "日费美元"
    ]
   ],
   "events": [
    [
     "estimate-change",
-    "detail 为 { services, days, budget }"
+    "detail 含 days、budget、percent 与 confirmed"
    ]
   ],
   "example": "<motion-project-estimate daily=\"450\"></motion-project-estimate>",
@@ -2079,10 +1965,10 @@
  },
  {
   "title": "Prompt Console",
-  "zh": "风格指令台",
-  "desc": "组合主体、风格和比例，生成可复制的图像指令。",
-  "hint": "输入主体、点选风格与比例，点击 Build prompt。",
-  "prompt": "设计近黑色 AI 指令构建面板，输入框内预置英文主体，三组按钮选择光影风格，再选画幅比例。暖白按钮组合结构化文本，生成时结果滑入，只在本地拼接。组合主体、风格和比例，生成可复制的图像指令。输入主体、点选风格与比例，点击 Build prompt。以原生 JavaScript 创建独立的 <motion-prompt-console> 自定义元素，开放 Shadow DOM 封装样式，无第三方依赖，默认宽 410px 并响应窄容器。支持指针、触摸和键盘操作，尊重 prefers-reduced-motion。可配置属性为 subject（string，默认 A silver chair，图像主体），运行时属性更新后重绘。派发可冒泡、可穿过 Shadow DOM 的 prompt-build 自定义事件，detail 为 { subject, style, ratio, prompt }。 常规标签 400 字重，辅助文字色约 68% 不透明度。面板仅用极浅描边分层，交互状态变化在 180–320ms 内缓出。字间距统一为 0。\n\n鼠标点击或触控操作时不出现额外焦点框，保留键盘导航的焦点提示。界面描边使用 20% 不透明度，内容与图标不受影响。",
+  "zh": "图像指令台",
+  "desc": "深色指令台组合主体、风格转盘与比例，一键生成并复制提示词。",
+  "hint": "输入主体，滚动或点选风格，点比例切换，再点 Build prompt 生成、再点复制",
+  "prompt": "编写原生 Web Component <motion-prompt-console>，开放 Shadow DOM，宽 372px。深色圆角卡：标题 Image prompt，Subject 输入行，Styles 风格转盘（Studio/Analog/Dreamy/Editorial/Cinematic 弧形滚动点选），Aspect ratio 点按循环切换，底部 Reset all 与蓝色 Build prompt 钮。点 Build prompt 生成提示词并派发 prompt-build，再点一次复制到剪贴板。",
   "props": [
    [
     "subject",
@@ -2094,7 +1980,7 @@
   "events": [
    [
     "prompt-build",
-    "detail 为 { subject, style, ratio, prompt }"
+    "detail 含 subject、style、ratio 与 prompt"
    ]
   ],
   "example": "<motion-prompt-console subject=\"A silver chair\"></motion-prompt-console>",
@@ -2162,46 +2048,39 @@
   "slug": "release-track"
  },
  {
-  "title": "Scroll Map",
-  "zh": "阅读缩略图",
+  "title": "Heart Rate",
+  "zh": "心率卡",
   "group": "工具与面板",
   "origin": "Skecher UI",
   "icon": "PanelRight",
-  "desc": "正文右侧生成缩略文本地图，拖动高亮区可快速定位。",
-  "hint": "滚动正文，或按住右侧缩略图拖动",
-  "prompt": "开发独立的原生 Web Component <motion-scroll-map>，使用 Shadow DOM 隔离样式。设计一张黑白阅读器，右侧细窄的文档缩略图依据段落实际高度生成短横线。低饱和橄榄绿半透明视口框标出当前可见段落。原生滚动、拖动和键盘导航同步百分比，窗口缩放后重新计算。正文右侧生成缩略文本地图，拖动高亮区可快速定位。滚动正文，或按住右侧缩略图拖动。界面文案用系统无衬线字体，常规字重 400，标题字重 500，动态数字等宽。使用细描边图标、浅边框与克制的阴影。支持窄屏、键盘和触控，遵循 prefers-reduced-motion 设置。将title作为可调属性，交互时发送可冒泡并穿过 Shadow DOM 的 reading-progress 事件，detail.progress 为 0 至 100 的阅读百分比。字间距统一为 0。\n\n组件接口需要支持 title（string，默认 Notes on space）。使用可冒泡且允许穿过 Shadow DOM 的 CustomEvent。reading-progress 回调中，detail.progress 为 0 至 100 的阅读百分比。\n\n鼠标点击或触控操作时不出现额外焦点框，保留键盘导航的焦点提示。界面描边使用 20% 不透明度，内容与图标不受影响。",
-  "props": [
-   [
-    "title",
-    "string",
-    "Notes on space",
-    "文章标题"
-   ]
-  ],
+  "desc": "深色心率卡显示 78 bpm 与 Resting 状态，拖动折线滑杆心率、状态与心跳速率同步。",
+  "hint": "拖动底部滑杆调整心率",
+  "prompt": "编写原生 Web Component <motion-scroll-map>（心率卡），开放 Shadow DOM，宽 442px。深色圆角卡带玫红光晕：左侧爱心与 78 bpm，右上 Resting 胶囊，底部滑杆两端标 54 与 154，拖动粉色滑块改心率并派发 reading-progress 事件。",
+  "props": [],
   "events": [
    [
     "reading-progress",
-    "detail.progress 为 0 至 100 的阅读百分比"
+    "detail 含 progress、bpm 与 state（Resting/Active/Peak）"
    ]
   ],
-  "example": "<motion-scroll-map title=\"Notes on space\"></motion-scroll-map>",
+  "example": "<motion-scroll-map></motion-scroll-map>",
   "slug": "scroll-map"
  },
  {
   "title": "Time Roller",
-  "zh": "时间滚轮",
+  "zh": "时间胶囊",
   "group": "工具与面板",
   "origin": "BeUI",
   "icon": "Clock3",
-  "desc": "两个独立滚轮按整格吸附，小时和分钟可循环切换。",
-  "hint": "拖动数字、滚轮滚动，或聚焦后按上下键",
-  "prompt": "开发独立的原生 Web Component <motion-time-roller>，使用 Shadow DOM 隔离样式。浅灰白色表盘中央设置浅石灰色选择带，数字切换时按滚动方向减速归位。上下两行小字随距离渐淡，中心为大号读数。时分分列，按 24 小时制和 5 分钟步长循环。响应穿越阈值的拖动，提供 spinbutton 语义。两个独立滚轮按整格吸附，小时和分钟可循环切换。拖动数字、滚轮滚动，或聚焦后按上下键。界面文案用系统无衬线字体，常规字重 400，标题字重 500，动态数字等宽。使用细描边图标、浅边框与克制的阴影。支持窄屏、键盘和触控，遵循 prefers-reduced-motion 设置。将hour、minute作为可调属性，交互时发送可冒泡并穿过 Shadow DOM 的 time-change 事件，detail.time 为 HH:MM。字间距统一为 0。\n\n组件接口需要支持 hour（number，默认 9）、minute（number，默认 30）。使用可冒泡且允许穿过 Shadow DOM 的 CustomEvent。time-change 回调中，detail.time 为 HH:MM。\n\n鼠标点击或触控操作时不出现额外焦点框，保留键盘导航的焦点提示。界面描边使用 20% 不透明度，内容与图标不受影响。",
+  "desc": "黑色胶囊中央显示 09:30，两端加减钮以五分钟步进。",
+  "hint": "点两端 −/+ 以五分钟步进，或聚焦后用方向键",
+  "prompt": "编写原生 Web Component <motion-time-roller>，开放 Shadow DOM，宽 342px。黑色胶囊高 78px，两端圆形 −/+ 钮，中央白色等宽数字 09:30。点击以五分钟步进，数字滚动切换，跨小时自动进位，派发 time-change（time、hour、minute）。支持键盘方向键。",
   "props": [
    [
     "hour",
     "number",
     "9",
-    "小时 0 到 23"
+    "小时 0–23"
    ],
    [
     "minute",
@@ -2213,7 +2092,7 @@
   "events": [
    [
     "time-change",
-    "detail.time 为 HH:MM"
+    "detail 含 time、hour 与 minute"
    ]
   ],
   "example": "<motion-time-roller hour=\"9\" minute=\"30\"></motion-time-roller>",

@@ -24,7 +24,7 @@
       root.innerHTML=`<style>
         :host{-webkit-tap-highlight-color:transparent}
         :host([data-mk-pointer]) :is(:focus,:focus-within){outline:none!important}
-        :host{display:block;width:min(100%,316px);container-type:inline-size;font:450 15px/1.3 'Inter Tight',-apple-system,sans-serif;color:#171718;color-scheme:light;letter-spacing:0;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+        :host{display:block;width:min(100%,316px);aspect-ratio:316/400;container-type:inline-size;font:450 15px/1.3 'Inter Tight',-apple-system,sans-serif;color:#171718;color-scheme:light;letter-spacing:0;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
         :host([hidden]){display:none}
         *{box-sizing:border-box}
         article{position:relative;padding:2.8cqw;border:1px solid #777f8c33;background:white;border-radius:8.5cqw;user-select:none}

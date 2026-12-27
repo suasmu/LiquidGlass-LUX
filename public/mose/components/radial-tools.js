@@ -28,18 +28,18 @@
       root.innerHTML=`<style>
         :host{-webkit-tap-highlight-color:transparent}
         :host([data-mk-pointer]) :is(:focus,:focus-within){outline:none!important}
-        :host{display:block;width:min(303px,100%);container-type:inline-size;font:430 15px/1.38 "Inter Tight",-apple-system,BlinkMacSystemFont,"Inter","Segoe UI","PingFang SC",system-ui,sans-serif;letter-spacing:0;font-optical-sizing:auto;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;color:#333;color-scheme:light;text-align:left}
+        :host{display:block;width:min(412px,100%);aspect-ratio:412/239;container-type:inline-size;font:430 15px/1.38 "Inter Tight",-apple-system,BlinkMacSystemFont,"Inter","Segoe UI","PingFang SC",system-ui,sans-serif;letter-spacing:0;font-optical-sizing:auto;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;color:#333;color-scheme:light;text-align:left}
         *{box-sizing:border-box}
         button,input{font:inherit;letter-spacing:inherit;color:inherit}
         button{border:0;background:none;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:scale .24s cubic-bezier(.17,.84,.32,1.15),transform .28s cubic-bezier(.2,1.14,.4,1),color .17s,background-color .2s,box-shadow .2s;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
         button:active:not(:disabled){scale:.965;transition-duration:.085s}button:disabled{opacity:.45;cursor:default}
         :focus-visible{outline:2px solid #3869b8;outline-offset:3px}
-        svg{display:block;flex:none}
-        div{position:relative;height:176px}
-        button{position:absolute;bottom:4px;left:50%;translate:-50%;background:white;width:clamp(36px,17cqw,48px);aspect-ratio:1;border-radius:50%;box-shadow:0 1px 4px #1617090c,inset 0 0 0 1px #777f8c33}
+        svg{display:block;flex:none;width:6.8cqw;height:6.8cqw}
+        div{position:relative;height:58cqw}
+        button{position:absolute;bottom:1cqw;left:50%;translate:-50%;background:white;width:15cqw;aspect-ratio:1;border-radius:50%;box-shadow:0 1px 4px #1617090c,inset 0 0 0 1px #777f8c33}
         button:hover{background:#f3f3f3}
-        button:first-child{z-index:2;background:#333;color:white;width:56px;height:56px}
-        button:first-child svg{transition:.4s;width:23px;height:23px}
+        button:first-child{z-index:2;background:#333;color:white;width:18.4cqw;height:18.4cqw}
+        button:first-child svg{transition:.4s;width:7.6cqw;height:7.6cqw}
         [aria-expanded=true] svg{transform:rotate(135deg)}
         button+button{transition:.38s cubic-bezier(.21,1.17,.32,1);transform:translate(var(--x),var(--y))}
         [aria-expanded=false]~button{transform:scale(.3);opacity:0;pointer-events:none}
@@ -67,7 +67,7 @@
       items.forEach((b,i)=>{
        const t=Math.PI*(.06+i*.22);
        b.style.setProperty('--x',-36*Math.cos(t)+'cqw');
-       b.style.setProperty('--y',-108*Math.sin(t)-8+'px');
+       b.style.setProperty('--y',(-35.6*Math.sin(t)-2.6)+'cqw');
        b.onclick=()=>{
         const tool=b.title;
         open(false);

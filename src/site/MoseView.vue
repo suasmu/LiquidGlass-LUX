@@ -4,6 +4,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { ArrowDownToLine, ArrowLeft, ArrowUp, BookOpen, Bookmark, Braces, Check, ChevronLeft, ChevronRight, CodeXml, Contrast, Copy, Download, Heart, LayoutGrid, Maximize, Minimize, MousePointer2, PackageOpen, PanelLeft, RotateCcw, Search, Shuffle, SlidersHorizontal, Sparkles, X } from 'lucide-vue-next'
 import { moseDefaultIcons, moseIconPaths } from './mose-icons'
 import { GlassSearch, GlassTabs } from '../components'
+import MoseLiveThumb from './MoseLiveThumb.vue'
+import { fitStageZoom } from './mose-stage'
 
 interface MoseItem {
   slug: string; title: string; zh: string; desc: string; hint: string; prompt: string
@@ -21,6 +23,7 @@ const sourceText = ref(''); const downloading = ref(false); const paramsOpen = r
 const custom = ref<Record<string, { example: string; prompt: string }>>({})
 const copied = ref(''); const stage = ref<HTMLElement>(); const host = ref<HTMLElement>(); const stageLoading = ref(false); const pending = ref<MoseItem>()
 const visibleCount = ref(24); const sentinel = ref<HTMLElement>(); let sentinelObserver: IntersectionObserver | undefined
+// 列表活演示（全部 85 个）：卡片里挂真组件，海报打底，IO 挂卸 + 全局上限 9（见 MoseLiveThumb）
 const likes = ref<Set<string>>(new Set(JSON.parse(localStorage.getItem('suasm:mose-likes') || '[]')))
 const saves = ref<Set<string>>(new Set(JSON.parse(localStorage.getItem('suasm:mose-saves') || '[]')))
 const categoryOrder = ['卡片与媒体', '动效与交互', '按钮与控件', '视觉背景', '文字与排版', '工具与面板']
@@ -32,6 +35,10 @@ const categoryIconPaths: Record<string, [string, Record<string, string>][]> = {
   '视觉背景': [['circle', { cx: '12', cy: '12', r: '8.5' }], ['path', { d: 'M12 3.5a8.5 8.5 0 0 1 0 17Z', fill: 'currentColor', stroke: 'none', opacity: '.28' }]],
   '文字与排版': [['path', { d: 'M3.5 19 7.5 6l4 13' }], ['path', { d: 'M5.2 14.8h4.6' }], ['circle', { cx: '16.3', cy: '15', r: '3.6' }], ['path', { d: 'M19.9 11.4V19' }]],
   '工具与面板': [['rect', { x: '3.5', y: '4.5', width: '17', height: '15', rx: '3' }], ['path', { d: 'M3.5 9.5h17' }], ['path', { d: 'M9.5 9.5v10' }], ['path', { d: 'M15 9.5v10' }]],
+}
+function pickGroup(g: string, e: Event) {
+  group.value = g
+  ;(e.currentTarget as HTMLElement).scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', inline: 'center', block: 'nearest' })
 }
 const groups = computed(() => ['全部', ...categoryOrder.filter(g => items.value.some(i => i.group === g))])
 const groupOptions = computed(() => groups.value.map(g => ({ value: g, label: g })))
@@ -102,7 +109,7 @@ const loaded = new Map<string, Promise<void>>()
 function loadComponent(slug: string) {
   if (customElements.get('motion-' + slug)) return Promise.resolve()
   if (!loaded.has(slug)) loaded.set(slug, new Promise((resolve, reject) => {
-    const s = document.createElement('script'); s.src = `/mose/components/${slug}.js?v=20261227d`
+    const s = document.createElement('script'); s.src = `/mose/components/${slug}.js?v=20261227f`
     s.onload = () => resolve(); s.onerror = () => reject(new Error(slug)); document.head.append(s)
   }))
   return loaded.get(slug)!
@@ -200,22 +207,11 @@ function onKeydown(e: KeyboardEvent) {
 }
 let lastPick = ''
 let randomSeq = 0
-// 展开弹窗里组件按 lol 比例放大（小组件放大至 1.5 倍封顶），大组件按 stage 适配不溢出。
-// 用 zoom 做布局级放大（文字重新光栅化，不糊），不用 transform 拉伸。
+// 展开弹窗缩放对齐 mose 自然尺寸逻辑（见 mose-stage.ts）：offset 测自然尺寸不受
+// FLIP transform 影响、按 slug 缓存，重复打开尺寸不变；zoom 布局级缩放不糊。
 function fitModalZoom() {
   const host = randomHost.value
-  const stage = host?.closest('.mose-modal-stage') as HTMLElement | null
-  const el = host?.firstElementChild as HTMLElement | null
-  if (!host || !stage || !el) return
-  host.style.zoom = '1'
-  host.style.width = ''
-  const r = el.getBoundingClientRect()
-  if (!r.width || !r.height) return
-  const availW = Math.max(200, Math.min(stage.clientWidth - 48, stage.clientWidth * .634))
-  const availH = Math.max(160, Math.min(stage.clientHeight - 128, stage.clientHeight * .70))
-  const z = Math.max(.35, Math.min(1.5, availW / r.width, availH / r.height))
-  host.style.width = Math.ceil(r.width) + 'px'
-  host.style.zoom = String(+z.toFixed(3))
+  fitStageZoom(host, host?.closest('.mose-modal-stage') as HTMLElement | null, randomItem.value?.slug || '', randomItem.value ? exampleOf(randomItem.value) : '')
 }
 async function mountRandom() {
   const seqId = ++randomSeq
@@ -290,7 +286,7 @@ function captureOrigin(e?: Event) {
   const r = (thumb || card || t)?.getBoundingClientRect()
   modalOrigin.value = r ? { x: r.left, y: r.top, w: r.width, h: r.height } : null
 }
-const FLIP_EASE = 'cubic-bezier(.33,1,.68,1)' // Mose 实测缓出无回弹
+const FLIP_EASE = 'cubic-bezier(.22,.85,.21,1)' // mose 展开缓动（audit85 对齐）
 function reducedMotion() { return matchMedia('(prefers-reduced-motion: reduce)').matches }
 async function flipIn() {
   await nextTick()
@@ -301,7 +297,7 @@ async function flipIn() {
   // 遮罩独立淡入：只有背景毛玻璃虚化，左卡与右栏不被洗白
   const anims: Animation[] = []
   const track = (a?: Animation) => { if (a) anims.push(a); return a }
-  track(backdrop?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: FLIP_EASE, fill: 'both' }))
+  track(backdrop?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: FLIP_EASE, fill: 'both' }))
   if (o) {
     // 左卡 FLIP：从列表卡片缩略图的真实位置/尺寸展开到预览区（左上角对齐，非整块弹窗缩放）
     const sx = Math.max(o.w / r.width, .04), sy = Math.max(o.h / r.height, .04)
@@ -309,27 +305,27 @@ async function flipIn() {
     track(preview.animate([
       { transform: `translate(${o.x - r.left}px,${o.y - r.top}px) scale(${sx},${sy})`, transformOrigin: '0 0', opacity: .25, borderRadius: `${Math.min(17 / sx, 96)}px / ${Math.min(17 / sy, 96)}px`, boxShadow: '0 8px 24px rgb(30 50 90/.10)' },
       { transform: 'none', transformOrigin: '0 0', opacity: 1, borderRadius: endRadius + 'px', boxShadow: '0 24px 80px rgb(0 0 0/.16)' },
-    ], { duration: 420, easing: FLIP_EASE, fill: 'both' }))
+    ], { duration: 380, easing: FLIP_EASE, fill: 'both' }))
     // 组件本体反向缩放保持原尺寸居中，不随框拉伸；工具条与提示不参与反向缩放，稍后淡入
     const host = preview.querySelector('.mose-host') as HTMLElement | null
     const base = mobile ? .86 : 1
     track(host?.animate([
       { transform: `scale(${Math.min(base / sx, 3)},${Math.min(base / sy, 3)})` },
       { transform: `scale(${base})` },
-    ], { duration: 420, easing: FLIP_EASE, fill: 'both' }))
+    ], { duration: 380, easing: FLIP_EASE, fill: 'both' }))
   } else {
     track(preview.animate([
       { transform: 'translateY(24px) scale(.98)', opacity: 0 },
       { transform: 'none', opacity: 1 },
-    ], { duration: 420, easing: FLIP_EASE, fill: 'both' }))
+    ], { duration: 380, easing: FLIP_EASE, fill: 'both' }))
   }
   preview.querySelectorAll('.mose-stage-tools,.mose-hint').forEach(el => el.animate(
-    [{ opacity: 0 }, { opacity: 1 }], { duration: 180, delay: 140, easing: FLIP_EASE, fill: 'backwards' }))
-  // 右栏独立滑入淡入，与左卡展开错峰同步完成
+    [{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay: 120, easing: FLIP_EASE, fill: 'backwards' }))
+  // 右栏 400ms translateX(24px) 滑入，延迟 50ms 跟在左卡后面（mose 左先右后）
   track(info.animate([
-    { transform: mobile ? 'translateY(28px)' : 'translateX(28px)', transformOrigin: '100% 50%', opacity: 0 },
+    { transform: mobile ? 'translateY(24px)' : 'translateX(24px)', transformOrigin: '100% 50%', opacity: 0 },
     { transform: 'none', transformOrigin: '100% 50%', opacity: 1 },
-  ], { duration: 420, easing: FLIP_EASE, fill: 'both' }))
+  ], { duration: 400, delay: 50, easing: FLIP_EASE, fill: 'both' }))
   modalEntering.value = false
   // 动画结束后取消 fill 并释放合成层，避免图层按起始小尺寸光栅化后放大发糊（时序不变）
   void Promise.allSettled(anims.map(a => a.finished)).then(() => {
@@ -373,7 +369,7 @@ function closeRandom(instant = false) {
   if (preview && info) {
     const mobile = matchMedia('(max-width: 900px)').matches
     // 遮罩独立淡出，列表逐渐清晰
-    backdrop?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 360, easing: FLIP_EASE, fill: 'forwards' })
+    backdrop?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, easing: FLIP_EASE, fill: 'forwards' })
     preview.querySelectorAll('.mose-stage-tools,.mose-hint').forEach(el => el.animate(
       [{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: FLIP_EASE, fill: 'forwards' }))
     if (o) {
@@ -384,31 +380,26 @@ function closeRandom(instant = false) {
       preview.animate([
         { transform: 'none', transformOrigin: '0 0', opacity: 1, borderRadius: endRadius + 'px', boxShadow: '0 24px 80px rgb(0 0 0/.16)' },
         { transform: `translate(${o.x - r.left}px,${o.y - r.top}px) scale(${sx},${sy})`, transformOrigin: '0 0', opacity: 0, borderRadius: `${Math.min(17 / sx, 96)}px / ${Math.min(17 / sy, 96)}px`, boxShadow: '0 8px 24px rgb(30 50 90/.10)' },
-      ], { duration: 360, easing: FLIP_EASE, fill: 'forwards' })
+      ], { duration: 380, easing: FLIP_EASE, fill: 'forwards' })
       const host = preview.querySelector('.mose-host') as HTMLElement | null
       const base = mobile ? .86 : 1
       host?.animate([
         { transform: `scale(${base})` },
         { transform: `scale(${Math.min(base / sx, 3)},${Math.min(base / sy, 3)})` },
-      ], { duration: 360, easing: FLIP_EASE, fill: 'forwards' })
+      ], { duration: 380, easing: FLIP_EASE, fill: 'forwards' })
     } else {
       preview.animate([
         { transform: 'none', opacity: 1 },
         { transform: 'translateY(24px) scale(.98)', opacity: 0 },
       ], { duration: 340, easing: FLIP_EASE, fill: 'forwards' })
     }
-    // 右栏慢慢消失：不跟左卡同速。左卡 360ms 缩回原卡，右栏用 480ms
-    // 分段淡出（前段几乎不透明、后段才溶掉）+ 小幅右移 + 轻微失焦，
-    // 中间帧右栏仍残留在右缘半透明，而不是一关就整体没了。
-    const slide = (px: number) => mobile ? `translateY(${px}px)` : `translateX(${px}px)`
+    // 右栏 300ms translateX(24px) 淡出，比左卡 380ms 先走完（mose 关闭时序）
     info.animate([
-      { transform: 'none', transformOrigin: '100% 50%', opacity: 1, filter: 'blur(0px)', offset: 0 },
-      { transform: slide(5), transformOrigin: '100% 50%', opacity: .88, filter: 'blur(0px)', offset: .35 },
-      { transform: slide(13), transformOrigin: '100% 50%', opacity: .48, filter: 'blur(2px)', offset: .7 },
-      { transform: slide(22), transformOrigin: '100% 50%', opacity: 0, filter: 'blur(5px)', offset: 1 },
-    ], { duration: 480, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'forwards' })
-    setTimeout(finish, 480)
-  } else setTimeout(finish, 480)
+      { transform: 'none', transformOrigin: '100% 50%', opacity: 1 },
+      { transform: mobile ? 'translateY(24px)' : 'translateX(24px)', transformOrigin: '100% 50%', opacity: 0 },
+    ], { duration: 300, easing: FLIP_EASE, fill: 'forwards' })
+    setTimeout(finish, 380)
+  } else setTimeout(finish, 380)
 }
 async function copyRandomPrompt() {
   if (!randomItem.value) return
@@ -440,7 +431,7 @@ watch(sentinel, el => {
 onBeforeUnmount(() => { mountSeq++; randomSeq++; host.value?.replaceChildren(); randomHost.value?.replaceChildren(); sentinelObserver?.disconnect(); clearTimeout(toastTimer); document.body.style.overflow = ''; window.removeEventListener('keydown', onKeydown); document.removeEventListener('pointerdown', closeMenus) })
 onMounted(async () => {
   try {
-    const res = await fetch('/mose/catalog.json?v=20261227b'); if (!res.ok) throw new Error(String(res.status))
+    const res = await fetch('/mose/catalog.json?v=20261227f'); if (!res.ok) throw new Error(String(res.status))
     items.value = await res.json(); void mount()
     window.addEventListener('keydown', onKeydown); document.addEventListener('pointerdown', closeMenus)
     if (!current.value) { try { const back = JSON.parse(sessionStorage.getItem('suasm:mose-return') || 'null'); if (back) requestAnimationFrame(() => scrollTo(0, back.y || 0)) } catch {} }
@@ -459,7 +450,7 @@ onMounted(async () => {
       <div class="mose-tools mose-topbar" @pointermove="followEyes" @pointerleave="pupils && (pupils.style.transform = '')">
         <div class="mose-top-row">
           <div class="mose-category-tabs" role="tablist" aria-label="交互组件分类">
-            <button v-for="g in groups" :key="g" role="tab" :aria-selected="group === g" :class="{ on: group === g }" @click="group = g">{{ g }}</button>
+            <button v-for="g in groups" :key="g" role="tab" :aria-selected="group === g" :class="{ on: group === g }" @click="pickGroup(g, $event)">{{ g }}</button>
           </div>
           <GlassSearch v-model="query" :layers="searchLayers" label="按名称筛选组件" placeholder="按名称筛选" empty="没有找到匹配的组件" class="mose-catalog-search" :on-action="item => openBySlug(item.value)" />
         </div>
@@ -500,7 +491,7 @@ onMounted(async () => {
         <article v-for="i in visible" :key="i.slug" class="mose-card" @pointerenter="preload(i)" @touchstart.passive="preload(i)" @focusin="preload(i)" @click="openCard(i, $event)">
           <div class="mose-thumb" :data-slug="i.slug">
             <a :href="'/interaction/' + i.slug" :aria-label="i.zh + ' · ' + i.title" @click.prevent="rememberCard(i); openPeek(i, $event)">
-              <img :src="'/mose/thumbs/' + i.slug + '.webp?v=20261227e'" :alt="i.zh" loading="lazy" decoding="async" fetchpriority="low" />
+              <MoseLiveThumb :slug="i.slug" :example="exampleOf(i)" :alt="i.zh" />
               <span v-if="isFresh(i)" class="mose-fresh">新</span>
             </a>
             <button class="mose-expand" title="放大体验" :aria-label="'放大体验 ' + i.zh" @click="openPeek(i, $event)"><svg data-kubai="Expand" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M10.5 10.5L4 4M4 9.657L4 4L9.657 4" data-part="a1"/><path d="M13.5 13.5L20 20M20 14.343L20 20L14.343 20" data-part="a2"/></svg></button>
@@ -747,9 +738,12 @@ onMounted(async () => {
 .mose-page-head p{margin:0;font-size:14.5px;line-height:1.5;color:var(--quiet)}
 .mose-topbar{margin:0 0 20px;display:grid;gap:12px}
 .mose-top-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-.mose-category-tabs{display:flex;gap:2px;max-width:100%;overflow-x:auto;scrollbar-width:none;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
-.mose-category-tabs button{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--quiet);font-size:14.5px;font-weight:580;white-space:nowrap;cursor:pointer}
-.mose-category-tabs button.on{background:var(--panel);color:var(--ink);box-shadow:inset 0 1px 1px #ffffff45,0 1px 4px rgb(30 50 90/.08)}
+.mose-category-tabs{display:flex;gap:8px;max-width:100%;overflow-x:auto;scrollbar-width:none;padding:2px}
+.mose-category-tabs button{display:inline-flex;align-items:center;gap:7px;height:35px;padding:0 15px;border:1px solid var(--line-strong);border-radius:999px;background:transparent;color:var(--quiet);font-size:13.5px;font-weight:560;white-space:nowrap;cursor:pointer;transition:background-color .16s ease,color .16s ease,border-color .16s ease,transform .16s ease}
+.mose-category-tabs button:hover{border-color:var(--ink);color:var(--ink)}
+.mose-category-tabs button:active{transform:scale(.96)}
+.mose-category-tabs button.on{background:var(--ink);border-color:var(--ink);color:var(--panel)}
+@media(prefers-reduced-motion:reduce){.mose-category-tabs button{transition:none}.mose-category-tabs button:active{transform:none}}
 .mose-side h2{display:flex;align-items:center;gap:8px}
 .mose-category-tabs::-webkit-scrollbar{display:none}
 .mose-catalog-search{width:240px;flex:none;margin-left:auto}

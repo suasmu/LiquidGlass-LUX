@@ -5,12 +5,13 @@
   const lines = [
     'M54 148H94V102H160V126H228V80H292V58H330',
     'M54 148V102H126V80H194V102H260V80H292V58H330',
-    'M54 148H126V170H194V126H260V102H292V58H330'
+    'M54 148H126V170H194V126H260V102H292V58H330',
+    'M54 148V126H160V102H228V80H292V58H330'
   ]
   const marks = [
     {x:54,y:148, name:'Aquatic Park',note:'Start by the cable car.'},
-    {x:160,y:126, name:'North Beach',note:'Coffee on the corner.'},
-    {x:292,y:80, name:'The waterfront',note:'Look for the sea lions.'},
+    {x:160,y:126, name:'North Beach',note:'Turn at the café.'},
+    {x:292,y:80, name:'Waterfront',note:'Stay on Bay Street.'},
     {x:330,y:58, name:'Pier 37',note:'Walk out for the bay view.'}
   ]
   const streets = Array.from({length:14},(_,n)=>'M'+(28+n*33)+' -8v260').join('')+
@@ -54,8 +55,8 @@
     <g id="itinerary">
       <use href="#city"/>
       <use href="#route" stroke="#fff" stroke-width="8"/>
-      <use href="#route" stroke="#ff572b" stroke-width="4.5" class="ink"/>
-      <circle class="traveler" fill="#ff572b" stroke="#fff" stroke-width="2" r="5" opacity="0"/>
+      <use href="#route" stroke="#2563eb" stroke-width="4.5" class="ink"/>
+      <circle class="traveler" fill="#2563eb" stroke="#fff" stroke-width="2" r="5" opacity="0"/>
     </g>
   </defs></svg>`
   const icon='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M3 5L9 3L15 5L21 3V19L15 21L9 19L3 21ZM9 3V19M15 5V21"/></svg>'
@@ -93,7 +94,7 @@
     .pins{position:absolute;inset:0;opacity:1;transition:opacity .18s .57s}
     .closed .pins{opacity:0;pointer-events:none;transition-delay:0s}
     .spot{width:max(24px,9cqw);height:max(24px,9cqw);position:absolute;transform:translate(-50%,-50%);border-radius:100%;z-index:1}
-    .spot i{height:5cqw;width:5cqw;display:grid;place-items:center;border:.68cqw solid #ffffff33;color:#fff;font-size:2.8cqw;font-weight:650;font-style:normal;border-radius:50%;background:#ff572b;box-shadow:0 .5cqw 1cqw #3c1e1233;transition:scale .32s var(--ease)}
+    .spot i{height:5cqw;width:5cqw;display:grid;place-items:center;border:.68cqw solid #ffffff33;color:#fff;font-size:2.8cqw;font-weight:650;font-style:normal;border-radius:50%;background:#2563eb;box-shadow:0 .5cqw 1cqw #3c1e1233;transition:scale .32s var(--ease)}
     .spot:first-child i{background:#202628}
     .spot:last-child i{width:8cqw;height:8cqw;border-radius:50% 50% 50% .8cqw;transform:translateY(-5cqw) rotate(-45deg);transform-origin:center center}
     .spot:last-child i:before{content:"";width:2.6cqw;height:2.6cqw;background:white;border-radius:50%}
@@ -110,15 +111,15 @@
     .name{font-weight:550;font-size:5cqw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
     output{margin-left:auto;display:flex;align-items:center;gap:1.5cqw;color:#535c62;white-space:nowrap;font-size:3.8cqw;font-variant-numeric:tabular-nums}
     output svg{width:4cqw;height:4cqw}
-    .fold{padding:1.6cqw;border-radius:50%;background:#f0f2f3;width:9cqw;height:9cqw}
-    .fold svg{width:5cqw;height:5cqw}
-    .fold:hover{background:#e5e9eb}
-    .closed .fold{background:#fdece6;color:#cb451b}
-    nav{background:#f1f3f4;display:grid;grid-template-columns:repeat(3,1fr);border-radius:20cqw;position:relative;isolation:isolate;touch-action:pan-y;padding:1cqw}
-    nav:before{content:'';position:absolute;left:1cqw;top:1cqw;bottom:1cqw;background:#202427;width:calc((100% - 2cqw)/3);border-radius:inherit;z-index:-1;transform:translateX(calc(100% * var(--mode,0)));transition:transform .42s cubic-bezier(.2,.86,.26,1.1)}
-    nav button{min-height:max(36px,10cqw);border-radius:inherit;font-size:4cqw;color:#515b60;touch-action:pan-y;transition:color .2s,scale .25s}
+    .fold{margin:3.6cqw auto 0;padding:0 4.5cqw;border-radius:99px;background:#fff;height:34px;min-height:34px;font-size:13.5px;font-weight:520;box-shadow:0 6px 18px #26364114,0 0 0 1px #777f8c22}
+    .fold svg{width:16px;height:16px}
+    .fold:hover{background:#f4f6f7}
+    .closed .fold{background:#e3ecfd;color:#1d4ed8}
+    nav{background:#f1f3f4;display:grid;grid-template-columns:repeat(4,1fr);border-radius:3.6cqw;position:relative;isolation:isolate;touch-action:pan-y;padding:1cqw}
+    nav:before{content:'';position:absolute;left:1cqw;top:1cqw;bottom:1cqw;background:#fff;width:calc((100% - 2cqw)/4);border-radius:2.8cqw;box-shadow:0 .4cqw 1.4cqw #2636411f;z-index:-1;transform:translateX(calc(100% * var(--mode,0)));transition:transform .42s cubic-bezier(.2,.86,.26,1.1)}
+    nav button{min-height:max(36px,10cqw);border-radius:inherit;font-size:3.8cqw;color:#515b60;touch-action:pan-y;transition:color .2s,scale .25s}
     nav button svg{width:5cqw;height:5cqw;stroke-width:1.7}
-    nav button[aria-pressed=true]{color:white}
+    nav button[aria-pressed=true]{color:#17181c;font-weight:560}
     nav button:active,.fold:active{scale:.94}
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
   </style>
@@ -139,10 +140,11 @@
     </div>
     <footer>
       <header><b class="name"></b>
-      <output><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7V12L15.5 14"/></svg><span></span></output>
-      <button class="fold" type="button" aria-label="Fold map" aria-expanded="true" title="Fold map">${icon}</button></header>
-      <nav aria-label="Travel mode"><button type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>Ride</button><button type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/></svg>Bike</button><button type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/></svg>Walk</button></nav>
+      <output><span></span></output>
+      </header>
+      <nav aria-label="Travel mode"><button type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>Drive</button><button type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="13" rx="3"/><path d="M5 10h14M8.5 19.5 6.5 22M15.5 19.5l2 2.5"/><circle cx="8.8" cy="13.4" r=".6" fill="currentColor"/><circle cx="15.2" cy="13.4" r=".6" fill="currentColor"/></svg>Transit</button><button type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="4" r="1.8" fill="currentColor" stroke="none"/><path d="M13 7.5 10.5 12l2.5 3 1 5M10.5 12 7 15l-1.5 5M13 7.5l3 2.5 2.5 1M10.5 12l-3.5-1-2 2.5M13 15l-3 2-1 4.5"/></svg>Walk</button><button type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/></svg>Bike</button></nav>
     </footer>
+    <button class="fold" type="button" aria-label="Fold map" aria-expanded="true" title="Fold map">${icon}<span>Fold map</span></button>
   </article>`
 
   customElements.define(tag, class extends HTMLElement {
@@ -168,7 +170,7 @@
       const road=$('#route'),dot=$('.traveler'),ink=$('.ink')
       const fold=$('.fold'),unfold=$('.unfold')
       let selected=0,shown=0,drag,closed=false,latched=-1
-      const minutes=[7,12,34]
+      const minutes=[7,12,34,18]
       const show=i=>{
         pins.forEach((p,j)=>p.setAttribute('aria-pressed',String(i===j)))
         note.classList.toggle('visible',i>=0)
@@ -201,7 +203,7 @@
         $('.pins').inert=closed
         $('article').classList.toggle('closed',closed)
         fold.setAttribute('aria-expanded',String(!closed))
-        fold.setAttribute('aria-label',fold.title=closed?'Unfold map':'Fold map')
+        fold.setAttribute('aria-label',fold.title=closed?'Unfold map':'Fold map');fold.querySelector('span').textContent=closed?'Unfold map':'Fold map'
         unfold.hidden=!closed
         emit('map-fold',{folded:closed})
       }
@@ -247,7 +249,7 @@
       }
       const at=e=>{
         const box=nav.getBoundingClientRect()
-        return Math.max(0,Math.min(2,Math.floor((e.clientX-box.left)*3/box.width)))
+        return Math.max(0,Math.min(3,Math.floor((e.clientX-box.left)*4/box.width)))
       }
       nav.onpointerdown=e=>{
         if(!e.isPrimary||e.button!==0)return
@@ -264,7 +266,7 @@
           const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-1,ArrowDown:1}[e.key]
           if(!step)return
           e.preventDefault()
-          const next=(i+step+3)%3
+          const next=(i+step+4)%4
           modes[next].focus({preventScroll:true})
           pick(next,true)
         }

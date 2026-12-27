@@ -5,8 +5,8 @@
   template.innerHTML=`<style>
         :host{-webkit-tap-highlight-color:transparent}
         :host([data-mk-pointer]) :is(:focus,:focus-within){outline:none!important}
-    :host{display:block;width:var(--motion-width,min(100%,580px));max-width:100%;letter-spacing:0}
-    button{position:relative;display:block;width:100%;aspect-ratio:8/5;overflow:hidden;isolation:isolate;background:#d5deea;border-radius:var(--motion-radius,20px);border:0;padding:0;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
+    :host{display:block;width:100%;max-width:none;letter-spacing:0}
+    button{position:relative;display:block;width:100%;aspect-ratio:8/5;overflow:hidden;isolation:isolate;background:#d5deea;border-radius:var(--motion-radius,0px);border:0;padding:0;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
     button:active{cursor:grabbing}
     button:focus-visible{outline:2px solid #3869b8;outline-offset:4px}
     img{display:block;width:100%;height:100%;object-fit:cover;user-select:none;pointer-events:none}
@@ -53,7 +53,7 @@
         context.drawImage(photo,(source.width-pw)/2,(source.height-ph)/2,pw,ph);
         pixels=context.getImageData(0,0,source.width,source.height).data;
         zoom=clamp(+this.getAttribute('zoom')||2,1.2,4);
-        span=glass.width=glass.height=clamp(Math.round(r*2*pixelRatio),96,460);
+        span=glass.width=glass.height=clamp(Math.round(r*2*pixelRatio),96,720);
         buffer=output.createImageData(span,span);
         offsets=new Float32Array(span*span*4);
         const radius=r*pixelRatio;

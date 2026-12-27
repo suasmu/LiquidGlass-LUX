@@ -4,6 +4,7 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { Check, Contrast, Copy, RotateCcw, SlidersHorizontal } from 'lucide-vue-next'
 import ExpandModal, { type ExpandOrigin } from './ExpandModal.vue'
+import { fitStageZoom } from './mose-stage'
 
 export interface MoseExpandItem {
   slug: string; title: string; zh: string; desc: string; hint: string; prompt: string
@@ -32,7 +33,7 @@ function loadComponent(slug: string) {
   if (customElements.get('motion-' + slug)) return Promise.resolve()
   if (!loaded.has(slug)) loaded.set(slug, new Promise((resolve, reject) => {
     const s = document.createElement('script')
-    s.src = `/mose/components/${slug}.js?v=20261227d`
+    s.src = `/mose/components/${slug}.js?v=20261227f`
     s.onload = () => resolve()
     s.onerror = () => reject(new Error(slug))
     document.head.append(s)
@@ -64,20 +65,9 @@ async function mount() {
     if (current.value.slug === slug) loading.value = false
   }
 }
-// 展开里组件按 lol 比例放大（小组件放大至 1.5 倍封顶），大组件按 stage 适配不溢出；zoom 布局级放大不糊
+// 展开缩放对齐 mose 自然尺寸逻辑（见 mose-stage.ts），offset 测宽不受 FLIP transform 影响
 function fitZoom() {
-  const stage = host.value?.closest('.expand-stage') as HTMLElement | null
-  const el = host.value?.firstElementChild as HTMLElement | null
-  if (!host.value || !stage || !el) return
-  host.value.style.zoom = '1'
-  host.value.style.width = ''
-  const r = el.getBoundingClientRect()
-  if (!r.width || !r.height) return
-  const availW = Math.max(200, Math.min(stage.clientWidth - 48, stage.clientWidth * .634))
-  const availH = Math.max(160, Math.min(stage.clientHeight - 128, stage.clientHeight * .70))
-  const z = Math.max(.35, Math.min(1.5, availW / r.width, availH / r.height))
-  host.value.style.width = Math.ceil(r.width) + 'px'
-  host.value.style.zoom = String(+z.toFixed(3))
+  fitStageZoom(host.value, host.value?.closest('.expand-stage') as HTMLElement | null, current.value.slug, current.value.example)
 }
 onMounted(() => {
   mount()

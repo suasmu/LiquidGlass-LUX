@@ -10,11 +10,11 @@
   template.innerHTML=`<style>
         :host{-webkit-tap-highlight-color:transparent}
         :host([data-mk-pointer]) :is(:focus,:focus-within){outline:none!important}
-    :host{display:inline-block;vertical-align:middle;max-width:100%;width:360px;container-type:inline-size;text-align:left;color-scheme:light}
+    :host{display:block;vertical-align:middle;width:min(100%,490px);aspect-ratio:490/394;container-type:inline-size;text-align:left;color-scheme:light}
     :host([hidden]){display:none!important}
     *,*::before,*::after{box-sizing:border-box}
     section{padding:5.5cqw 6cqw 5cqw;background:white;border-radius:7cqw;color:#141516;box-shadow:inset 0 0 0 1px #777f8c33;
-      font:450 clamp(12px,4cqw,16px)/1.24 "Inter Tight",-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+      font:450 4cqw/1.24 "Inter Tight",-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
       font-feature-settings:"ss01","cv11";font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
     button{position:relative;border:0;background:none;margin:0;padding:0;cursor:pointer;color:inherit;user-select:none;-webkit-user-select:none;touch-action:manipulation}
     button:focus-visible{outline:2px solid #3869b8;outline-offset:4px}
@@ -41,8 +41,8 @@
     footer{margin-top:5cqw;justify-content:space-between}
     footer div{min-width:0}
     b,small{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
-    b{font-weight:400;font-size:clamp(12px,3.89cqw,14px);letter-spacing:0}
-    small{color:#696a70;letter-spacing:0;font-size:clamp(10px,3.06cqw,11px);margin-top:1cqw}
+    b{font-weight:400;font-size:3.89cqw;letter-spacing:0}
+    small{color:#696a70;letter-spacing:0;font-size:3.06cqw;margin-top:1cqw}
     nav button{padding:.9cqw;flex:none;width:11cqw;aspect-ratio:1;border-radius:50%;transition:box-shadow .23s,transform .24s}
     nav img{border-radius:50%}
     nav [aria-pressed=true]{transform:translateY(-.8cqw) scale(1.08)}nav [aria-pressed=true]:after{content:'';position:absolute;bottom:-1.2cqw;left:45%;height:1cqw;width:1cqw;background:#757980;border-radius:50%}

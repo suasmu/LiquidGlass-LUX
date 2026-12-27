@@ -19,7 +19,7 @@
       root.innerHTML=`<style>
         :host{-webkit-tap-highlight-color:transparent}
         :host([data-mk-pointer]) :is(:focus,:focus-within){outline:none!important}
-        :host{letter-spacing:0;display:block;width:min(100%,342px);font:430 14px 'Inter Tight',-apple-system,sans-serif;color:#fff;container-type:inline-size}
+        :host{letter-spacing:0;display:block;width:min(100%,465px);aspect-ratio:465/581;font:430 14px 'Inter Tight',-apple-system,sans-serif;color:#fff;container-type:inline-size}
         :host([hidden]){display:none}
         button{padding:0;border:0;position:relative;background:#e3e4e7;color:inherit;display:block;width:100%;aspect-ratio:4/5;overflow:hidden;border-radius:7cqw;cursor:crosshair;isolation:isolate;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}
         button:focus-visible{outline:2px solid #3869b8;outline-offset:3px}

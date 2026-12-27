@@ -54,8 +54,9 @@
  transition:background 420ms ease var(--d),opacity 420ms ease var(--d)}
 .surface.done .col i{opacity:1}
 .sub{margin-top:calc(14*var(--u));font-size:calc(13.5*var(--u));font-weight:480;opacity:.62;transition:opacity 300ms ease}
-.surface.busy .num{opacity:.48}.surface.busy .sub{opacity:.48}
-.num{transition:opacity 300ms ease}
+.surface.busy .num{opacity:.55;filter:blur(calc(5*var(--u)))}
+.surface.busy .sub{opacity:.55;filter:blur(calc(3.5*var(--u)))}
+.num,.sub{transition:opacity 420ms ease,filter 420ms ease}
 button:focus{outline:none}button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 </style>
@@ -73,7 +74,7 @@ button:focus{outline:none}button:focus-visible{outline:2px solid #fff;outline-of
       const paint = after => cols.forEach((col, c) =>
         col.style.setProperty('--c', after ? colColor[c].after : colColor[c].before));
       paint(false);
-      const FROM = 357.8, TO = 331.4, DUR = 1700;
+      const FROM = 357.8, TO = 331.4, DUR = 2600; // long enough that the blurred Scanning mid-state is actually seen (batch5)
       const scan = () => {
         if (this._state === 'scanning') return;
         if (this._state === 'done') { // reset
@@ -95,7 +96,10 @@ button:focus{outline:none}button:focus-visible{outline:2px solid #fff;outline-of
         const t0 = performance.now();
         const tick = now => {
           const p = reduced ? 1 : Math.min(1, (now - t0) / DUR);
-          const eased = 1 - Math.pow(1 - p, 3);
+          // Mose mid-state: number still reads 357.8 GB, blurred, while the
+          // dots recolor; the countdown runs in the back half of the scan.
+          const cp = Math.min(1, Math.max(0, (p - .42) / .58));
+          const eased = 1 - Math.pow(1 - cp, 3);
           num.textContent = `${(FROM + (TO - FROM) * eased).toFixed(1)} GB`;
           if (p < 1) { this._raf = requestAnimationFrame(tick); return; }
           this._state = 'done';

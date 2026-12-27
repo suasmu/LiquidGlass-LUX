@@ -1,200 +1,108 @@
 (() => {
   const tag = 'motion-ink-register';
   if (customElements.get(tag)) return;
-  const { sin, cos, PI, floor, max, min, hypot } = Math;
-  const TAU = 2 * PI, clamp = n => max(0,min(1,n));
-
-  class InkRegister extends HTMLElement {
-    static observedAttributes = ['playing','speed','label'];
-    constructor() {
-      super();
-      const tree = this.attachShadow({mode:'open'});
-      // Focus stays on the control during drag. Only keyboard navigation needs a ring.
-      const keyboard = () => this.removeAttribute('data-mk-pointer');
-      this.addEventListener('pointerdown', () => {
-        this.setAttribute('data-mk-pointer', '');
-      }, true);
-      this.addEventListener('keydown', event => {
-        if (/^(Tab|Arrow|Home|End|Page)/.test(event.key)) keyboard();
-      }, true);
-      this.addEventListener('blur', keyboard);
-      tree.innerHTML = `
-        <style>
-        :host{-webkit-tap-highlight-color:transparent}
-        :host([data-mk-pointer]) :is(:focus,:focus-within){outline:none!important}
-          :host{display:block;width:var(--motion-width,min(620px,100%));max-width:100%}
-          :host([hidden]){display:none}
-          .surface{
-            box-sizing:border-box;display:block;position:relative;overflow:hidden;isolation:isolate;cursor:crosshair;
-            touch-action:none;user-select:none;background:transparent;color:inherit;border:0;padding:0;
-            border-radius:var(--motion-radius,22px);margin:0;width:100%;aspect-ratio:8/5;
-            outline-offset:4px;-webkit-tap-highlight-color:transparent
-          }
-          canvas{display:block;width:100%;height:100%}
-          .surface:focus-visible{outline:2px solid #3869b8}
-          .surface:active{cursor:grabbing}
-        </style>
-        <div class="surface" tabindex="0" role="group" aria-label="Ink Register，移动指针控制两个色版的偏移">
-          <canvas aria-hidden="true"></canvas>
-        </div>
-      `;
-      const btn = this.btn = tree.querySelector('.surface');
-      this.canvas = tree.querySelector('canvas');
-      this.g = this.canvas.getContext('2d',{alpha:false});
-      this.memo = {};
-      document.fonts?.load('700 24px "Inter Tight"').then(()=>{
-        if(this.isConnected){this.memo={};this.request()}
-      }).catch(()=>{});
-      this.x = this.tx = 0.7;
-      this.y = this.ty = 0.32;
-      this.time = 0;
-      this.motion = matchMedia('(prefers-reduced-motion: reduce)');
-      this.frame = now => this.update(now);
-      this.visibility = () => this.request();
-      this.access = () => {
-        this.playing = !this.motion.matches && this.getAttribute('playing')!=='false';
-        this.request();
+  // Lens photo stack: centre photo flat, neighbours fold away top/bottom
+  // like frames on a cylinder. Drag / wheel / arrows roll the stack.
+  class El extends HTMLElement {
+    static observedAttributes = ['label', 'speed'];
+    constructor() { super(); this.attachShadow({ mode: 'open' }); this._cl = []; }
+    connectedCallback() { this.mount(); }
+    disconnectedCallback() { this._cl.forEach(f => f()); this._cl = []; }
+    attributeChangedCallback(n, a, b) { if (this.isConnected && a !== b && this._ready) this.mount(); }
+    emit(d) { this.dispatchEvent(new CustomEvent('motion-change', { bubbles: true, composed: true, detail: d })); }
+    mount() {
+      this._cl.forEach(f => f()); this._cl = [];
+      this._ready = true;
+      const root = this.shadowRoot;
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const photos = ['pocket-lake', 'amber', 'pocket-peak', 'coast', 'flower', 'alpine'];
+      root.innerHTML = `<style>
+:host{display:block;width:min(380px,100%);font:500 15px/1.4 "Inter Tight",-apple-system,BlinkMacSystemFont,"Inter","Segoe UI","PingFang SC",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box}
+.stage{position:relative;height:349px;perspective:760px;touch-action:none;cursor:grab;outline:none;border-radius:18px}
+.stage:active{cursor:grabbing}
+.stage:focus-visible{outline:2px solid #3869b8;outline-offset:3px}
+.frame{position:absolute;left:50%;top:50%;width:300px;height:196px;margin:-98px 0 0 -150px;border-radius:14px;overflow:hidden;box-shadow:0 22px 44px rgba(30,34,44,.28);will-change:transform,opacity;backface-visibility:hidden}
+.frame img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.frame::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.25) 55%,rgba(20,24,34,.12));opacity:var(--sheen,0);pointer-events:none}
+@media(max-width:420px){.frame{width:78vw;height:51vw;margin:-25.5vw 0 0 -39vw}.stage{height:92vw}}
+</style>
+<div class="stage" tabindex="0" role="listbox" aria-label="Photo stack">
+${photos.map(p => `<div class="frame" role="option"><img src="/mose/media/${p}.webp" alt="" draggable="false"></div>`).join('')}
+</div>`;
+      const stage = root.querySelector('.stage');
+      const frames = [...root.querySelectorAll('.frame')];
+      const N = photos.length;
+      let pos = 1, shown = 1, raf = 0; // amber centred first, like the reference
+      const wrap = d => ((d % N) + N * 1.5) % N - N / 2;
+      const render = () => {
+        frames.forEach((f, i) => {
+          const d = wrap(i - shown);
+          const ad = Math.abs(d);
+          const y = d * 128;
+          const rot = Math.max(-58, Math.min(58, d * -48));
+          const scale = 1 - Math.min(ad, 2) * .045;
+          f.style.transform = `translateY(${y}px) rotateX(${rot}deg) scale(${scale})`;
+          f.style.opacity = ad > 1.55 ? '0' : String(1 - Math.max(0, ad - .55) * .55);
+          f.style.setProperty('--sheen', String(Math.min(.9, ad * .8)));
+          f.style.zIndex = String(10 - Math.round(ad * 2));
+          f.setAttribute('aria-selected', String(Math.round(shown) % N === i));
+        });
       };
-      const point = e => {
-        const r = btn.getBoundingClientRect();
-        this.aim((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);
+      const settle = () => {
+        cancelAnimationFrame(raf);
+        const step = () => {
+          shown += (pos - shown) * (reduced ? 1 : .14);
+          if (Math.abs(pos - shown) > .001) { render(); raf = requestAnimationFrame(step); }
+          else { shown = pos; render(); }
+        };
+        raf = requestAnimationFrame(step);
       };
-      btn.onpointerdown = e => {
-        if (!e.isPrimary || e.button !== 0) return;
-        this.drag = {x:e.clientX,y:e.clientY};
-        this.moved = false;
-        btn.setPointerCapture(e.pointerId);
-        point(e);
+      const go = next => {
+        pos = next;
+        settle();
+        this.emit({ index: ((Math.round(pos) % N) + N) % N });
       };
-      btn.onpointermove = e => {
-        if (!e.isPrimary || (!this.drag && e.pointerType!=='mouse')) return;
-        if (this.drag && hypot(this.drag.x-e.clientX,this.drag.y-e.clientY)>5) this.moved=true;
-        point(e);
-      };
-      btn.onlostpointercapture = () => {this.drag=null};
-      btn.onkeydown = e => {
-        const direction = {ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
-        if (!direction) return;
-        e.preventDefault();
-        this.aim(this.tx+.055*direction[0],this.ty+.055*direction[1]);
-      };
-    }
-    connectedCallback() {
-      this.observer = new IntersectionObserver(entries=>{
-        this.visible = entries[entries.length-1].isIntersecting;
-        this.request();
+      const on = (el, ev, f, opt) => { el.addEventListener(ev, f, opt); this._cl.push(() => el.removeEventListener(ev, f, opt)); };
+      let dragY = null, dragPos = 0, moved = false;
+      on(stage, 'pointerdown', e => {
+        dragY = e.clientY; dragPos = pos; moved = false;
+        stage.setPointerCapture(e.pointerId);
       });
-      this.observer.observe(this);
-      this.resize = new ResizeObserver(()=>this.request());
-      this.resize.observe(this);
-      this.motion.addEventListener('change',this.access);
-      document.addEventListener('visibilitychange',this.visibility);
-      this.visible = true;
-      this.access();
-    }
-    disconnectedCallback() {
-      this.observer?.disconnect();
-      this.resize?.disconnect();
-      this.motion.removeEventListener('change',this.access);
-      document.removeEventListener('visibilitychange',this.visibility);
-      cancelAnimationFrame(this.raf);
-      this.raf = this.last = 0;
-      this.drag = null;
-    }
-    attributeChangedCallback(name) {
-      if (name==='playing') {this.access();if(this.isConnected)this.emit('play-change',{playing:this.playing})}
-      else this.request();
-    }
-    emit(type,detail) {this.dispatchEvent(new CustomEvent(type,{detail,bubbles:true,composed:true}))}
-    aim(x,y) {
-      this.tx = clamp(x); this.ty = clamp(y);
-      this.request();
-      this.emit('focus-change',{x:this.tx,y:this.ty});
-    }
-    request() {
-      if (!this.isConnected || !this.visible || document.hidden) {
-        cancelAnimationFrame(this.raf);
-        this.last=this.raf=0;
-        return;
-      }
-      if (!this.raf) this.raf=requestAnimationFrame(this.frame);
-    }
-    // The only active clock. Static scenes request a frame only when the input changes.
-    update(now) {
-      this.raf = 0;
-      const delta = min(.09,max(0,(now-this.last)*.001));
-      if (this.last && delta < .022) {
-        this.raf=requestAnimationFrame(this.frame);
-        return;
-      }
-      const speed = min(3,max(.1,Number(this.getAttribute('speed'))||1));
-      if(this.playing && this.last) this.time += speed*delta;
-      const follow = this.motion.matches ? 1 : clamp(delta*12 + .12);
-      this.x += follow*(this.tx-this.x);
-      this.y += follow*(this.ty-this.y);
-      const canvas=this.canvas;
-      const width = max(200,min(2240,Math.round(canvas.clientWidth*(window.devicePixelRatio||1))));
-      if (canvas.width!==width) {
-        canvas.width=width;
-        canvas.height=Math.round(width*5/8);
-      }
-      this.g.save();
-      this.g.setTransform(canvas.width/720,0,0,canvas.height/450,0,0);
-      this.paint(this.g,this.time,this.x,this.y,this.memo);
-      this.g.restore();
-      this.last = now;
-      if (this.playing || hypot(this.x-this.tx,this.y-this.ty)>.001) this.raf=requestAnimationFrame(this.frame);
-      else this.last = 0;
-    }
-    // Design space is 720 × 450. Time is in seconds, pointer coordinates range from 0 to 1.
-    paint(g,t,x,y,memo) {
-      const label = Array.from(this.getAttribute('label')||"PRESS").slice(0,24).join('');
-      const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
-      const bg=c=>rect(0,0,720,450,c);
-      const stroke=(c,w=1)=>{g.lineWidth=w;g.strokeStyle=c;g.stroke()};
-      const line=(x1,y1,x2,y2,c,w=1)=>{g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);stroke(c,w)};
-      const fill=c=>{g.fillStyle=c;g.fill()};
-      const circle=(x,y,r,c,w=0)=>{g.beginPath();g.arc(x,y,Math.max(0,r),0,TAU);w?stroke(c,w):fill(c)};
-      const group=(x,y,r,f)=>{g.save();g.translate(x,y);g.rotate(r);f();g.restore()};
-      const text=(s,x,y,px,c,align="center",face="700",family="Inter Tight, Arial, sans-serif",max=718)=>{g.font=face+" "+px+"px "+family;g.fillStyle=c;g.textAlign=align;g.textBaseline="middle";g.fillText(s,x,y,max)};
-      const micro=(s,x,y,c,align="left")=>text(s,x,y,14,c,align,"600","monospace");
-      const buffer=(w,h)=>{const el=document.createElement("canvas");el.width=w;el.height=h;return el.getContext("2d")};
-      const hash=k=>{const f=sin(k*171.391+12.8)*43876.348;return f-Math.floor(f)};
-      // Cache film grain so the texture stays stable as the scene moves.
-      const noise = alpha => {
-        if (!memo.noise) {
-          const q = buffer(480,300);
-          const pixels = q.createImageData(480,300);
-          const d = pixels.data;
-          for (let i=0; i<d.length; i+=4) {
-            d[i] = d[i+1] = d[i+2] = hash(i)*255;
-            d[i+3] = 255;
-          }
-          q.putImageData(pixels,0,0);
-          memo.noise = q.canvas;
-        }
-        g.save();
-        g.imageSmoothingEnabled = false;
-        g.globalAlpha = alpha;
-        g.drawImage(memo.noise,0,0,720,450);
-        g.restore();
+      on(stage, 'pointermove', e => {
+        if (dragY === null) return;
+        const dy = e.clientY - dragY;
+        if (Math.abs(dy) > 4) moved = true;
+        pos = dragPos - dy / 128;
+        shown = pos; render();
+      });
+      const end = e => {
+        if (dragY === null) return;
+        if (!moved) {
+          // Tap upper / lower frame to roll toward it.
+          const r = stage.getBoundingClientRect();
+          const rel = (e.clientY - r.top) / r.height;
+          if (rel < .36) go(Math.round(pos) - 1);
+          else if (rel > .64) go(Math.round(pos) + 1);
+        } else go(Math.round(pos));
+        dragY = null;
       };
-      const fit=(s,w,h,family="Inter Tight, Arial, sans-serif",weight="900")=>{g.font=weight+" "+h+"px "+family;return Math.min(h,h*w/g.measureText(s).width)};
-      const ink='#231f1a',aqua='#0ca6cd',red='#f94430'
-      bg('#ffffff')
-      const u=(x-.5)*98+4*cos(t*1.6),v=(y-.5)*54+3*sin(t*1.25)
-      g.globalCompositeOperation='multiply'
-      for(const side of [-1,1]){
-        const c=side===1?red:aqua
-        group(360+u*side,217+v*side,side*.016*cos(t*.7),()=>{
-          g.scale(1,1.41)
-          text(label,0,11,fit(label,605,192),c,'center','900')
-        })
-        circle(360+side*u*.65,354+v*.49*side,14,c)
-      }
-      g.globalCompositeOperation='source-over'
-     noise(.01)
+      on(stage, 'pointerup', end);
+      on(stage, 'pointercancel', () => { dragY = null; go(Math.round(pos)); });
+      let wheelLock = 0;
+      on(stage, 'wheel', e => {
+        e.preventDefault();
+        const now = performance.now();
+        if (now - wheelLock < 240 || Math.abs(e.deltaY) < 4) return;
+        wheelLock = now;
+        go(Math.round(pos) + (e.deltaY > 0 ? 1 : -1));
+      }, { passive: false });
+      on(stage, 'keydown', e => {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); go(Math.round(pos) + 1); }
+        if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); go(Math.round(pos) - 1); }
+      });
+      render();
     }
   }
-  customElements.define(tag,InkRegister);
+  customElements.define(tag, El);
 })();

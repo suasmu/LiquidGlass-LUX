@@ -1,115 +1,125 @@
 (() => {
   const tag = 'motion-time-roller';
   if (customElements.get(tag)) return;
-
-  class TimeRollerControl extends HTMLElement {
-    static observedAttributes = ["hour","minute"];
-    constructor() {
-      super();
-      this.attachShadow({mode:'open'});
-      // Focus stays on the control during drag. Only keyboard navigation needs a ring.
-      const keyboard = () => this.removeAttribute('data-mk-pointer');
-      this.addEventListener('pointerdown', () => {
-        this.setAttribute('data-mk-pointer', '');
-      }, true);
-      this.addEventListener('keydown', event => {
-        if (/^(Tab|Arrow|Home|End|Page)/.test(event.key)) keyboard();
-      }, true);
-      this.addEventListener('blur', keyboard);
-    }
+  // Mose current design (audit batch5, 2026-12-27): a black capsule stepper
+  // "− 09:30 +" — each tap moves five minutes, holding repeats, dragging the
+  // readout or scrolling over it steps too. Digits roll in the step
+  // direction. Natural size 342x78.
+  class El extends HTMLElement {
+    static observedAttributes = ['hour', 'minute'];
+    constructor() { super(); this.attachShadow({ mode: 'open' }); this._cl = []; }
     connectedCallback() { this.mount(); }
-    disconnectedCallback() { this.release?.(); }
-    attributeChangedCallback(_,previous,next) {
-      if (this.isConnected && previous!==next) this.mount();
-    }
+    disconnectedCallback() { this._cl.forEach(f => f()); this._cl = []; }
+    emit(d) { this.dispatchEvent(new CustomEvent('time-change', { bubbles: true, composed: true, detail: d })); }
     mount() {
-      this.release?.();
-      const root=this.shadowRoot;
-      root.innerHTML=`<style>
-        :host{-webkit-tap-highlight-color:transparent}
-        :host([data-mk-pointer]) :is(:focus,:focus-within){outline:none!important}
-        :host{display:block;width:min(273px,100%);container-type:inline-size;font:400 15px/1.38 "Inter Tight",-apple-system,BlinkMacSystemFont,"Inter","Segoe UI","PingFang SC",system-ui,sans-serif;letter-spacing:0;font-optical-sizing:auto;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;color:#20211f;color-scheme:light;text-align:left}
-        *{box-sizing:border-box}
-        button,input{font:inherit;letter-spacing:inherit;color:inherit}
-        button{border:0;background:none;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:scale .24s cubic-bezier(.17,.84,.32,1.15),transform .28s cubic-bezier(.2,1.14,.4,1),color .17s,background-color .2s,box-shadow .2s;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
-        button:active:not(:disabled){scale:.965;transition-duration:.085s}button:disabled{opacity:.45;cursor:default}
-        :focus-visible{outline:2px solid #3869b8;outline-offset:3px}
-        svg{display:block;flex:none}
-        b{font-weight:500}
-        strong{font-weight:500;letter-spacing:0}
-        [hidden]{display:none!important}
-        .wrap{display:grid;place-items:center}
-        .row{display:flex;align-items:center;gap:10px}
-        .between{display:flex;align-items:center;justify-content:space-between;gap:10px}
-        .paper{background:#fff;border:1px solid #777f8c33;box-shadow:0 2px 3px #191d1604;border-radius:21px;padding:22px}
-        .sub{font-size:12px;letter-spacing:0;font-weight:400;color:#72746f}
-        @keyframes lift{from{opacity:.12;transform:translateY(4px) scale(.985)}to{opacity:1;transform:none}}
-
-        .paper{position:relative;display:flex;justify-content:center;align-items:center;padding:14px}
-        .paper:before{content:"";position:absolute;inset:calc(50% - 23px) 10px;height:46px;background:#f2f3f5;border-radius:14px}
-        b,button{position:relative;color:#252622;font-size:27px}
-        button{display:grid;width:44%;touch-action:none;cursor:ns-resize}
-        section{display:grid;gap:0}
-        span{height:36px;line-height:36px;color:#6d716c;font-size:18px;opacity:.65}
-        span:first-child,span:last-child{opacity:.3}
-        span:nth-child(3){height:54px;line-height:54px;font-size:30px;color:#252622;opacity:1;font-weight:500}
-        b{font-weight:400}.paper{overflow:hidden}button:active:not(:disabled){scale:1}button{border-radius:10px}span{font-weight:400}button:focus-visible{outline-offset:0}
-        @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
-      </style>
-      <div class="paper"><button role="spinbutton" aria-label="Hours"><section></section></button><b>:</b><button role="spinbutton" aria-label="Minutes"><section></section></button></div>`;
-      const $=selector=>root.querySelector(selector);
-      const $$=selector=>Array.from(root.querySelectorAll(selector));
-      const attr=(key,fallback)=>this.getAttribute(key)??fallback;
-      const num=(key,fallback,min,max)=>{
-        const n=Number(attr(key,fallback));
-        return Number.isFinite(n)?Math.min(max,Math.max(min,n)):fallback;
+      const root = this.shadowRoot;
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const hour = Math.min(23, Math.max(0, parseInt(this.getAttribute('hour')) || 9));
+      const minute = Math.floor(Math.min(59, Math.max(0, parseInt(this.getAttribute('minute')) || 30)) / 5) * 5;
+      let total = hour * 60 + minute;
+      root.innerHTML = `<style>
+:host{display:block;width:min(342px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,sans-serif;color:#fff;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/342)}
+*{box-sizing:border-box}button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.capsule{width:calc(342*var(--u));height:calc(78*var(--u));border-radius:99px;background:linear-gradient(180deg,#26272c,#141518);display:flex;align-items:center;justify-content:space-between;padding:calc(9*var(--u));box-shadow:0 calc(18*var(--u)) calc(38*var(--u)) rgba(18,19,28,.35),inset 0 1px 0 rgba(255,255,255,.14)}
+.step{width:calc(60*var(--u));height:calc(60*var(--u));border-radius:50%;background:radial-gradient(circle at 38% 30%,#3a3b42,#1d1e23 72%);display:grid;place-items:center;color:#e8e9ed;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 calc(4*var(--u)) calc(12*var(--u)) rgba(0,0,0,.4);transition:transform 220ms cubic-bezier(.25,1.35,.35,1),background .2s;touch-action:none;user-select:none}
+.step:hover{transform:scale(1.06)}
+.step:active{transform:scale(.92)}
+.step svg{width:calc(22*var(--u));height:calc(22*var(--u))}
+.readout{flex:1;text-align:center;font-size:calc(34*var(--u));font-weight:600;letter-spacing:.01em;font-variant-numeric:tabular-nums;overflow:hidden;cursor:ew-resize;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:99px}
+.readout .digits{display:inline-block}
+.step:focus,.readout:focus{outline:none}
+.step:focus-visible,.readout:focus-visible{outline:2px solid #7aa7ff;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+<div class="capsule">
+  <button class="step minus" aria-label="Five minutes earlier">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>
+  </button>
+  <div class="readout" tabindex="0" role="spinbutton" aria-label="Time" aria-valuetext="09:30"><span class="digits">09:30</span></div>
+  <button class="step plus" aria-label="Five minutes later">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+  </button>
+</div>`;
+      const $ = s => root.querySelector(s);
+      const readout = $('.readout'), digits = $('.digits');
+      const fmt = t => `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+      const render = dir => {
+        digits.textContent = fmt(total);
+        readout.setAttribute('aria-valuetext', fmt(total));
+        if (dir && !reduced) digits.animate([
+          { transform: `translateY(${dir > 0 ? 14 : -14}px)`, opacity: 0 },
+          { transform: 'none', opacity: 1 }
+        ], { duration: 300, easing: 'cubic-bezier(.2,1.15,.3,1)' });
       };
-      const emit=detail=>this.dispatchEvent(new CustomEvent('time-change',{detail,bubbles:true,composed:true}));
-      const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const cleanup=[];
-      this.release=()=>cleanup.splice(0).forEach(fn=>fn());
-      const values=[Math.round(num('hour',9,0,23)),Math.floor(num('minute',30,0,59)/5)];
-      const pad=n=>String(n).padStart(2,'0');
-      $$('button').forEach((b,i)=>{
-       const count=i?12:24,step=i?5:1,col=b.firstChild;
-       b.setAttribute('aria-valuemin',0);b.setAttribute('aria-valuemax',(count-1)*step);
-       function roll(by){
-        values[i]=(values[i]+by+count)%count;
-        b.setAttribute('aria-valuenow',values[i]*step);
-        col.innerHTML=Array.from({length:5},(_,j)=>'<span>'+pad((values[i]+j-2+count)%count*step)+'</span>').join('');
-        if(!by)return;
-        if(!reduced){
-         col.getAnimations().forEach(a=>a.cancel());
-         col.animate([{translate:'0 '+Math.sign(by)*19+'px',opacity:.42},{translate:'0 0',opacity:1}],{duration:218,easing:'cubic-bezier(.17,.82,.21,1)'});
+      const step = dir => {
+        total = ((total + dir * 5) % 1440 + 1440) % 1440;
+        render(dir);
+        this.emit({ time: fmt(total), hour: Math.floor(total / 60), minute: total % 60 });
+      };
+      // tap = one step; hold = repeat after a short delay, accelerating
+      const bindStep = (el, dir) => {
+        let timer = 0, delay = 0, held = false;
+        const clear = () => { clearTimeout(delay); clearInterval(timer); timer = delay = 0; };
+        const down = e => {
+          if (e.button !== undefined && e.button !== 0) return;
+          held = false;
+          el.setPointerCapture(e.pointerId);
+          delay = setTimeout(() => {
+            held = true; step(dir);
+            timer = setInterval(() => step(dir), 110);
+          }, 420);
+        };
+        const up = () => { clear(); if (!held) step(dir); held = false; };
+        const cancel = () => { clear(); held = false; };
+        el.addEventListener('pointerdown', down);
+        el.addEventListener('pointerup', up);
+        el.addEventListener('pointercancel', cancel);
+        this._cl.push(() => {
+          clear();
+          el.removeEventListener('pointerdown', down);
+          el.removeEventListener('pointerup', up);
+          el.removeEventListener('pointercancel', cancel);
+        });
+      };
+      bindStep($('.minus'), -1);
+      bindStep($('.plus'), 1);
+      // drag / wheel / keys on the readout
+      let drag = null;
+      const down = e => {
+        if (e.button !== undefined && e.button !== 0) return;
+        drag = { x: e.clientX, acc: 0 };
+        readout.setPointerCapture(e.pointerId);
+      };
+      const move = e => {
+        if (!drag) return;
+        drag.acc += e.clientX - drag.x; drag.x = e.clientX;
+        while (Math.abs(drag.acc) >= 26) {
+          const dir = Math.sign(drag.acc);
+          step(dir); drag.acc -= dir * 26;
         }
-        emit({time:pad(values[0])+':'+pad(values[1]*5)});
-       }
-       let start,moved=false;
-       b.onpointerdown=e=>{start=e.clientY;moved=false;b.setPointerCapture(e.pointerId)};
-       b.onpointermove=e=>{
-        if(!b.hasPointerCapture(e.pointerId))return;
-        const delta=start-e.clientY;
-        if(Math.abs(delta)>=24){roll(Math.sign(delta));start=e.clientY;moved=true}
-       };
-       b.onclick=e=>{
-        if(e.detail&&moved)return;
-        const y=e.clientY-b.getBoundingClientRect().top-b.clientHeight/2;
-        roll(e.detail?Math.sign(y)*(Math.abs(y)>62?2:1):1);
-       };
-       let wheel=0,lastWheel=-Infinity;
-       b.onwheel=e=>{
-        e.preventDefault();
-        if(e.timeStamp-lastWheel>130||Math.sign(e.deltaY)!==Math.sign(wheel))wheel=0;
-        lastWheel=e.timeStamp;
-        wheel+=e.deltaY*(e.deltaMode===1?18:e.deltaMode===2?150:1);
-        if(Math.abs(wheel)>=22){roll(Math.sign(wheel));wheel=0}
-       };
-       b.onkeydown=e=>{
-        if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();roll(e.key==='ArrowDown'?-1:1)}
-       };
-       roll(0);
+      };
+      const up = () => { drag = null; };
+      const wheel = e => { e.preventDefault(); step(e.deltaY + e.deltaX > 0 ? 1 : -1); };
+      const key = e => {
+        const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+        if (d) { e.preventDefault(); step(d); }
+      };
+      readout.addEventListener('pointerdown', down);
+      readout.addEventListener('pointermove', move);
+      readout.addEventListener('pointerup', up);
+      readout.addEventListener('pointercancel', up);
+      readout.addEventListener('wheel', wheel, { passive: false });
+      readout.addEventListener('keydown', key);
+      this._cl.push(() => {
+        readout.removeEventListener('pointerdown', down);
+        readout.removeEventListener('pointermove', move);
+        readout.removeEventListener('pointerup', up);
+        readout.removeEventListener('pointercancel', up);
+        readout.removeEventListener('wheel', wheel);
+        readout.removeEventListener('keydown', key);
       });
+      render(0);
     }
   }
-  customElements.define(tag,TimeRollerControl);
+  customElements.define(tag, El);
 })();

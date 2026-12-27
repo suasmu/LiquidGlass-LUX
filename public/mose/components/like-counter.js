@@ -41,8 +41,8 @@ SOFTWARE.
     .heart {position:relative}
     svg {fill:transparent;transition:color .16s,fill .16s}
     button:hover svg {color:#fa3766}
-    button[aria-pressed=true] {background:#ffe6ef;color:#d81051;border-color:#fecee133}
-    button[aria-pressed=true] svg {color:#fa3766;fill:#fa3766}
+    button[aria-pressed=true] {background:#ffe6ef;color:#d81051;border-color:#fecee133;transition:transform .24s cubic-bezier(.22,1.15,.34,1),background-color .3s,border-color .3s,color .45s ease .9s}
+    button[aria-pressed=true] svg {color:#fa3766;fill:#fa3766;transition:color .3s,fill .45s ease .9s}
     i {position:absolute;left:45%;top:45%;height:8px;width:5px;border-radius:2px;opacity:0;pointer-events:none;animation:burst .63s ease-out}
     .count {display:grid;align-items:center;overflow:hidden;line-height:1.25}
     .count span {grid-area:1/1}

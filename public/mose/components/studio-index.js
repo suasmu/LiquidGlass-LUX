@@ -29,7 +29,7 @@ SOFTWARE.
   template.innerHTML=`<style>
         :host{-webkit-tap-highlight-color:transparent}
         :host([data-mk-pointer]) :is(:focus,:focus-within){outline:none!important}
-    :host{display:block;width:min(100%,466px);container-type:inline-size;color-scheme:light;
+    :host{display:block;width:min(100%,466px);aspect-ratio:466/334;container-type:inline-size;color-scheme:light;
       color:#17181a;font:400 15px/1.25 'Inter Tight',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
       -webkit-font-smoothing:antialiased;font-feature-settings:"ss01","cv11";letter-spacing:0;
       --ease:cubic-bezier(.22,.85,.25,1);--spring:cubic-bezier(.2,1.19,.28,1);--line:#777f8c33}

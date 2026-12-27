@@ -184,7 +184,9 @@ nav button:focus-visible{outline:2px solid #5883ff;outline-offset:3px}
         }
         if (!reduced && mode === 2) gYaw += .09 * dt;
         if (vel) {
-          q += vel * dt; vel *= Math.exp(-3.5 * dt);
+          q += vel * dt;
+          if (mode !== 2 && (q < -.6 || q > .6)) { q = clamp(q, -.6, .6); vel = 0; }
+          vel *= Math.exp(-3.5 * dt);
           if (Math.abs(vel) < .005) vel = 0;
         }
         draw();
@@ -215,10 +217,15 @@ nav button:focus-visible{outline:2px solid #5883ff;outline-offset:3px}
         if (!drag || !e.isPrimary) return;
         const w = canvas.clientWidth || 444, now = performance.now();
         const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-        const dq = dx * 5 / w;
-        q += dq; S = clamp(S + dy * 4 / w, -.92, 1);
+        // Gentle gain + hard bounds: the old 5/w gain let a normal drag
+        // rotate the route edge-on into a vertical strip; mose stays mild
+        // (batch5). Globe keeps free yaw, Route/Detail clamp to +-0.6 rad.
+        const dq = dx * 1.05 / w;
+        q += dq;
+        if (mode !== 2) q = clamp(q, -.6, .6);
+        S = clamp(S + dy * 1.5 / w, -.3, .8);
         const dt = Math.max(1, now - drag.t) / 1000;
-        drag.v = clamp(dq / dt, -6, 6);
+        drag.v = clamp(dq / dt, -2.2, 2.2);
         drag.x = e.clientX; drag.y = e.clientY; drag.t = now;
         kick();
       });
@@ -230,11 +237,12 @@ nav button:focus-visible{outline:2px solid #5883ff;outline-offset:3px}
       on(canvas, 'pointerup', endDrag);
       on(canvas, 'pointercancel', endDrag);
       on(canvas, 'keydown', e => {
-        const d = { ArrowLeft: [-.24, 0], ArrowRight: [.24, 0], ArrowUp: [0, -.16], ArrowDown: [0, .16] }[e.key];
+        const d = { ArrowLeft: [-.13, 0], ArrowRight: [.13, 0], ArrowUp: [0, -.09], ArrowDown: [0, .09] }[e.key];
         if (!d) return;
         e.preventDefault();
         if (mode === 0) setMode(1);
-        q += d[0]; S = clamp(S + d[1], -.92, 1); kick();
+        q += d[0]; if (mode !== 2) q = clamp(q, -.6, .6);
+        S = clamp(S + d[1], -.3, .8); kick();
       });
       this._io = new IntersectionObserver(es => {
         visible = es[es.length - 1].isIntersecting;

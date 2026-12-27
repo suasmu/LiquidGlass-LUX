@@ -20,7 +20,7 @@
       root.innerHTML=`<style>
         :host{-webkit-tap-highlight-color:transparent}
         :host([data-mk-pointer]) :is(:focus,:focus-within){outline:none!important}
-        :host{display:block;width:min(100%,412px);container-type:inline-size;color:#161719;font:450 14px/1.25 'Inter Tight',-apple-system,sans-serif;letter-spacing:0;color-scheme:light}
+        :host{display:block;width:min(100%,412px);aspect-ratio:412/309;container-type:inline-size;color:#161719;font:450 14px/1.25 'Inter Tight',-apple-system,sans-serif;letter-spacing:0;color-scheme:light}
         :host([hidden]){display:none}
         *{box-sizing:border-box}
         button{background:none;border:0;color:inherit;font:inherit;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}

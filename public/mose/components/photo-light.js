@@ -1,113 +1,129 @@
 (() => {
-  const tag = 'motion-photo-light'
-  if (customElements.get(tag)) return
-  const template = document.createElement('template')
-  template.innerHTML = `<style>
-        :host{-webkit-tap-highlight-color:transparent}
-        :host([data-mk-pointer]) :is(:focus,:focus-within){outline:none!important}
-    :host {display:inline-block;vertical-align:middle;max-width:100%;width:410px;container-type:inline-size;text-align:left;color-scheme:light}
-    :host([hidden]),[hidden] {display:none!important}
-    *,*::before,*::after {box-sizing:border-box}
-    .panel {display:block;position:relative;isolation:isolate;overflow:hidden;background:#fff;color:#1c1c1d;padding:6cqw;border-radius:7cqw;box-shadow:inset 0 0 0 1px #777f8c33;font:400 clamp(12px,4cqw,16px)/1.4 "Inter Tight",-apple-system,BlinkMacSystemFont,"Inter","Segoe UI","PingFang SC",sans-serif;font-variant-numeric:tabular-nums;font-kerning:normal;-webkit-font-smoothing:antialiased;letter-spacing:0;-webkit-tap-highlight-color:transparent}
-    button,input,select {font:inherit;font-variant-numeric:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0;cursor:pointer;touch-action:manipulation}
-    button {border:0;background:none;display:inline-flex;justify-content:center;align-items:center;gap:1.5cqw;border-radius:100px;transition:scale .18s ease-out,transform .28s cubic-bezier(.2,.8,.2,1),background-color .22s,color .22s,filter .18s}
-    @media(hover:hover) {button:hover:not(:disabled) {filter:brightness(.966)}}
-    button:active:not(:disabled) {scale:.965;transition-duration:90ms}
-    button:disabled {opacity:.42;cursor:default}
-    button:focus-visible,input:focus-visible,select:focus-visible {outline:2px solid #3869b8;outline-offset:2px}
-    svg {display:block;flex-shrink:0}
-    b,strong {font-weight:500}
-    .row {display:flex;align-items:center;justify-content:space-between;gap:2cqw}
-    .mono {font:400 clamp(10px,3.1cqw,13px)/1.3 ui-monospace,Menlo,monospace;letter-spacing:0;text-transform:uppercase}
-    .title {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    small {font-size:.86em;opacity:.68;letter-spacing:0}
-    input[type=range] {width:100%;accent-color:var(--accent,#18181a);min-height:30px;display:block}
-    .panel{background:#252421;color:#fff;padding:3cqw;--accent:#b6c8ff}
-    button{position:relative;border-radius:4cqw;width:100%;height:56cqw;background:50% 32%/cover url("/mose/media/cap.webp");touch-action:none;cursor:crosshair}
-    button:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--x) var(--y),#fff0bf77,transparent 24%,#1e1020d9 72%);border-radius:inherit;opacity:var(--alpha);transition:opacity .1s}
-    button svg{position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;filter:drop-shadow(0 1px 1px #0008);transition:top .07s,left .07s,scale .3s}
-    footer{margin:4cqw 2cqw 0}
-    input[type=range]{--rail:#53524d;--ink:var(--accent,currentColor);appearance:none;background:none;touch-action:pan-y}
-    input[type=range]::-webkit-slider-runnable-track{height:4px;background:linear-gradient(to right,var(--ink) 0 var(--pos),var(--rail) var(--pos));border-radius:8px}
-    input[type=range]::-moz-range-track{height:4px;background:linear-gradient(to right,var(--ink) 0 var(--pos),var(--rail) var(--pos));border-radius:8px}
-    input[type=range]::-webkit-slider-thumb{appearance:none;width:14px;height:14px;border-radius:50%;background:var(--ink);margin-top:-5px;transition:scale .18s}
-    input[type=range]::-moz-range-thumb{border:0;width:14px;height:14px;border-radius:50%;background:var(--ink);transition:scale .18s}
-    input[type=range]:is(:hover,:active)::-webkit-slider-thumb{scale:1.16}
-    input[type=range]:is(:hover,:active)::-moz-range-thumb{scale:1.16}
-    button:active svg{scale:1.16}footer{font-size:.92em}output{opacity:.78}
-    @media (prefers-reduced-motion:reduce) {*,*::before,*::after {animation:none!important;transition:none!important}}
-  </style>
-  <section class="panel">
-    <button type="button" aria-label="Move light with arrow keys"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/></svg></button>
-    <footer><header class="row">Light intensity <output></output></header><input type="range" aria-label="Light intensity" min="0" max="100" value="50"></footer>
-  </section>`
-
-  customElements.define(tag, class extends HTMLElement {
-    static observedAttributes = ['power']
-
-    constructor() {
-      super()
-      this.attachShadow({ mode: 'open' })
-      // Focus stays on the control during drag. Only keyboard navigation needs a ring.
-      const keyboard = () => this.removeAttribute('data-mk-pointer');
-      this.addEventListener('pointerdown', () => {
-        this.setAttribute('data-mk-pointer', '');
-      }, true);
-      this.addEventListener('keydown', event => {
-        if (/^(Tab|Arrow|Home|End|Page)/.test(event.key)) keyboard();
-      }, true);
-      this.addEventListener('blur', keyboard);
+  const tag = 'motion-photo-light';
+  if (customElements.get(tag)) return;
+  // Mose current design (audit batch5, 2026-12-27): six iridescent glass
+  // balls ring a blurred photo around a dark center disc. Hovering a ball
+  // pulls a liquid droplet link from the center; picking one collapses the
+  // ring into a small cluster at the lower right and the center disc takes
+  // that ball's icon. Clicking the disc (or a small ball) re-expands.
+  // Natural size 500x390.
+  const BALLS = [
+    // label, angle deg (0 = right, ccw negative up), hue pair, icon paths
+    ['Like', -90, ['#ffd2ad', '#ff5e8a', '#7892ff'], '<path d="M12 20.5C6 16.5 3.5 13.2 3.5 9.8 3.5 7 5.6 5 8 5c1.7 0 3.2.9 4 2.3C12.8 5.9 14.3 5 16 5c2.4 0 4.5 2 4.5 4.8 0 3.4-2.5 6.7-8.5 10.7Z"/>'],
+    ['Send', -30, ['#a5f3fc', '#22c8d8', '#7c5cff'], '<path d="M21 3 10.5 13.5M21 3l-6.8 18-3.7-7.5L3 9.8Z"/>'],
+    ['Sparkle', 30, ['#f0abfc', '#a855f7', '#4f46e5'], '<path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4Z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8Z"/>'],
+    ['Dislike', 90, ['#bbf7d0', '#22c55e', '#0e7490'], '<path d="M7 11v9H4.5A1.5 1.5 0 0 1 3 18.5v-6A1.5 1.5 0 0 1 4.5 11Z"/><path d="M7 11l4.2-7.2c1.6 0 2.8 1.2 2.8 2.8L13.4 11H19a2 2 0 0 1 2 2.4l-.9 5A2 2 0 0 1 18.1 20H7Z"/>'],
+    ['Night', 150, ['#c7d2fe', '#6366f1', '#db2777'], '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/>'],
+    ['Comment', 210, ['#fde68a', '#f59e0b', '#ef4444'], '<path d="M21 12a8 8 0 0 1-8 8c-1.2 0-2.4-.3-3.4-.7L4 20l.8-5.2A8 8 0 1 1 21 12Z"/><path d="M9.5 9.8c.2 2.3 2.4 4.5 4.7 4.7l1.3-1.6 2.3 1.2c-.3 1.4-1.4 2.2-2.8 2.1-4-.3-7.6-3.9-7.9-7.9C7 6.9 7.8 5.8 9.2 5.5l1.2 2.3Z" fill="currentColor" stroke="none"/>']
+  ];
+  const ico = (paths, size) =>
+    `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+  class El extends HTMLElement {
+    static observedAttributes = ['power'];
+    constructor() { super(); this.attachShadow({ mode: 'open' }); this._cl = []; }
+    connectedCallback() { this.mount(); }
+    disconnectedCallback() { this._cl.forEach(f => f()); this._cl = []; }
+    emit(d) { this.dispatchEvent(new CustomEvent('light-change', { bubbles: true, composed: true, detail: d })); }
+    mount() {
+      const root = this.shadowRoot;
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const power = Math.min(100, Math.max(0, parseFloat(this.getAttribute('power')) || 78));
+      let picked = -1, hover = -1;
+      root.innerHTML = `<style>
+:host{display:block;width:min(500px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,sans-serif;color:#fff;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/500)}
+*{box-sizing:border-box}button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.surface{position:relative;width:calc(500*var(--u));height:calc(390*var(--u));border-radius:calc(28*var(--u));overflow:hidden;background:#8a7f78}
+.surface>img{position:absolute;inset:calc(-40*var(--u));width:calc(580*var(--u));height:calc(470*var(--u));object-fit:cover;filter:blur(calc(16*var(--u))) saturate(.82) brightness(1.06) hue-rotate(-14deg)}
+.surface::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 55% at 50% 46%,rgba(255,190,200,.14),rgba(40,30,35,.24))}
+svg.links{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.center{position:absolute;left:50%;top:50%;z-index:3;width:calc(104*var(--u));height:calc(104*var(--u));border-radius:50%;transform:translate(-50%,-50%);background:rgba(43,38,40,.72);backdrop-filter:blur(6px);display:grid;place-items:center;color:#fff;box-shadow:0 calc(14*var(--u)) calc(34*var(--u)) rgba(30,20,25,.35),inset 0 0 0 1px rgba(255,255,255,.16);transition:transform 620ms cubic-bezier(.3,1.28,.35,1),background .3s}
+.center:hover{transform:translate(-50%,-50%) scale(1.05)}
+.center:active{transform:translate(-50%,-50%) scale(.95)}
+.surface.picked .center{transform:translate(calc(-50% + 62*var(--u)),calc(-50% + 58*var(--u))) scale(.86)}
+.surface.picked .center:hover{transform:translate(calc(-50% + 62*var(--u)),calc(-50% + 58*var(--u))) scale(.91)}
+.ball{position:absolute;left:50%;top:50%;z-index:2;width:calc(66*var(--u));height:calc(66*var(--u));border-radius:50%;display:grid;place-items:center;color:#fff;
+ background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.95),var(--c1) 34%,var(--c2) 68%,var(--c3));
+ box-shadow:0 calc(12*var(--u)) calc(26*var(--u)) rgba(40,25,40,.32),inset 0 0 0 1.5px rgba(255,255,255,.75),inset calc(-8*var(--u)) calc(-10*var(--u)) calc(18*var(--u)) rgba(255,255,255,.35);
+ transition:transform 620ms cubic-bezier(.3,1.28,.35,1),opacity .3s;will-change:transform}
+.ball svg{filter:drop-shadow(0 1px 3px rgba(30,20,40,.45))}
+.ball:focus{outline:none}.ball:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.center:focus{outline:none}.center:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.caption{position:absolute;left:0;right:0;bottom:calc(16*var(--u));z-index:3;text-align:center;font-size:calc(13.5*var(--u));font-weight:560;letter-spacing:.02em;text-shadow:0 1px 8px rgba(30,20,25,.55);opacity:0;transition:opacity .3s;pointer-events:none}
+.caption.on{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+<div class="surface">
+  <img src="/mose/media/flower.webp" alt="">
+  <svg class="links" viewBox="0 0 500 390" aria-hidden="true"></svg>
+  ${BALLS.map(([label, , [c1, c2, c3], paths], i) =>
+    `<button class="ball" data-i="${i}" aria-label="${label}" style="--c1:${c1};--c2:${c2};--c3:${c3}">${ico(paths, 26)}</button>`).join('')}
+  <button class="center" aria-label="Close reactions">${ico('<path d="M6 6l12 12M18 6L6 18"/>', 34)}</button>
+  <div class="caption"></div>
+</div>`;
+      const $ = s => root.querySelector(s), $$ = s => [...root.querySelectorAll(s)];
+      const balls = $$('.ball'), center = $('.center'), caption = $('.caption'), links = $('.links');
+      const R = 118, CX = 250, CY = 195;
+      const pos = i => {
+        const a = BALLS[i][1] * Math.PI / 180;
+        return [CX + R * Math.cos(a), CY + R * Math.sin(a)];
+      };
+      const place = () => {
+        balls.forEach((el, i) => {
+          let x, y, s = 1;
+          if (picked < 0) { [x, y] = pos(i); if (i === hover) s = 1.16; }
+          else {
+            // collapse into a small ring at the lower right of the center disc
+            const a = BALLS[i][1] * Math.PI / 180;
+            x = CX + 62 + 52 * Math.cos(a); y = CY + 58 + 52 * Math.sin(a); s = .52;
+            if (i === picked) s = .6;
+          }
+          el.style.transform = `translate(calc(${x - 250}*var(--u) - 50%),calc(${y - 195}*var(--u) - 50%)) scale(${s})`;
+          el.style.zIndex = i === hover ? 4 : 2;
+        });
+        // liquid droplet link center -> hovered ball (gooey tapered stroke)
+        if (hover >= 0 && picked < 0) {
+          const [x, y] = pos(hover);
+          const mx = (CX + x) / 2, my = (CY + y) / 2;
+          links.innerHTML = `<path d="M${CX} ${CY} Q${mx} ${my} ${x} ${y}" stroke="rgba(255,255,255,.5)" stroke-width="17" stroke-linecap="round" fill="none"/><circle cx="${mx}" cy="${my}" r="13" fill="rgba(255,255,255,.45)"/>`;
+        } else links.innerHTML = '';
+        caption.textContent = picked >= 0 ? BALLS[picked][0] : (hover >= 0 ? BALLS[hover][0] : '');
+        caption.classList.toggle('on', picked >= 0 || hover >= 0);
+      };
+      const setCenter = () => {
+        center.innerHTML = picked < 0
+          ? ico('<path d="M6 6l12 12M18 6L6 18"/>', 34)
+          : ico(BALLS[picked][3], 40);
+        center.setAttribute('aria-label', picked < 0 ? 'Close reactions' : `${BALLS[picked][0]} selected, tap to reopen`);
+        root.querySelector('.surface').classList.toggle('picked', picked >= 0);
+      };
+      const pick = i => {
+        picked = i; hover = -1; setCenter(); place();
+        const [x, y] = pos(i);
+        this.emit({ x: Math.round(x / 5), y: Math.round(y / 3.9), power, index: i, label: BALLS[i][0] });
+      };
+      const expand = () => { picked = -1; setCenter(); place(); };
+      balls.forEach((el, i) => {
+        const enter = () => { hover = i; place(); };
+        const leave = () => { if (hover === i) { hover = -1; place(); } };
+        const click = () => { if (picked >= 0 && i !== picked) pick(i); else if (picked === i) expand(); else pick(i); };
+        el.addEventListener('pointerenter', enter);
+        el.addEventListener('pointerleave', leave);
+        el.addEventListener('focus', enter);
+        el.addEventListener('blur', leave);
+        el.addEventListener('click', click);
+        this._cl.push(() => {
+          el.removeEventListener('pointerenter', enter);
+          el.removeEventListener('pointerleave', leave);
+          el.removeEventListener('focus', enter);
+          el.removeEventListener('blur', leave);
+          el.removeEventListener('click', click);
+        });
+      });
+      const centerClick = () => { if (picked >= 0) expand(); };
+      center.addEventListener('click', centerClick);
+      this._cl.push(() => center.removeEventListener('click', centerClick));
+      place();
     }
-
-    connectedCallback() { this.render() }
-    disconnectedCallback() { this.cleanup?.() }
-    attributeChangedCallback() { if (this.isConnected) this.render() }
-
-    render() {
-      this.cleanup?.()
-      const root = this.shadowRoot
-      root.replaceChildren(template.content.cloneNode(true))
-      const $ = selector => root.querySelector(selector)
-      const raw = this.getAttribute('power')?.trim()
-      const initial = raw && Number.isFinite(+raw) ? +raw : 78
-
-      const emit = detail => this.dispatchEvent(new CustomEvent('light-change', {
-        bubbles: true, composed: true, detail
-      }))
-
-      const el=$('button'),range=$('input')
-      let x=42,y=40
-      range.value=initial
-      function draw(notify=true){
-        x=Math.max(0,Math.min(100,Math.round(x)))
-        y=Math.max(0,Math.min(100,Math.round(y)))
-        const power=+range.value
-        el.style.setProperty('--x',x+'%');el.style.setProperty('--y',y+'%')
-        el.style.setProperty('--alpha',power/100)
-        $('output').textContent=power+'%'
-        if(notify)emit({x,y,power})
-      }
-      el.onpointerdown=el.onpointermove=e=>{
-        if(e.type==='pointermove'&&!e.buttons)return
-        const r=el.getBoundingClientRect()
-        x=100*(e.clientX-r.left)/r.width;y=100*(e.clientY-r.top)/r.height
-        draw()
-      }
-      el.onkeydown=e=>{
-        const step={ArrowLeft:[-3,0],ArrowRight:[3,0],ArrowDown:[0,3],ArrowUp:[0,-3]}[e.key]
-        if(step){e.preventDefault();x+=step[0];y+=step[1];draw()}
-      }
-      el.onclick=e=>{if(!e.detail){x=50;y=50;draw()}}
-      range.oninput=()=>draw()
-      draw(false)
-      for (const slider of root.querySelectorAll('input[type=range]')) {
-        const paintTrack=()=>{
-          const low=Number(slider.min||0),high=Number(slider.max||100)
-          slider.style.setProperty('--pos',(Number(slider.value)-low)/(high-low)*100+'%')
-        }
-        paintTrack()
-        slider.addEventListener('input',paintTrack)
-      }
-    }
-  })
-})()
+  }
+  customElements.define(tag, El);
+})();

@@ -1,119 +1,136 @@
 (() => {
-  const tag = 'motion-issue-reader'
-  if (customElements.get(tag)) return
-  const template = document.createElement('template')
-  template.innerHTML = `<style>
-        :host{-webkit-tap-highlight-color:transparent}
-        :host([data-mk-pointer]) :is(:focus,:focus-within){outline:none!important}
-    :host {display:inline-block;vertical-align:middle;max-width:100%;width:430px;container-type:inline-size;text-align:left;color-scheme:light}
-    :host([hidden]),[hidden] {display:none!important}
-    *,*::before,*::after {box-sizing:border-box}
-    .panel {position:relative;isolation:isolate;overflow:hidden;background:#fff;color:#333;padding:5cqw;border-radius:2cqw;box-shadow:inset 0 0 0 1px #777f8c33;font:450 16px/1.4 "Inter Tight",-apple-system,BlinkMacSystemFont,"Inter","Segoe UI","PingFang SC",sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;letter-spacing:0}
-    main{display:grid;grid-template-columns:49% 1fr;gap:5cqw;perspective:800px;align-items:center;touch-action:pan-y;user-select:none;cursor:grab}
-    main:active{cursor:grabbing}
-    figure{margin:0;aspect-ratio:4/5;transform-origin:var(--edge,left);animation:page .46s cubic-bezier(.2,.78,.22,1);transition:transform .38s cubic-bezier(.22,.85,.3,1)}
-    img{display:block;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none}
-    @keyframes page{from{transform:rotateY(var(--tilt,-25deg));opacity:.15}}
-    h2{font-size:6cqw;font-weight:500;line-height:1.08;letter-spacing:0;margin:0 0 2cqw}
-    article span{display:block;font-size:max(11px,3cqw);opacity:.72}
-    footer{display:flex;align-items:center;justify-content:space-between;gap:4cqw;margin-top:5cqw}
-    button{border:0;background:#3333330a;color:inherit;display:grid;place-items:center;border-radius:50%;height:36px;width:36px;padding:0;cursor:pointer;touch-action:manipulation;transition:scale .18s ease-out,opacity .2s,background-color .22s}
-    @media(hover:hover){button:hover:not(:disabled){background:#33333314}}
-    button:active:not(:disabled){scale:.94;transition-duration:90ms}
-    button:disabled{opacity:.42;cursor:default}
-    :focus-visible{outline:2px solid #3338;outline-offset:2px}
-    aside{background:#33333314;flex:1;height:2px;border-radius:2px}
-    i{display:block;background:#333;height:100%;border-radius:inherit;transition:width .45s cubic-bezier(.22,.85,.3,1)}
-    @media (prefers-reduced-motion:reduce) {*,*::before,*::after {animation:none!important;transition:none!important}}
-  </style>
-  <section class="panel">
-    <main tabindex="0"><figure hidden><img src="/mose/media/pearl.webp" alt=""></figure><figure hidden><img src="/mose/media/mono.webp" alt=""></figure><figure hidden><img src="/mose/media/amber.webp" alt=""></figure><article aria-live="polite" aria-atomic="true"><h2></h2><span></span></article></main><footer><button type="button" aria-label="Previous page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button><aside aria-hidden="true"><i></i></aside><button type="button" aria-label="Next page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button></footer>
-  </section>`
-
-  customElements.define(tag, class extends HTMLElement {
-    static observedAttributes = ['issue']
-
-    constructor() {
-      super()
-      this.attachShadow({ mode: 'open' })
-      // Focus stays on the control during drag. Only keyboard navigation needs a ring.
-      const keyboard = () => this.removeAttribute('data-mk-pointer');
-      this.addEventListener('pointerdown', () => {
-        this.setAttribute('data-mk-pointer', '');
-      }, true);
-      this.addEventListener('keydown', event => {
-        if (/^(Tab|Arrow|Home|End|Page)/.test(event.key)) keyboard();
-      }, true);
-      this.addEventListener('blur', keyboard);
+  const tag = 'motion-issue-reader';
+  if (customElements.get(tag)) return;
+  // Full-bleed photo that folds at the centre crease as you drag:
+  // left-drag folds the right half away to the next photo, right-drag back.
+  class El extends HTMLElement {
+    static observedAttributes = ['issue'];
+    constructor() { super(); this.attachShadow({ mode: 'open' }); this._cl = []; }
+    connectedCallback() { this.mount(); }
+    disconnectedCallback() { this._cl.forEach(f => f()); this._cl = []; }
+    attributeChangedCallback(n, a, b) { if (this.isConnected && a !== b && this._ready) this.mount(); }
+    emit(d) { this.dispatchEvent(new CustomEvent('motion-change', { bubbles: true, composed: true, detail: d })); }
+    mount() {
+      this._cl.forEach(f => f()); this._cl = [];
+      this._ready = true;
+      const root = this.shadowRoot;
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const photos = ['alpine', 'coast', 'pocket-shore', 'flower', 'pocket-peak', 'amber'];
+      const N = photos.length;
+      root.innerHTML = `<style>
+:host{display:block;width:min(420px,100%);font:500 14px/1.4 "Inter Tight",-apple-system,BlinkMacSystemFont,"Inter","Segoe UI","PingFang SC",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box}button{font:inherit}
+.card{position:relative;aspect-ratio:420/290;border-radius:22px;overflow:hidden;perspective:1100px;box-shadow:0 26px 52px rgba(28,34,48,.3);touch-action:none;cursor:grab;background:#dfe5ea}
+.card:active{cursor:grabbing}
+.layer{position:absolute;inset:0;background-size:cover;background-position:center;will-change:transform}
+.halfL{clip-path:inset(0 50% 0 0);transform-origin:50% 50%}
+.halfR{clip-path:inset(0 0 0 50%);transform-origin:50% 50%}
+.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 46%,rgba(10,14,22,.34) 50%,rgba(255,255,255,.22) 53%,transparent 60%);opacity:0}
+.count{position:absolute;right:14px;bottom:12px;padding:5px 11px;border-radius:99px;background:rgba(16,20,28,.42);color:#fff;font-size:12.5px;font-variant-numeric:tabular-nums;backdrop-filter:blur(8px);opacity:0;transition:opacity .25s;pointer-events:none}
+.card:hover .count,.card.dragging .count,.card:focus-within .count{opacity:1}
+.arrow{position:absolute;top:50%;translate:0 -50%;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.86);color:#22262e;display:grid;place-items:center;cursor:pointer;opacity:0;transition:opacity .22s,scale .18s;box-shadow:0 6px 16px rgba(20,26,38,.25);z-index:5}
+.arrow svg{width:18px;height:18px}
+.arrow.prev{left:12px}.arrow.next{right:12px}
+.card:hover .arrow,.arrow:focus-visible{opacity:1}
+.arrow:hover{scale:1.08}.arrow:active{scale:.94}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<div class="card" tabindex="0" role="group" aria-label="Photo reader">
+  <div class="layer under"></div>
+  <div class="layer halfL"></div>
+  <div class="layer halfR"></div>
+  <div class="shade"></div>
+  <button class="arrow prev" type="button" aria-label="Previous photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="arrow next" type="button" aria-label="Next photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+  <div class="count" aria-live="polite"></div>
+</div>`;
+      const $ = s => root.querySelector(s);
+      const card = $('.card'), under = $('.under'), halfL = $('.halfL'), halfR = $('.halfR'),
+        shade = $('.shade'), count = $('.count');
+      const url = i => `url("/mose/media/${photos[((i % N) + N) % N]}.webp")`;
+      let index = 0, progress = 0, dir = 1, anim = null;
+      const paint = () => {
+        const cur = url(index);
+        halfL.style.backgroundImage = cur;
+        halfR.style.backgroundImage = cur;
+        under.style.backgroundImage = url(index + dir);
+        count.textContent = String(index + 1).padStart(2, '0') + ' / ' + String(N).padStart(2, '0');
+      };
+      const fold = p => {
+        // p: 0 flat, 1 fully folded toward dir.
+        const ang = p * 82;
+        if (dir > 0) {
+          halfR.style.transform = `rotateY(${-ang}deg)`;
+          halfR.style.filter = `brightness(${1 - p * .38})`;
+          halfL.style.transform = ''; halfL.style.filter = '';
+        } else {
+          halfL.style.transform = `rotateY(${ang}deg)`;
+          halfL.style.filter = `brightness(${1 - p * .38})`;
+          halfR.style.transform = ''; halfR.style.filter = '';
+        }
+        shade.style.opacity = String(Math.min(1, p * 1.6));
+      };
+      const animateTo = (to, done) => {
+        if (anim) cancelAnimationFrame(anim);
+        if (reduced) { progress = to; fold(to); done && done(); return; }
+        const from = progress, t0 = performance.now(), dur = 380 * Math.abs(to - from) + 60;
+        const step = now => {
+          const t = Math.min(1, (now - t0) / dur);
+          const e = 1 - Math.pow(1 - t, 3);
+          progress = from + (to - from) * e;
+          fold(progress);
+          if (t < 1) anim = requestAnimationFrame(step);
+          else { anim = null; done && done(); }
+        };
+        anim = requestAnimationFrame(step);
+      };
+      const turn = d => {
+        dir = d; paint();
+        animateTo(1, () => {
+          index = ((index + d) % N + N) % N;
+          progress = 0; fold(0); paint();
+          this.emit({ index, total: N });
+        });
+      };
+      const on = (el, ev, f) => { el.addEventListener(ev, f); this._cl.push(() => el.removeEventListener(ev, f)); };
+      let startX = null;
+      on(card, 'pointerdown', e => {
+        if (e.target.closest('.arrow')) return;
+        startX = e.clientX;
+        card.setPointerCapture(e.pointerId);
+        card.classList.add('dragging');
+      });
+      on(card, 'pointermove', e => {
+        if (startX === null) return;
+        const dx = e.clientX - startX;
+        const d = dx < 0 ? 1 : -1;
+        if (d !== dir) { dir = d; paint(); }
+        progress = Math.min(1, Math.abs(dx) / 230);
+        fold(progress);
+      });
+      const end = () => {
+        if (startX === null) return;
+        startX = null;
+        card.classList.remove('dragging');
+        if (progress > .34) {
+          const d = dir;
+          animateTo(1, () => {
+            index = ((index + d) % N + N) % N;
+            progress = 0; fold(0); paint();
+            this.emit({ index, total: N });
+          });
+        } else animateTo(0);
+      };
+      on(card, 'pointerup', end);
+      on(card, 'pointercancel', end);
+      on($('.next'), 'click', () => turn(1));
+      on($('.prev'), 'click', () => turn(-1));
+      on(card, 'keydown', e => {
+        if (e.key === 'ArrowRight') { e.preventDefault(); turn(1); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); turn(-1); }
+      });
+      paint(); fold(0);
     }
-
-    connectedCallback() { this.render() }
-    attributeChangedCallback() { if (this.isConnected) this.render() }
-
-    render() {
-      const root = this.shadowRoot
-      root.replaceChildren(template.content.cloneNode(true))
-      const $ = selector => root.querySelector(selector)
-      const $$ = selector => Array.from(root.querySelectorAll(selector))
-      const raw = this.getAttribute('issue')?.trim()
-      const initial = raw || "Portrait Studies"
-      $('.panel').setAttribute('aria-label',initial)
-      const emit = detail => this.dispatchEvent(new CustomEvent('page-change', {
-        bubbles: true, composed: true, detail
-      }))
-      const flash = (node, y=5, delay=0) => {
-        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-        node.getAnimations().filter(a=>a.id==='reveal').forEach(a=>a.cancel())
-        node.animate([{opacity:.24,translate:'0 '+y+'px'}, {opacity:1,translate:'0 0'}],
-          {id:'reveal',duration:310,delay,fill:'backwards',easing:'cubic-bezier(.2,.78,.22,1)'})
-      }
-
-      let page=1
-      function draw(){
-        $$('figure').forEach((el,i)=>el.hidden=i!==page-1)
-        book.setAttribute('aria-label',initial+', page '+page+' of 3')
-        $('h2').textContent=['Soft light','Silver grain','Afterglow'][page-1]
-        $('span').textContent=['Milan, 08:12','London, 14:30','Paris, 18:05'][page-1]
-        flash($('h2'),5,30);flash($('span'),6,68)
-        $('i').style.width=100*page/3+'%'
-        $$('button').forEach((b,i)=>b.disabled=page===(i?3:1))
-      }
-      const book=$('main')
-      function turn(delta) {
-        if (page+delta < 1 || page+delta > 3) return
-        book.style.setProperty('--edge',delta>0?'left':'right')
-        book.style.setProperty('--tilt',delta>0?'-25deg':'25deg')
-        page+=delta
-        draw()
-        emit({issue:initial,page})
-      }
-      $$('button').forEach((button,i)=>button.onclick=()=>turn(i?1:-1))
-      $('.panel').onkeydown=e=>{
-        if (e.key!=='ArrowRight' && e.key!=='ArrowLeft') return
-        e.preventDefault()
-        e.stopPropagation()
-        turn(e.key==='ArrowRight'?1:-1)
-      }
-      let drag
-      book.onpointerdown=e=>{
-        if(!e.isPrimary||e.button!==0)return
-        drag={id:e.pointerId,x:e.clientX,t:e.timeStamp}
-        book.setPointerCapture(e.pointerId)
-      }
-      book.onpointermove=e=>{
-        if(drag?.id!==e.pointerId||matchMedia('(prefers-reduced-motion: reduce)').matches)return
-        const d=e.clientX-drag.x,el=$('figure:not([hidden])')
-        el.style.transition='none';el.style.transformOrigin=d<0?'left':'right';
-        el.style.transform='perspective(600px) rotateY('+Math.max(-55,Math.min(55,85*d/book.offsetWidth))+'deg)'
-      }
-      const finish=e=>{
-        if(drag?.id!==e.pointerId)return
-        const d=e.clientX-drag.x,t=e.timeStamp-drag.t,el=$('figure:not([hidden])')
-        drag=null;el.style.transition='';el.style.transform='';el.style.transformOrigin=''
-        if(e.type==='pointerup'&&Math.abs(d)>(t<210?13:book.offsetWidth*.14))turn(d<0?1:-1)
-      }
-      book.onpointerup=book.onlostpointercapture=book.onpointercancel=finish
-      draw()
-    }
-  })
-})()
+  }
+  customElements.define(tag, El);
+})();

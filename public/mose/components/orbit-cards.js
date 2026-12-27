@@ -27,7 +27,7 @@
       root.innerHTML=`<style>
         :host{-webkit-tap-highlight-color:transparent}
         :host([data-mk-pointer]) :is(:focus,:focus-within){outline:none!important}
-        :host{display:block;width:min(576px,100%);container-type:inline-size;font-family:"Inter Tight",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+        :host{display:block;width:min(780px,100%);aspect-ratio:4/3;container-type:inline-size;font-family:"Inter Tight",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
         *{box-sizing:border-box}
         button{width:100%;aspect-ratio:4/3;display:grid;place-items:center;position:relative;overflow:hidden;isolation:isolate;border:0;padding:0;border-radius:5.4cqw;background:radial-gradient(circle closest-side at center,#2b6fdd,#4572ed 50%,#6075fd);color:white;cursor:grab;touch-action:none;font:inherit;user-select:none;box-shadow:inset 0 1px #fff4,0 12px 32px #181d781c}
         button:active{cursor:grabbing}
@@ -142,6 +142,13 @@
       };
       this.button.onclick=e=>{
         if (this.moved && e.detail) return;
+        // 只有点击中央（标题区）才切换星形插画；点卡片/边缘只拖动旋转，不误触揭开。
+        // 已揭开时点任意处还原；键盘触发（detail=0）直接切换。
+        if (e.detail && !this.revealed) {
+          const r=this.button.getBoundingClientRect();
+          const nx=(e.clientX-r.left)/r.width, ny=(e.clientY-r.top)/r.height;
+          if (nx<.3||nx>.7||ny<.26||ny>.74) return;
+        }
         this.revealed=!this.revealed;
         this.button.setAttribute('aria-pressed',this.revealed);
         this.start();

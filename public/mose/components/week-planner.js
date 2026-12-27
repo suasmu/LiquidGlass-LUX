@@ -48,10 +48,10 @@
         header{margin-bottom:20px}
         button{border-radius:12px;background:#f4f4f2;width:32px;height:32px}
         nav{display:flex;gap:4px}
-        nav button{flex:1;flex-direction:column;border-radius:15px;background:white;height:66px}
+        nav button{flex:1;flex-direction:column;border-radius:15px;background:white;height:66px;border:1px solid #e4e5e1}
         button:hover{background:#f4f5f7}
         small{font-size:11.5px;opacity:.72;letter-spacing:0}
-        [aria-pressed=true]{background:#232421!important;color:white}
+        [aria-pressed=true]{background:#232421!important;color:white;border-color:#232421}
         strong{font-size:16px}
         @container(max-width:320px){.paper{padding:14px}}
         header button{border-radius:50%}header .row{gap:6px}header svg{width:16px}nav b{font-weight:500}

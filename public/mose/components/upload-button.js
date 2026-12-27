@@ -49,7 +49,9 @@ SOFTWARE.
     .selected {border-style:solid;border-width:1px}
     .selected .main {padding-right:0}
     .selected .cloud,.tick {display:none}
-    .selected .tick {display:block;animation:pop .34s cubic-bezier(.16,1.22,.3,1)}
+    .selected .tick {display:block;animation:pop .4s cubic-bezier(.16,1.22,.3,1) .95s backwards}
+    .selected .label {animation:blurIn 1.15s ease both}
+    @keyframes blurIn {from {opacity:0;filter:blur(7px);transform:translateY(3px)} 55% {opacity:.75;filter:blur(3px)} to {opacity:1;filter:blur(0);transform:none}}
     @keyframes pop {from {opacity:0;transform:scale(.5) rotate(-25deg)}}
     @media (prefers-reduced-motion:reduce) {
       *,*::before,*::after {animation:none!important; transition:none!important}

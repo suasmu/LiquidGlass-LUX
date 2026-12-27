@@ -1,3 +1,4 @@
+// 本站保留组件：mose 现站无此 slug（2026-12-27 审计批2），按本站现版保留。
 (() => {
   const tag = 'motion-pearl-shell';
   if (customElements.get(tag)) return;

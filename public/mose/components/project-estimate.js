@@ -1,123 +1,134 @@
 (() => {
-  const tag = 'motion-project-estimate'
-  if (customElements.get(tag)) return
-  const template = document.createElement('template')
-  template.innerHTML = `<style>
-        :host{-webkit-tap-highlight-color:transparent}
-        :host([data-mk-pointer]) :is(:focus,:focus-within){outline:none!important}
-    :host {display:inline-block;vertical-align:middle;max-width:100%;width:370px;container-type:inline-size;text-align:left;color-scheme:light}
-    :host([hidden]),[hidden] {display:none!important}
-    *,*::before,*::after {box-sizing:border-box}
-    .panel {display:block;position:relative;isolation:isolate;overflow:hidden;background:#fff;color:#1c1c1d;padding:6cqw;border-radius:7cqw;box-shadow:inset 0 0 0 1px #777f8c33;font:400 clamp(12px,4cqw,16px)/1.4 "Inter Tight",-apple-system,BlinkMacSystemFont,"Inter","Segoe UI","PingFang SC",sans-serif;font-variant-numeric:tabular-nums;font-kerning:normal;-webkit-font-smoothing:antialiased;letter-spacing:0;-webkit-tap-highlight-color:transparent}
-    button,input,select {font:inherit;font-variant-numeric:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0;cursor:pointer;touch-action:manipulation}
-    button {border:0;background:none;display:inline-flex;justify-content:center;align-items:center;gap:1.5cqw;border-radius:100px;transition:scale .18s ease-out,transform .28s cubic-bezier(.2,.8,.2,1),background-color .22s,color .22s,filter .18s}
-    @media(hover:hover) {button:hover:not(:disabled) {filter:brightness(.966)}}
-    button:active:not(:disabled) {scale:.965;transition-duration:90ms}
-    button:disabled {opacity:.42;cursor:default}
-    button:focus-visible,input:focus-visible,select:focus-visible {outline:2px solid #3869b8;outline-offset:2px}
-    svg {display:block;flex-shrink:0}
-    b,strong {font-weight:500}
-    .row {display:flex;align-items:center;justify-content:space-between;gap:2cqw}
-    .mono {font:400 clamp(10px,3.1cqw,13px)/1.3 ui-monospace,Menlo,monospace;letter-spacing:0;text-transform:uppercase}
-    .title {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    small {font-size:.86em;opacity:.68;letter-spacing:0}
-    .panel{background:#212220;color:white}
-    main{margin:6cqw 0}
-    figure{width:29cqw;aspect-ratio:1;display:grid;place-items:center;margin:0;border-radius:50%}
-    figure b{background:#212220;border-radius:50%;display:grid;place-content:center;width:82%;height:82%}
-    output{font-size:8cqw;letter-spacing:0}
-    button{border-radius:0;border-top:1px solid #fff3;padding:3.6cqw 0;width:100%}
-    i{width:17px;height:17px;border:1px solid color-mix(in srgb, var(--c) 20%, transparent);border-radius:5px}
-    [aria-pressed=true] i{background:var(--c)}
-    span{margin-right:auto}
-    i{transition:background-color .23s,scale .25s}[aria-pressed=true] i{scale:.93}button{gap:3cqw;color:#fff9}button span{color:#fff}figure b{font-weight:400}output{font-weight:400;letter-spacing:0}
-    @media (prefers-reduced-motion:reduce) {*,*::before,*::after {animation:none!important;transition:none!important}}
-  </style>
-  <section class="panel">
-    <header class="mono">Project estimate</header><main class="row"><figure><b></b></figure><output></output></main><button type="button" class="row" aria-pressed="true"><i style="--c:#f77949"></i><span>Research</span>3 days</button><button type="button" class="row" aria-pressed="true"><i style="--c:#f8d789"></i><span>Visual identity</span>8 days</button><button type="button" class="row" aria-pressed="false"><i style="--c:#afd9bc"></i><span>Web design</span>12 days</button>
-  </section>`
-
-  customElements.define(tag, class extends HTMLElement {
-    static observedAttributes = ['daily']
-
-    constructor() {
-      super()
-      this.attachShadow({ mode: 'open' })
-      // Focus stays on the control during drag. Only keyboard navigation needs a ring.
-      const keyboard = () => this.removeAttribute('data-mk-pointer');
-      this.addEventListener('pointerdown', () => {
-        this.setAttribute('data-mk-pointer', '');
-      }, true);
-      this.addEventListener('keydown', event => {
-        if (/^(Tab|Arrow|Home|End|Page)/.test(event.key)) keyboard();
-      }, true);
-      this.addEventListener('blur', keyboard);
+  const tag = 'motion-project-estimate';
+  if (customElements.get(tag)) return;
+  // Mose current design (audit batch5, 2026-12-27): a frosted glass card
+  // over a golden mountain photo — "Project estimate", a big percent, a
+  // check ring, "8 days · $3,600" and a slider. Dragging the slider changes
+  // days/budget/percent; the check ring toggles the confirmed state.
+  // Natural size 445x289.
+  class El extends HTMLElement {
+    static observedAttributes = ['daily'];
+    constructor() { super(); this.attachShadow({ mode: 'open' }); this._cl = []; this._raf = 0; }
+    connectedCallback() { this.mount(); }
+    disconnectedCallback() { this._cl.forEach(f => f()); this._cl = []; cancelAnimationFrame(this._raf); }
+    emit(d) { this.dispatchEvent(new CustomEvent('estimate-change', { bubbles: true, composed: true, detail: d })); }
+    mount() {
+      const root = this.shadowRoot;
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const daily = Math.min(9999, Math.max(1, parseFloat(this.getAttribute('daily')) || 450));
+      const MIN = 2, MAX = 20;
+      let days = 8, confirmed = true, shownPct = 100;
+      root.innerHTML = `<style>
+:host{display:block;width:min(445px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,sans-serif;color:#fff;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/445)}
+*{box-sizing:border-box}button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.surface{position:relative;width:calc(445*var(--u));height:calc(289*var(--u));border-radius:calc(24*var(--u));overflow:hidden;background:#7a6a55}
+.surface>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:sepia(.62) saturate(1.38) brightness(1.07) contrast(.95)}
+.surface::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(90,70,40,.06),rgba(60,45,30,.18))}
+.glass{position:absolute;z-index:1;left:calc(52*var(--u));top:calc(36*var(--u));width:calc(308*var(--u));padding:calc(22*var(--u)) calc(24*var(--u)) calc(20*var(--u));border-radius:calc(20*var(--u));
+ background:linear-gradient(150deg,rgba(255,255,255,.34),rgba(255,255,255,.14));backdrop-filter:blur(calc(14*var(--u))) saturate(1.2);
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),0 calc(18*var(--u)) calc(40*var(--u)) rgba(50,38,20,.28)}
+.label{font-size:calc(13.5*var(--u));font-weight:560;opacity:.92}
+.mid{display:flex;align-items:center;justify-content:space-between;margin-top:calc(10*var(--u))}
+.pct{font-size:calc(37*var(--u));font-weight:680;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 1px 10px rgba(60,45,25,.25)}
+.pct small{font-size:calc(19*var(--u));font-weight:600;opacity:.85}
+.check{width:calc(56*var(--u));height:calc(56*var(--u));border-radius:50%;display:grid;place-items:center;color:#fff;border:calc(2.4*var(--u)) solid rgba(255,255,255,.92);transition:background .35s,color .35s,transform 300ms cubic-bezier(.25,1.35,.35,1)}
+.check:hover{transform:scale(1.07)}.check:active{transform:scale(.93)}
+.check.on{background:#fff;color:#5c7a3a}
+.check svg{width:calc(26*var(--u));height:calc(26*var(--u))}
+.check path{stroke-dasharray:30;stroke-dashoffset:0;transition:stroke-dashoffset .45s ease .05s}
+.check:not(.on) path{stroke-dashoffset:30}
+.meta{margin-top:calc(16*var(--u));font-size:calc(14.5*var(--u));font-weight:560;font-variant-numeric:tabular-nums;text-shadow:0 1px 8px rgba(60,45,25,.3)}
+.slider{position:relative;margin-top:calc(12*var(--u));height:calc(26*var(--u));touch-action:none;cursor:pointer}
+.track{position:absolute;left:0;right:0;top:50%;height:calc(3.5*var(--u));transform:translateY(-50%);border-radius:99px;background:rgba(255,255,255,.38)}
+.fill{position:absolute;left:0;top:50%;height:calc(3.5*var(--u));transform:translateY(-50%);border-radius:99px;background:#fff}
+.knob{position:absolute;top:50%;width:calc(17*var(--u));height:calc(17*var(--u));border-radius:50%;background:#fff;transform:translate(-50%,-50%);box-shadow:0 calc(3*var(--u)) calc(10*var(--u)) rgba(50,38,20,.4);transition:transform 220ms cubic-bezier(.25,1.35,.35,1)}
+.slider:hover .knob,.slider.drag .knob{transform:translate(-50%,-50%) scale(1.22)}
+.slider:focus{outline:none}.slider:focus-visible{outline:2px solid #fff;outline-offset:4px;border-radius:99px}
+.check:focus{outline:none}.check:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+<div class="surface">
+  <img src="/mose/media/alpine.webp" alt="">
+  <div class="glass">
+    <div class="label">Project estimate</div>
+    <div class="mid">
+      <div class="pct"><span class="pct-num">100</span><small>%</small></div>
+      <button class="check on" aria-pressed="true" aria-label="Confirm estimate">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5L19.5 6.5"/></svg>
+      </button>
+    </div>
+    <div class="meta"></div>
+    <div class="slider" role="slider" tabindex="0" aria-label="Project days" aria-valuemin="${MIN}" aria-valuemax="${MAX}" aria-valuenow="${days}">
+      <div class="track"></div><div class="fill"></div><div class="knob"></div>
+    </div>
+  </div>
+</div>`;
+      const $ = s => root.querySelector(s);
+      const pctNum = $('.pct-num'), meta = $('.meta'), slider = $('.slider'),
+        fill = $('.fill'), knob = $('.knob'), check = $('.check');
+      const pctOf = d => Math.min(100, Math.round(d / 8 * 100));
+      const render = (animatePct = true) => {
+        const p = (days - MIN) / (MAX - MIN);
+        fill.style.width = `${p * 100}%`;
+        knob.style.left = `${p * 100}%`;
+        slider.setAttribute('aria-valuenow', String(days));
+        meta.textContent = `${days} days · $${(days * daily).toLocaleString('en-US')}`;
+        const target = pctOf(days);
+        cancelAnimationFrame(this._raf);
+        if (!animatePct || reduced) { shownPct = target; pctNum.textContent = target; return; }
+        const from = shownPct, t0 = performance.now();
+        const tick = now => {
+          const k = Math.min(1, (now - t0) / 380), e = 1 - Math.pow(1 - k, 3);
+          shownPct = Math.round(from + (target - from) * e);
+          pctNum.textContent = shownPct;
+          if (k < 1) this._raf = requestAnimationFrame(tick);
+        };
+        this._raf = requestAnimationFrame(tick);
+      };
+      const setDays = (d, emitIt = true) => {
+        d = Math.min(MAX, Math.max(MIN, Math.round(d)));
+        if (d === days) { render(false); return; }
+        days = d; render();
+        if (emitIt) this.emit({ services: [], days, budget: days * daily, percent: pctOf(days), confirmed });
+      };
+      let drag = false;
+      const fromEvent = e => {
+        const r = slider.getBoundingClientRect();
+        setDays(MIN + (e.clientX - r.left) / r.width * (MAX - MIN));
+      };
+      const down = e => {
+        if (e.button !== undefined && e.button !== 0) return;
+        drag = true; slider.classList.add('drag');
+        slider.setPointerCapture(e.pointerId); fromEvent(e);
+      };
+      const move = e => { if (drag) fromEvent(e); };
+      const up = () => { drag = false; slider.classList.remove('drag'); };
+      const key = e => {
+        const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+        if (d) { e.preventDefault(); setDays(days + d); }
+      };
+      slider.addEventListener('pointerdown', down);
+      slider.addEventListener('pointermove', move);
+      slider.addEventListener('pointerup', up);
+      slider.addEventListener('pointercancel', up);
+      slider.addEventListener('keydown', key);
+      const toggle = () => {
+        confirmed = !confirmed;
+        check.classList.toggle('on', confirmed);
+        check.setAttribute('aria-pressed', String(confirmed));
+        this.emit({ services: [], days, budget: days * daily, percent: pctOf(days), confirmed });
+      };
+      check.addEventListener('click', toggle);
+      this._cl.push(() => {
+        slider.removeEventListener('pointerdown', down);
+        slider.removeEventListener('pointermove', move);
+        slider.removeEventListener('pointerup', up);
+        slider.removeEventListener('pointercancel', up);
+        slider.removeEventListener('keydown', key);
+        check.removeEventListener('click', toggle);
+      });
+      render(false);
     }
-
-    connectedCallback() { this.render() }
-    disconnectedCallback() { this.cleanup?.() }
-    attributeChangedCallback() { if (this.isConnected) this.render() }
-
-    render() {
-      this.cleanup?.()
-      const root = this.shadowRoot
-      root.replaceChildren(template.content.cloneNode(true))
-      const $ = selector => root.querySelector(selector)
-      const $$ = selector => Array.from(root.querySelectorAll(selector))
-      const raw = this.getAttribute('daily')?.trim()
-      const initial = raw && Number.isFinite(+raw) ? +raw : 450
-
-      // Keep the value readable during rapid changes. Only animate changed digits.
-      const setDigits=(node,text)=>{
-        if (node.textContent===text) return
-        const old=node.textContent
-        if (!old || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          node.textContent=text
-          return
-        }
-        const chars=Array.from(text,(ch,i)=>{
-          const cell=document.createElement('span')
-          cell.style.display='inline-block'
-          cell.textContent=ch
-          return cell
-        })
-        node.replaceChildren(...chars)
-        const dy=parseFloat(text.replace(/[^0-9.-]/g,''))<parseFloat(old.replace(/[^0-9.-]/g,''))?-1:1
-        chars.forEach((cell,i)=>{
-          if (old[old.length-text.length+i]===text[i]) return
-          cell.animate([{opacity:.2,translate:'0 '+dy*.28+'em'},{opacity:1,translate:'0 0'}],{
-            duration:250,delay:i*9,easing:'cubic-bezier(.2,.78,.22,1)',fill:'backwards'
-          })
-        })
-      }
-      const emit = detail => this.dispatchEvent(new CustomEvent('estimate-change', {
-        bubbles: true, composed: true, detail
-      }))
-      const flash = (node, y=5, delay=0) => {
-        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-        node.getAnimations().filter(a=>a.id==='reveal').forEach(a=>a.cancel())
-        node.animate([{opacity:.24,translate:'0 '+y+'px'}, {opacity:1,translate:'0 0'}],
-          {id:'reveal',duration:310,delay,fill:'backwards',easing:'cubic-bezier(.2,.78,.22,1)'})
-      }
-
-      const list=$$('button')
-      function draw(notify){
-        const services=[]
-        const durations=list.map((el,i)=>{
-          if(el.getAttribute('aria-pressed')==='false')return 0
-          services.push(el.querySelector('span').textContent)
-          return [3,8,12][i]
-        })
-        const days=durations.reduce((a,b)=>a+b),a=100*durations[0]/(days||1),b=a+100*durations[1]/(days||1)
-        const budget=+(days*Math.min(9999,Math.max(1,initial))).toFixed(2)
-        $('figure').style.background=days?'conic-gradient(#f77949 0 '+a+'%,#f8d789 0 '+b+'%,#afd9bc 0)':'#444'
-        $('figure b').textContent=days+' d'
-        setDigits($('output'),'$'+budget.toLocaleString('en-US'))
-        if(notify)flash($('figure b'),4)
-        if(notify)emit({services,days,budget})
-      }
-      list.forEach(el=>el.onclick=()=>{el.setAttribute('aria-pressed',el.getAttribute('aria-pressed')!=='true');draw(true)})
-      draw(false)
-    }
-  })
-})()
+  }
+  customElements.define(tag, El);
+})();

@@ -1,107 +1,82 @@
 (() => {
   const tag = 'motion-code-boxes';
   if (customElements.get(tag)) return;
-
-  class CodeBoxesControl extends HTMLElement {
-    static observedAttributes = ["length"];
-    constructor() {
-      super();
-      this.attachShadow({mode:'open'});
-      // Focus stays on the control during drag. Only keyboard navigation needs a ring.
-      const keyboard = () => this.removeAttribute('data-mk-pointer');
-      this.addEventListener('pointerdown', () => {
-        this.setAttribute('data-mk-pointer', '');
-      }, true);
-      this.addEventListener('keydown', event => {
-        if (/^(Tab|Arrow|Home|End|Page)/.test(event.key)) keyboard();
-      }, true);
-      this.addEventListener('blur', keyboard);
-    }
+  // Bare dotted-digit code boxes on the stage, "Demo code · 123456" beneath.
+  // No card, no title, no counter.
+  class El extends HTMLElement {
+    static observedAttributes = ['length', 'code'];
+    constructor() { super(); this.attachShadow({ mode: 'open' }); this._cl = []; }
     connectedCallback() { this.mount(); }
-    disconnectedCallback() { this.release?.(); }
-    attributeChangedCallback(_,previous,next) {
-      if (this.isConnected && previous!==next) this.mount();
-    }
+    disconnectedCallback() { this._cl.forEach(f => f()); this._cl = []; }
+    attributeChangedCallback(n, a, b) { if (this.isConnected && a !== b && this._ready) this.mount(); }
+    emit(type, detail) { this.dispatchEvent(new CustomEvent(type, { bubbles: true, composed: true, detail })); }
     mount() {
-      this.release?.();
-      const root=this.shadowRoot;
-      root.innerHTML=`<style>
-        :host{-webkit-tap-highlight-color:transparent}
-        :host([data-mk-pointer]) :is(:focus,:focus-within){outline:none!important}
-        :host{display:block;width:min(356px,100%);container-type:inline-size;font:430 15px/1.38 "Inter Tight",-apple-system,BlinkMacSystemFont,"Inter","Segoe UI","PingFang SC",system-ui,sans-serif;letter-spacing:0;font-optical-sizing:auto;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;color:#20211f;color-scheme:light;text-align:left}
-        *{box-sizing:border-box}
-        button,input{font:inherit;letter-spacing:inherit;color:inherit}
-        button{border:0;background:none;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:scale .24s cubic-bezier(.17,.84,.32,1.15),transform .28s cubic-bezier(.2,1.14,.4,1),color .17s,background-color .2s,box-shadow .2s;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
-        button:active:not(:disabled){scale:.965;transition-duration:.085s}button:disabled{opacity:.45;cursor:default}
-        :focus-visible{outline:2px solid #3869b8;outline-offset:3px}
-        svg{display:block;flex:none}
-        b{font-weight:480}
-        strong{font-weight:480;letter-spacing:0}
-        [hidden]{display:none!important}
-        .wrap{display:grid;place-items:center}
-        .row{display:flex;align-items:center;gap:10px}
-        .between{display:flex;align-items:center;justify-content:space-between;gap:10px}
-        .paper{background:#fff;border:1px solid #777f8c33;box-shadow:0 2px 3px #191d1604;border-radius:21px;padding:22px}
-        .sub{font-size:12px;letter-spacing:0;font-weight:430;color:#72746f}
-        @keyframes lift{from{opacity:.12;transform:translateY(4px) scale(.985)}to{opacity:1;transform:none}}
-
-        section{position:relative;display:flex;gap:6px;margin-top:18px}
-        i{flex:1;height:52px;border-radius:11px;background:#f5f5f3;font-style:normal;font-size:21px;transition:.2s}
-        section:focus-within .current{background:#e6ebf2}
-        .full{background:#e9f1ec;color:#24563b;animation:lift .22s cubic-bezier(.22,.73,.28,1)}
-        input{position:absolute;width:100%;height:100%;opacity:0;cursor:text;font-size:18px}
-        output{font-size:12px;color:#737670}
-        i{font-weight:430}:host(:not([data-mk-pointer])) section:focus-within .current{box-shadow:inset 0 0 0 1.5px #42464033}
-        @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
-      </style>
-      <div class="paper"><div class="between"><strong>Verification code</strong><output></output></div><section><input type="text" inputmode="numeric" autocomplete="one-time-code" aria-label="Verification code"></section></div>`;
-      const $=selector=>root.querySelector(selector);
-      const $$=selector=>Array.from(root.querySelectorAll(selector));
-      const attr=(key,fallback)=>this.getAttribute(key)??fallback;
-      const num=(key,fallback,min,max)=>{
-        const n=Number(attr(key,fallback));
-        return Number.isFinite(n)?Math.min(max,Math.max(min,n)):fallback;
-      };
-      const emit=detail=>this.dispatchEvent(new CustomEvent('code-complete',{detail,bubbles:true,composed:true}));
-      const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-      // Replace interrupted labels in place so rapid input never queues text animations.
-      const fadeLabel=(element,next,direction=1)=>{
-        const text=String(next);
-        if(element.textContent===text)return;
-        const prior=element.textContent;
-        element.textContent=text;
-        if(!prior||reduced)return;
-        element.getAnimations().filter(a=>a.id==='label-step').forEach(a=>a.cancel());
-        element.animate([{opacity:.55,translate:'0 '+(direction*3)+'px'},{opacity:1,translate:'0 0'}],{
-          id:'label-step',duration:185,easing:'cubic-bezier(.2,.78,.23,1)'
+      this._cl.forEach(f => f()); this._cl = [];
+      this._ready = true;
+      const root = this.shadowRoot;
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const len = Math.min(8, Math.max(4, Number(this.getAttribute('length')) || 6));
+      const demo = (this.getAttribute('code') || '123456').slice(0, len);
+      root.innerHTML = `<style>
+:host{display:block;width:min(370px,100%);font:430 15px/1.4 "Inter Tight",-apple-system,BlinkMacSystemFont,"Inter","Segoe UI","PingFang SC",system-ui,sans-serif;color:#3c3d40;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box}
+.wrap{position:relative;padding:10px 0 4px}
+.boxes{display:flex;gap:10px;justify-content:center}
+.box{width:52px;height:62px;border-radius:14px;background:#f7f6f2;border:1.5px solid #efeee9;display:grid;place-items:center;cursor:text;transition:border-color .18s,background .25s,transform .18s}
+.box.active{border-color:#8f8f8a;background:#fbfaf7}
+.box.filled{border-color:#e6e5de}
+.box.ok{background:#e9f6ee;border-color:#bfe6cf}
+.box span{font:600 27px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:transparent;background-image:radial-gradient(circle,#54554f 1.7px,transparent 1.9px);background-size:5.2px 5.2px;-webkit-background-clip:text;background-clip:text}
+.box:not(.filled) span{background-image:radial-gradient(circle,#bdbdb4 1.7px,transparent 1.9px)}
+.box.pop span{animation:pop .3s cubic-bezier(.2,1.5,.35,1)}
+@keyframes pop{0%{scale:.4;opacity:0}100%{scale:1;opacity:1}}
+.shake{animation:shake .42s ease}
+@keyframes shake{0%,100%{translate:0}20%{translate:-7px}45%{translate:6px}70%{translate:-4px}88%{translate:2px}}
+.hint{margin-top:20px;text-align:center;font-size:13.5px;color:#8a8b87;font-variant-numeric:tabular-nums}
+input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;outline:none;font-size:16px;cursor:text}
+@media(max-width:420px){.box{width:13vw;height:15.5vw}.boxes{gap:2.4vw}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<div class="wrap">
+  <div class="boxes">${'<div class="box"><span>0</span></div>'.repeat(len)}</div>
+  <div class="hint">Demo code &middot; ${demo}</div>
+  <input inputmode="numeric" autocomplete="one-time-code" aria-label="Verification code" maxlength="${len}">
+</div>`;
+      const input = root.querySelector('input');
+      const boxes = [...root.querySelectorAll('.box')];
+      const wrap = root.querySelector('.wrap');
+      let focused = false;
+      const render = () => {
+        const v = input.value;
+        boxes.forEach((b, i) => {
+          const ch = v[i];
+          b.querySelector('span').textContent = ch || '0';
+          b.classList.toggle('filled', !!ch);
+          b.classList.toggle('active', focused && i === Math.min(v.length, len - 1));
         });
       };
-      const cleanup=[];
-      this.release=()=>cleanup.splice(0).forEach(fn=>fn());
-      const n=Math.round(num('length',6,4,8)),f=$('input');
-      for(let i=0;i<n;i++){
-       const el=document.createElement('i');el.className='wrap';$('section').append(el);
-      }
-      let last='';
-      function update(){
-       const code=f.value.replace(/\D/g,'').slice(0,n);
-       if(f.value!==code)f.value=code;
-       $$('i').forEach((el,i)=>{
-        el.textContent=code[i]||'';
-        el.classList.toggle('current',i===Math.min(f.selectionStart,n-1));
-        el.classList.toggle('full',!!code[i]);
-       });
-       fadeLabel($('output'),code.length+' / '+n,code.length<last.length?-1:1);
-       const done=code.length===n&&last!==code;last=code;
-       if(done)emit({code});
-      }
-      f.oninput=f.onkeyup=f.onselect=update;
-      f.onclick=e=>{
-       const pos=Math.max(0,Math.floor(e.offsetX*n/f.clientWidth));
-       f.setSelectionRange(pos,pos);update();
-      };
-      update();
+      const on = (el, ev, f) => { el.addEventListener(ev, f); this._cl.push(() => el.removeEventListener(ev, f)); };
+      on(input, 'focus', () => { focused = true; render(); });
+      on(input, 'blur', () => { focused = false; render(); });
+      on(input, 'input', () => {
+        const before = input.value;
+        input.value = before.replace(/\D/g, '').slice(0, len);
+        const v = input.value;
+        render();
+        const last = boxes[v.length - 1];
+        if (last && !reduced) { last.classList.remove('pop'); void last.offsetWidth; last.classList.add('pop'); }
+        this.emit('code-change', { value: v });
+        if (v.length === len) {
+          const ok = v === demo;
+          boxes.forEach(b => b.classList.toggle('ok', ok));
+          if (!ok && !reduced) { wrap.classList.remove('shake'); void wrap.offsetWidth; wrap.classList.add('shake'); }
+          this.emit(ok ? 'code-complete' : 'code-error', { value: v });
+          this.emit('motion-change', { value: v, complete: ok });
+          if (!ok) setTimeout(() => { input.value = ''; boxes.forEach(b => b.classList.remove('ok')); render(); }, 650);
+        } else boxes.forEach(b => b.classList.remove('ok'));
+      });
+      render();
     }
   }
-  customElements.define(tag,CodeBoxesControl);
+  customElements.define(tag, El);
 })();

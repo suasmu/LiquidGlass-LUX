@@ -14,16 +14,16 @@
     button:disabled {cursor:default}
     button:focus-visible {outline:2px solid #3869b8; outline-offset:2px}
     svg {display:block;flex:none}
-    button {max-width:100%;height:56px;border-radius:40px;background:#fff;display:flex;align-items:center;gap:0;border:1px solid #777f8c33;padding:0 16px;font-size:17px;font-weight:430}
+    button {max-width:100%;height:56px;border-radius:40px;background:#fff;display:flex;align-items:center;justify-content:center;gap:0;border:1px solid #777f8c33;padding:0 16px;font-size:17px;font-weight:430;transition:padding .9s ease .4s}button.add{padding:0 17px}
     .body {display:grid;grid-template-columns:1fr;transition:grid-template-columns .34s cubic-bezier(.25,1,.2,1),opacity .2s,transform .31s;transform-origin:left}
     .inner {display:flex;align-items:center;overflow:hidden;min-width:0;gap:10px}
     .avatar {overflow:hidden;position:relative;border-radius:50%;width:36px;height:36px;flex:none}
     img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
     .name {padding-right:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:175px}
-    .icon {color:#777a74;transition:transform .35s cubic-bezier(.18,1.35,.4,1),color .2s}
-    button:hover .icon {color:#e94d60}
-    button.add .body {grid-template-columns:0fr;opacity:0;transform:translateX(-7px) scale(.89)}
-    .add .icon, .add:hover .icon {transform:rotate(135deg);color:#252722}
+    .icon {color:#777a74;opacity:0;scale:.55;transition:transform .5s cubic-bezier(.18,1.2,.4,1),color .2s,opacity .22s,scale .28s cubic-bezier(.2,1.3,.35,1)}
+    button:hover .icon,button:focus-visible .icon {color:#4c4e4a;opacity:1;scale:1}
+    button.add .body {grid-template-columns:0fr;opacity:0;transform:translateX(-7px) scale(.89);transition:grid-template-columns 1.25s cubic-bezier(.3,.7,.25,1) .35s,opacity .8s ease .55s,transform 1.1s ease .35s}
+    .add .icon, .add:hover .icon, .add:focus-visible .icon {transform:rotate(135deg);color:#c6c8c2;opacity:1;scale:1;transition:transform 1.1s cubic-bezier(.3,.7,.25,1) .5s,color .8s ease .6s,opacity .5s ease .9s}
     @media (prefers-reduced-motion:reduce) {
       *,*::before,*::after {animation:none!important; transition:none!important}
     }

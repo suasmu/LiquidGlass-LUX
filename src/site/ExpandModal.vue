@@ -1,7 +1,7 @@
 <script setup lang="ts">
-// 与交互页双栏弹窗同一套展开效果：左预览从缩略图位置 FLIP 展开（420ms 缓出无回弹，
-// 组件本体反向缩放不拉伸），右栏滑入淡入；关闭左卡 360ms 缩回原卡淡淡消失，
-// 右栏 480ms 分段慢慢淡没。整体比交互页略小一号，避免首页展开过满。
+// 与交互页双栏弹窗同一套展开效果（对齐 mose）：左预览从缩略图位置 FLIP 展开
+// 380ms cubic-bezier(.22,.85,.21,1)，组件本体反向缩放不拉伸，右栏 400ms
+// translateX(24px) 延迟 50ms 滑入；关闭左卡 380ms 缩回原卡，右栏 300ms 淡出。
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ChevronLeft, ChevronRight, Maximize, Minimize, MousePointer2, X } from 'lucide-vue-next'
 
@@ -34,7 +34,7 @@ const backdropEl = ref<HTMLElement>()
 const previewEl = ref<HTMLElement>()
 const infoEl = ref<HTMLElement>()
 const hostEl = ref<HTMLElement>()
-const FLIP_EASE = 'cubic-bezier(.33,1,.68,1)'
+const FLIP_EASE = 'cubic-bezier(.22,.85,.21,1)'
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const mobile = () => matchMedia('(max-width: 900px)').matches
 
@@ -45,31 +45,31 @@ async function flipIn() {
   const r = preview.getBoundingClientRect()
   const anims: Animation[] = []
   const track = (a?: Animation) => { if (a) anims.push(a); return a }
-  track(backdrop?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: FLIP_EASE, fill: 'both' }))
+  track(backdrop?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: FLIP_EASE, fill: 'both' }))
   if (o && o.w > 0) {
     const sx = Math.max(o.w / r.width, .04), sy = Math.max(o.h / r.height, .04)
     const endRadius = mobile() ? 22 : 28
     track(preview.animate([
       { transform: `translate(${o.x - r.left}px,${o.y - r.top}px) scale(${sx},${sy})`, transformOrigin: '0 0', opacity: .25, borderRadius: `${Math.min(17 / sx, 96)}px / ${Math.min(17 / sy, 96)}px`, boxShadow: '0 8px 24px rgb(30 50 90/.10)' },
       { transform: 'none', transformOrigin: '0 0', opacity: 1, borderRadius: endRadius + 'px', boxShadow: '0 24px 80px rgb(0 0 0/.16)' },
-    ], { duration: 420, easing: FLIP_EASE, fill: 'both' }))
+    ], { duration: 380, easing: FLIP_EASE, fill: 'both' }))
     const base = mobile() ? .86 : 1
     track(hostEl.value?.animate([
       { transform: `scale(${Math.min(base / sx, 3)},${Math.min(base / sy, 3)})` },
       { transform: `scale(${base})` },
-    ], { duration: 420, easing: FLIP_EASE, fill: 'both' }))
+    ], { duration: 380, easing: FLIP_EASE, fill: 'both' }))
   } else {
     track(preview.animate([
       { transform: 'translateY(24px) scale(.98)', opacity: 0 },
       { transform: 'none', opacity: 1 },
-    ], { duration: 420, easing: FLIP_EASE, fill: 'both' }))
+    ], { duration: 380, easing: FLIP_EASE, fill: 'both' }))
   }
   preview.querySelectorAll('.expand-tools,.expand-hint').forEach(el => el.animate(
-    [{ opacity: 0 }, { opacity: 1 }], { duration: 180, delay: 140, easing: FLIP_EASE, fill: 'backwards' }))
+    [{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay: 120, easing: FLIP_EASE, fill: 'backwards' }))
   track(info.animate([
-    { transform: mobile() ? 'translateY(28px)' : 'translateX(28px)', transformOrigin: '100% 50%', opacity: 0 },
+    { transform: mobile() ? 'translateY(24px)' : 'translateX(24px)', transformOrigin: '100% 50%', opacity: 0 },
     { transform: 'none', transformOrigin: '100% 50%', opacity: 1 },
-  ], { duration: 420, easing: FLIP_EASE, fill: 'both' }))
+  ], { duration: 400, delay: 50, easing: FLIP_EASE, fill: 'both' }))
   entering.value = false
   // 动画结束后取消 fill 并释放合成层，避免按展开起始小尺寸光栅化的图层被放大后发糊
   void Promise.allSettled(anims.map(a => a.finished)).then(() => {
@@ -88,8 +88,8 @@ function close() {
   const target = props.returnSelector ? document.querySelector<HTMLElement>(props.returnSelector) : null
   const cr = target?.getBoundingClientRect()
   const o = cr && cr.width ? { x: cr.left, y: cr.top, w: cr.width, h: cr.height } : props.origin
-  if (!preview || !info) { setTimeout(finish, 480); return }
-  backdrop?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 360, easing: FLIP_EASE, fill: 'forwards' })
+  if (!preview || !info) { setTimeout(finish, 380); return }
+  backdrop?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, easing: FLIP_EASE, fill: 'forwards' })
   preview.querySelectorAll('.expand-tools,.expand-hint').forEach(el => el.animate(
     [{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: FLIP_EASE, fill: 'forwards' }))
   if (o && o.w > 0) {
@@ -99,27 +99,24 @@ function close() {
     preview.animate([
       { transform: 'none', transformOrigin: '0 0', opacity: 1, borderRadius: endRadius + 'px', boxShadow: '0 24px 80px rgb(0 0 0/.16)' },
       { transform: `translate(${o.x - r.left}px,${o.y - r.top}px) scale(${sx},${sy})`, transformOrigin: '0 0', opacity: 0, borderRadius: `${Math.min(17 / sx, 96)}px / ${Math.min(17 / sy, 96)}px`, boxShadow: '0 8px 24px rgb(30 50 90/.10)' },
-    ], { duration: 360, easing: FLIP_EASE, fill: 'forwards' })
+    ], { duration: 380, easing: FLIP_EASE, fill: 'forwards' })
     const base = mobile() ? .86 : 1
     hostEl.value?.animate([
       { transform: `scale(${base})` },
       { transform: `scale(${Math.min(base / sx, 3)},${Math.min(base / sy, 3)})` },
-    ], { duration: 360, easing: FLIP_EASE, fill: 'forwards' })
+    ], { duration: 380, easing: FLIP_EASE, fill: 'forwards' })
   } else {
     preview.animate([
       { transform: 'none', opacity: 1 },
       { transform: 'translateY(24px) scale(.98)', opacity: 0 },
-    ], { duration: 340, easing: FLIP_EASE, fill: 'forwards' })
+    ], { duration: 380, easing: FLIP_EASE, fill: 'forwards' })
   }
-  // 右栏慢慢消失：480ms 分段淡出 + 小幅右移 + 轻微失焦，与交互页一致
-  const slide = (px: number) => mobile() ? `translateY(${px}px)` : `translateX(${px}px)`
+  // 右栏 300ms translateX(24px) 淡出，与交互页一致
   info.animate([
-    { transform: 'none', transformOrigin: '100% 50%', opacity: 1, filter: 'blur(0px)', offset: 0 },
-    { transform: slide(5), transformOrigin: '100% 50%', opacity: .88, filter: 'blur(0px)', offset: .35 },
-    { transform: slide(13), transformOrigin: '100% 50%', opacity: .48, filter: 'blur(2px)', offset: .7 },
-    { transform: slide(22), transformOrigin: '100% 50%', opacity: 0, filter: 'blur(5px)', offset: 1 },
-  ], { duration: 480, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'forwards' })
-  setTimeout(finish, 480)
+    { transform: 'none', transformOrigin: '100% 50%', opacity: 1 },
+    { transform: mobile() ? 'translateY(24px)' : 'translateX(24px)', transformOrigin: '100% 50%', opacity: 0 },
+  ], { duration: 300, easing: FLIP_EASE, fill: 'forwards' })
+  setTimeout(finish, 380)
 }
 
 function onKey(e: KeyboardEvent) {

@@ -24,11 +24,11 @@
     .tabs {display:flex;gap:1cqw;padding:1cqw;border-radius:20cqw;background:#80808024}
     .tabs button,.adjust button {flex:1;min-height:34px;font-size:.92em}
     .tabs [aria-pressed=true] {background:#fff;color:#111;box-shadow:0 0 0 1px #777f8c33,0 1px 2px #0000000a}
-    input[type=range] {width:100%;accent-color:var(--accent,#18181a);min-height:30px;display:block}
+    input[type=range] {width:100%;accent-color:#18181a;min-height:30px;display:block}
     .panel{background:#fff;border-radius:7cqw}
-    input.title{border:0;background:none;width:100%;padding:5cqw 0;line-height:1.25;cursor:text;text-align:center;transition:letter-spacing .14s,font-size .16s,font-weight .23s ease-out}
+    input.title{border:0;background:none;width:100%;padding:5cqw 0;line-height:1.25;cursor:text;text-align:left;transition:letter-spacing .14s,font-size .16s,font-weight .23s ease-out}
     label{display:block;margin-top:3cqw;font-size:.87em}
-    input[type=range]{--rail:color-mix(in srgb,currentColor 15%,transparent);--ink:var(--accent,currentColor);appearance:none;background:none;touch-action:pan-y}
+    input[type=range]{--rail:color-mix(in srgb,currentColor 15%,transparent);--ink:#18181a;appearance:none;background:none;touch-action:pan-y}
     input[type=range]::-webkit-slider-runnable-track{height:4px;background:linear-gradient(to right,var(--ink) 0 var(--pos),var(--rail) var(--pos));border-radius:8px}
     input[type=range]::-moz-range-track{height:4px;background:linear-gradient(to right,var(--ink) 0 var(--pos),var(--rail) var(--pos));border-radius:8px}
     input[type=range]::-webkit-slider-thumb{appearance:none;width:14px;height:14px;border-radius:50%;background:var(--ink);margin-top:-5px;transition:scale .18s}
@@ -39,7 +39,7 @@
     @media (prefers-reduced-motion:reduce) {*,*::before,*::after {animation:none!important;transition:none!important}}
   </style>
   <section class="panel">
-    <header class="row mono">Typeface test <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 16 4.039-9.69a.5.5 0 0 1 .923 0L11 16"/><path d="M22 9v7"/><path d="M3.304 13h6.392"/><circle cx="18.5" cy="12.5" r="3.5"/></svg></header><input class="title" aria-label="Display text" maxlength="12">
+    <header class="row mono">Typeface test <span style="font:560 17px/1 'Inter Tight',sans-serif;text-transform:none;letter-spacing:0">Aa</span></header><input class="title" aria-label="Display text" maxlength="12">
     <nav class="tabs"><button type="button" aria-pressed="true">Sans</button><button type="button" aria-pressed="false">Serif</button><button type="button" aria-pressed="false">Mono</button></nav>
     <label><span class="row">Weight <output></output></span><input type="range" aria-label="Weight" min="200" max="900" value="500"></label>
     <label><span class="row">Tracking <output></output></span><input type="range" aria-label="Tracking" min="-10" max="12" value="0"></label>
