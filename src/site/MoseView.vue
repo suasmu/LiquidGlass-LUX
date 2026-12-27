@@ -450,7 +450,7 @@ onBeforeUnmount(() => { mountSeq++; randomSeq++; host.value?.replaceChildren(); 
 onMounted(async () => {
   window.addEventListener('resize', onWindowResize, { passive: true })
   try {
-    const res = await fetch('/mose/catalog.json?v=20261227n'); if (!res.ok) throw new Error(String(res.status))
+    const res = await fetch('/mose/catalog.json?v=20261228a'); if (!res.ok) throw new Error(String(res.status))
     items.value = await res.json(); void mount()
     window.addEventListener('keydown', onKeydown); document.addEventListener('pointerdown', closeMenus)
     if (!current.value) { try { const back = JSON.parse(sessionStorage.getItem('suasm:mose-return') || 'null'); if (back) requestAnimationFrame(() => scrollTo(0, back.y || 0)) } catch {} }
@@ -1024,9 +1024,8 @@ onMounted(async () => {
 .mose-dual{display:grid;grid-template-columns:minmax(0,1040px) min(390px,23vw);grid-template-rows:minmax(0,1fr);gap:30px;justify-content:center;align-items:center;width:100%;height:100svh;padding:clamp(20px,1.7vw,34px);box-sizing:border-box;animation:mose-appear .23s ease-out}
 .mose-dual-preview{min-width:0;width:min(1040px,100%);height:min(960px,calc(100svh - 160px));margin:auto;min-height:0;border-radius:28px;overflow:hidden;background:#f3f5f8;box-shadow:0 24px 80px rgb(0 0 0/.16)}
 .mose-dual-preview .mose-modal-stage{height:100%;min-height:0;border-radius:28px;padding:64px 24px;background:#f3f5f8;animation:none}
-/* scene-lens 满幅铺满舞台（mose 同款），不留舞台内边距 */
-.mose-dual-preview .mose-modal-stage[data-widget=scene-lens]{padding:0;overflow:hidden;--motion-radius:28px;--motion-aspect:auto}
-.mose-dual-preview .mose-modal-stage.artwork[data-widget=scene-lens] .mose-host{display:block;height:100%}
+/* scene-lens 按 mose 原件 1020×638 居中，舞台留边不满幅 */
+.mose-dual-preview .mose-modal-stage[data-widget=scene-lens]{--motion-radius:28px;--motion-aspect:8/5}
 .mose-dual-preview .mose-modal-stage.artwork[data-widget=scene-lens] .mose-host>*{width:100%;max-width:none;height:100%}
 .mose-dual-preview .mose-stage-tools{top:24px;right:24px;padding:6px;gap:6px;background:#fff;border:0;border-radius:999px;box-shadow:0 2px 14px rgb(0 0 0/.06)}
 .mose-dual-preview .mose-stage-tools button{width:40px;height:40px;border-radius:50%}
