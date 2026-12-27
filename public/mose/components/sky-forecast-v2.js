@@ -3,7 +3,7 @@
   if (customElements.get(tag)) return;
   const clothes = {
     raincoat: `<img src="/mose/media/cloth-raincoat.webp" alt="Raincoat">`,
-    tee: `<img src="/mose/media/cloth-tee.webp" alt="Cotton tee">`,
+    tee: `<img src="/mose/media/cloth-tee.webp?v=20261227c" alt="Cotton tee">`,
     down: `<img src="/mose/media/cloth-down.webp" alt="Down jacket">`
   };
   class El extends HTMLElement {
