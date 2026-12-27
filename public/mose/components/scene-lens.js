@@ -5,8 +5,8 @@
   template.innerHTML=`<style>
         :host{-webkit-tap-highlight-color:transparent}
         :host([data-mk-pointer]) :is(:focus,:focus-within){outline:none!important}
-    :host{display:block;width:100%;max-width:none;letter-spacing:0}
-    button{position:relative;display:block;width:100%;aspect-ratio:8/5;overflow:hidden;isolation:isolate;background:#d5deea;border-radius:var(--motion-radius,0px);border:0;padding:0;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
+    :host{display:block;width:100%;height:100%;max-width:none;letter-spacing:0}
+    button{position:relative;display:block;width:100%;aspect-ratio:var(--motion-aspect,8/5);height:100%;overflow:hidden;isolation:isolate;background:#d5deea;border-radius:var(--motion-radius,34px);border:0;padding:0;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
     button:active{cursor:grabbing}
     button:focus-visible{outline:2px solid #3869b8;outline-offset:4px}
     img{display:block;width:100%;height:100%;object-fit:cover;user-select:none;pointer-events:none}

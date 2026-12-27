@@ -24,7 +24,7 @@ const FOCUS: Record<string, number> = {
 function pieceScale(slug: string, w: number, h: number) {
   if (!w || !h) return 1
   const small = SMALL.has(slug)
-  const ratio = ['mose-footer', 'comet-rating', 'issue-reader'].includes(slug) ? .97 : FOCUS[slug] ?? (small ? .425 : .795)
+  const ratio = ['comet-rating', 'issue-reader'].includes(slug) ? .97 : FOCUS[slug] ?? (small ? .425 : .795)
   return Math.min(800 * ratio / w, 500 * ratio / h, small ? 2.6 : slug === 'color-pour' ? 1.9 : 1.38)
 }
 
@@ -137,7 +137,7 @@ onBeforeUnmount(() => {
 
 <template>
   <span ref="root" class="mose-live" :class="{ on: live }" @pointerdown="onPointerDown" @pointerup="onPointerUp" @click.capture="onClickCapture" @wheel.capture.stop @dragstart.prevent>
-    <img class="mose-live-poster" :src="'/mose/thumbs/' + slug + '.webp?v=20261227m'" alt="" aria-hidden="true" decoding="async" draggable="false" @error="posterRetry" />
+    <img class="mose-live-poster" :src="'/mose/thumbs/' + slug + '.webp?v=20261227n'" alt="" aria-hidden="true" decoding="async" draggable="false" @error="posterRetry" />
     <span ref="stage" class="mose-live-stage" :style="{ transform: `translate(-50%, -50%) scale(${scale})` }" aria-hidden="true" />
   </span>
 </template>

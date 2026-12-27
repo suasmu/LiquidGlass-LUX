@@ -1640,25 +1640,6 @@
   "slug": "studio-booking"
  },
  {
-  "title": "Mose Footer",
-  "zh": "软糖页脚",
-  "group": "按钮与控件",
-  "origin": "BeUI",
-  "icon": "Waves",
-  "desc": "蓝底大字 Mose 页脚，八颗 3D 软糖环绕，底部三栏链接。",
-  "hint": "点软糖或底部链接",
-  "prompt": "编写原生 Web Component <motion-mose-footer>（Mose 页脚），开放 Shadow DOM，宽 760px。纯蓝面板中央白色衬线大字 Mose，八颗 3D 软糖（圆环、星星、三叶草、花、心、蝴蝶、葡萄、月亮）环绕漂浮可点。底部 Explore/Community/About 三栏胶囊标题与链接（组件库、收藏夹、GitHub、请求组件、隐私政策、回到顶部）。点击派发 mose-footer-change 事件。",
-  "props": [],
-  "events": [
-   [
-    "mose-footer-change",
-    "detail 含 value/index/label，点链接时含链接值与文字"
-   ]
-  ],
-  "example": "<motion-mose-footer></motion-mose-footer>",
-  "slug": "mose-footer"
- },
- {
   "title": "Cookie Dial",
   "zh": "曲奇偏好盘",
   "group": "工具与面板",
