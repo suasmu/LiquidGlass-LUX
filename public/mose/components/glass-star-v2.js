@@ -22,7 +22,7 @@
 *{box-sizing:border-box}
 button{position:relative;width:100%;display:block;border:0;background:none;padding:0;cursor:grab;touch-action:none;user-select:none}
 button:active{cursor:grabbing}
-button:focus{outline:none}button:focus-visible{outline:2px solid #5883ff;outline-offset:3px;border-radius:12px}
+button:focus{outline:none}button:focus-visible{outline:2px solid rgba(90,90,100,.45);outline-offset:3px;border-radius:12px}
 canvas{width:100%;height:auto;display:block}
 .tab{position:absolute;width:7%;height:6%;border-radius:3px;pointer-events:none;
   background:repeating-linear-gradient(90deg,#fc6839 0 7px,#ed5c30 7px 8px);
@@ -42,9 +42,11 @@ canvas{width:100%;height:auto;display:block}
       const grainPat=ctx.createPattern(grain,'repeat');
       let torn=0, anim=null, drag=null, tabOff=[0,0], flap=null;
       const chars=PALETTE.map(([color,shape],i)=>{
-        const a=(i/18)*Math.PI*2+((i*37)%10-5)*0.045;
+        const strip=(i/6)|0, j=i%6;
+        const a=((j*3+strip)/18)*Math.PI*2+((i*37)%10-5)*0.045;
         const rx=440+((i*53)%70), ry=320+((i*29)%55);
-        return {color,shape,strip:(i/6)|0,state:'in',x:560,y:300,rot:0,
+        const row=P(0.14+j*0.145,1-(strip+0.5)/3);
+        return {color,shape,strip,state:'in',x:row[0],y:row[1]+14,rot:0,rowX:row[0],rowY:row[1]+14,
           landX:Math.max(58,Math.min(1062,560+Math.cos(a)*rx)),
           landY:Math.max(52,Math.min(768,415+Math.sin(a)*ry)),
           restRot:((i*47)%50-25)*Math.PI/180,t:0,delay:0,fromX:0,fromY:0,peak:0};
@@ -84,16 +86,24 @@ canvas{width:100%;height:auto;display:block}
         const dn=p=>[p[0],p[1]+DEPTH];
         // characters behind box
         chars.filter(c=>c.state!=='in'&&c.y<400).sort((a,b)=>a.y-b.y).forEach(c=>{
-          ctx.fillStyle='rgba(60,45,30,.16)';ctx.beginPath();
-          ctx.ellipse(c.landX,c.landY+38,30,8,0,0,7);ctx.fill();drawChar(c);});
-        // interior (revealed as strips tear)
-        if(torn>0||flap){
-          poly([back,right,front,left],'#5f4226');
-          const inset=(u,v)=>{const p=P(0.07+u*0.86,0.07+v*0.86);return[p[0],p[1]+118];};
-          poly([inset(0,0),inset(1,0),inset(1,1),inset(0,1)],'#7a5733'); // floor
-          poly([back,right,inset(1,0),inset(0,0)],'#6b4a2b');            // back wall
-          poly([right,front,inset(1,1),inset(1,0)],'#54391f');           // right wall
+          const hgt=Math.max(0,c.landY-c.y), sa=Math.max(0,0.16-hgt*0.00045);
+          if(sa>0.01){ctx.fillStyle=`rgba(60,45,30,${sa})`;ctx.beginPath();
+          ctx.ellipse(c.landX,c.landY+38,30,8,0,0,7);ctx.fill();}drawChar(c);});
+        // interior slot for torn strips (two-tone like mose)
+        const openStrips=torn+(flap?0:0);
+        for(let i=0;i<openStrips;i++){
+          const v1=1-i/3, v0=v1-1/3;
+          band(i,'#77552f');
+          poly([P(0.34,v0),P(1,v0),P(1,v1),P(0.34,v1)],'#5d4023');
         }
+        if(torn===3&&!flap){
+          const inset=(u,v)=>{const q=P(0.06+u*0.88,0.06+v*0.88);return[q[0],q[1]+104];};
+          poly([inset(0,0),inset(1,0),inset(1,1),inset(0,1)],'#6e4f2e');
+          poly([back,right,inset(1,0),inset(0,0)],'#7d5a34');
+          poly([back,left,inset(0,1),inset(0,0)],'#664826');
+        }
+        // characters revealed in a row inside the slot
+        chars.filter(c=>c.state==='row').forEach(c=>drawChar(c));
         // remaining top strips + dashed seams
         for(let i=torn;i<3;i++){
           if(flap&&flap.strip===i)continue;
@@ -104,8 +114,17 @@ canvas{width:100%;height:auto;display:block}
         }
         if(torn>0&&torn<3)jagged(1-torn/3);
         if(torn===3){jagged(0.02);}
-        // flying flap
-        if(flap)band(flap.strip,'#c8a276',flap.off,flap.alpha);
+        // peeling flap: folds back over the left end, tab rides on it
+        if(flap){
+          const v1=1-flap.strip/3, v0=v1-1/3, k=flap.k;
+          const a=P(0,v0), b=P(0,v1);
+          const dir=[-0.58,-0.81], len=250*k;
+          const a2=[a[0]+dir[0]*len,a[1]+dir[1]*len], b2=[b[0]+dir[0]*len,b[1]+dir[1]*len];
+          const mid=0.55;
+          const am=[a[0]+dir[0]*len*mid,a[1]+dir[1]*len*mid], bm=[b[0]+dir[0]*len*mid,b[1]+dir[1]*len*mid];
+          poly([a,b,bm,am],'#8a653c');            // underside
+          poly([am,bm,b2,a2],'#d0ae81');          // folded top
+        }
         // front + side faces
         poly([left,front,dn(front),dn(left)],'#c8a276');
         poly([front,right,dn(right),dn(front)],'#886440');
@@ -113,14 +132,16 @@ canvas{width:100%;height:auto;display:block}
         ctx.beginPath();ctx.moveTo(left[0],left[1]);ctx.lineTo(front[0],front[1]);ctx.lineTo(right[0],right[1]);ctx.stroke();
         // characters in front
         chars.filter(c=>c.state!=='in'&&c.y>=400).sort((a,b)=>a.y-b.y).forEach(c=>{
-          ctx.fillStyle='rgba(60,45,30,.16)';ctx.beginPath();
-          ctx.ellipse(c.landX,c.landY+38,30,8,0,0,7);ctx.fill();drawChar(c);});
+          const hgt=Math.max(0,c.landY-c.y), sa=Math.max(0,0.16-hgt*0.00045);
+          if(sa>0.01){ctx.fillStyle=`rgba(60,45,30,${sa})`;ctx.beginPath();
+          ctx.ellipse(c.landX,c.landY+38,30,8,0,0,7);ctx.fill();}drawChar(c);});
         // tab position (host %): strip centers step +49.7/-29.3 host px
         if(torn<3||flap){
           const i=flap?flap.strip:torn;
           tab.style.display='block';
-          tab.style.left=`calc(${58.6+i*7.86}% + ${tabOff[0]}px)`;
-          tab.style.top=`calc(${53.1-i*6.3}% + ${tabOff[1]}px)`;
+          const fx=flap?-218*flap.k:0, fy=flap?-122*flap.k:0;
+          tab.style.left=`calc(${58.6+i*7.86}% + ${tabOff[0]+fx}px)`;
+          tab.style.top=`calc(${53.1-i*6.3}% + ${tabOff[1]+fy}px)`;
         }else tab.style.display='none';
       };
       const remaining=()=>chars.filter(c=>c.state==='landed'||c.state==='out').length;
@@ -132,10 +153,13 @@ canvas{width:100%;height:auto;display:block}
       const loop=now=>{
         const dt=Math.min(50,now-prev);prev=now;
         let busy=false;
-        if(flap){busy=true;flap.t+=dt/150;
-          const k=1-Math.pow(1-Math.min(1,flap.t),3);
-          flap.off=[-260*k,-190*k];flap.alpha=1-k*0.9;tabOff=[flap.off[0]*0.56,flap.off[1]*0.56];
-          if(flap.t>=1){flap=null;tabOff=[0,0];}}
+        if(flap){busy=true;
+          if(!drag)flap.t+=dt/(reduced?1:400);
+          flap.k=1-Math.pow(1-Math.min(1,flap.t),3);
+          if(flap.t>=1&&!drag){const st=flap.strip;flap=null;tabOff=[0,0];
+            chars.filter(c=>c.strip===st&&c.state==='row').forEach((c,j)=>{
+              c.state='out';c.t=0;c.delay=90+j*40;c.fromX=c.rowX;c.fromY=c.rowY;
+              c.peak=330+((j*67)%160);c.spin=j%2?1:-1;c.scale=0.8;});}}
         chars.forEach(c=>{
           if(c.state==='out'){busy=true;
             if(c.delay>0){c.delay-=dt;return;}
@@ -150,8 +174,8 @@ canvas{width:100%;height:auto;display:block}
           }else if(c.state==='back'){busy=true;
             c.t+=dt/(reduced?1:460);
             const t=Math.min(1,c.t), e=t*t;
-            c.x=c.fromX+(560-c.fromX)*e;
-            c.y=c.fromY+(300-c.fromY)*e-Math.sin(Math.PI*t)*130;
+            c.x=c.fromX+(c.rowX-c.fromX)*e;
+            c.y=c.fromY+(c.rowY-c.fromY)*e-Math.sin(Math.PI*t)*130;
             c.scale=1-0.72*e;c.rot=c.restRot*(1-t);
             if(t>=1){c.state='in';c.scale=1;
               if(chars.every(c=>c.state==='in')){torn=0;}
@@ -165,12 +189,9 @@ canvas{width:100%;height:auto;display:block}
       const tear=()=>{
         if(torn>=3||flap)return;
         const strip=torn; torn++;
-        flap={strip,t:0,off:[0,0],alpha:1};
-        const c=P(0.5,1-(strip+0.5)/3);
-        chars.filter(ch=>ch.strip===strip).forEach((ch,j)=>{
-          ch.state='out';ch.t=0;ch.delay=110+j*45;
-          ch.fromX=c[0]+(j-2.5)*56;ch.fromY=c[1]-6;ch.x=ch.fromX;ch.y=ch.fromY;
-          ch.peak=300+((j*67)%150);ch.spin=j%2?1:-1;ch.scale=0.55;});
+        flap={strip,t:0,k:0};
+        chars.filter(ch=>ch.strip===strip).forEach(ch=>{
+          ch.state='row';ch.x=ch.rowX;ch.y=ch.rowY;ch.rot=ch.restRot*0.6;ch.scale=0.82;});
         this.emit({value:torn,remaining:remaining()});
         label();kick();
       };
@@ -188,17 +209,24 @@ canvas{width:100%;height:auto;display:block}
         if(!drag||torn>=3)return;
         const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
         drag.moved=Math.max(drag.moved,Math.hypot(dx,dy));
-        const cap=v=>Math.max(-190,Math.min(30,v));
-        tabOff=[cap(dx),cap(dy*1.8)]; // y amplified, saturates at far end
+        if(drag.moved>8&&!flap)tear();
+        if(flap){flap.t=Math.max(0,Math.min(1,drag.moved/170));flap.k=1-Math.pow(1-flap.t,3);}
         draw();
       });
       on(btn,'pointerup',e=>{
         if(!drag)return;
         const d=drag.moved; drag=null;
-        if(torn<3&&(d<6||d>90)){tabOff=[0,0];tear();} // click or long drag tears
-        else{tabOff=[0,0];draw();}                    // short drag springs back
+        if(flap){if(d>90){flap.t=Math.max(flap.t,0.55);kick();} // long drag completes peel
+          else{ // short drag springs back: un-tear
+            const st=flap.strip;flap=null;torn=st;
+            chars.filter(c=>c.strip===st).forEach(c=>{c.state='in';});
+            label();draw();}}
+        else if(torn<3&&d<6){tear();} // plain click tears
       });
-      on(btn,'pointercancel',()=>{drag=null;tabOff=[0,0];draw();});
+      on(btn,'pointercancel',()=>{drag=null;tabOff=[0,0];
+        if(flap){const st=flap.strip;flap=null;torn=st;
+          chars.filter(c=>c.strip===st).forEach(c=>{c.state='in';});label();}
+        draw();});
       on(btn,'keydown',e=>{
         if(e.key==='Enter'||e.key===' '){e.preventDefault();
           if(torn<3)tear();else retrieve();}
