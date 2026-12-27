@@ -452,6 +452,10 @@ onMounted(async () => {
   <div :class="[props.embedded ? 'mose-zone mose-embedded' : 'mose-zone mose-wide', { 'mose-listing': !current }]">
     <!-- 列表：嵌在本站框架内的组件专区 -->
     <template v-if="!current">
+      <header v-if="!props.embedded" class="mose-page-head">
+        <h1>交互组件</h1>
+        <p>在这里体验液态玻璃交互，点开任意组件查看演示、AI 提示词与 MCP 用法。</p>
+      </header>
       <div class="mose-tools mose-topbar" @pointermove="followEyes" @pointerleave="pupils && (pupils.style.transform = '')">
         <div class="mose-top-row">
           <div class="mose-category-tabs" role="tablist" aria-label="交互组件分类">
@@ -496,7 +500,7 @@ onMounted(async () => {
         <article v-for="i in visible" :key="i.slug" class="mose-card" @pointerenter="preload(i)" @touchstart.passive="preload(i)" @focusin="preload(i)" @click="openCard(i, $event)">
           <div class="mose-thumb" :data-slug="i.slug">
             <a :href="'/interaction/' + i.slug" :aria-label="i.zh + ' · ' + i.title" @click.prevent="rememberCard(i); openPeek(i, $event)">
-              <img :src="'/mose/thumbs/' + i.slug + '.webp?v=20261225'" :alt="i.zh" loading="lazy" decoding="async" fetchpriority="low" />
+              <img :src="'/mose/thumbs/' + i.slug + '.webp?v=20261227e'" :alt="i.zh" loading="lazy" decoding="async" fetchpriority="low" />
               <span v-if="isFresh(i)" class="mose-fresh">新</span>
             </a>
             <button class="mose-expand" title="放大体验" :aria-label="'放大体验 ' + i.zh" @click="openPeek(i, $event)"><svg data-kubai="Expand" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M10.5 10.5L4 4M4 9.657L4 4L9.657 4" data-part="a1"/><path d="M13.5 13.5L20 20M20 14.343L20 20L14.343 20" data-part="a2"/></svg></button>
@@ -738,6 +742,9 @@ onMounted(async () => {
 @keyframes mose-bounce{0%,100%{translate:0 0}40%{translate:0 -10px}75%{translate:0 2px}}
 @media(prefers-reduced-motion:reduce){.mose-sprite,.mose-pupils{transition:none}.mose-random:hover .mose-sprite{animation:none;rotate:11deg}}
 .mose-listing{padding-top:20px}
+.mose-page-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 16px;margin:0 0 16px;min-height:44px}
+.mose-page-head h1{margin:0;font-size:30px;line-height:1.15;font-weight:760;letter-spacing:-.02em;color:var(--ink)}
+.mose-page-head p{margin:0;font-size:14.5px;line-height:1.5;color:var(--quiet)}
 .mose-topbar{margin:0 0 20px;display:grid;gap:12px}
 .mose-top-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 .mose-category-tabs{display:flex;gap:2px;max-width:100%;overflow-x:auto;scrollbar-width:none;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
