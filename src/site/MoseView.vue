@@ -402,13 +402,18 @@ function closeRandom(instant = false) {
         { transform: 'translateY(24px) scale(.98)', opacity: 0 },
       ], { duration: 340, easing: FLIP_EASE, fill: 'forwards' })
     }
-    // 右栏 300ms translateX(24px) 淡出，比左卡 380ms 先走完（mose 关闭时序）
+    // 右栏慢慢消失（9a120d3 定版，勿改回同速）：不跟左卡同速。左卡 380ms
+    // 缩回原卡，右栏用 480ms 分段淡出（前段几乎不透明、后段才溶掉）
+    // + 小幅右移 + 轻微失焦，中间帧右栏仍残留在右缘半透明。
+    const slide = (px: number) => mobile ? `translateY(${px}px)` : `translateX(${px}px)`
     info.animate([
-      { transform: 'none', transformOrigin: '100% 50%', opacity: 1 },
-      { transform: mobile ? 'translateY(24px)' : 'translateX(24px)', transformOrigin: '100% 50%', opacity: 0 },
-    ], { duration: 300, easing: FLIP_EASE, fill: 'forwards' })
-    setTimeout(finish, 380)
-  } else setTimeout(finish, 380)
+      { transform: 'none', transformOrigin: '100% 50%', opacity: 1, filter: 'blur(0px)', offset: 0 },
+      { transform: slide(5), transformOrigin: '100% 50%', opacity: .88, filter: 'blur(0px)', offset: .35 },
+      { transform: slide(13), transformOrigin: '100% 50%', opacity: .48, filter: 'blur(2px)', offset: .7 },
+      { transform: slide(22), transformOrigin: '100% 50%', opacity: 0, filter: 'blur(5px)', offset: 1 },
+    ], { duration: 480, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'forwards' })
+    setTimeout(finish, 480)
+  } else setTimeout(finish, 480)
 }
 async function copyRandomPrompt() {
   if (!randomItem.value) return

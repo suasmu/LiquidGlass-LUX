@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // 与交互页双栏弹窗同一套展开效果（对齐 mose）：左预览从缩略图位置 FLIP 展开
 // 380ms cubic-bezier(.22,.85,.21,1)，组件本体反向缩放不拉伸，右栏 400ms
-// translateX(24px) 延迟 50ms 滑入；关闭左卡 380ms 缩回原卡，右栏 300ms 淡出。
+// translateX(24px) 延迟 50ms 滑入；关闭左卡 380ms 缩回原卡，右栏 480ms 慢慢消失。
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ChevronLeft, ChevronRight, Maximize, Minimize, MousePointer2, X } from 'lucide-vue-next'
 
@@ -85,7 +85,7 @@ function close() {
   const target = props.returnSelector ? document.querySelector<HTMLElement>(props.returnSelector) : null
   const cr = target?.getBoundingClientRect()
   const o = cr && cr.width ? { x: cr.left, y: cr.top, w: cr.width, h: cr.height } : props.origin
-  if (!preview || !info) { setTimeout(finish, 380); return }
+  if (!preview || !info) { setTimeout(finish, 480); return }
   backdrop?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, easing: FLIP_EASE, fill: 'forwards' })
   preview.querySelectorAll('.expand-tools,.expand-hint').forEach(el => el.animate(
     [{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: FLIP_EASE, fill: 'forwards' }))
@@ -104,12 +104,16 @@ function close() {
       { transform: 'translateY(24px) scale(.98)', opacity: 0 },
     ], { duration: 380, easing: FLIP_EASE, fill: 'forwards' })
   }
-  // 右栏 300ms translateX(24px) 淡出，与交互页一致
+  // 右栏慢慢消失（9a120d3 定版，与交互页一致，勿改回同速）：480ms 分段
+  // 淡出 + 小幅右移 + 轻微失焦，中间帧右栏仍残留在右缘半透明。
+  const slide = (px: number) => mobile() ? `translateY(${px}px)` : `translateX(${px}px)`
   info.animate([
-    { transform: 'none', transformOrigin: '100% 50%', opacity: 1 },
-    { transform: mobile() ? 'translateY(24px)' : 'translateX(24px)', transformOrigin: '100% 50%', opacity: 0 },
-  ], { duration: 300, easing: FLIP_EASE, fill: 'forwards' })
-  setTimeout(finish, 380)
+    { transform: 'none', transformOrigin: '100% 50%', opacity: 1, filter: 'blur(0px)', offset: 0 },
+    { transform: slide(5), transformOrigin: '100% 50%', opacity: .88, filter: 'blur(0px)', offset: .35 },
+    { transform: slide(13), transformOrigin: '100% 50%', opacity: .48, filter: 'blur(2px)', offset: .7 },
+    { transform: slide(22), transformOrigin: '100% 50%', opacity: 0, filter: 'blur(5px)', offset: 1 },
+  ], { duration: 480, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'forwards' })
+  setTimeout(finish, 480)
 }
 
 function onKey(e: KeyboardEvent) {
