@@ -44,7 +44,7 @@
  font-size:calc(12.72*var(--u));font-weight:510;color:rgb(27,28,30);white-space:nowrap;transform-origin:center;will-change:transform;
  background:linear-gradient(105deg,#fbfbfb,rgba(255,255,255,.8));
  box-shadow:0 2px 8px rgba(25,25,33,.05),inset 0 1px 1px #fff;
- transition:transform 640ms cubic-bezier(0.18,1.37,0.31,1),background 300ms ease,color 300ms ease}
+ transition:translate 640ms cubic-bezier(0.18,1.37,0.31,1),rotate 640ms cubic-bezier(0.18,1.37,0.31,1),background 300ms ease,color 300ms ease}
 .tag.on{background:rgb(26,26,27);color:#fff;z-index:3}
 .tag:active{scale:.955}
 button:focus{outline:none}button:focus-visible{outline:2px solid #9aa3ad;outline-offset:2px}
@@ -67,7 +67,7 @@ button:focus{outline:none}button:focus-visible{outline:2px solid #9aa3ad;outline
             const slot = arc[(i - a + 4) % 4 - 1];
             cx = slot.cx; cy = slot.cy; rot = slot.rot;
           }
-          btn.style.transform = `translate(calc(${cx - w / 2}*var(--u)),calc(${cy - 17}*var(--u))) rotate(${rot}deg)`;
+          btn.style.translate = `calc(${cx - w / 2}*var(--u)) calc(${cy - 17}*var(--u))`; btn.style.rotate = `${rot}deg`;
           btn.classList.toggle('on', i === a);
           btn.setAttribute('aria-pressed', String(i === a));
         });
