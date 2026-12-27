@@ -1,7 +1,7 @@
 // 展开舞台缩放：对齐 mose 的 scalable 规则（audit85 五批实测，2026-12-27）。
 // mose 在视口 ≥1180×810 时给 scalable 组件 zoom:1.36，其余自然尺寸；
 // 本站舞台 1040 宽为用户定版（窄于 mose 1235），不改舞台，只对齐组件 zoom，
-// 超出舞台才等比缩小适配。scene-lens/tide-slider 在 mose 铺满舞台，单独满幅。
+// 超出舞台才等比缩小适配。scene-lens/mose-footer 在 mose 铺满舞台，单独满幅。
 // 旧逻辑只按自然高 ≤96 放大，漏了 status-badges/page-rail/V2 组等一大批
 // scalable 组件（展开小 26–43%），又误放大 time-roller（mose 自然尺寸）。
 // 用 offsetWidth/offsetHeight（布局尺寸，不受 FLIP transform 影响）测自然尺寸。
@@ -23,12 +23,12 @@ const SCALE_136 = new Set([
   'page-rail', 'search-field', 'issue-reader', 'code-boxes',
   'color-pour', 'comet-rating', 'iris-lock', 'font-lab', 'gel-switch',
   'pattern-press-v2', 'print-raster-v2', 'vapor-bloom-v2', 'aureole-v2',
-  'flare-mesh-v2', 'track-lab-v2', 'iris-lock-v2', 'glass-star-v2',
+  'flare-mesh-v2', 'track-lab-v2', 'iris-lock-v2',
 ])
 // 自然高 ≤96 的小控件 mose 同样 1.36，但 time-roller 实测自然尺寸，排除
 const SCALE_1 = new Set(['time-roller'])
-// artwork 满幅：组件铺满舞台（mose scene-lens 1020×638、tide-slider 满面板）
-const FULL_BLEED = new Set(['scene-lens', 'tide-slider'])
+// artwork 满幅：组件铺满舞台（mose scene-lens 1020×638、mose-footer 满面板）
+const FULL_BLEED = new Set(['scene-lens', 'mose-footer'])
 // 实测展开宽与本站当前宽的比值修正（响应式组件，zoom 按倍率叠加）
 const SCALE_RATIO: Record<string, number> = {
   'arc-letter': 666 / 620, // mose 666×460 vs 本站 620×428

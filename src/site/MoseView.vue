@@ -84,7 +84,7 @@ const highlighted = computed(() => tabText.value.split('\n').map((line, idx) => 
   return `<div><span class="ln">${idx + 1}</span><span>${html || ' '}</span></div>`
 }).join(''))
 const isArtwork = (i?: MoseItem) => !!i && (i.slug === 'scene-lens' || ['Grainient', 'Horizon X', 'Unslop'].includes(i.origin || ''))
-const isScalable = (i?: MoseItem) => !!i && !isArtwork(i) && !['卡片与媒体', '工具与面板'].includes(i.group) && !['card-mockup', 'cart-burst', 'split-bill', 'studio-booking', 'plan-meter', 'origin-picker', 'tide-slider', 'month-ribbon', 'spectrum-drop', 'color-pour'].includes(i.slug)
+const isScalable = (i?: MoseItem) => !!i && !isArtwork(i) && !['卡片与媒体', '工具与面板'].includes(i.group) && !['card-mockup', 'cart-burst', 'split-bill', 'studio-booking', 'plan-meter', 'origin-picker', 'mose-footer', 'month-ribbon', 'spectrum-drop', 'color-pour'].includes(i.slug)
 const stageClass = (i?: MoseItem) => ({ artwork: isArtwork(i), scalable: isScalable(i) })
 
 // 原项目交互提示框：底部居中 toast，1960ms 自动消失（site.js message()）
@@ -450,7 +450,7 @@ onBeforeUnmount(() => { mountSeq++; randomSeq++; host.value?.replaceChildren(); 
 onMounted(async () => {
   window.addEventListener('resize', onWindowResize, { passive: true })
   try {
-    const res = await fetch('/mose/catalog.json?v=20261227l'); if (!res.ok) throw new Error(String(res.status))
+    const res = await fetch('/mose/catalog.json?v=20261227m'); if (!res.ok) throw new Error(String(res.status))
     items.value = await res.json(); void mount()
     window.addEventListener('keydown', onKeydown); document.addEventListener('pointerdown', closeMenus)
     if (!current.value) { try { const back = JSON.parse(sessionStorage.getItem('suasm:mose-return') || 'null'); if (back) requestAnimationFrame(() => scrollTo(0, back.y || 0)) } catch {} }
@@ -1024,8 +1024,8 @@ onMounted(async () => {
 .mose-dual{display:grid;grid-template-columns:minmax(0,1040px) min(390px,23vw);grid-template-rows:minmax(0,1fr);gap:30px;justify-content:center;align-items:center;width:100%;height:100svh;padding:clamp(20px,1.7vw,34px);box-sizing:border-box;animation:mose-appear .23s ease-out}
 .mose-dual-preview{min-width:0;width:min(1040px,100%);height:min(960px,calc(100svh - 160px));margin:auto;min-height:0;border-radius:28px;overflow:hidden;background:#f3f5f8;box-shadow:0 24px 80px rgb(0 0 0/.16)}
 .mose-dual-preview .mose-modal-stage{height:100%;min-height:0;border-radius:28px;padding:64px 24px;background:#f3f5f8;animation:none}
-/* scene-lens/tide-slider 满幅铺满舞台（mose 同款），不留舞台内边距 */
-.mose-dual-preview .mose-modal-stage[data-widget=scene-lens],.mose-dual-preview .mose-modal-stage[data-widget=tide-slider]{padding:0;overflow:hidden}
+/* scene-lens/mose-footer 满幅铺满舞台（mose 同款），不留舞台内边距 */
+.mose-dual-preview .mose-modal-stage[data-widget=scene-lens],.mose-dual-preview .mose-modal-stage[data-widget=mose-footer]{padding:0;overflow:hidden}
 .mose-dual-preview .mose-stage-tools{top:24px;right:24px;padding:6px;gap:6px;background:#fff;border:0;border-radius:999px;box-shadow:0 2px 14px rgb(0 0 0/.06)}
 .mose-dual-preview .mose-stage-tools button{width:40px;height:40px;border-radius:50%}
 .mose-dual-preview .mose-modal-stage.swap{background:#1e1f20;color:#f7f7fa}

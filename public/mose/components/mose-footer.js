@@ -1,5 +1,5 @@
 (() => {
-  const tag = 'motion-tide-slider';
+  const tag = 'motion-mose-footer';
   if (customElements.get(tag)) return;
   // Mose current design (audit batch4, 2026-12-27): a full-bleed blue footer.
   // The handwritten wordmark letters bounce in one by one, eight glossy
@@ -34,7 +34,7 @@
     constructor() { super(); this.attachShadow({ mode: 'open' }); this._cl = []; this._raf = 0; }
     connectedCallback() { this.mount(); }
     disconnectedCallback() { this._cl.forEach(f => f()); this._cl = []; cancelAnimationFrame(this._raf); }
-    emit(d) { this.dispatchEvent(new CustomEvent('tide-change', { bubbles: true, composed: true, detail: d })); }
+    emit(d) { this.dispatchEvent(new CustomEvent('mose-footer-change', { bubbles: true, composed: true, detail: d })); }
     mount() {
       const root = this.shadowRoot;
       const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;

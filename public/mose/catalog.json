@@ -369,28 +369,6 @@
   "slug": "file-fan"
  },
  {
-  "title": "Emoji Globe",
-  "zh": "表情地球仪",
-  "desc": "表情贴在球面上排成滚筒，横向拖动旋转，中央放大、边缘收小。",
-  "hint": "横向拖动旋转滚筒，点击单个表情",
-  "prompt": "编写原生 Web Component <motion-recipe-scale>（Emoji Globe），开放 Shadow DOM，宽 424px。外层桃粉到深紫渐变面板，内嵌奶油色磨砂滚筒（382×314）。7×5 表情按球面投影排布：中央最大最亮，向四周缩小变淡并带球面暗角。横向拖动旋转滚筒，松手带惯性滑行，表情循环补位；点击单个表情弹性放大并派发 emoji-change。支持键盘左右键。",
-  "props": [],
-  "events": [
-   [
-    "emoji-change",
-    "detail 含 emoji"
-   ],
-   [
-    "globe-rotate",
-    "detail 含 offset"
-   ]
-  ],
-  "example": "<motion-recipe-scale></motion-recipe-scale>",
-  "group": "卡片与媒体",
-  "icon": "ChefHat",
-  "slug": "recipe-scale"
- },
- {
   "title": "Season Split",
   "zh": "晨昏对照",
   "group": "卡片与媒体",
@@ -592,23 +570,6 @@
   ],
   "example": "<motion-status-badges value=\"progress\"></motion-status-badges>",
   "slug": "status-badges",
-  "group": "动效与交互"
- },
- {
-  "title": "Tear-open Box",
-  "zh": "拆箱惊喜",
-  "desc": "一只等距纸箱，拉开顶部拉片后角色依次弹出落地。",
-  "hint": "从顶部拉片向左上拖动，或点击逐条撕开；全部打开后点击重置",
-  "prompt": "编写原生 Web Component <motion-glass-star>（拆箱惊喜），开放 Shadow DOM，宽 860px。等距牛皮纸箱居中，顶面有虚线撕口与红色拉片，箱下柔和投影。从拉片向左上拖动撕开：短拖回弹，拉开后角色以抛物线跳出并落地回弹；也可点击逐条撕开共三条，全部打开后点击重置。派发 tear-change 事件（opened、total）。支持键盘与减少动态偏好。",
-  "props": [],
-  "events": [
-   [
-    "tear-change",
-    "detail 含 opened 与 total（共 3 条）"
-   ]
-  ],
-  "example": "<motion-glass-star></motion-glass-star>",
-  "slug": "glass-star",
   "group": "动效与交互"
  },
  {
@@ -1686,16 +1647,16 @@
   "icon": "Waves",
   "desc": "蓝底大字 Mose 页脚，八颗 3D 软糖环绕，底部三栏链接。",
   "hint": "点软糖或底部链接",
-  "prompt": "编写原生 Web Component <motion-tide-slider>（Mose 页脚），开放 Shadow DOM，宽 760px。纯蓝面板中央白色衬线大字 Mose，八颗 3D 软糖（圆环、星星、三叶草、花、心、蝴蝶、葡萄、月亮）环绕漂浮可点。底部 Explore/Community/About 三栏胶囊标题与链接（组件库、收藏夹、GitHub、请求组件、隐私政策、回到顶部）。点击派发 tide-change 事件。",
+  "prompt": "编写原生 Web Component <motion-mose-footer>（Mose 页脚），开放 Shadow DOM，宽 760px。纯蓝面板中央白色衬线大字 Mose，八颗 3D 软糖（圆环、星星、三叶草、花、心、蝴蝶、葡萄、月亮）环绕漂浮可点。底部 Explore/Community/About 三栏胶囊标题与链接（组件库、收藏夹、GitHub、请求组件、隐私政策、回到顶部）。点击派发 mose-footer-change 事件。",
   "props": [],
   "events": [
    [
-    "tide-change",
+    "mose-footer-change",
     "detail 含 value/index/label，点链接时含链接值与文字"
    ]
   ],
-  "example": "<motion-tide-slider></motion-tide-slider>",
-  "slug": "tide-slider"
+  "example": "<motion-mose-footer></motion-mose-footer>",
+  "slug": "mose-footer"
  },
  {
   "title": "Cookie Dial",
@@ -2331,31 +2292,5 @@
   "slug": "iris-lock-v2",
   "group": "按钮与控件",
   "icon": "LockKeyhole"
- },
- {
-  "title": "Glass Star V2",
-  "zh": "拆箱惊喜",
-  "addedDate": "2026-12-27",
-  "desc": "等距纸箱三条拉片逐条撕开，角色弹出落环。",
-  "hint": "点拉片撕开，按回车收回",
-  "example": "<motion-glass-star-v2></motion-glass-star-v2>",
-  "props": [
-   [
-    "label",
-    "string",
-    "Glass Star",
-    "组件标题"
-   ]
-  ],
-  "events": [
-   [
-    "motion-change",
-    "detail 含 value 与 label"
-   ]
-  ],
-  "prompt": "编写原生独立 Web Component <motion-glass-star-v2>，用 Shadow DOM 隔离样式。等距纸箱三条拉片逐条撕开，角色弹出落环。点拉片撕开，按回车收回。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
-  "slug": "glass-star-v2",
-  "group": "动效与交互",
-  "icon": "PackageOpen"
  }
 ]

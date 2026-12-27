@@ -38,7 +38,6 @@ const interactionPreview = ref([
   { slug: 'progress-card', name: '传输进度卡', nameEn: 'Progress Card' },
   { slug: 'edition-picker', name: '印刷版画', nameEn: 'Edition Picker' },
   { slug: 'file-fan', name: '文件扇面', nameEn: 'File Fan' },
-  { slug: 'recipe-scale', name: '配方换算', nameEn: 'Recipe Scale' },
   { slug: 'season-split', name: '晨昏对照', nameEn: 'Season Split' },
   { slug: 'sky-forecast', name: '分时天空', nameEn: 'Sky Forecast' },
   { slug: 'spine-shelf', name: '书脊书架', nameEn: 'Spine Shelf' },
@@ -80,7 +79,7 @@ function shuffleIndexPreview() {
 // 首页交互组件每次刷新随机抽十八张，两排各九张、互不重复
 async function shuffleInteractionPreview() {
   try {
-    const res = await fetch('/mose/catalog.json?v=20261227l')
+    const res = await fetch('/mose/catalog.json?v=20261227m')
     if (!res.ok) return
     const items = await res.json() as { slug: string; zh: string; title: string }[]
     moseItems.value = items
@@ -198,7 +197,7 @@ function explore() {
               <li v-for="item in row" :key="item.slug">
                 <button type="button" class="home-interaction-card" :tabindex="copy === 2 ? -1 : undefined"
                   :aria-label="t('展开 ' + item.name, 'Expand ' + item.nameEn)" @click="openMose(item.slug, $event)">
-                  <img :src="'/mose/thumbs/' + item.slug + '.webp?v=20261227l'" :data-mose-thumb="item.slug" alt="" aria-hidden="true" decoding="async" draggable="false" @error="thumbRetry">
+                  <img :src="'/mose/thumbs/' + item.slug + '.webp?v=20261227m'" :data-mose-thumb="item.slug" alt="" aria-hidden="true" decoding="async" draggable="false" @error="thumbRetry">
                   <span>{{ t(item.name, item.nameEn) }}</span>
                 </button>
               </li>

@@ -27,7 +27,7 @@
 .avatar:hover{scale:1.035}.avatar:active{scale:.96}
 .avatar:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .avatar img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(1)}
-.ball{position:absolute;left:50%;top:56%;width:9.6%;aspect-ratio:1;border-radius:50%;border:0;background:radial-gradient(circle at 32% 26%,#fff,#eef1f5 72%);box-shadow:0 14px 26px rgba(10,60,140,.38),inset 0 -4px 8px rgba(120,140,170,.25);display:grid;place-items:center;cursor:pointer;opacity:0;pointer-events:none;z-index:2;color:#14161a}
+.ball{position:absolute;left:50%;top:56%;width:11%;aspect-ratio:1;border-radius:50%;border:0;background:radial-gradient(circle at 32% 26%,#fff,#eef1f5 72%);box-shadow:0 14px 26px rgba(10,60,140,.38),inset 0 -4px 8px rgba(120,140,170,.25);display:grid;place-items:center;cursor:pointer;opacity:0;pointer-events:none;z-index:2;color:#14161a}
 .ball svg{width:52%;height:52%}
 .ball .red{color:#ff2442;font-weight:800;font-size:clamp(10px,2.9cqw,15px);letter-spacing:.02em}
 .card{container-type:inline-size}
@@ -45,9 +45,9 @@
       avatar.setAttribute('aria-label', label + ' — social links');
       // Rest spots (px offsets from card centre at 490 design width, scaled by cqw via %):
       const spots = [
-        { x: -7, y: -13.5, name: 'x' },      // X above
-        { x: -16.5, y: 5, name: 'xiaohongshu' }, // left, resting on pill base line
-        { x: 16.5, y: 5, name: 'github' }     // right
+        { x: -9, y: 11, r: -18, name: 'x' },
+        { x: -12, y: 21.5, r: -55, name: 'xiaohongshu' },
+        { x: 32, y: 21.5, r: 24, name: 'github' }
       ];
       let open = false, anims = [];
       const release = () => {
@@ -58,16 +58,16 @@
           const s = spots[i];
           ball.style.opacity = '1';
           ball.style.pointerEvents = 'auto';
-          ball.style.translate = `calc(-50% + ${s.x}cqw) calc(-50% + ${s.y}cqw)`;
+          ball.style.translate = `calc(-50% + ${s.x}cqw) calc(-50% + ${s.y}cqw)`; ball.style.rotate = s.r + 'deg';
           if (reduced) return;
           const dur = 880 / speed;
           // Arc out from behind the avatar, overshoot, land with a small roll.
           const a = ball.animate([
             { translate: '-50% -50%', scale: .3, rotate: '0deg', opacity: 0, offset: 0 },
-            { translate: `calc(-50% + ${s.x * .55}cqw) calc(-50% + ${(s.y - 16)}cqw)`, scale: 1.06, rotate: `${s.x * 4}deg`, opacity: 1, offset: .42 },
-            { translate: `calc(-50% + ${s.x * 1.06}cqw) calc(-50% + ${s.y}cqw)`, scale: .94, rotate: `${s.x * 7}deg`, offset: .68 },
-            { translate: `calc(-50% + ${s.x * .97}cqw) calc(-50% + ${s.y - 1.6}cqw)`, scale: 1.02, rotate: `${s.x * 5.4}deg`, offset: .85 },
-            { translate: `calc(-50% + ${s.x}cqw) calc(-50% + ${s.y}cqw)`, scale: 1, rotate: `${s.x * 6}deg`, offset: 1 }
+            { translate: `calc(-50% + ${s.x * .55}cqw) calc(-50% + ${(s.y * .35 - 5)}cqw)`, scale: 1.06, rotate: `${s.r * .4}deg`, opacity: 1, offset: .42 },
+            { translate: `calc(-50% + ${s.x * 1.06}cqw) calc(-50% + ${s.y}cqw)`, scale: .94, rotate: `${s.r * 1.15}deg`, offset: .68 },
+            { translate: `calc(-50% + ${s.x * .97}cqw) calc(-50% + ${s.y - 1.6}cqw)`, scale: 1.02, rotate: `${s.r * .92}deg`, offset: .85 },
+            { translate: `calc(-50% + ${s.x}cqw) calc(-50% + ${s.y}cqw)`, scale: 1, rotate: `${s.r}deg`, offset: 1 }
           ], { duration: dur, delay: i * 90 / speed, easing: 'cubic-bezier(.22,.9,.3,1)', fill: 'backwards' });
           anims.push(a);
         });
@@ -100,8 +100,7 @@
       on(root.querySelector('.card'), 'keydown', e => {
         if (e.key === 'Escape') close();
       });
-      // 初始就展开三颗社交球，缩略图/首屏不只剩头像；点头像可收起再放出
-      requestAnimationFrame(() => { if (this.isConnected && !open) release(); });
+      // mose 初始收起：只露头像胶囊，点头像三颗社交球才飞出
     }
   }
   customElements.define(tag, El);

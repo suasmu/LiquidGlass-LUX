@@ -36,7 +36,7 @@
         .counter{position:absolute;left:50%;top:4cqw;translate:-50%;width:59.6cqw;height:15.7cqw;border-radius:4.6cqw;
           background:linear-gradient(180deg,#24252a,#141418 55%,#0b0b0e);box-shadow:inset 0 1px 0 #ffffff26,0 2.5cqw 5cqw #14161c2e}
         .counter canvas{display:block;width:100%;height:100%}
-        .hand{transition:transform .28s,background .24s;position:absolute;left:50%;top:34%;width:43cqw;translate:-50%;transform-origin:50% 78%;
+        .hand{transition:transform .28s,background .24s;position:absolute;left:50%;top:35%;width:40cqw;translate:-50%;transform-origin:50% 78%;
           filter:drop-shadow(0 2.2cqw 2.4cqw #1c1e2638);will-change:transform}
         .hand svg{display:block;width:100%;height:auto;overflow:visible}
         .ring{position:absolute;left:50%;top:63%;width:10cqw;aspect-ratio:1;border:.55cqw solid #8a8f95;border-radius:50%;
@@ -48,8 +48,11 @@
         <span class="hand" aria-hidden="true"><svg viewBox="0 0 200 262">
           <defs>
             <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#f2f2f2"/><stop offset=".45" stop-color="#cfcfcf"/>
-              <stop offset=".78" stop-color="#a3a3a3"/><stop offset="1" stop-color="#7e7e7e"/>
+              <stop offset="0" stop-color="#f4f4f4"/><stop offset=".4" stop-color="#d6d6d6"/>
+              <stop offset=".75" stop-color="#a8a8a8"/><stop offset="1" stop-color="#7c7c7c"/>
+            </linearGradient>
+            <linearGradient id="finger" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#e8e8e8"/><stop offset=".5" stop-color="#c9c9c9"/><stop offset="1" stop-color="#8e8e8e"/>
             </linearGradient>
             <filter id="sticker" x="-20%" y="-20%" width="140%" height="140%">
               <feMorphology in="SourceAlpha" operator="dilate" radius="4.5" result="d"/>
@@ -58,20 +61,27 @@
             </filter>
           </defs>
           <g filter="url(#sticker)">
-            <g fill="url(#skin)">
-              <path d="M82 262 L80 182 Q78 154 58 140 L24 114 Q10 103 20 90 Q29 79 44 88 L70 104 Q64 78 68 46 Q69 30 81 30 Q93 30 94 46 L95 96 L97 30 Q98 14 110 14 Q122 14 122 31 L122 94 L124 40 Q125 25 137 26 Q149 27 148 43 L145 98 L150 68 Q152 54 163 57 Q174 60 170 75 L160 120 Q168 154 156 188 L140 262 Z"/>
+            <g fill="url(#finger)" stroke="#6f6f6f" stroke-width="1.4">
+              <path d="M64 150 L40 116 Q28 100 38 90 Q49 80 62 94 L84 122 Q92 132 86 146 Q78 158 64 150Z"/>
+              <path d="M76 118 L70 52 Q69 34 81 33 Q93 32 94 50 L97 116 Q86 124 76 118Z"/>
+              <path d="M98 114 L99 34 Q100 15 112 15 Q124 15 124 34 L124 114 Q111 120 98 114Z"/>
+              <path d="M126 116 L131 46 Q133 28 145 30 Q157 32 154 50 L147 118 Q136 123 126 116Z"/>
+              <path d="M148 124 L160 76 Q164 60 175 64 Q186 68 181 84 L166 132 Q156 134 148 124Z"/>
             </g>
-            <path d="M84 176 Q104 162 128 168 Q148 172 156 184 L140 262 L86 262 Z" fill="#8f8f8f" opacity=".45"/>
-            <path d="M95 52 L96 140 M122 48 L122 138 M145 56 L142 140" stroke="#5c5c5c" stroke-width="2.6" fill="none" opacity=".6" stroke-linecap="round"/>
-            <path d="M70 104 Q86 124 108 128 L104 262 L86 262 L82 170 Q76 132 70 104Z" fill="#ffffff" opacity=".22"/>
-            <path d="M78 108 Q96 128 122 130 Q144 131 160 118" stroke="#5f5f5f" stroke-width="2.6" fill="none" opacity=".5" stroke-linecap="round"/>
-            <path d="M86 168 Q108 156 132 164 M92 192 Q112 184 134 190" stroke="#666" stroke-width="2.2" fill="none" opacity=".42" stroke-linecap="round"/>
-            <g fill="#e9e9e9" opacity=".85">
-              <ellipse cx="81" cy="42" rx="7" ry="9.5"/><ellipse cx="110" cy="27" rx="7" ry="10"/>
-              <ellipse cx="136" cy="39" rx="6.5" ry="9"/><ellipse cx="160" cy="68" rx="5.5" ry="8"/>
-              <ellipse cx="30" cy="99" rx="7.5" ry="5.5" transform="rotate(-38 30 99)"/>
+            <path d="M72 262 L76 168 Q74 124 98 110 Q122 100 146 112 Q166 126 162 170 L148 262 Z" fill="url(#skin)"/>
+            <path d="M76 168 Q100 148 128 152 Q152 156 162 170 L148 262 L92 262 Q78 214 76 168Z" fill="#8a8a8a" opacity=".38"/>
+            <path d="M92 112 Q84 180 92 262 L112 262 Q104 180 108 116Z" fill="#ffffff" opacity=".2"/>
+            <g stroke="#5a5a5a" fill="none" stroke-linecap="round">
+              <path d="M82 132 Q104 150 134 148 Q152 147 162 136" stroke-width="2.4" opacity=".55"/>
+              <path d="M86 168 Q110 154 140 162" stroke-width="2.2" opacity=".45"/>
+              <path d="M94 196 Q116 186 140 192" stroke-width="2" opacity=".4"/>
+              <path d="M72 78 Q82 74 92 78 M100 60 Q112 56 123 60 M133 72 Q144 68 153 72 M160 100 Q170 97 179 101" stroke-width="1.8" opacity=".4"/>
             </g>
-            <path d="M76 44 Q80 92 84 150 L86 262 L98 262 L96 120 Q94 70 92 34 Q82 28 76 44Z" fill="#ffffff" opacity=".28"/>
+            <g fill="#efefef" opacity=".9">
+              <ellipse cx="82" cy="43" rx="6.5" ry="9"/><ellipse cx="112" cy="26" rx="6.5" ry="9.5"/>
+              <ellipse cx="143" cy="41" rx="6" ry="8.5"/><ellipse cx="171" cy="74" rx="5" ry="7.5"/>
+              <ellipse cx="45" cy="97" rx="7" ry="5" transform="rotate(-42 45 97)"/>
+            </g>
           </g>
         </svg></span>
       </button>`;
@@ -99,10 +109,18 @@
       const ctx = this.canvas.getContext('2d');
       ctx.scale(dpr, dpr);
       const text = String(this.count).padStart(6, '0').slice(-6);
-      ctx.fillStyle = '#e8ecf2';
-      ctx.font = `600 ${Math.round(h * .52)}px "Inter Tight",-apple-system,sans-serif`;
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(text.split('').join('\u2009'), w / 2, h / 2 + 1);
+      ctx.fillStyle = '#dfe5ee';
+      const cols = 6 * 6 - 1, rows = 7;
+      const dot = Math.min(w * .82 / cols, h * .62 / rows);
+      const x0 = (w - cols * dot) / 2, y0 = (h - rows * dot) / 2;
+      [...text].forEach((ch, di) => {
+        DIGITS[ch].forEach((row, ry) => [...row].forEach((bit, rx) => {
+          if (bit !== '1') return;
+          ctx.beginPath();
+          ctx.arc(x0 + (di * 6 + rx + .5) * dot, y0 + (ry + .5) * dot, dot * .34, 0, 7);
+          ctx.fill();
+        }));
+      });
       this.button.setAttribute('aria-label', `点击手掌击掌计数，当前 ${this.count} 次`);
     }
     clap() {
