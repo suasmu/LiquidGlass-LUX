@@ -2,7 +2,7 @@
 import { ArrowLeft, Bookmark, Compass, House, UserRound, ArrowRight, ArrowUpRight, AudioLines, ChevronDown, Clock, Ellipsis, Mail, Package, Search, Sparkles } from 'lucide-vue-next'
 import { t } from './locale'
 import type { ComponentSlug } from './catalog'
-import { GlassThinkingOrbs } from '../components'
+import { GlassAppleControls, GlassThinkingOrbs } from '../components'
 import CarouselExample from './examples/carousel.vue'
 import GlassSurfaceExample from './examples/glass-surface.vue'
 
@@ -24,7 +24,10 @@ function triggerLabel(slug: ComponentSlug) {
 </script>
 
 <template>
-  <div v-if="slug === 'thinking-orbs'" class="catalog-demo-preview" aria-hidden="true">
+  <div v-if="slug === 'apple-controls'" class="catalog-demo-preview apple-preview" aria-hidden="true">
+    <div class="apple-scale"><GlassAppleControls /></div>
+  </div>
+  <div v-else-if="slug === 'thinking-orbs'" class="catalog-demo-preview" aria-hidden="true">
     <GlassThinkingOrbs paused :size="44" :label="t('正在思考…', 'Thinking…')" />
   </div>
   <div v-else-if="slug === 'carousel'" class="catalog-demo-preview carousel-preview">
@@ -215,4 +218,6 @@ function triggerLabel(slug: ComponentSlug) {
 .preview-date { display: flex; gap: 8px; }
 .preview-date .preview-pill { min-width: 44px; padding-inline: 8px; border-radius: 14px; }
 .carousel-preview { width: min(100%, 590px); }
+.apple-preview { position: relative; width: 100%; height: 190px; overflow: hidden; }
+.apple-scale { position: absolute; left: 50%; top: 50%; width: 600px; transform: translate(-50%, -50%) scale(.42); }
 </style>

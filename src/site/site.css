@@ -344,6 +344,8 @@ button.showcase-arrow { border: 0; padding: 0; cursor: pointer; font: inherit; }
 }
 .showcase-card [data-stage='slider'] .demo-content { width: min(320px, calc(100% - 32px)); }
 .showcase-card [data-stage='date-reel'] .demo-content > div { zoom: .72; }
+.showcase-card > .demo-stage[data-stage='apple-controls'] { overflow: hidden; }
+.showcase-card [data-stage='apple-controls'] .demo-content { zoom: .42; }
 .showcase-featured > .demo-stage {
   --carousel-slide-height: clamp(155px, 26vw, 246px);
   /* The slide, the 58px controls row, and the stage padding and border. */

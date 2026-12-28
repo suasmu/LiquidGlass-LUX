@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Liquid Glass UI, MIT. Based on upstream glass-tabs.tsx, 476bd84.
 import { useAttrs } from 'vue'
+import GlassLayer from './upstream/GlassLayer.vue'
 import GlassTravelLens from './upstream/GlassTravelLens.vue'
 import { SegmentedControl, SegmentedControlItem } from '@ui-sdk/vue/segmented-control'
 
@@ -8,8 +9,10 @@ const props = withDefaults(defineProps<{
   options: readonly { value: string; label: string; 'aria-label'?: string }[];
   label?: string; orientation?: 'horizontal' | 'vertical'; name?: string;
   size?: 'sm' | 'md' | 'lg'; highlightClassName?: string;
+  /** Continuously sample a moving backdrop so the track follows its colours. Off by default. */
+  live?: boolean;
 }>(), {
-  label: '切换选项', orientation: 'horizontal', size: 'md', highlightClassName: 'bg-white dark:bg-neutral-700',
+  label: '切换选项', orientation: 'horizontal', size: 'md', highlightClassName: 'bg-white dark:bg-neutral-700', live: false,
 })
 const value = defineModel<string | null>({ required: true })
 const attrs = useAttrs()
@@ -40,6 +43,7 @@ const itemClass = (selected: boolean) => `relative inline-flex cursor-pointer it
 <template>
   <SegmentedControl v-model="value" :aria-label="label" :orientation="orientation" :name="name"
     data-glass-host="" :class="rootClass()">
+    <GlassLayer v-if="live" material="clear" :live="true" :swell="false" :pull="false" />
     <GlassTravelLens :value="value" :orientation="orientation" />
     <SegmentedControlItem v-for="option in options" :key="option.value" class="glass-native"
       :value="option.value" :aria-label="option['aria-label']" :class="itemClass(option.value === value)">

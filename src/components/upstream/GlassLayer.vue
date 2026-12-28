@@ -544,7 +544,7 @@ watch(() => [
                   // Without a scroll since, what is pinned is as still as the rest of the page: the
                   // picture is only short of a pinned element the glass has come to since (it holds
                   // those the glass touched when it was taken, and no other).
-                  const touching = page.pinned.filter((el) => {
+                  const touching = live ? [] : page.pinned.filter((el) => {
                     const b = el.getBoundingClientRect()
                     return b.width > 0 && b.height > 0 && b.right > region.left && b.left < region.right && b.bottom > region.top && b.top < region.bottom
                   })
@@ -651,14 +651,19 @@ watch(() => [
                       page.pins.push({ left: b.left - lx, top: b.top - ly, right: b.right - lx, bottom: b.bottom - ly })
                     }
                   }
-                  back.save()
-                  back.setTransform(1, 0, 0, 1, 0, 0)
                   // Whole device pixels: the picture is not resampled on the way.
                   const kept = holds && !again
                   const ox = kept ? -Math.round(page.ex + page.a * dx + page.e - at.e) : -page.ex
                   const oy = kept ? -Math.round(page.ey + page.d * dy + page.f - at.f) : -page.ey
-                  back.drawImage(page.canvas, ox, oy)
-                  back.restore()
+                  // Skip the copy when nothing changed: the engine keeps its texture.
+                  const read = `${target.width}:${target.height}:${canvas.width}:${canvas.height}:${ox}:${oy}`
+                  const shifted = read !== page.read
+                  if (again || recoloured || shifted) {
+                    back.save()
+                    back.setTransform(1, 0, 0, 1, 0, 0)
+                    back.drawImage(page.canvas, ox, oy)
+                    back.restore()
+                  }
                   // Away from where the picture was taken, or asked to draw again with one that has
                   // aged: once the glass has been still for a moment it takes a picture of its own,
                   // where it rests. One glass at a time (SETTLE). A scroll is no reason for glass with
@@ -674,9 +679,6 @@ watch(() => [
                       },
                     )
                   }
-                  // The same picture of the page, read from the same place as last time: the engine keeps its texture.
-                  const read = `${target.width}:${target.height}:${ox}:${oy}`
-                  const shifted = read !== page.read
                   page.read = read
                   if (kept && shifted) layerMotion.markMoved(now)
                   return again || recoloured || shifted

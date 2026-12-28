@@ -2273,24 +2273,5 @@
     "slug": "iris-lock-v2",
     "group": "按钮与控件",
     "icon": "LockKeyhole"
-  },
-  {
-    "title": "Apple Controls",
-    "zh": "苹果控件六格",
-    "addedDate": "2026-12-28",
-    "desc": "纯白与苹果灰六格，每格一个 iOS 控件：玻璃开关、分段选项、音量透镜、Done、Get Started 与捏出清除的搜索框。",
-    "hint": "逐格点开关、滑音量、改搜索词",
-    "example": "<motion-apple-controls></motion-apple-controls>",
-    "props": [],
-    "events": [
-      [
-        "motion-change",
-        "detail 含 name 与 value"
-      ]
-    ],
-    "prompt": "编写原生独立 Web Component <motion-apple-controls>，用 Shadow DOM 隔离样式。2×3 六格纯白 #FFFFFF 与苹果灰 #EFEFF4 交替，每格只放一个 iOS 控件：绿色玻璃开关翻过去、分段选项白胶囊滑过去、音量滑块按住放大成透镜、Done 白胶囊、Get Started 蓝胶囊、搜索框有字时捏出圆形清除按钮。主色 #3291FF，正文 #1D1D1F，控件高度 48px 档，弹簧带过冲且横纵轴频率不同，悬停像液体晃。状态变化派发冒泡且 composed 的 motion-change 事件。",
-    "slug": "apple-controls",
-    "group": "按钮与控件",
-    "icon": "ToggleRight"
   }
 ]

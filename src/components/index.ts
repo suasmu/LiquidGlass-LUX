@@ -1,5 +1,6 @@
 import './upstream-utilities.css'
 
+export { default as GlassAppleControls } from './GlassAppleControls.vue'
 export { default as GlassAccordion } from './GlassAccordion.vue'
 export { default as GlassThinkingOrbs } from './GlassThinkingOrbs.vue'
 export type { ThinkingOrbState } from './thinking-orbs'
