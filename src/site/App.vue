@@ -32,7 +32,7 @@ function preloadRoute(section: string) {
   if (section === 'components') void import('./ComponentsView.vue')
   else if (section === 'interaction') {
     void import('./MoseView.vue')
-    void fetch('/mose/catalog.json?v=20261228g').catch(() => preloaded.delete(section))
+    void fetch('/mose/catalog.json?v=20261228h').catch(() => preloaded.delete(section))
   }
   else if (section === 'guide') { void import('./DocsLayout.vue'); void import('./GuideView.vue') }
   else if (section === 'playground') void import('./PlaygroundView.vue')
