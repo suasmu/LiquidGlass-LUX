@@ -10,9 +10,9 @@
     every(ms,fn){const id=setInterval(fn,ms);this._timers.push(id);return id;}
     mount(){
       const root=this.shadowRoot;
-      root.innerHTML=`<style>:host{display:block;width:100%;container-type:inline-size;font-family:Inter,system-ui,-apple-system,'PingFang SC',sans-serif;color:#16171a;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/800)}
+      root.innerHTML=`<style>:host{display:block;border-radius:calc(26*var(--u));overflow:hidden;width:100%;container-type:inline-size;font-family:Inter,system-ui,-apple-system,'PingFang SC',sans-serif;color:#16171a;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/800)}
 *{box-sizing:border-box}
-.stage{position:relative;width:100%;height:calc(500*var(--u));border-radius:calc(28*var(--u));background:#f5f3f0;overflow:hidden;user-select:none}
+.stage{position:relative;width:100%;height:calc(500*var(--u));border-radius:calc(26*var(--u));clip-path:inset(0 round calc(26*var(--u)));background:#f5f3f0;overflow:hidden;user-select:none}
 .site{position:absolute;inset:0;background:#f5f3f0;overflow:hidden;transition:background .55s,color .55s;
 --tint:rgba(255,232,190,.95);--shade:#fff3d6;--shade-hi:#fffdf6;--shade-lo:#f3d9a4;--glow:.9;--bright:.9}
 
