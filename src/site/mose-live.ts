@@ -35,20 +35,30 @@ function queueMount(slot: LiveSlot) {
     const next = mountQueue.shift()
     if (!next) { mountRunning = false; pump(); return }
     if (next.live && next.want) next.mount()
-    if ('requestIdleCallback' in window) requestIdleCallback(step, { timeout: 150 })
+    // timeout 放宽到 400ms：快速滑动时不强行在帧中间挂载（海报打底，
+    // 停稳后空闲再活过来），避免挂载长任务正好砸在滚动帧上
+    if ('requestIdleCallback' in window) requestIdleCallback(step, { timeout: 400 })
     else setTimeout(step, 50)
   }
   step()
 }
 function pump() {
+  // 每张卡只量一次位置：旧写法在 sort 比较函数里反复 getBoundingClientRect，
+  // 137 张卡滚动时每进一张就触发一轮 O(n log n) 次强制布局，是卡顿主因之一
+  const dist = new Map<LiveSlot, number>()
+  const distOf = (s: LiveSlot) => {
+    let d = dist.get(s)
+    if (d === undefined) { d = distToCenter(s.el()); dist.set(s, d) }
+    return d
+  }
   const liveSlots = [...slots].filter(s => s.live)
   const waiting = [...slots].filter(s => s.want && !s.live)
-    .sort((a, b) => distToCenter(a.el()) - distToCenter(b.el()))
+    .sort((a, b) => distOf(a) - distOf(b))
   for (const w of waiting) {
     if (liveSlots.length < LIVE_CAP) { w.live = true; liveSlots.push(w); queueMount(w); continue }
     const evictable = liveSlots.filter(s => !inViewport(s.el()))
-      .sort((a, b) => distToCenter(b.el()) - distToCenter(a.el()))[0]
-    if (!evictable || distToCenter(evictable.el()) <= distToCenter(w.el())) break
+      .sort((a, b) => distOf(b) - distOf(a))[0]
+    if (!evictable || distOf(evictable) <= distOf(w)) break
     evictable.live = false; evictable.unmount()
     liveSlots.splice(liveSlots.indexOf(evictable), 1)
     w.live = true; liveSlots.push(w); queueMount(w)
@@ -71,8 +81,9 @@ export function unregisterLiveSlot(slot: LiveSlot) {
   slot.want = false
   if (slot.live) { slot.live = false; pump() }
 }
-export function wantLive(slot: LiveSlot) { slot.want = true; pump() }
+export function wantLive(slot: LiveSlot) { if (slot.want && slot.live) return; slot.want = true; pump() }
 export function releaseLive(slot: LiveSlot) {
+  if (!slot.want && !slot.live) return
   slot.want = false
   if (slot.live) { slot.live = false; slot.unmount(); pump() }
 }
@@ -80,7 +91,7 @@ export function releaseLive(slot: LiveSlot) {
 // 组件 JS 全局唯一入口：列表活演示、展开弹窗、详情、首页展开共用同一份
 // 注册与同一条带版本 URL。旧代码各处自建 loaded Map 并发时重复插 script，
 // 源码/色值/下载又 fetch 无版本 URL，同一组件被请求两次（无版本 + ?v=）。
-export const MOSE_VERSION = '20261228j'
+export const MOSE_VERSION = '20261228k'
 export const moseComponentUrl = (slug: string) => `/mose/components/${slug}.js?v=${MOSE_VERSION}`
 const scriptCache = new Map<string, Promise<void>>()
 export function loadMoseComponent(slug: string) {

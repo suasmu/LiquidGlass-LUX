@@ -442,15 +442,17 @@ watch(sentinel, el => {
   sentinelObserver?.disconnect()
   if (!el) return
   sentinelObserver = new IntersectionObserver(entries => {
-    if (entries.some(e => e.isIntersecting) && visibleCount.value < filtered.value.length) visibleCount.value += 24
-  }, { rootMargin: '600px' })
+    // 提前 1200px、小批 12 个追加：把建卡/加载海报的活摊到滑到之前，
+    // 避免滚到跟前才一次塞 24 张卡造成长任务卡顿
+    if (entries.some(e => e.isIntersecting) && visibleCount.value < filtered.value.length) visibleCount.value += 12
+  }, { rootMargin: '1200px' })
   sentinelObserver.observe(el)
 })
 onBeforeUnmount(() => { mountSeq++; randomSeq++; host.value?.replaceChildren(); randomHost.value?.replaceChildren(); sentinelObserver?.disconnect(); clearTimeout(toastTimer); document.body.style.overflow = ''; window.removeEventListener('keydown', onKeydown); window.removeEventListener('resize', onWindowResize); document.removeEventListener('pointerdown', closeMenus) })
 onMounted(async () => {
   window.addEventListener('resize', onWindowResize, { passive: true })
   try {
-    const res = await fetch('/mose/catalog.json?v=20261228j'); if (!res.ok) throw new Error(String(res.status))
+    const res = await fetch('/mose/catalog.json?v=20261228k'); if (!res.ok) throw new Error(String(res.status))
     items.value = await res.json(); void mount()
     window.addEventListener('keydown', onKeydown); document.addEventListener('pointerdown', closeMenus)
     if (!current.value) { try { const back = JSON.parse(sessionStorage.getItem('suasm:mose-return') || 'null'); if (back) requestAnimationFrame(() => scrollTo(0, back.y || 0)) } catch {} }
@@ -507,7 +509,8 @@ onMounted(async () => {
       </div>
       <p v-if="loadError" role="status">{{ loadError }}</p>
       <div class="mose-grid">
-        <article v-for="i in visible" :key="i.slug" class="mose-card" @pointerenter="preload(i)" @touchstart.passive="preload(i)" @focusin="preload(i)" @click="openCard(i, $event)">
+        <!-- 不用 touchstart 预加载：手指落下开始滑动就解析组件 JS 会卡滚动，点开时再加载 -->
+        <article v-for="i in visible" :key="i.slug" class="mose-card" @pointerenter="preload(i)" @focusin="preload(i)" @click="openCard(i, $event)">
           <div class="mose-thumb" :data-slug="i.slug">
             <a :href="'/interaction/' + i.slug" :aria-label="i.zh + ' · ' + i.title" @click.prevent="rememberCard(i); openPeek(i, $event)">
               <MoseLiveThumb :slug="i.slug" :example="exampleOf(i)" :alt="i.zh" />
@@ -778,8 +781,12 @@ onMounted(async () => {
 .mose-chips button span{opacity:.55;margin-left:6px;font-size:12px}
 .mose-chips button.on,.mose-tabs button.on{background:var(--ink);color:var(--page)}
 .mose-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.mose-card{transition:transform .22s cubic-bezier(.32,.72,0,1);position:relative;border:1px solid var(--glass-line);border-radius:28px;padding:11px;background:linear-gradient(145deg,color-mix(in srgb,#fff 34%,transparent),transparent 42%),color-mix(in srgb,var(--panel) 86%,transparent);box-shadow:inset 0 1px 0 rgb(255 255 255/.55),0 8px 24px rgb(30 50 90/.08);cursor:pointer;content-visibility:auto;contain-intrinsic-size:auto 355px}
-.mose-thumb{position:relative;display:block;aspect-ratio:449/304;border-radius:17px;overflow:hidden;background:#eef0f3;box-shadow:inset 0 0 0 1px rgb(255 255 255/.5),inset 0 1px 0 rgb(255 255 255/.7)}
+.mose-card{transition:transform .22s cubic-bezier(.32,.72,0,1);position:relative;border:1px solid var(--glass-line);border-radius:28px;padding:11px;background:linear-gradient(145deg,color-mix(in srgb,#fff 34%,transparent),transparent 42%),color-mix(in srgb,var(--panel) 86%,transparent);box-shadow:inset 0 1px 0 rgb(255 255 255/.55),0 8px 24px rgb(30 50 90/.08);cursor:pointer}
+/* 不用 content-visibility:auto：离屏卡按 contain-intrinsic-size 355px 占位
+   （实测占位高 377），滑入视口渲染后变真实高（桌面 379、手机 321），
+   每张卡显示时高度跳一截、画面像缩放一下，还伴随渲染长任务卡顿。
+   列表有分批追加兜底，全量布局 137 张简单卡片成本可控。 */
+.mose-thumb{position:relative;display:block;aspect-ratio:449/304;border-radius:17px;overflow:hidden;contain:layout paint;background:#eef0f3;box-shadow:inset 0 0 0 1px rgb(255 255 255/.5),inset 0 1px 0 rgb(255 255 255/.7)}
 .mose-thumb::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,rgb(255 255 255/.28),transparent 38%)}
 .mose-thumb a{display:block;height:100%}
 .mose-thumb img{width:100%;height:100%;object-fit:contain;display:block}
@@ -1160,7 +1167,9 @@ onMounted(async () => {
 .mose-dual-cta{height:43px}
 .mose-dual-sub button{height:40px}
 }
-.mose-card:active{transform:scale(.982)}
+/* 按压缩放只给鼠标：触摸滑动时手指落下会触发 :active，整卡先缩一下再滚，
+   看起来就是缩略图缩放跳动 */
+@media(hover:hover) and (pointer:fine){.mose-card:active{transform:scale(.982)}}
 @media(prefers-reduced-motion:reduce){.mose-card{transition:none}.mose-card:active{transform:none}}
 /* 全局缩放/溢出修正：fitStageZoom 已按舞台可用区封顶 zoom，窄屏再叠
    transform:scale(.86) 会让 V2 组只剩 1.17 且放大预览不放大，去掉第二重缩小 */

@@ -32,9 +32,11 @@
 .hero{position:absolute;top:calc(10*var(--u));left:0;right:0;text-align:center;z-index:3;pointer-events:none}
 .hero h2{font-size:calc(42*var(--u));line-height:1.04;font-weight:680;letter-spacing:-.035em;margin:0;background:linear-gradient(180deg,#fff 30%,#b9bec9);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero p{font-size:calc(12.5*var(--u));color:#8a90a0;margin:calc(7*var(--u)) 0 0;font-weight:500}
-.car{position:absolute;inset:0;z-index:1}
-.car-img{position:absolute;left:50%;top:calc(118*var(--u));transform:translateX(-50%);width:calc(742*var(--u));max-width:none;display:block;mix-blend-mode:screen;
+.car{position:absolute;inset:0;z-index:1;pointer-events:none}
+.car-img{position:absolute;left:50%;top:calc(118*var(--u));transform:translateX(-50%);width:calc(742*var(--u));max-width:none;display:block;mix-blend-mode:screen;transition:filter .55s ease;
 -webkit-mask-image:radial-gradient(ellipse 58% 72% at 50% 48%,#000 46%,transparent 94%);mask-image:radial-gradient(ellipse 58% 72% at 50% 48%,#000 46%,transparent 94%)}
+.car-img[data-color="blue"]{filter:sepia(.85) saturate(2.4) hue-rotate(178deg) brightness(.94) contrast(1.03)}
+.car-img[data-color="graphite"]{filter:brightness(.48) contrast(1.15) saturate(.25)}
 .foot{position:absolute;left:calc(54*var(--u));right:calc(54*var(--u));bottom:0;height:calc(74*var(--u));z-index:3;display:flex;align-items:center;border-top:1px solid rgba(255,255,255,.09)}
 .stats{display:flex;gap:calc(44*var(--u));margin-right:auto}
 .stat b{font-size:calc(21*var(--u));font-weight:720;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
@@ -43,8 +45,11 @@
 .modes{display:flex;gap:calc(4*var(--u));background:rgba(23,25,31,.85);border:1px solid rgba(255,255,255,.08);border-radius:99px;padding:calc(4*var(--u))}
 .modes button{border:0;background:transparent;color:#9aa1b1;font:inherit;font-size:calc(11.5*var(--u));font-weight:650;border-radius:99px;padding:calc(6*var(--u)) calc(16*var(--u));cursor:pointer;transition:all .25s}
 .modes button.on{background:#fff;color:#0a0b0d}
-.dots{display:flex;gap:calc(8*var(--u));margin-left:calc(18*var(--u));align-items:center}
-.dots i{width:calc(13*var(--u));height:calc(13*var(--u));border-radius:50%;display:block;border:1px solid rgba(255,255,255,.4);box-shadow:inset 0 calc(2*var(--u)) calc(3*var(--u)) rgba(255,255,255,.35)}
+.dots{display:flex;gap:calc(9*var(--u));margin-left:calc(18*var(--u));align-items:center}
+.dots button{position:relative;width:calc(14*var(--u));height:calc(14*var(--u));border-radius:50%;display:block;border:1px solid rgba(255,255,255,.4);box-shadow:inset 0 calc(2*var(--u)) calc(3*var(--u)) rgba(255,255,255,.35);padding:0;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.dots button::after{content:'';position:absolute;inset:calc(-7*var(--u));border-radius:50%}
+.dots button:hover{transform:scale(1.18)}
+.dots button.on{box-shadow:0 0 0 calc(2*var(--u)) #030304,0 0 0 calc(3.5*var(--u)) #fff,inset 0 calc(2*var(--u)) calc(3*var(--u)) rgba(255,255,255,.35)}
 .page{height:100%;padding:calc(30*var(--u)) calc(54*var(--u)) calc(34*var(--u));display:flex;flex-direction:column}
 .rv{opacity:0;transform:translateY(calc(16*var(--u)));transition:opacity .65s ease,transform .65s cubic-bezier(.22,.8,.3,1)}
 .sec.in .rv{opacity:1;transform:none}
@@ -85,7 +90,8 @@
 .spec-row div{flex:1;border-top:1px solid rgba(255,255,255,.1);padding-top:calc(11*var(--u))}
 .spec-row b{font-size:calc(22*var(--u));font-weight:750;font-variant-numeric:tabular-nums}
 .spec-row span{display:block;font-size:calc(10.5*var(--u));color:#8a90a0;letter-spacing:.07em;text-transform:uppercase;margin-top:calc(3*var(--u))}
-.uwb-wrap{display:flex;gap:calc(18*var(--u));margin-top:calc(20*var(--u));align-items:stretch;flex:1;min-height:0}
+.page[data-sec="3"]{padding-top:calc(24*var(--u));padding-bottom:calc(24*var(--u))}
+.uwb-wrap{display:flex;gap:calc(18*var(--u));margin-top:calc(14*var(--u));align-items:stretch;flex:1;min-height:0}
 .keycard{width:calc(262*var(--u));flex:none;position:relative;background:linear-gradient(160deg,#1e212a,#0b0c10);border:1px solid rgba(255,255,255,.13);border-radius:calc(20*var(--u));padding:calc(20*var(--u)) calc(22*var(--u));overflow:hidden;display:flex;flex-direction:column}
 .keycard .kc-brand{font-size:calc(12*var(--u));font-weight:750;letter-spacing:.2em}
 .keycard .kc-sub{font-size:calc(11.5*var(--u));color:#8a90a0;margin-top:calc(4*var(--u))}
@@ -98,10 +104,10 @@
 .kc-status{position:relative;margin-top:auto;font-size:calc(13.5*var(--u));font-weight:650;color:#8a90a0;transition:color .3s}
 .keycard.on .kc-status{color:#bcd7ff}
 .kc-status small{display:block;font-size:calc(11*var(--u));color:#7d8494;font-weight:600;margin-top:calc(4*var(--u));font-variant-numeric:tabular-nums}
-.uwb-ctrl{flex:1;display:flex;flex-direction:column;gap:calc(10*var(--u));min-width:0}
-.ctrl-row{flex:1;display:flex;align-items:center;gap:calc(12*var(--u));background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:calc(15*var(--u));padding:calc(10*var(--u)) calc(16*var(--u))}
-.ctrl-row .ct{font-size:calc(13.5*var(--u));font-weight:660}
-.ctrl-row .cd{display:block;font-size:calc(11.5*var(--u));color:#8a90a0;margin-top:calc(2*var(--u))}
+.uwb-ctrl{flex:1;display:flex;flex-direction:column;gap:calc(8*var(--u));min-width:0;min-height:0}
+.ctrl-row{flex:1;min-height:0;display:flex;align-items:center;gap:calc(12*var(--u));background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:calc(15*var(--u));padding:calc(5*var(--u)) calc(16*var(--u))}
+.ctrl-row .ct{font-size:calc(13.5*var(--u));font-weight:660;line-height:1.15}
+.ctrl-row .cd{display:block;font-size:calc(11.5*var(--u));color:#8a90a0;margin-top:calc(1*var(--u));line-height:1.15}
 .sw{margin-left:auto;width:calc(46*var(--u));height:calc(27*var(--u));border-radius:99px;border:1px solid rgba(255,255,255,.14);background:#23262e;position:relative;cursor:pointer;padding:0;flex:none;transition:background .3s}
 .sw i{position:absolute;top:calc(2*var(--u));left:calc(2*var(--u));width:calc(21*var(--u));height:calc(21*var(--u));border-radius:50%;background:#9aa1b1;transition:transform .3s cubic-bezier(.3,1.4,.4,1),background .3s}
 .sw.on{background:#fff}
@@ -109,9 +115,9 @@
 .dseg{margin-left:auto;display:flex;gap:calc(4*var(--u));background:#17191f;border:1px solid rgba(255,255,255,.07);border-radius:99px;padding:calc(4*var(--u));flex:none}
 .dseg button{border:0;background:transparent;color:#9aa1b1;font:inherit;font-size:calc(12*var(--u));font-weight:650;border-radius:99px;padding:calc(5*var(--u)) calc(13*var(--u));cursor:pointer;transition:all .25s;font-variant-numeric:tabular-nums}
 .dseg button.on{background:#fff;color:#0a0b0d}
-.uwb-foot{display:flex;align-items:center;margin-top:calc(16*var(--u))}
+.uwb-foot{display:flex;align-items:center;margin-top:calc(12*var(--u));flex:none}
 .uwb-foot p{margin:0;font-size:calc(12*var(--u));color:#8a90a0}
-.reserve2{margin-left:auto;border:0;background:#fff;color:#0a0b0d;font:inherit;font-size:calc(13*var(--u));font-weight:720;border-radius:99px;padding:calc(11*var(--u)) calc(24*var(--u));cursor:pointer;transition:transform .18s}
+.reserve2{margin-left:auto;border:0;background:#fff;color:#0a0b0d;font:inherit;font-size:calc(13*var(--u));font-weight:720;border-radius:99px;padding:calc(10*var(--u)) calc(22*var(--u));cursor:pointer;transition:transform .18s;flex:none}
 .reserve2:active{transform:scale(.95)}
 @media(prefers-reduced-motion:reduce){.scroll{scroll-behavior:auto}.rv{transition:none;opacity:1;transform:none}.keycard.on .rings i{animation:none;opacity:.35}}
 </style><div class="stage"><div class="site">
@@ -126,7 +132,7 @@
 <div class="stat"><b class="s2">920</b><i>hp</i><span>Power</span></div>
 </div>
 <div class="modes"><button class="on">Drive</button><button>Track</button><button>Stealth</button></div>
-<div class="dots"><i style="background:#dfe9f5"></i><i style="background:#7fa8d8"></i><i style="background:#23262e"></i></div>
+<div class="dots"><button class="on" data-color="silver" style="background:#dfe9f5" aria-label="Silver" aria-pressed="true"></button><button data-color="blue" style="background:#7fa8d8" aria-label="Blue" aria-pressed="false"></button><button data-color="graphite" style="background:#23262e" aria-label="Graphite" aria-pressed="false"></button></div>
 </div>
 </section>
 <section class="sec page" data-sec="1">
@@ -190,6 +196,11 @@
         q('.s0').textContent = d[0]; q('.s1').textContent = d[1]; q('.s2').textContent = d[2];
         syncMode(b.textContent);
         this.emit({ value: b.textContent, label: 'mode' });
+      }));
+      qa('.dots button').forEach(b => this.on(b, 'click', () => {
+        qa('.dots button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+        q('.car-img').dataset.color = b.dataset.color;
+        this.emit({ value: b.dataset.color, label: 'color' });
       }));
       qa('.mcard').forEach(c => this.on(c, 'click', () => {
         const btn = qa('.modes button').find(b => b.textContent === c.dataset.mode);

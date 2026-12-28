@@ -41,17 +41,34 @@ let downAt: [number, number] | undefined
 let suppressClick = false
 
 let pieceObserver: ResizeObserver | undefined
+let lastPieceScale = 0
+let fitQueued = false
 function fit() {
   const el = root.value
   if (!el || !el.clientWidth) return
   // 800×500 舞台与 800×500 海报同一 contain 规则：宽高都算，取小者，
   // 否则卡片比例变化（窄屏/嵌入）时活演示与海报大小对不上、边缘裁切
-  scale.value = el.clientHeight ? Math.min(el.clientWidth / 800, el.clientHeight / 500) : el.clientWidth / 800
+  const next = el.clientHeight ? Math.min(el.clientWidth / 800, el.clientHeight / 500) : el.clientWidth / 800
+  // 尺寸没真变就不写响应式样式，避免滚动中无谓重排/重绘
+  if (Math.abs(next - scale.value) > 0.0005) scale.value = next
   const leaf = stage.value?.firstElementChild as HTMLElement | null
   if (leaf && leaf.offsetWidth && leaf.offsetHeight) {
+    const ps = pieceScale(props.slug, leaf.offsetWidth, leaf.offsetHeight)
+    // 活演示显示后冻结小幅缩放：组件内部动画/异步布局改自然尺寸时，
+    // ResizeObserver 反复重算 piece scale，画面会一边滑一边缩放一下。
+    // 只有尺寸大变（>8%，如图片迟到撑开）才跟随，防溢出裁切。
+    if (live.value && lastPieceScale && Math.abs(ps - lastPieceScale) / lastPieceScale < 0.08) return
+    if (Math.abs(ps - lastPieceScale) < 0.0005) return
+    lastPieceScale = ps
     leaf.style.transformOrigin = '50% 50%'
-    leaf.style.transform = `scale(${pieceScale(props.slug, leaf.offsetWidth, leaf.offsetHeight)})`
+    leaf.style.transform = `scale(${ps})`
   }
+}
+// ResizeObserver 回调合并到一帧一次，且不在回调里同步量尺寸改样式
+function queueFit() {
+  if (fitQueued) return
+  fitQueued = true
+  requestAnimationFrame(() => { fitQueued = false; fit() })
 }
 
 async function mount() {
@@ -68,7 +85,7 @@ async function mount() {
   stage.value.replaceChildren(el)
   fit()
   pieceObserver?.disconnect()
-  pieceObserver = new ResizeObserver(fit)
+  pieceObserver = new ResizeObserver(queueFit)
   pieceObserver.observe(el)
   // 等组件首帧画出来再淡出海报，避免闪白；淡出前再 fit 一次，
   // 组件内部异步布局（字体/图片/画布）改了自然尺寸时 piece scale 跟上
@@ -78,6 +95,7 @@ async function mount() {
 function unmount() {
   seq++
   pieceObserver?.disconnect()
+  lastPieceScale = 0
   live.value = false
   stage.value?.replaceChildren()
 }
@@ -118,7 +136,7 @@ function onClickBubble(e: MouseEvent) {
 
 onMounted(() => {
   fit()
-  resizeObserver = new ResizeObserver(fit)
+  resizeObserver = new ResizeObserver(queueFit)
   if (root.value) resizeObserver.observe(root.value)
   // 减少动态效果 / 省流量时只留静态海报
   const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
@@ -145,7 +163,7 @@ onBeforeUnmount(() => {
 
 <template>
   <span ref="root" class="mose-live" :class="{ on: live, 'site-thumb': SITE_SLUGS.has(slug) }" @pointerdown="onPointerDown" @pointerup="onPointerUp" @click.capture="onClickCapture" @click="onClickBubble" @wheel.capture.stop @dragstart.prevent>
-    <img class="mose-live-poster" :src="'/mose/thumbs/' + slug + '.webp?v=20261228j'" alt="" aria-hidden="true" decoding="async" draggable="false" @error="posterRetry" />
+    <img class="mose-live-poster" :src="'/mose/thumbs/' + slug + '.webp?v=20261228k'" alt="" aria-hidden="true" width="800" height="500" loading="lazy" decoding="async" fetchpriority="low" draggable="false" @error="posterRetry" />
     <span ref="stage" class="mose-live-stage" :style="{ transform: `translate(-50%, -50%) scale(${scale})` }" aria-hidden="true" />
   </span>
 </template>
