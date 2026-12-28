@@ -10,7 +10,9 @@ export interface LiveSlot {
   want: boolean
 }
 
-const LIVE_CAP = 9
+// 上限按屏宽：桌面三列同屏约 7 张给 9，手机单列同屏约 3 张给 4，
+// 多挂的都是屏外组件，白白解析脚本/跑动画拖滚动
+const liveCap = () => innerWidth < 700 ? 4 : 9
 const slots = new Set<LiveSlot>()
 
 function distToCenter(el?: HTMLElement) {
@@ -32,13 +34,15 @@ function queueMount(slot: LiveSlot) {
   if (mountRunning) return
   mountRunning = true
   const step = () => {
-    const next = mountQueue.shift()
+    // 过期任务（已滚远/被淘汰）直接跳过不等待：快速上下滑后队列能积压
+    // 上百个，逐个等间隔会让真正要挂的卡迟迟活不过来
+    let next = mountQueue.shift()
+    while (next && !(next.live && next.want)) next = mountQueue.shift()
     if (!next) { mountRunning = false; pump(); return }
-    if (next.live && next.want) next.mount()
-    // timeout 放宽到 400ms：快速滑动时不强行在帧中间挂载（海报打底，
-    // 停稳后空闲再活过来），避免挂载长任务正好砸在滚动帧上
-    if ('requestIdleCallback' in window) requestIdleCallback(step, { timeout: 400 })
-    else setTimeout(step, 50)
+    next.mount()
+    // 每张间隔约两帧再挂下一张：9 张约 0.3 秒活完（间隔太宽海报换活演示
+    // 拖到滑动中途才发生，反而像缩放跳动），又不扎堆成一个长任务
+    setTimeout(step, 32)
   }
   step()
 }
@@ -55,7 +59,7 @@ function pump() {
   const waiting = [...slots].filter(s => s.want && !s.live)
     .sort((a, b) => distOf(a) - distOf(b))
   for (const w of waiting) {
-    if (liveSlots.length < LIVE_CAP) { w.live = true; liveSlots.push(w); queueMount(w); continue }
+    if (liveSlots.length < liveCap()) { w.live = true; liveSlots.push(w); queueMount(w); continue }
     const evictable = liveSlots.filter(s => !inViewport(s.el()))
       .sort((a, b) => distOf(b) - distOf(a))[0]
     if (!evictable || distOf(evictable) <= distOf(w)) break
