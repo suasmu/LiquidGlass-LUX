@@ -12,37 +12,39 @@
       const root=this.shadowRoot;
       root.innerHTML=`<style>:host{display:block;width:min(680px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,'PingFang SC',sans-serif;color:#17181d;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/680)}
 *{box-sizing:border-box}
-.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:#fdfdfe;overflow:hidden;user-select:none}
+.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:#f6f4f2;overflow:hidden;user-select:none}
 .pill{background:#fff;border:1px solid rgba(20,25,50,.05);box-shadow:0 calc(14*var(--u)) calc(36*var(--u)) rgba(35,45,90,.13),0 calc(2*var(--u)) calc(8*var(--u)) rgba(35,45,90,.07),inset 0 1px 0 #fff}
 
-.site{position:absolute;inset:calc(14*var(--u));border-radius:calc(22*var(--u));background:#fdfcf9;border:1px solid rgba(20,25,50,.06);box-shadow:0 calc(22*var(--u)) calc(52*var(--u)) rgba(60,50,30,.14);overflow:hidden;display:flex;flex-direction:column;transition:background .55s,color .55s,border-color .55s}
+.site{position:absolute;inset:0;border-radius:calc(24*var(--u));background:#f6f4f2;overflow:hidden;display:flex;flex-direction:column;transition:background .55s,color .55s,border-color .55s}
 .chrome{display:flex;align-items:center;padding:calc(11*var(--u)) calc(16*var(--u));border-bottom:1px solid #f0ede4}
 .chrome i{width:calc(10*var(--u));height:calc(10*var(--u));border-radius:50%;background:#e3e0d5;display:block;margin-right:calc(7*var(--u))}
 .url{margin:0 auto;background:#f4f1e8;border-radius:99px;padding:calc(5*var(--u)) calc(26*var(--u));font-size:calc(12.5*var(--u));color:#8a8574;font-weight:550}
-.nav{display:flex;align-items:center;padding:calc(14*var(--u)) calc(26*var(--u));font-size:calc(12.5*var(--u));color:#8a8574;font-weight:550}
-.nav b{color:#17181d;font-size:calc(15*var(--u));margin-right:auto}
+.nav{display:flex;align-items:center;padding:calc(16*var(--u)) calc(30*var(--u)) calc(8*var(--u));font-size:calc(11.5*var(--u));color:#8a8574;font-weight:550}
+.nav b{color:#17181d;font-size:calc(13*var(--u));margin-right:auto}
+.nav .bag{margin-left:calc(26*var(--u));background:#eceae4;border-radius:99px;padding:calc(4*var(--u)) calc(11*var(--u));color:#6b675c}
 .nav span{margin-left:calc(22*var(--u));cursor:pointer}
 .body{height:100%;display:flex;min-height:0}
-.left{width:52%;padding:calc(26*var(--u)) calc(8*var(--u)) calc(20*var(--u)) calc(34*var(--u));display:flex;flex-direction:column;justify-content:center}
-.left h2{font-size:calc(42*var(--u));font-weight:780;letter-spacing:-.03em;margin:0}
+.left{width:47%;padding:calc(20*var(--u)) calc(10*var(--u)) calc(24*var(--u)) calc(42*var(--u));display:flex;flex-direction:column;justify-content:center}
+.left h2{font-size:calc(35*var(--u));font-weight:780;letter-spacing:-.03em;margin:0}
 .left p{font-size:calc(13*var(--u));color:#9a9584;margin:calc(8*var(--u)) 0 calc(24*var(--u))}
-.chips{display:flex;gap:calc(6*var(--u));margin-bottom:calc(16*var(--u))}
-.chips button{border:1px solid #e8e4d8;background:#fff;font:inherit;font-size:calc(12*var(--u));font-weight:600;color:#8a8574;border-radius:99px;padding:calc(6*var(--u)) calc(14*var(--u));cursor:pointer;transition:all .25s}
-.chips button.on{background:#17181d;color:#fff;border-color:#17181d}
+.chips{display:flex;gap:calc(3*var(--u));margin-bottom:calc(14*var(--u));background:#eceae3;border-radius:99px;padding:calc(4*var(--u));width:fit-content}
+.chips button{border:0;background:transparent;font:inherit;font-size:calc(11.5*var(--u));font-weight:600;color:#8a8574;border-radius:99px;padding:calc(5*var(--u)) calc(13*var(--u));cursor:pointer;transition:all .25s}
+.chips button.on{background:#fff;color:#17181d;box-shadow:0 calc(3*var(--u)) calc(9*var(--u)) rgba(60,50,30,.16)}
 .sliderow{display:flex;align-items:center;gap:calc(12*var(--u));margin-bottom:calc(24*var(--u))}
-.sliderow input{flex:1;-webkit-appearance:none;appearance:none;height:calc(22*var(--u));border-radius:99px;background:linear-gradient(90deg,#17181d 60%,#ece8db 60%);outline:none;cursor:pointer}
+.sliderow input{flex:1;-webkit-appearance:none;appearance:none;height:calc(22*var(--u));border-radius:99px;background:linear-gradient(90deg,#17181d 90%,#ece8db 90%);outline:none;cursor:pointer}
 .sliderow input::-webkit-slider-thumb{-webkit-appearance:none;width:calc(20*var(--u));height:calc(20*var(--u));border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25);border:1px solid rgba(0,0,0,.08)}
 .pctv{font-size:calc(12.5*var(--u));font-weight:700;font-variant-numeric:tabular-nums}
 .buyrow{display:flex;align-items:center;gap:calc(14*var(--u))}
 .buy{border:0;background:#17181d;color:#fff;font:inherit;font-size:calc(13.5*var(--u));font-weight:650;border-radius:99px;padding:calc(11*var(--u)) calc(24*var(--u));cursor:pointer;transition:transform .18s,background .55s,color .55s}
 .buy:active{transform:scale(.95)}
 .price{font-size:calc(13.5*var(--u));font-weight:650;color:#8a8574}
-.right{flex:1;position:relative;background:linear-gradient(170deg,#fff8ec,#fdf1dc);margin:calc(6*var(--u)) calc(18*var(--u)) calc(18*var(--u)) 0;border-radius:calc(18*var(--u));overflow:hidden}
+.right{flex:1;position:relative;background:linear-gradient(170deg,#f3efe6,#efe9dc);margin:calc(10*var(--u)) calc(30*var(--u)) calc(26*var(--u)) calc(6*var(--u));border-radius:calc(16*var(--u));overflow:hidden}
 .glow{position:absolute;left:50%;top:34%;width:calc(250*var(--u));height:calc(250*var(--u));transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,214,150,.95),rgba(255,214,150,0) 65%);transition:opacity .3s}
 .lamp{position:absolute;left:50%;bottom:calc(30*var(--u));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
 .shade{width:calc(118*var(--u));height:calc(82*var(--u));border-radius:calc(59*var(--u)) calc(59*var(--u)) calc(26*var(--u)) calc(26*var(--u));background:radial-gradient(ellipse at 50% 88%,#fffdf4,#ffedb8 55%,#f5d78e);box-shadow:0 calc(14*var(--u)) calc(34*var(--u)) rgba(240,190,90,.55),inset 0 calc(-10*var(--u)) calc(18*var(--u)) rgba(255,255,255,.9);position:relative;z-index:2}
 .stem{width:calc(46*var(--u));height:calc(104*var(--u));margin-top:calc(-6*var(--u));border-radius:calc(10*var(--u));background:linear-gradient(90deg,#8f939c,#e8eaee 32%,#c3c7cf 58%,#7d818a);box-shadow:inset 0 calc(-14*var(--u)) calc(18*var(--u)) rgba(0,0,0,.18)}
 .base{width:calc(86*var(--u));height:calc(14*var(--u));border-radius:50%;background:radial-gradient(ellipse,#b9bec8,#7d818a);margin-top:calc(-4*var(--u))}
+.klabel{position:absolute;right:calc(14*var(--u));bottom:calc(10*var(--u));font-size:calc(10*var(--u));color:#a39a86;font-weight:600}
 .floor{position:absolute;left:50%;bottom:calc(18*var(--u));transform:translateX(-50%);width:calc(180*var(--u));height:calc(22*var(--u));border-radius:50%;background:radial-gradient(ellipse,rgba(160,120,50,.28),transparent 70%)}
 
 .head{flex:none;position:relative;z-index:6;transition:background .55s,box-shadow .3s}
@@ -115,16 +117,15 @@
 .site.night .night-toggle{color:#a49f8e}
 @media(prefers-reduced-motion:reduce){.scroll{scroll-behavior:auto}.rv{transition:none;opacity:1;transform:none}}
 </style><div class="stage"><div class="site">
-<div class="head"><div class="chrome"><i></i><i></i><span class="url">atelier.objects</span></div>
-<div class="nav"><b>atelier.</b><span data-go="0">Lamp 01</span><span data-go="1">Objects</span><span>Bag (0)</span></div></div>
+<div class="head"><div class="nav"><b>atelier.</b><span style="flex:1"></span><span data-go="0">Lamp 01</span><span data-go="1">Objects</span><span class="bag">Bag ( 0 )</span></div></div>
 <div class="scroll"><section class="body sec" data-sec="0">
 <div class="left"><h2>Quiet Light.</h2><p>Opal glass, milled aluminium.</p>
-<div class="chips"><button class="on">Warm</button><button>Natural</button><button>Cool</button></div>
-<div class="sliderow"><input type="range" min="0" max="100" value="60"><span class="pctv">60%</span></div>
-<div class="buyrow"><button class="buy">Add to bag</button><span class="price">$640</span></div>
+<div class="chips"><button>Warm</button><button class="on">Natural</button><button>Cool</button><button>Off</button></div>
+<div class="sliderow"><input type="range" min="0" max="100" value="90"><span class="pctv">90%</span></div>
+<div class="buyrow"><button class="buy">Add to Bag</button><span class="price">$640</span></div>
 </div>
 <div class="right"><div class="glow"></div><div class="floor"></div>
-<div class="lamp"><div class="shade"></div><div class="stem"></div><div class="base"></div></div>
+<div class="lamp"><div class="shade"></div><div class="stem"></div><div class="base"></div></div><span class="klabel">3600K</span>
 </div></section>
 <section class="sec objects" data-sec="1">
 <div class="obj-head rv"><div><h3>Objects</h3><p>Three sculptural pieces, one quiet light.</p></div>
@@ -138,22 +139,23 @@
 <h4>Arc 03</h4><small>Blackened steel, lit orb</small><div class="obj-row"><b>$520</b><button class="obj-add" data-name="Arc 03">Add</button></div></div>
 </div>
 <div class="lightbar rv d2"><span class="lab">Light</span>
-<div class="kseg"><button class="on" data-mode="Warm">2700K</button><button data-mode="Natural">4000K</button><button data-mode="Cool">5600K</button></div>
-<input class="range2" type="range" min="0" max="100" value="60" aria-label="Brightness">
-<span class="kread">2700K &middot; 60%</span></div>
+<div class="kseg"><button class="on" data-mode="Warm">2700K</button><button data-mode="Natural">3600K</button><button data-mode="Cool">5600K</button></div>
+<input class="range2" type="range" min="0" max="100" value="90" aria-label="Brightness">
+<span class="kread">3600K &middot; 90%</span></div>
 </section>
 </div></div></div>`;
       const q=s=>root.querySelector(s), qa=s=>[...root.querySelectorAll(s)];
 
 const range=q('input'),glow=q('.glow'),shade=q('.shade');
-const tints={Warm:['rgba(255,214,150,.95)','#ffedb8'],Natural:['rgba(255,240,205,.9)','#fff3d6'],Cool:['rgba(205,228,255,.9)','#e3f0ff']};
-let mode='Warm';
+const tints={Warm:['rgba(255,214,150,.95)','#ffedb8'],Natural:['rgba(255,240,205,.9)','#fff3d6'],Cool:['rgba(205,228,255,.9)','#e3f0ff'],Off:['rgba(200,200,200,0)','#e8e4da']};
+let mode='Natural';
 const render=()=>{const v=+range.value;
  q('.pctv').textContent=v+'%';
  range.style.background=`linear-gradient(90deg,#17181d ${v}%,#ece8db ${v}%)`;
  glow.style.opacity=.25+v/100*.75;
  glow.style.background=`radial-gradient(circle,${tints[mode][0]},transparent 65%)`;
- shade.style.background=`radial-gradient(ellipse at 50% 88%,#fffdf4,${tints[mode][1]} 55%,#e8d9b0)`;};
+ shade.style.background=`radial-gradient(ellipse at 50% 88%,#fffdf4,${tints[mode][1]} 55%,#e8d9b0)`;
+ const kl=q('.klabel');if(kl)kl.textContent=mode==='Off'?'Off':({Warm:2700,Natural:3600,Cool:5600}[mode])+'K';};
 render();
 this.on(range,'input',()=>{render();this.emit({value:+range.value,label:'brightness'});});
 qa('.chips button').forEach(b=>this.on(b,'click',()=>{
@@ -178,12 +180,12 @@ if('IntersectionObserver' in window){
  secs.forEach(sec=>io.observe(sec));this._cl.push(()=>io.disconnect());
 }else secs.forEach(sec=>sec.classList.add('in'));
 let bag=0;
-function addBag(){bag++;q('.nav span:last-child').textContent='Bag ('+bag+')';}
+function addBag(){bag++;q('.nav .bag').textContent='Bag ( '+bag+' )';}
 qa('.obj-add').forEach(b=>this.on(b,'click',()=>{
  if(b.classList.contains('added'))return;
  b.classList.add('added');b.textContent='Added ✓';addBag();
  this.emit({value:b.dataset.name,label:'bag'});}));
-const kelvin={Warm:2700,Natural:4000,Cool:5600};
+const kelvin={Warm:2700,Natural:3600,Cool:5600,Off:0};
 const range2=q('.range2'),kread=q('.kread'),kbtns=qa('.kseg button');
 const syncLight=()=>{const v=+range.value;
  range2.value=v;

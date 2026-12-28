@@ -10,36 +10,41 @@
     every(ms,fn){const id=setInterval(fn,ms);this._timers.push(id);return id;}
     mount(){
       const root=this.shadowRoot;
-      root.innerHTML=`<style>
-:host{display:block;width:min(680px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,'PingFang SC',sans-serif;color:#18191e;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/680)}
-*{box-sizing:border-box}
-.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:#efeff5;overflow:hidden;user-select:none}
-.seg{display:flex;background:rgba(150,155,175,.22);border-radius:99px;padding:calc(4*var(--u));gap:calc(2*var(--u))}
-.seg button{border:0;background:transparent;font:inherit;font-size:calc(15*var(--u));font-weight:550;color:#5a5f6e;padding:calc(9*var(--u)) calc(21*var(--u));border-radius:99px;cursor:pointer;transition:all .35s cubic-bezier(.3,1.4,.4,1)}
-.seg button.on{background:#fff;color:#0a6cff;box-shadow:0 calc(3*var(--u)) calc(12*var(--u)) rgba(30,35,60,.18)}
 
-.photo{position:absolute;left:50%;top:calc(36*var(--u));transform:translateX(-50%);width:calc(425*var(--u));height:calc(228*var(--u));border-radius:calc(18*var(--u));overflow:hidden;box-shadow:0 calc(18*var(--u)) calc(40*var(--u)) rgba(30,40,80,.25);cursor:ew-resize;touch-action:none}
+      root.innerHTML=`<style>
+:host{display:block;width:min(680px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,'PingFang SC',sans-serif;color:#1d1d1f;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/680)}
+*{box-sizing:border-box}
+.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:#ffffff;overflow:hidden;user-select:none}
+.seg{position:relative;display:flex;background:rgba(150,155,175,.16);border-radius:99px;padding:calc(4*var(--u))}
+.seg .ind{position:absolute;top:calc(4*var(--u));bottom:calc(4*var(--u));background:#fff;border-radius:99px;box-shadow:0 calc(3*var(--u)) calc(12*var(--u)) rgba(30,35,60,.16);transition:left .5s cubic-bezier(.3,1.25,.35,1),width .5s cubic-bezier(.3,1.25,.35,1)}
+.seg button{position:relative;z-index:1;border:0;background:transparent;font:inherit;font-size:calc(14*var(--u));font-weight:550;color:#8a8f9e;padding:calc(9*var(--u)) calc(20*var(--u));border-radius:99px;cursor:pointer;transition:color .3s}
+
+.photo{position:absolute;left:50%;top:calc(54*var(--u));transform:translateX(-50%);width:calc(362*var(--u));height:calc(198*var(--u));border-radius:calc(16*var(--u));overflow:hidden;box-shadow:0 calc(14*var(--u)) calc(34*var(--u)) rgba(30,40,80,.22);cursor:ew-resize;touch-action:none}
 .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 42%;pointer-events:none}
-.photo .base{filter:sepia(.55) saturate(1.45) hue-rotate(-16deg) brightness(1.08) contrast(1.02)}
-.photo .top{filter:saturate(1.3) hue-rotate(-14deg) contrast(1.07) brightness(1.04);clip-path:inset(0 9% 0 0)}
-.wipe{position:absolute;top:0;bottom:0;left:91%;width:calc(2.5*var(--u));background:rgba(255,255,255,.85);box-shadow:0 0 calc(16*var(--u)) rgba(255,255,255,.8)}
-.bar{position:absolute;left:50%;bottom:calc(40*var(--u));transform:translateX(-50%)}
-</style><div class="stage"><div class="photo"><img class="base" src="/mose/media/coast.webp" alt=""><img class="top" src="/mose/media/coast.webp" alt=""><div class="wipe"></div></div>
-<div class="seg bar"><button data-f="none">Natural</button><button data-f="amber">Amber</button><button data-f="cool" class="on">Cool</button><button data-f="film">Film</button></div></div>`;
+.bar{position:absolute;left:50%;bottom:calc(42*var(--u));transform:translateX(-50%)}
+.seg button[data-f="none"].on{color:#1d1d1f}.seg button[data-f="amber"].on{color:#e8890c}
+.seg button[data-f="cool"].on{color:#0a84ff}.seg button[data-f="film"].on{color:#1faa59}
+</style><div class="stage"><div class="photo"><img class="base" src="/mose/media/coast.webp" alt=""><img class="top" src="/mose/media/coast.webp" alt=""></div>
+<div class="seg bar"><i class="ind"></i><button data-f="none" class="on">Natural</button><button data-f="amber">Amber</button><button data-f="cool">Cool</button><button data-f="film">Film</button></div></div>`;
       const q=s=>root.querySelector(s), qa=s=>[...root.querySelectorAll(s)];
 
-const filters={none:'none',amber:'sepia(.5) saturate(1.55) hue-rotate(-15deg) brightness(1.07)',cool:'saturate(1.3) hue-rotate(-14deg) contrast(1.07) brightness(1.04)',film:'sepia(.32) contrast(1.14) saturate(.8) brightness(.97)'};
-const top=q('.top'),wipe=q('.wipe'),photo=q('.photo');let raf,cur='cool';
-const setX=x=>{x=Math.max(0,Math.min(100,x));top.style.clipPath='inset(0 '+(100-x)+'% 0 0)';wipe.style.left=x+'%';};
+const filters={none:'none',amber:'sepia(.55) saturate(1.5) hue-rotate(-16deg) brightness(1.08)',cool:'saturate(1.35) hue-rotate(-16deg) contrast(1.08) brightness(1.03)',film:'sepia(.28) hue-rotate(14deg) saturate(.82) contrast(1.1) brightness(1.0)'};
+const base=q('.base'),top=q('.top'),photo=q('.photo'),ind=q('.ind');let raf,cur='none';
+const moveInd=b=>{ind.style.left=b.offsetLeft+'px';ind.style.width=b.offsetWidth+'px';};
+requestAnimationFrame(()=>moveInd(q('.bar .on')));
+const setX=x=>{const m='linear-gradient(90deg,#000 '+x+'%,transparent '+(x+9)+'%)';
+ top.style.webkitMaskImage=m;top.style.maskImage=m;};
+setX(100);
 qa('.bar button').forEach(b=>this.on(b,'click',()=>{
- qa('.bar button').forEach(x=>x.classList.toggle('on',x===b));cur=b.dataset.f;
- top.style.filter=filters[cur];
+ if(b.dataset.f===cur)return;
+ qa('.bar button').forEach(x=>x.classList.toggle('on',x===b));moveInd(b);
+ base.style.filter=filters[cur];cur=b.dataset.f;top.style.filter=filters[cur];
  const t0=performance.now();cancelAnimationFrame(raf);
- const step=t=>{const p=Math.min(1,(t-t0)/760),e=1-Math.pow(1-p,3);setX(e*91);
+ const step=t=>{const p=Math.min(1,(t-t0)/720),e=1-Math.pow(1-p,3);setX(-9+e*109);
    if(p<1)raf=requestAnimationFrame(step);};
  raf=requestAnimationFrame(step);this.emit({value:cur,label:b.textContent});}));
 this.on(photo,'pointerdown',e=>{photo.setPointerCapture(e.pointerId);cancelAnimationFrame(raf);
- const mv=ev=>{const r=photo.getBoundingClientRect();setX((ev.clientX-r.left)/r.width*100);};
+ const mv=ev=>{const r=photo.getBoundingClientRect();setX((ev.clientX-r.left)/r.width*100-4);};
  const up=()=>{photo.removeEventListener('pointermove',mv);photo.removeEventListener('pointerup',up);
    this.emit({value:cur,label:'wipe'});};
  photo.addEventListener('pointermove',mv);photo.addEventListener('pointerup',up);mv(e);});

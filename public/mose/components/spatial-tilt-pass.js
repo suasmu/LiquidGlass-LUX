@@ -21,24 +21,51 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .pill.on{color:#0a6cff;box-shadow:0 0 0 calc(1.5*var(--u)) #7db8ff,0 calc(8*var(--u)) calc(20*var(--u)) rgba(10,108,255,.18)}
 .pill:active{transform:scale(.94)}
 
-.wrapst{perspective:calc(900*var(--u))}
-.pass{position:relative;width:calc(356*var(--u));height:calc(218*var(--u));border-radius:calc(26*var(--u));overflow:hidden;background:repeating-linear-gradient(93deg,rgba(255,255,255,.06) 0 1px,rgba(90,64,20,.05) 1px 2px,transparent 2px 4px),linear-gradient(128deg,#f7ead0 0%,#e3c88f 22%,#b98f4e 45%,#f1deb2 63%,#9a7439 82%,#d9ba7d 100%);box-shadow:0 calc(30*var(--u)) calc(56*var(--u)) rgba(140,105,45,.38),inset 0 1px 0 rgba(255,248,225,.9),inset 0 -1px 0 rgba(90,64,20,.45),inset 0 0 0 1px rgba(122,90,35,.35);transform-style:preserve-3d;transition:transform .35s ease-out}
-.holo{position:absolute;inset:-40%;background:conic-gradient(from 200deg,transparent,rgba(255,236,190,.55),rgba(212,175,105,.45),rgba(255,250,230,.5),transparent 70%);mix-blend-mode:screen;pointer-events:none}
-.chip{position:absolute;left:calc(28*var(--u));top:calc(58*var(--u));width:calc(46*var(--u));height:calc(34*var(--u));border:calc(2*var(--u)) solid rgba(105,78,32,.55);border-radius:calc(8*var(--u));background:linear-gradient(145deg,#f3dfae,#c9a35c 55%,#a37f3e);box-shadow:inset 0 1px 0 rgba(255,250,230,.8)}
-.brand{position:absolute;left:calc(28*var(--u));top:calc(24*var(--u));font-size:calc(13*var(--u));font-weight:800;letter-spacing:.34em;color:#6d5222;text-shadow:0 1px 0 rgba(255,248,225,.7)}
-.brand2{position:absolute;right:calc(24*var(--u));top:calc(24*var(--u));font-size:calc(11*var(--u));font-weight:700;letter-spacing:.22em;color:rgba(109,82,34,.75)}
-.num{position:absolute;left:calc(28*var(--u));bottom:calc(58*var(--u));color:#5f4718;font-size:calc(12.5*var(--u));text-shadow:0 1px 0 rgba(255,248,225,.65);font-weight:650;letter-spacing:.14em}
-.ready{position:absolute;right:calc(20*var(--u));bottom:calc(18*var(--u));display:flex;align-items:center;gap:calc(7*var(--u));background:rgba(255,255,255,.92);border-radius:99px;padding:calc(7*var(--u)) calc(14*var(--u));font-size:calc(13*var(--u));font-weight:700;box-shadow:0 calc(8*var(--u)) calc(20*var(--u)) rgba(70,100,180,.16)}
-.ready i{width:calc(9*var(--u));height:calc(9*var(--u));border-radius:50%;background:#30d158}
-.shine{position:absolute;inset:0;background:radial-gradient(320px circle at var(--mx,70%) var(--my,20%),rgba(255,252,238,.85),rgba(255,230,170,.25) 42%,transparent 62%);pointer-events:none}
-</style><div class="stage"><div class="w wrapst"><div class="pass"><div class="holo"></div><div class="brand">TITANIUM</div><div class="brand2">GOLD</div><div class="chip"></div>
-<div class="num">••••  ••••  ••••  11</div><div class="ready"><i></i>Apple Pay · Ready</div><div class="shine"></div></div></div></div>`;
+.stage{background:radial-gradient(55% 65% at 50% 46%,#fff,#fbfbfd 75%,#f4f6fa)}
+.wrapst{perspective:calc(950*var(--u))}
+.pass{position:relative;width:calc(396*var(--u));height:calc(244*var(--u));border-radius:calc(28*var(--u));overflow:hidden;
+ background:
+  radial-gradient(55% 85% at 12% 30%,rgba(140,200,255,.65),transparent 62%),
+  radial-gradient(45% 70% at 82% 18%,rgba(190,245,240,.6),transparent 65%),
+  radial-gradient(40% 60% at 38% 96%,rgba(205,250,225,.55),transparent 65%),
+  linear-gradient(128deg,#f4f9ff 0%,#ffffff 46%,#f2f7fc 100%);
+ box-shadow:0 calc(32*var(--u)) calc(60*var(--u)) rgba(90,130,200,.3),inset 0 1px 0 #fff,
+ inset 0 0 0 1px rgba(200,222,250,.7);
+ transform-style:preserve-3d;transition:transform .4s ease-out;cursor:pointer}
+.shine{position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(calc(300*var(--u)) circle at var(--mx,72%) var(--my,16%),rgba(255,255,255,.55),rgba(210,240,255,.16) 42%,transparent 64%)}
+.appic{position:absolute;left:calc(28*var(--u));top:calc(28*var(--u));width:calc(46*var(--u));height:calc(46*var(--u));
+ border-radius:calc(13*var(--u));background:linear-gradient(160deg,rgba(255,255,255,.9),rgba(228,240,252,.85));
+ box-shadow:inset 0 0 0 1px rgba(180,210,245,.7),0 calc(6*var(--u)) calc(14*var(--u)) rgba(90,140,210,.18);
+ display:grid;place-content:center;color:#33363f;font-size:calc(21*var(--u))}
+.brand{position:absolute;left:calc(90*var(--u));top:calc(30*var(--u));font-size:calc(24*var(--u));font-weight:700;letter-spacing:-.01em}
+.member{position:absolute;left:calc(90*var(--u));top:calc(62*var(--u));font-size:calc(14.5*var(--u));color:#8a8f9d;font-weight:550}
+.nfc{position:absolute;right:calc(26*var(--u));top:calc(30*var(--u));width:calc(42*var(--u));height:calc(42*var(--u));
+ border-radius:50%;border:calc(2*var(--u)) solid rgba(90,220,150,.55);color:#1db954;
+ display:grid;place-content:center;font-size:calc(19*var(--u));font-weight:800}
+.chip{position:absolute;left:calc(28*var(--u));top:calc(128*var(--u));width:calc(48*var(--u));height:calc(36*var(--u));
+ border:calc(1.6*var(--u)) solid rgba(150,175,210,.65);border-radius:calc(8*var(--u));
+ background:linear-gradient(150deg,rgba(255,255,255,.75),rgba(232,242,252,.6))}
+.chip:before,.chip:after{content:'';position:absolute;background:rgba(150,175,210,.55)}
+.chip:before{left:33%;top:0;bottom:0;width:1.4px;box-shadow:calc(15*var(--u)) 0 0 rgba(150,175,210,.55)}
+.chip:after{left:0;right:0;top:50%;height:1.4px}
+.vision{position:absolute;left:calc(28*var(--u));bottom:calc(26*var(--u));font-size:calc(13*var(--u));
+ font-weight:650;letter-spacing:.14em;color:#8a93a8}
+.ready{position:absolute;right:calc(-14*var(--u));bottom:calc(-16*var(--u));display:flex;align-items:center;gap:calc(9*var(--u));
+ background:rgba(255,255,255,.97);border-radius:99px;padding:calc(12*var(--u)) calc(20*var(--u));
+ font-size:calc(15*var(--u));font-weight:700;box-shadow:0 calc(16*var(--u)) calc(36*var(--u)) rgba(80,110,180,.28),inset 0 1px 0 #fff;z-index:3}
+.ready i{width:calc(11*var(--u));height:calc(11*var(--u));border-radius:50%;background:#30d158;
+ box-shadow:0 0 0 calc(4*var(--u)) rgba(48,209,88,.18)}
+</style><div class="stage"><div class="w wrapst"><div class="pass">
+<div class="appic">⌒</div><div class="brand">Spatial Pass</div><div class="member">Member · 042</div>
+<div class="nfc">)))</div><div class="chip"></div><div class="vision">VISION · TI</div>
+<div class="shine"></div></div><div class="ready"><i></i>Apple Pay · Ready</div></div></div>`;
       const q=s=>root.querySelector(s), qa=s=>[...root.querySelectorAll(s)];
-
 const pass=q('.pass'),stage=q('.stage');
 this.on(stage,'pointermove',e=>{const r=pass.getBoundingClientRect();
- const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
- pass.style.transform=`rotateY(${x*16}deg) rotateX(${-y*13}deg)`;
+ const x=Math.max(-.6,Math.min(.6,(e.clientX-r.left)/r.width-.5));
+ const y=Math.max(-.6,Math.min(.6,(e.clientY-r.top)/r.height-.5));
+ pass.style.transform=`rotateY(${x*17}deg) rotateX(${-y*14}deg)`;
  pass.style.setProperty('--mx',((x+.5)*100)+'%');pass.style.setProperty('--my',((y+.5)*100)+'%');});
 this.on(stage,'pointerleave',()=>pass.style.transform='');
 this.on(pass,'click',()=>this.emit({value:'ready',label:'Apple Pay'}));

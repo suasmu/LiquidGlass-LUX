@@ -21,58 +21,90 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .pill.on{color:#0a6cff;box-shadow:0 0 0 calc(1.5*var(--u)) #7db8ff,0 calc(8*var(--u)) calc(20*var(--u)) rgba(10,108,255,.18)}
 .pill:active{transform:scale(.94)}
 
-.clib{width:calc(410*var(--u));height:calc(238*var(--u));display:flex;border-radius:calc(22*var(--u));overflow:hidden}
-.side{width:calc(var(--side,62)*var(--u));flex:none;overflow:hidden;background:#f7f9fd;border-right:1px solid rgba(20,30,60,.06);padding:calc(16*var(--u)) 0;display:flex;flex-direction:column;align-items:center;gap:calc(14*var(--u))}
-.dots{display:flex;gap:calc(5*var(--u));margin-bottom:calc(8*var(--u))}
-.dots i{width:calc(9*var(--u));height:calc(9*var(--u));border-radius:50%}
-.sic{width:calc(38*var(--u));height:calc(38*var(--u));border-radius:calc(11*var(--u));display:grid;place-content:center;font-size:calc(17*var(--u));color:#8a93a8;transition:all .3s}
-.sic.on{background:#0a84ff;color:#fff;box-shadow:0 calc(8*var(--u)) calc(18*var(--u)) rgba(10,132,255,.4)}
-.main{flex:1;padding:calc(20*var(--u)) calc(22*var(--u))}
-.head{display:flex;justify-content:space-between;align-items:center;font-size:calc(15*var(--u));font-weight:750}
-.head span{color:#0a84ff;font-size:calc(12*var(--u));font-weight:700}
-.hero{display:flex;gap:calc(14*var(--u));align-items:center;margin:calc(20*var(--u)) 0}
-.blk{width:calc(44*var(--u));height:calc(44*var(--u));flex:none;border-radius:calc(13*var(--u));background:linear-gradient(145deg,#3da9ff,#0a6cff);color:#fff;display:grid;place-content:center;font-size:calc(20*var(--u));box-shadow:0 calc(10*var(--u)) calc(20*var(--u)) rgba(10,108,255,.35)}
-.bars{flex:1;display:grid;gap:calc(9*var(--u))}
-.bars i{display:block;height:calc(9*var(--u));border-radius:99px;background:#dfe6f2}
-.bars i:first-child{background:#2b2f3a;width:72%}
-.bars i:last-child{width:52%;background:#bcd7ff}
-.mini{display:flex;gap:calc(12*var(--u))}
-.mini div{flex:1;background:#f4f8fe;border-radius:calc(13*var(--u));padding:calc(13*var(--u)) calc(12*var(--u));display:grid;gap:calc(8*var(--u))}
-.mini i{width:calc(8*var(--u));height:calc(8*var(--u));border-radius:50%;background:#0a84ff}
-.mini b{display:block;height:calc(7*var(--u));border-radius:99px;background:#d3deee}
-.mini b:last-child{width:60%}
-.divider{flex:none;width:calc(12*var(--u));margin:0 calc(-6*var(--u));z-index:5;cursor:ew-resize;touch-action:none;display:grid;place-items:center}
-.divider i{width:calc(4*var(--u));height:calc(38*var(--u));border-radius:99px;background:#c9d4e8;transition:all .25s}
-.divider:hover i,.divider.drag i{background:#0a84ff;height:calc(64*var(--u));box-shadow:0 0 0 calc(4*var(--u)) rgba(10,132,255,.15)}
-.sic .slab{display:none;font-size:calc(12.5*var(--u));font-weight:650;white-space:nowrap}
-.side.wide{align-items:stretch;padding-left:calc(12*var(--u));padding-right:calc(12*var(--u))}
-.side.wide .dots{align-self:center}
-.side.wide .sic{width:auto;display:flex;align-items:center;gap:calc(9*var(--u));padding:0 calc(11*var(--u));justify-content:flex-start}
-.side.wide .sic .slab{display:inline}
-</style><div class="stage"><div class="w card clib"><div class="side"><div class="dots"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
-<button class="sic" data-t="Recent">◷</button><button class="sic on" data-t="Design Library">▦</button><button class="sic" data-t="Folders">▭</button><button class="sic" data-t="Archive">▤</button></div><div class="divider" title="Drag to resize"><i></i></div>
-<div class="main"><div class="head"><b class="title">Design Library</b><span>Synced</span></div>
-<div class="hero"><div class="blk">◆</div><div class="bars"><i></i><i></i></div></div>
-<div class="mini"><div><i></i><b></b><b></b></div><div><i></i><b></b><b></b></div><div><i></i><b></b><b></b></div></div></div></div></div>`;
+.stage{background:radial-gradient(58% 68% at 50% 44%,#f6f7fb,#efeff4 74%,#e9eaf1)}
+.clib{width:calc(464*var(--u));height:calc(276*var(--u));top:47%;display:flex;gap:calc(10*var(--u));
+ padding:calc(10*var(--u));border-radius:calc(28*var(--u));
+ background:linear-gradient(165deg,rgba(255,255,255,.75),rgba(232,240,252,.6));
+ border:1px solid rgba(255,255,255,.9);
+ box-shadow:0 calc(28*var(--u)) calc(56*var(--u)) rgba(90,120,190,.22),inset 0 1px 0 #fff}
+.panel{background:linear-gradient(165deg,rgba(255,255,255,.96),rgba(244,248,253,.92));border-radius:calc(20*var(--u));
+ box-shadow:0 calc(10*var(--u)) calc(26*var(--u)) rgba(90,120,190,.14),inset 0 1px 0 #fff,inset 0 0 0 1px rgba(210,225,250,.6)}
+.side{width:calc(var(--side,148)*var(--u));flex:none;overflow:hidden;padding:calc(18*var(--u)) calc(12*var(--u));
+ display:flex;flex-direction:column;gap:calc(6*var(--u))}
+.dots{display:flex;gap:calc(7*var(--u));margin:0 0 calc(18*var(--u)) calc(6*var(--u))}
+.dots i{width:calc(11*var(--u));height:calc(11*var(--u));border-radius:50%}
+.sic{display:flex;align-items:center;gap:calc(11*var(--u));padding:calc(10*var(--u)) calc(12*var(--u));
+ border-radius:calc(13*var(--u));font-size:calc(15*var(--u));font-weight:600;color:#33363f;
+ white-space:nowrap;transition:all .35s cubic-bezier(.3,1.3,.4,1);text-align:left}
+.sic .g{font-size:calc(16*var(--u));width:calc(20*var(--u));text-align:center;flex:none;color:#6d7280}
+.sic.on{background:linear-gradient(160deg,#2f9bff,#0a74e8);color:#fff;
+ box-shadow:0 calc(10*var(--u)) calc(22*var(--u)) rgba(10,116,232,.4)}
+.sic.on .g{color:#fff}
+.side.narrow .slab,.side.narrow .cnt{display:none}
+.sic .cnt{margin-left:auto;font-size:calc(12*var(--u));color:#9aa0ae;font-weight:600}
+.sic.on .cnt{color:rgba(255,255,255,.85)}
+.side.narrow{align-items:center}
+.divider{flex:none;width:calc(14*var(--u));margin:0 calc(-7*var(--u));z-index:5;cursor:ew-resize;touch-action:none;
+ display:grid;place-items:center}
+.divider i{width:calc(5*var(--u));height:calc(52*var(--u));border-radius:99px;background:rgba(255,255,255,.95);
+ box-shadow:0 calc(4*var(--u)) calc(12*var(--u)) rgba(90,120,190,.3),inset 0 0 0 1px rgba(180,205,245,.8);transition:all .25s}
+.divider:hover i,.divider.drag i{background:#0a84ff;height:calc(72*var(--u))}
+.main{flex:1;padding:calc(18*var(--u)) calc(20*var(--u));overflow:hidden}
+.head{display:flex;justify-content:space-between;align-items:center;padding-bottom:calc(13*var(--u));
+ border-bottom:1px solid rgba(30,40,80,.07)}
+.head b{font-size:calc(17*var(--u));font-weight:700;white-space:nowrap}
+.head span{background:#e2efff;color:#0a74e8;font-size:calc(12*var(--u));font-weight:700;
+ padding:calc(5*var(--u)) calc(12*var(--u));border-radius:99px}
+.hero{display:flex;gap:calc(16*var(--u));align-items:center;margin:calc(16*var(--u)) 0 calc(14*var(--u));
+ background:rgba(240,246,255,.8);border:1px solid rgba(190,215,250,.55);border-radius:calc(16*var(--u));
+ padding:calc(16*var(--u))}
+.blk{width:calc(50*var(--u));height:calc(50*var(--u));flex:none;border-radius:calc(14*var(--u));
+ background:linear-gradient(150deg,#35a9ff,#0a6cff);color:#fff;display:grid;place-content:center;
+ font-size:calc(22*var(--u));box-shadow:0 calc(10*var(--u)) calc(20*var(--u)) rgba(10,108,255,.35)}
+.bars{flex:1;display:grid;gap:calc(10*var(--u))}
+.bars i{display:block;height:calc(10*var(--u));border-radius:99px;background:#c8d2e2}
+.bars i:first-child{background:#3a3f4c;width:62%}
+.bars i:nth-child(2){width:88%}
+.bars i:last-child{width:52%;background:#a9ccff}
+.mini{display:flex;gap:calc(14*var(--u))}
+.mini div{flex:1;border:1px solid rgba(200,218,245,.6);border-radius:calc(16*var(--u));padding:calc(12*var(--u));
+ display:grid;gap:calc(10*var(--u));background:rgba(255,255,255,.65)}
+.mini .hd{height:calc(36*var(--u));border-radius:calc(10*var(--u));position:relative;
+ background:linear-gradient(120deg,#cfe6ff,#dbe4ff)}
+.mini .hd i{position:absolute;left:calc(11*var(--u));top:50%;transform:translateY(-50%);
+ width:calc(10*var(--u));height:calc(10*var(--u));border-radius:50%;background:#0a6cff}
+.mini b{display:block;height:calc(8*var(--u));border-radius:99px;background:#7d8494;width:72%}
+.mini b:last-child{width:46%;background:#ccd5e4}
+</style><div class="stage"><div class="w clib">
+<div class="panel side"><div class="dots"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+<button class="sic" data-t="Recents"><span class="g">◷</span><span class="slab">Recents</span><span class="cnt">4</span></button>
+<button class="sic on" data-t="Design Library"><span class="g">▦</span><span class="slab">Library</span><span class="cnt">12</span></button>
+<button class="sic" data-t="Shared"><span class="g">▭</span><span class="slab">Shared</span><span class="cnt">3</span></button>
+<button class="sic" data-t="Archive"><span class="g">▤</span><span class="slab">Archive</span><span class="cnt">9</span></button></div>
+<div class="divider" title="Drag to resize"><i></i></div>
+<div class="panel main"><div class="head"><b class="title">Design Library</b><span>Synced</span></div>
+<div class="hero"><div class="blk">◆</div><div class="bars"><i></i><i></i><i></i></div></div>
+<div class="mini"><div><div class="hd"><i></i></div><b></b><b></b></div>
+<div><div class="hd"><i></i></div><b></b><b></b></div></div></div>
+</div></div>`;
       const q=s=>root.querySelector(s), qa=s=>[...root.querySelectorAll(s)];
-
-qa('.sic').forEach(b=>{const s=document.createElement('span');s.className='slab';s.textContent=b.dataset.t;b.appendChild(s);
- this.on(b,'click',()=>{qa('.sic').forEach(x=>x.classList.toggle('on',x===b));
- q('.title').textContent=b.dataset.t;this.emit({value:b.dataset.t,label:'library'});});});
-// draggable split divider: drag to change left/right widths
-const side=q('.side'),divider=q('.divider'),clib=q('.clib');let sideW=62;
-const setSide=w=>{sideW=Math.max(52,Math.min(190,w));
- clib.style.setProperty('--side',sideW);side.classList.toggle('wide',sideW>108);};
-setSide(62);
+qa('.sic').forEach(b=>this.on(b,'click',()=>{
+ qa('.sic').forEach(x=>x.classList.toggle('on',x===b));
+ q('.title').textContent=b.dataset.t;
+ this.emit({value:b.dataset.t,label:'library'});}));
+const side=q('.side'),divider=q('.divider'),clib=q('.clib');let sideW=148;
+const setSide=w=>{sideW=Math.max(58,Math.min(200,w));
+ clib.style.setProperty('--side',sideW);side.classList.toggle('narrow',sideW<104);};
+setSide(148);
 this.on(divider,'pointerdown',e=>{e.preventDefault();divider.setPointerCapture(e.pointerId);
  divider.classList.add('drag');const x0=e.clientX,w0=sideW;
- const u=clib.getBoundingClientRect().width/410;
+ const u=clib.getBoundingClientRect().width/464;
  const mv=ev=>setSide(w0+(ev.clientX-x0)/u);
  const up=()=>{divider.classList.remove('drag');
   divider.removeEventListener('pointermove',mv);divider.removeEventListener('pointerup',up);
   this.emit({value:Math.round(sideW),label:'Sidebar width'});};
  divider.addEventListener('pointermove',mv);divider.addEventListener('pointerup',up);});
-this.on(divider,'dblclick',()=>{setSide(62);this.emit({value:62,label:'Sidebar width'});});
+this.on(divider,'dblclick',()=>{setSide(148);this.emit({value:148,label:'Sidebar width'});});
 
     }
   }

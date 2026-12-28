@@ -12,25 +12,28 @@
       const root=this.shadowRoot;
       root.innerHTML=`<style>:host{display:block;width:min(680px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,'PingFang SC',sans-serif;color:#17181d;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/680)}
 *{box-sizing:border-box}
-.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:#fdfdfe;overflow:hidden;user-select:none}
+.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:#030304;overflow:hidden;user-select:none}
 .pill{background:#fff;border:1px solid rgba(20,25,50,.05);box-shadow:0 calc(14*var(--u)) calc(36*var(--u)) rgba(35,45,90,.13),0 calc(2*var(--u)) calc(8*var(--u)) rgba(35,45,90,.07),inset 0 1px 0 #fff}
 
-.site{position:absolute;inset:calc(14*var(--u));border-radius:calc(22*var(--u));background:radial-gradient(120% 90% at 50% 0%,#17191f,#050607 62%);border:1px solid rgba(255,255,255,.08);box-shadow:0 calc(22*var(--u)) calc(52*var(--u)) rgba(0,0,0,.4);overflow:hidden;display:flex;flex-direction:column;color:#f4f5f7}
+.site{position:absolute;inset:0;border-radius:calc(24*var(--u));background:radial-gradient(120% 90% at 50% 0%,#101216,#030304 62%);overflow:hidden;display:flex;flex-direction:column;color:#f4f5f7}
 .chrome{display:flex;align-items:center;padding:calc(11*var(--u)) calc(16*var(--u))}
 .chrome i{width:calc(10*var(--u));height:calc(10*var(--u));border-radius:50%;background:#2c2f36;display:block;margin-right:calc(7*var(--u))}
 .url{margin:0 auto;background:#17191f;border-radius:99px;padding:calc(5*var(--u)) calc(26*var(--u));font-size:calc(12.5*var(--u));color:#9aa1b1;font-weight:550}
-.nav{display:flex;align-items:center;padding:calc(8*var(--u)) calc(26*var(--u));font-size:calc(12.5*var(--u));color:#9aa1b1;font-weight:550}
-.nav b{color:#fff;font-size:calc(14*var(--u));letter-spacing:.14em;margin-right:auto}
+.nav{display:flex;align-items:center;padding:calc(16*var(--u)) calc(30*var(--u)) calc(6*var(--u));font-size:calc(11*var(--u));color:#9aa1b1;font-weight:550}
+.nav b{color:#fff;font-size:calc(12*var(--u));letter-spacing:.16em;margin-right:auto}
+.nav .sp{flex:1}
 .nav span{margin-left:calc(22*var(--u));cursor:pointer}
-.reserve{margin-left:calc(22*var(--u));border:0;background:#fff;color:#0a0b0d;font:inherit;font-size:calc(12.5*var(--u));font-weight:700;border-radius:99px;padding:calc(7*var(--u)) calc(18*var(--u));cursor:pointer}
+.reserve{margin-left:calc(30*var(--u));border:0;background:#fff;color:#0a0b0d;font:inherit;font-size:calc(12.5*var(--u));font-weight:700;border-radius:99px;padding:calc(7*var(--u)) calc(18*var(--u));cursor:pointer}
 .hero{text-align:center;margin-top:calc(14*var(--u))}
-.hero h2{font-size:calc(40*var(--u));font-weight:780;letter-spacing:-.03em;margin:0}
+.hero h2{font-size:calc(35*var(--u));font-weight:780;letter-spacing:-.03em;margin:0}
 .hero p{font-size:calc(12.5*var(--u));color:#8a90a0;margin:calc(6*var(--u)) 0 0}
 .car{flex:1;display:grid;place-items:center;min-height:0;padding:0 calc(40*var(--u))}
 .car svg{width:100%;max-width:calc(520*var(--u));height:auto;overflow:visible}
-.foot{display:flex;align-items:flex-end;padding:calc(6*var(--u)) calc(30*var(--u)) calc(22*var(--u))}
+.foot{display:flex;align-items:flex-end;padding:calc(4*var(--u)) calc(34*var(--u)) calc(20*var(--u))}
+.dots{display:flex;gap:calc(7*var(--u));margin-left:calc(16*var(--u));align-items:center}
+.dots i{width:calc(11*var(--u));height:calc(11*var(--u));border-radius:50%;display:block;border:1px solid rgba(255,255,255,.35)}
 .stats{display:flex;gap:calc(34*var(--u));margin-right:auto}
-.stat b{font-size:calc(21*var(--u));font-weight:750;font-variant-numeric:tabular-nums}
+.stat b{font-size:calc(17*var(--u));font-weight:750;font-variant-numeric:tabular-nums}
 .stat span{display:block;font-size:calc(10.5*var(--u));color:#8a90a0;letter-spacing:.08em;text-transform:uppercase;margin-top:calc(2*var(--u))}
 .modes{display:flex;gap:calc(6*var(--u));background:#17191f;border:1px solid rgba(255,255,255,.07);border-radius:99px;padding:calc(5*var(--u))}
 .modes button{border:0;background:transparent;color:#9aa1b1;font:inherit;font-size:calc(12.5*var(--u));font-weight:650;border-radius:99px;padding:calc(7*var(--u)) calc(17*var(--u));cursor:pointer;transition:all .25s}
@@ -113,10 +116,9 @@
 .reserve2:active{transform:scale(.95)}
 @media(prefers-reduced-motion:reduce){.scroll{scroll-behavior:auto}.rv{transition:none;opacity:1;transform:none}.keycard.on .rings i{animation:none;opacity:.35}}
 </style><div class="stage"><div class="site">
-<div class="head"><div class="chrome"><i></i><i></i><span class="url">vektor.auto</span></div>
-<div class="nav"><b>VEKTOR</b><span data-go="0">Model</span><span data-go="2">Range</span><span data-go="3">Studio</span><button class="reserve">Reserve</button></div></div>
+<div class="head"><div class="nav"><b>VEKTOR</b><span class="sp"></span><span data-go="0">GT-01</span><span data-go="1">Details</span><span data-go="2">Dynamics</span><span class="sp"></span><button class="reserve">Reserve</button></div></div>
 <div class="scroll"><section class="sec hero-sec" data-sec="0">
-<div class="hero"><h2>Pure Velocity.</h2><p>Dual motor electric GT.</p></div>
+<div class="hero"><h2>Pure Velocity.</h2><p>Dual-motor electric GT.</p></div>
 <div class="car"><svg viewBox="0 0 560 170">
 <defs>
 <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f4f7"/><stop offset=".38" stop-color="#c9ced8"/><stop offset=".72" stop-color="#8b919e"/><stop offset="1" stop-color="#565c68"/></linearGradient>
@@ -135,11 +137,11 @@
 </svg></div>
 <div class="foot">
 <div class="stats">
-<div class="stat"><b class="s0">580</b><span>hp</span></div>
+<div class="stat"><b class="s0">580</b><span>Range km</span></div>
 <div class="stat"><b class="s1">2.4</b><span>0–100 s</span></div>
-<div class="stat"><b class="s2">920</b><span>Nm</span></div>
+<div class="stat"><b class="s2">920</b><span>Power hp</span></div>
 </div>
-<div class="modes"><button class="on">Drive</button><button>Track</button><button>Range</button></div>
+<div class="modes"><button class="on">Drive</button><button>Track</button><button>Stealth</button></div><div class="dots"><i style="background:#c9ced8"></i><i style="background:#3d4656"></i><i style="background:#10141c"></i></div>
 </div>
 </section>
 <section class="sec page" data-sec="1">
@@ -147,7 +149,7 @@
 <div class="mgrid">
 <button class="mcard rv d1 on" data-mode="Drive"><h4>Drive<i></i></h4><p>Balanced throttle, adaptive damping for the everyday road.</p><div class="hp">580 <small>HP</small></div><div class="pbar"><i style="--w:82%"></i></div></button>
 <button class="mcard rv d2" data-mode="Track"><h4>Track<i></i></h4><p>Full torque, stiffened chassis, launch control armed.</p><div class="hp">640 <small>HP</small></div><div class="pbar"><i style="--w:100%"></i></div></button>
-<button class="mcard rv d3" data-mode="Range"><h4>Range<i></i></h4><p>Single-motor cruise, aero shutters closed, 620 km.</p><div class="hp">420 <small>HP</small></div><div class="pbar"><i style="--w:58%"></i></div></button>
+<button class="mcard rv d3" data-mode="Stealth"><h4>Stealth<i></i></h4><p>Single-motor cruise, aero shutters closed, 620 km.</p><div class="hp">420 <small>HP</small></div><div class="pbar"><i style="--w:58%"></i></div></button>
 </div>
 <div class="mdetail rv d2">
 <div><span>Suspension</span><b class="md-sus">Adaptive · Comfort</b></div>
@@ -186,7 +188,7 @@
 </div></div></div>`;
       const q=s=>root.querySelector(s), qa=s=>[...root.querySelectorAll(s)];
 
-const data={Drive:['580','2.4','920'],Track:['640','2.1','980'],Range:['420','3.6','700']};
+const data={Drive:['580','2.4','920'],Track:['640','2.1','980'],Stealth:['420','3.6','700']};
 qa('.modes button').forEach(b=>this.on(b,'click',()=>{
  qa('.modes button').forEach(x=>x.classList.toggle('on',x===b));
  const d=data[b.textContent];
@@ -212,7 +214,7 @@ if('IntersectionObserver' in window){
 const modeDetail={
  Drive:['Adaptive · Comfort','Progressive · 2.2 turns','Linear map'],
  Track:['Adaptive · Sport+','Direct · 1.9 turns','Launch map'],
- Range:['Adaptive · Eco','Progressive · 2.4 turns','Soft map']};
+ Stealth:['Adaptive · Eco','Progressive · 2.4 turns','Soft map']};
 const syncMode=name=>{
  qa('.mcard').forEach(c=>c.classList.toggle('on',c.dataset.mode===name));
  const d=modeDetail[name];

@@ -25,44 +25,39 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .pill.on{color:#0a6cff;box-shadow:0 0 0 calc(1.5*var(--u)) #7db8ff,0 calc(8*var(--u)) calc(20*var(--u)) rgba(10,108,255,.18)}
 .pill:active{transform:scale(.94)}
 
-.wrapbr{display:grid;justify-items:center;gap:calc(20*var(--u))}
-.orb{position:relative;width:calc(248*var(--u));height:calc(248*var(--u));border-radius:50%;background:radial-gradient(circle at 50% 42%,#fff,#fdf3f7 72%);display:grid;place-content:center;box-shadow:0 calc(28*var(--u)) calc(56*var(--u)) rgba(230,140,180,.24),inset 0 0 0 1px rgba(20,30,60,.04);cursor:pointer}
-.ripple{position:absolute;left:50%;bottom:calc(38*var(--u));width:calc(120*var(--u));height:calc(26*var(--u));border-radius:50%;border:calc(2*var(--u)) solid rgba(120,190,220,.5);transform:translateX(-50%);animation:rip 4s ease-in-out infinite alternate;pointer-events:none}
-.ripple.r2{width:calc(168*var(--u));height:calc(36*var(--u));bottom:calc(30*var(--u));border-color:rgba(120,190,220,.3);animation-delay:.35s}
-@keyframes rip{from{transform:translateX(-50%) scale(.82);opacity:.45}to{transform:translateX(-50%) scale(1.12);opacity:1}}
-.lotus{width:calc(216*var(--u));height:calc(216*var(--u));display:block;animation:br 4s ease-in-out infinite alternate}
-@keyframes br{from{transform:scale(.88) translateY(calc(5*var(--u)))}to{transform:scale(1.07) translateY(calc(-3*var(--u)))}}
-/* 花瓣绕基部(100,136 / 200视图 = 50% 68%)开合：吸气张开、呼气收拢 */
-.petal{transform-box:view-box;transform-origin:50% 68%;animation:open 4s ease-in-out infinite alternate}
-@keyframes open{from{transform:rotate(calc(var(--r)*.48)) scale(calc(var(--s)*.9))}
- to{transform:rotate(var(--r)) scale(var(--s))}}
-.pod{transform-box:view-box;transform-origin:50% 68%;animation:pod 4s ease-in-out infinite alternate}
-@keyframes pod{from{transform:scale(.85)}to{transform:scale(1.1)}}
-.lab2{color:#c98aa8;font-size:calc(14*var(--u));font-weight:600;letter-spacing:.04em}
-</style><div class="stage"><div class="w wrapbr"><div class="orb"><div class="ripple"></div><div class="ripple r2"></div>
-<svg class="lotus" viewBox="0 0 200 200"><defs>
-<linearGradient id="pb" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff0f5"/><stop offset=".55" stop-color="#ffc7da"/><stop offset="1" stop-color="#ff8fb5"/></linearGradient>
-<linearGradient id="pm" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff7fa"/><stop offset=".55" stop-color="#ffd9e6"/><stop offset="1" stop-color="#ffa8c4"/></linearGradient>
-<linearGradient id="pf" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#ffe6ee"/><stop offset="1" stop-color="#ffb9d0"/></linearGradient>
-<linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fe3b0"/><stop offset="1" stop-color="#2fae6e"/></linearGradient>
-</defs>
-<path d="M100 140 C62 128 34 136 22 158 C48 168 82 160 100 146 Z" fill="url(#leaf)" opacity=".9"/>
-<path d="M100 140 C138 128 166 136 178 158 C152 168 118 160 100 146 Z" fill="url(#leaf)" opacity=".9"/>
-${petal(-68,1.02,'url(#pb)',.92)}${petal(68,1.02,'url(#pb)',.92)}
-${petal(-42,1.06,'url(#pb)',.96)}${petal(42,1.06,'url(#pb)',.96)}
-${petal(0,1.08,'url(#pb)',1)}
-${petal(-26,.88,'url(#pm)',1)}${petal(26,.88,'url(#pm)',1)}${petal(0,.9,'url(#pm)',1)}
-${petal(-13,.68,'url(#pf)',1)}${petal(13,.68,'url(#pf)',1)}
-<g class="pod"><ellipse cx="100" cy="126" rx="15" ry="11" fill="#ffd34d" stroke="#e8a81c" stroke-width="1.2"/>
-<circle cx="92" cy="123" r="2.2" fill="#c47f0a"/><circle cx="100" cy="120" r="2.2" fill="#c47f0a"/><circle cx="108" cy="123" r="2.2" fill="#c47f0a"/>
-<circle cx="96" cy="129" r="2" fill="#c47f0a"/><circle cx="104" cy="129" r="2" fill="#c47f0a"/></g>
-</svg></div><div class="lab2">• Inhale</div></div></div>`;
+.stage{background:radial-gradient(58% 68% at 50% 44%,#f2f6fc,#efeff4 74%,#e8eaf1)}
+.wrapbr{display:grid;justify-items:center;gap:calc(16*var(--u));top:47%}
+.orb{position:relative;width:calc(262*var(--u));height:calc(262*var(--u));border-radius:50%;cursor:pointer;overflow:hidden;
+ background:radial-gradient(circle at 42% 34%,rgba(255,255,255,.98),rgba(224,242,255,.75) 55%,rgba(190,228,255,.55));
+ box-shadow:0 calc(32*var(--u)) calc(64*var(--u)) rgba(90,150,220,.3),inset 0 0 0 calc(2*var(--u)) rgba(255,255,255,.85),
+ inset calc(-18*var(--u)) calc(-14*var(--u)) calc(36*var(--u)) rgba(120,210,240,.35),inset calc(14*var(--u)) calc(16*var(--u)) calc(30*var(--u)) rgba(255,255,255,.9);
+ animation:br 4s ease-in-out infinite alternate}
+@keyframes br{from{transform:scale(.93)}to{transform:scale(1.04)}}
+.flower{position:absolute;inset:calc(30*var(--u));animation:spin 36s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.petal{position:absolute;left:50%;top:50%;width:52%;height:52%;border-radius:50%;
+ background:radial-gradient(circle at 50% 50%,rgba(170,230,255,.42),rgba(90,185,255,.28) 70%,rgba(90,185,255,.08));
+ border:calc(1.5*var(--u)) solid rgba(255,255,255,.75);mix-blend-mode:multiply;
+ transform-origin:0 0;animation:open 4s ease-in-out infinite alternate}
+@keyframes open{from{scale:.86}to{scale:1.05}}
+.core{position:absolute;left:50%;top:50%;width:calc(12*var(--u));height:calc(12*var(--u));border-radius:50%;
+ transform:translate(-50%,-50%);background:#fff;
+ box-shadow:0 0 calc(24*var(--u)) calc(10*var(--u)) rgba(190,235,255,.95)}
+.lab2{color:#4a4f5c;font-size:calc(15*var(--u));font-weight:600;display:flex;align-items:center;gap:calc(8*var(--u))}
+.lab2 i{width:calc(9*var(--u));height:calc(9*var(--u));border-radius:50%;background:#0a9bdc}
+.orb.paused,.orb.paused .flower,.orb.paused .petal{animation-play-state:paused}
+</style><div class="stage"><div class="w wrapbr"><div class="orb"><div class="flower"></div><div class="core"></div></div>
+<div class="lab2"><i></i><span>Inhale</span></div></div></div>`;
       const q=s=>root.querySelector(s), qa=s=>[...root.querySelectorAll(s)];
-
-let inh=true;const lab=q('.lab2');
-this.every(4000,()=>{inh=!inh;lab.textContent=inh?'• Inhale':'• Exhale';
+const flower=q('.flower');
+for(let i=0;i<6;i++){const p=document.createElement('div');p.className='petal';
+ p.style.transform=`rotate(${i*60}deg) translate(0,-100%)`;flower.appendChild(p);}
+let inh=true,paused=false;const lab=q('.lab2 span'),orb=q('.orb');
+this.every(4000,()=>{if(paused)return;inh=!inh;lab.textContent=inh?'Inhale':'Exhale';
  this.emit({value:inh?'inhale':'exhale',label:'breathe'});});
-this.on(q('.orb'),'click',()=>this.emit({value:inh?'inhale':'exhale',label:'breathe'}));
+this.on(orb,'click',()=>{paused=!paused;orb.classList.toggle('paused',paused);
+ lab.textContent=paused?'Paused':(inh?'Inhale':'Exhale');
+ this.emit({value:paused?'paused':(inh?'inhale':'exhale'),label:'breathe'});});
 
     }
   }

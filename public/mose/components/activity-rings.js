@@ -21,35 +21,45 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .pill.on{color:#0a6cff;box-shadow:0 0 0 calc(1.5*var(--u)) #7db8ff,0 calc(8*var(--u)) calc(20*var(--u)) rgba(10,108,255,.18)}
 .pill:active{transform:scale(.94)}
 
-.cact{width:calc(360*var(--u));padding:calc(24*var(--u)) calc(28*var(--u));display:flex;align-items:center;gap:calc(26*var(--u));border-radius:calc(28*var(--u))}
-.rings{width:calc(150*var(--u));height:calc(150*var(--u));flex:none}
-.rings circle{fill:none;stroke-linecap:round;transform:rotate(-90deg);transform-origin:center;cursor:pointer;transition:stroke-dashoffset .8s cubic-bezier(.3,1.1,.35,1),opacity .3s,stroke-width .3s}
-.stats{display:grid;gap:calc(15*var(--u))}
-.stat{cursor:pointer;transition:opacity .3s;text-align:left;padding:0}
-.stat small{display:block;font-size:calc(10.5*var(--u));font-weight:800;letter-spacing:.08em}
-.stat b{font-size:calc(21*var(--u))}.stat span{color:#9aa0ae;font-size:calc(12*var(--u));font-weight:650}
-.dim{opacity:.28}
+.stage{background:radial-gradient(55% 65% at 50% 46%,#fff,#fbfbfd 75%,#f4f6fa)}
+.card{background:linear-gradient(165deg,rgba(255,255,255,.97),rgba(246,248,252,.93));border:1px solid rgba(255,255,255,.9);
+ box-shadow:0 calc(28*var(--u)) calc(56*var(--u)) rgba(90,110,170,.18),0 calc(4*var(--u)) calc(14*var(--u)) rgba(90,110,170,.1),inset 0 1px 0 #fff}
+.cact{width:calc(392*var(--u));padding:calc(26*var(--u)) calc(30*var(--u));display:flex;align-items:center;
+ gap:calc(28*var(--u));border-radius:calc(30*var(--u))}
+.rings{width:calc(158*var(--u));height:calc(158*var(--u));flex:none}
+.rings circle{fill:none;stroke-linecap:round;transform:rotate(-90deg);transform-origin:center;cursor:pointer;
+ transition:stroke-dashoffset .9s cubic-bezier(.3,1.1,.35,1),opacity .35s}
+.stats{display:grid;gap:calc(6*var(--u));flex:1}
+.stat{cursor:pointer;text-align:left;padding:calc(8*var(--u)) calc(14*var(--u));border-radius:calc(16*var(--u));
+ transition:all .4s cubic-bezier(.3,1.3,.4,1)}
+.stat small{display:block;font-size:calc(11*var(--u));font-weight:800;letter-spacing:.09em;color:#8a8f9d}
+.stat small i{font-style:normal}
+.stat b{font-size:calc(22*var(--u));font-weight:750}
+.stat span{color:#9aa0ae;font-size:calc(12.5*var(--u));font-weight:650}
+.stat.on{background:linear-gradient(165deg,#fff,#f2fbf4);
+ box-shadow:0 calc(10*var(--u)) calc(24*var(--u)) rgba(70,180,110,.18),inset 0 0 0 1px rgba(120,220,160,.35);transform:scale(1.03)}
+.stat.on small{color:inherit}
+.dim{opacity:.3}
 </style><div class="stage"><div class="w card cact"><svg class="rings" viewBox="0 0 160 160"></svg><div class="stats">
-<button class="stat"><small style="color:#fa114f">● MOVE</small><b>480</b><span>/600 KCAL</span></button>
-<button class="stat"><small style="color:#a6e22e">● EXERCISE</small><b>26</b><span>/30 MIN</span></button>
-<button class="stat"><small style="color:#04c7dd">● STAND</small><b>10</b><span>/12 HRS</span></button></div></div></div>`;
+<button class="stat"><small><i style="color:#fa114f">●</i> MOVE</small><b>480</b> <span>/ 600 KCAL</span></button>
+<button class="stat on" style="color:#1db954"><small><i style="color:#2ed573">●</i> EXERCISE</small><b style="color:#22242c">32</b> <span>/ 30 <b style="font-size:calc(12.5*var(--u));color:#1db954">MIN</b></span></button>
+<button class="stat"><small><i style="color:#04c7dd">●</i> STAND</small><b>10</b> <span>/ 12 HRS</span></button>
+</div></div></div>`;
       const q=s=>root.querySelector(s), qa=s=>[...root.querySelectorAll(s)];
-
-const colors=['#fa114f','#a6e22e','#04c7dd'],fracs=[.8,.87,.83],labels=['MOVE','EXERCISE','STAND'];
+const colors=['#fa114f','#2ed573','#04c7dd'],fracs=[.8,1.0,.83],labels=['MOVE','EXERCISE','STAND'];
 const svg=q('.rings'),rings=[];
-colors.forEach((c,i)=>{const r=66-i*19,circ=2*Math.PI*r;
- const mk=(stroke,off)=>{const el=document.createElementNS('http://www.w3.org/2000/svg','circle');
+colors.forEach((c,i)=>{const r=68-i*19,circ=2*Math.PI*r;
+ const mk=(stroke,off,op)=>{const el=document.createElementNS('http://www.w3.org/2000/svg','circle');
   el.setAttribute('cx',80);el.setAttribute('cy',80);el.setAttribute('r',r);
   el.setAttribute('stroke',stroke);el.setAttribute('stroke-width',15);
-  if(off!=null){el.setAttribute('stroke-dasharray',circ);el.setAttribute('stroke-dashoffset',off);}
-  svg.appendChild(el);return el;};
- mk(c+'30');const fg=mk(c,circ);fg.dataset.target=circ*(1-fracs[i]);rings.push(fg);
+  el.setAttribute('stroke-dasharray',circ);el.setAttribute('stroke-dashoffset',off);
+  if(op)el.setAttribute('opacity',op);svg.appendChild(el);return el;};
+ mk(c,0,.14);const fg=mk(c,circ);fg.dataset.target=circ*(1-Math.min(fracs[i],1));rings.push(fg);
  this.on(fg,'click',()=>sel(i));});
-qa('.stat small').forEach((el,i)=>el.style.color=colors[i]);
 requestAnimationFrame(()=>requestAnimationFrame(()=>
  rings.forEach(r=>r.setAttribute('stroke-dashoffset',r.dataset.target))));
-const sel=i=>{rings.forEach((r,j)=>r.classList.toggle('dim',j!==i));
- qa('.stat').forEach((s,j)=>s.classList.toggle('dim',j!==i));
+const sel=i=>{qa('.stat').forEach((s,j)=>s.classList.toggle('on',j===i));
+ rings.forEach((r,j)=>r.classList.toggle('dim',j!==i));
  this.emit({value:labels[i],label:'activity'});};
 qa('.stat').forEach((s,i)=>this.on(s,'click',()=>sel(i)));
 
