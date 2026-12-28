@@ -37,8 +37,9 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 <div class="modes"><button class="pill on" data-k="Dining"><i class="dot" style="background:#ff9500"></i>Dining</button><button class="pill" data-k="Travel"><i class="dot" style="background:#0a84ff"></i>Travel</button><button class="pill" data-k="Tech"><i class="dot" style="background:#30d158"></i>Tech</button></div></div></div>`;
       const q=s=>root.querySelector(s), qa=s=>[...root.querySelectorAll(s)];
 
-const data={Dining:[480,600,'#ff9500',.8],Travel:[320,900,'#0a84ff',.36],Tech:[210,500,'#30d158',.42]};
-const colors=['#ff9500','#0a84ff','#bf5af2'],fracs=[.8,.55,.68],svg=q('svg'),circles=[];
+// ring order/colors match the pills: Dining orange, Travel blue, Tech green
+const data={Dining:[480,600,'#ff9500',[.55,.68]],Travel:[320,900,'#0a84ff',[.62,.44]],Tech:[210,500,'#30d158',[.71,.38]]};
+const colors=['#ff9500','#0a84ff','#30d158'],fracs=[480/600,.55,.68],svg=q('svg'),circles=[];
 colors.forEach((c,i)=>{const r=104-i*27,circ=2*Math.PI*r;
  const mk=(stroke,off)=>{const el=document.createElementNS('http://www.w3.org/2000/svg','circle');
   el.setAttribute('cx',120);el.setAttribute('cy',120);el.setAttribute('r',r);
@@ -51,7 +52,7 @@ requestAnimationFrame(()=>requestAnimationFrame(draw));
 qa('.modes .pill').forEach(b=>this.on(b,'click',()=>{qa('.modes .pill').forEach(x=>x.classList.toggle('on',x===b));
  const d=data[b.dataset.k];q('.ctr b').textContent='$'+d[0];q('.ctr span').textContent='/ $'+d[1];
  const em=q('.ctr em');em.textContent='● '+b.dataset.k;em.style.color=d[2];
- fracs[0]=d[3];draw();this.emit({value:d[0],label:b.dataset.k});}));
+ fracs[0]=d[0]/d[1];fracs[1]=d[3][0];fracs[2]=d[3][1];draw();this.emit({value:d[0],label:b.dataset.k});}));
 
     }
   }

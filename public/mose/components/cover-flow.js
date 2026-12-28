@@ -27,6 +27,9 @@
 .t-purple::before{width:calc(92*var(--u));height:calc(92*var(--u));left:50%;top:50%;transform:translate(-50%,-50%);background:transparent;border:calc(17*var(--u)) solid rgba(255,255,255,.4)}
 .t-pink{background:linear-gradient(150deg,#ffc2b8,#ff9d94)}
 .t-pink::before{width:calc(100*var(--u));height:calc(100*var(--u));right:calc(-36*var(--u));bottom:calc(-30*var(--u))}
+.t-green{background:linear-gradient(150deg,#8bf0c0,#2ec98a)}
+.t-green::before{width:calc(104*var(--u));height:calc(104*var(--u));left:calc(-34*var(--u));top:calc(-30*var(--u))}
+.t-green .bubble{position:absolute;right:calc(30*var(--u));bottom:calc(34*var(--u));width:calc(46*var(--u));height:calc(46*var(--u));border-radius:50%;background:rgba(255,255,255,.45)}
 .dots{position:absolute;left:50%;bottom:calc(58*var(--u));transform:translateX(-50%);display:flex;gap:calc(9*var(--u));align-items:center}
 .dots i{width:calc(7*var(--u));height:calc(7*var(--u));border-radius:99px;background:#d4d7e0;cursor:pointer;transition:all .45s cubic-bezier(.3,1.4,.4,1)}
 .dots i.on{width:calc(26*var(--u));background:#2fa8f0}
@@ -36,20 +39,23 @@
 <div class="tile t-blue"><span class="bubble"></span></div>
 <div class="tile t-purple"></div>
 <div class="tile t-pink"></div>
+<div class="tile t-green"><span class="bubble"></span></div>
 </div>
-<div class="dots"><i></i><i></i><i></i><i></i></div>
+<div class="dots"><i></i><i></i><i></i><i></i><i></i></div>
 </div>`;
       const qa=s=>[...root.querySelectorAll(s)];
       const tiles=qa('.tile'),dots=qa('.dots i');
-      const names=['Yellow','Blue','Purple','Pink'];
-      let active=1;
+      const names=['Yellow','Blue','Purple','Pink','Green'];
+      let active=2; /* 五张居中起步 */
       const render=()=>{
         tiles.forEach((t,i)=>{
           const d=i-active,ad=Math.abs(d);
-          const x=d*128,ry=d===0?0:(d<0?42:-42),sc=d===0?1.14:Math.max(.78,1-ad*.13);
+          /* 五张排布：近距118，远端收拢避免出界 */
+          const x=Math.sign(d)*(ad*118-Math.max(0,ad-2)*34);
+          const ry=d===0?0:(d<0?42:-42),sc=d===0?1.14:Math.max(.68,1-ad*.13);
           t.style.transform=`translateX(calc(${x}*var(--u))) rotateY(${ry}deg) scale(${sc})`;
           t.style.zIndex=String(10-ad);
-          t.style.opacity=ad>2?'.55':'1';
+          t.style.opacity=ad>3?'.4':ad>2?'.65':'1';
         });
         dots.forEach((dot,i)=>dot.classList.toggle('on',i===active));
       };

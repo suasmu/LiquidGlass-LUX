@@ -21,7 +21,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .pill.on{color:#0a6cff;box-shadow:0 0 0 calc(1.5*var(--u)) #7db8ff,0 calc(8*var(--u)) calc(20*var(--u)) rgba(10,108,255,.18)}
 .pill:active{transform:scale(.94)}
 
-.vol{position:relative;width:calc(368*var(--u));height:calc(66*var(--u));border-radius:99px;background:#fff;box-shadow:0 calc(24*var(--u)) calc(48*var(--u)) rgba(10,110,255,.20),inset 0 0 0 1px rgba(20,30,60,.05);overflow:hidden;touch-action:none;cursor:ew-resize}
+.vol{position:relative;width:calc(368*var(--u));will-change:transform;height:calc(66*var(--u));border-radius:99px;background:#fff;box-shadow:0 calc(24*var(--u)) calc(48*var(--u)) rgba(10,110,255,.20),inset 0 0 0 1px rgba(20,30,60,.05);overflow:hidden;touch-action:none;cursor:ew-resize}
 .vfill{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#0a6cff,#35b6ff)}
 .spk{position:absolute;left:calc(22*var(--u));top:50%;transform:translateY(-50%);color:#fff;font-size:calc(22*var(--u));z-index:1}
 .pctv{position:absolute;right:calc(22*var(--u));top:50%;transform:translateY(-50%);font-size:calc(15*var(--u));font-weight:750;color:#3c4150;z-index:1}
@@ -33,10 +33,20 @@ const vol=q('.vol');let v=77;
 const render=()=>{q('.vfill').style.width=v+'%';q('.pctv').textContent=Math.round(v)+'%';
  q('.spk').textContent=v===0?'🔇':v<45?'🔉':'🔊';};
 render();
+// elastic over-pull: dragging past 0/100 stretches the capsule with
+// rubber-band damping, then it springs back on release
 const drag=e=>{const r=vol.getBoundingClientRect();
- v=Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100));render();};
-this.on(vol,'pointerdown',e=>{vol.setPointerCapture(e.pointerId);drag(e);
+ const raw=(e.clientX-r.left)/r.width*100;
+ v=Math.max(0,Math.min(100,raw));render();
+ const over=raw>100?(raw-100)/100:raw<0?raw/100:0;
+ const damped=Math.sign(over)*(1-Math.exp(-Math.abs(over)*3))*.17;
+ vol.style.transformOrigin=over>0?'left center':'right center';
+ vol.style.transform=`translate(-50%,-50%) scaleX(${1+Math.abs(damped)}) scaleY(${1-Math.abs(damped)*.38})`;};
+this.on(vol,'pointerdown',e=>{vol.setPointerCapture(e.pointerId);
+ vol.style.transition='none';drag(e);
  const mv=ev=>drag(ev),up=()=>{vol.removeEventListener('pointermove',mv);vol.removeEventListener('pointerup',up);
+  vol.style.transition='transform .6s cubic-bezier(.2,1.7,.3,1)';
+  vol.style.transform='translate(-50%,-50%)';
   this.emit({value:Math.round(v),label:'volume'});};
  vol.addEventListener('pointermove',mv);vol.addEventListener('pointerup',up);});
 

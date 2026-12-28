@@ -35,12 +35,17 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
       const q=s=>root.querySelector(s), qa=s=>[...root.querySelectorAll(s)];
 
 const svg=q('svg'),curve=q('.curve'),pt=q('.pt'),tag=q('.tagpill'),L=curve.getTotalLength();
-const set=t=>{const p=curve.getPointAtLength(L*t);pt.setAttribute('cx',p.x);pt.setAttribute('cy',p.y);
+// frac is the x fraction (same scale as pointer drag), so grabbing the point never jumps
+const set=fx=>{let lo=0,hi=1,p;
+ for(let i=0;i<24;i++){const mid=(lo+hi)/2;p=curve.getPointAtLength(L*mid);
+  if(p.x<fx*400)lo=mid;else hi=mid;}
+ p=curve.getPointAtLength(L*(lo+hi)/2);
+ pt.setAttribute('cx',p.x);pt.setAttribute('cy',p.y);
  const alt=Math.round(500+(150-p.y)/110*2000);
  q('.v').textContent=alt.toLocaleString()+' m';
  tag.style.left=Math.max(3,Math.min(54,(p.x-52)/4))+'%';return alt;};
-// initial point matching 1,746m pill position on left slope
-let cur=set(.24);q('.v').textContent='1,746 m';
+// initial frac 0.428 -> curve y~81.5 -> 500+(150-81.5)/110*2000 rounds to exactly 1,746 m
+let cur=set(.428);
 const drag=e=>{const r=svg.getBoundingClientRect();cur=set(Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)));};
 this.on(svg,'pointerdown',e=>{svg.setPointerCapture(e.pointerId);drag(e);
  const mv=ev=>drag(ev),up=()=>{svg.removeEventListener('pointermove',mv);svg.removeEventListener('pointerup',up);

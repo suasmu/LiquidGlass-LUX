@@ -23,7 +23,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 
 .cact{width:calc(360*var(--u));padding:calc(24*var(--u)) calc(28*var(--u));display:flex;align-items:center;gap:calc(26*var(--u));border-radius:calc(28*var(--u))}
 .rings{width:calc(150*var(--u));height:calc(150*var(--u));flex:none}
-.rings circle{fill:none;stroke-linecap:round;transform:rotate(-90deg);transform-origin:center;cursor:pointer;transition:opacity .3s,stroke-width .3s}
+.rings circle{fill:none;stroke-linecap:round;transform:rotate(-90deg);transform-origin:center;cursor:pointer;transition:stroke-dashoffset .8s cubic-bezier(.3,1.1,.35,1),opacity .3s,stroke-width .3s}
 .stats{display:grid;gap:calc(15*var(--u))}
 .stat{cursor:pointer;transition:opacity .3s;text-align:left;padding:0}
 .stat small{display:block;font-size:calc(10.5*var(--u));font-weight:800;letter-spacing:.08em}
@@ -31,7 +31,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .dim{opacity:.28}
 </style><div class="stage"><div class="w card cact"><svg class="rings" viewBox="0 0 160 160"></svg><div class="stats">
 <button class="stat"><small style="color:#fa114f">● MOVE</small><b>480</b><span>/600 KCAL</span></button>
-<button class="stat"><small style="color:#a6ff00;color:#7ed321">● EXERCISE</small><b>26</b><span>/30 MIN</span></button>
+<button class="stat"><small style="color:#a6e22e">● EXERCISE</small><b>26</b><span>/30 MIN</span></button>
 <button class="stat"><small style="color:#04c7dd">● STAND</small><b>10</b><span>/12 HRS</span></button></div></div></div>`;
       const q=s=>root.querySelector(s), qa=s=>[...root.querySelectorAll(s)];
 
@@ -43,8 +43,11 @@ colors.forEach((c,i)=>{const r=66-i*19,circ=2*Math.PI*r;
   el.setAttribute('stroke',stroke);el.setAttribute('stroke-width',15);
   if(off!=null){el.setAttribute('stroke-dasharray',circ);el.setAttribute('stroke-dashoffset',off);}
   svg.appendChild(el);return el;};
- mk(c+'30');const fg=mk(c,circ*(1-fracs[i]));rings.push(fg);
+ mk(c+'30');const fg=mk(c,circ);fg.dataset.target=circ*(1-fracs[i]);rings.push(fg);
  this.on(fg,'click',()=>sel(i));});
+qa('.stat small').forEach((el,i)=>el.style.color=colors[i]);
+requestAnimationFrame(()=>requestAnimationFrame(()=>
+ rings.forEach(r=>r.setAttribute('stroke-dashoffset',r.dataset.target))));
 const sel=i=>{rings.forEach((r,j)=>r.classList.toggle('dim',j!==i));
  qa('.stat').forEach((s,j)=>s.classList.toggle('dim',j!==i));
  this.emit({value:labels[i],label:'activity'});};

@@ -22,21 +22,51 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .pill:active{transform:scale(.94)}
 
 .cbl{width:calc(272*var(--u));padding:calc(16*var(--u)) calc(16*var(--u)) calc(14*var(--u));border-radius:calc(26*var(--u))}
-.win{position:relative;height:calc(196*var(--u));border-radius:calc(16*var(--u));overflow:hidden;background:linear-gradient(180deg,#fdf6ea,#f3e7d3);touch-action:none;cursor:ns-resize;box-shadow:inset 0 0 0 1px rgba(120,100,70,.12)}
-.slats{position:absolute;inset:calc(10*var(--u)) calc(12*var(--u));display:flex;flex-direction:column;justify-content:space-between}
-.slats i{display:block;height:calc(11*var(--u));border-radius:calc(5*var(--u));background:linear-gradient(180deg,#fff,#e9e4da);box-shadow:0 calc(3*var(--u)) calc(6*var(--u)) rgba(120,100,70,.22);transform-origin:center;transition:transform .15s}
-.rail{position:absolute;left:calc(22*var(--u));right:calc(22*var(--u));bottom:calc(16*var(--u));height:calc(9*var(--u));border-radius:99px;background:linear-gradient(180deg,#fff,#ddd6ca);box-shadow:0 calc(4*var(--u)) calc(10*var(--u)) rgba(120,100,70,.3)}
+.win{position:relative;height:calc(196*var(--u));border-radius:calc(16*var(--u));overflow:hidden;touch-action:none;cursor:ns-resize;box-shadow:inset 0 0 0 1px rgba(120,100,70,.12)}
+/* 窗外景色：蓝天太阳云朵、远山、绿丘、树木，叶片收起后露出 */
+.scene{position:absolute;inset:0}
+.scene svg{width:100%;height:100%;display:block}
+.sunrays{position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,214,120,.5),rgba(255,214,120,0) 65%);pointer-events:none;transition:opacity .3s}
+.slats{position:absolute;inset:0;pointer-events:none}
+.slats i{position:absolute;left:calc(12*var(--u));right:calc(12*var(--u));height:calc(11*var(--u));border-radius:calc(5*var(--u));background:linear-gradient(180deg,#fff,#e9e4da);box-shadow:0 calc(3*var(--u)) calc(6*var(--u)) rgba(120,100,70,.22);transition:top .18s ease-out,transform .18s ease-out}
+.cord{position:absolute;top:0;bottom:0;width:1.5px;background:rgba(150,135,110,.55);pointer-events:none}
+.rail{position:absolute;left:calc(22*var(--u));right:calc(22*var(--u));height:calc(9*var(--u));border-radius:99px;background:linear-gradient(180deg,#fff,#ddd6ca);box-shadow:0 calc(4*var(--u)) calc(10*var(--u)) rgba(120,100,70,.3);transition:top .18s ease-out;pointer-events:none}
 .foot{display:flex;justify-content:space-between;align-items:center;margin-top:calc(14*var(--u));font-size:calc(14*var(--u));font-weight:650;color:#3c4150}
 .foot span{color:#8a8f9d;font-weight:600}
-</style><div class="stage"><div class="w card cbl"><div class="win"><div class="slats"></div><div class="rail"></div></div>
-<div class="foot"><b>☰ Blinds</b><span class="pct">22% Open</span></div></div></div>`;
+</style><div class="stage"><div class="w card cbl"><div class="win">
+<div class="scene"><svg viewBox="0 0 240 196" preserveAspectRatio="xMidYMid slice"><defs>
+<linearGradient id="bsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ec8f7"/><stop offset=".62" stop-color="#cdeffd"/><stop offset="1" stop-color="#fef3d8"/></linearGradient>
+</defs>
+<rect width="240" height="196" fill="url(#bsky)"/>
+<circle cx="188" cy="42" r="17" fill="#ffd34d"/><circle cx="188" cy="42" r="26" fill="#ffd34d" opacity=".28"/>
+<g fill="#fff" opacity=".92"><ellipse cx="52" cy="38" rx="26" ry="10"/><ellipse cx="70" cy="32" rx="18" ry="9"/>
+<ellipse cx="128" cy="58" rx="20" ry="8"/><ellipse cx="142" cy="53" rx="13" ry="7"/></g>
+<polygon points="0,132 58,84 108,132" fill="#8fb6d9"/><polygon points="70,132 132,74 196,132" fill="#6f9fc9"/>
+<polygon points="132,74 146,90 132,86 120,92" fill="#fff" opacity=".9"/>
+<path d="M0 140 Q60 118 124 136 T240 132 L240 196 L0 196 Z" fill="#7ed491"/>
+<path d="M0 162 Q70 142 140 158 T240 156 L240 196 L0 196 Z" fill="#4cb96e"/>
+<g><rect x="34" y="150" width="5" height="16" fill="#8a5a33"/><circle cx="36" cy="142" r="13" fill="#2f9e5f"/><circle cx="27" cy="150" r="9" fill="#3cb56e"/>
+<rect x="196" y="146" width="5" height="18" fill="#8a5a33"/><circle cx="198" cy="136" r="15" fill="#2f9e5f"/><circle cx="188" cy="146" r="10" fill="#3cb56e"/>
+<rect x="104" y="158" width="4" height="12" fill="#8a5a33"/><circle cx="106" cy="152" r="10" fill="#35a866"/></g>
+</svg></div>
+<div class="sunrays"></div>
+<div class="cord" style="left:calc(34*var(--u))"></div><div class="cord" style="right:calc(34*var(--u))"></div>
+<div class="slats"></div><div class="rail"></div></div>
+<div class="foot"><b>☰ Blinds</b><span class="pct">35% Open</span></div></div></div>`;
       const q=s=>root.querySelector(s), qa=s=>[...root.querySelectorAll(s)];
 
 const slats=q('.slats');for(let i=0;i<9;i++)slats.appendChild(document.createElement('i'));
-const win=q('.win');let open=22;
+const win=q('.win');let open=35;
+const lerp=(a,b,t)=>a+(b-a)*t;
 const render=()=>{q('.pct').textContent=Math.round(open)+'% Open';
- qa('.slats i').forEach(s=>s.style.transform=`scaleY(${1-open/100*.82}) rotateX(${open*.7}deg)`);
- win.style.background=`linear-gradient(180deg,rgba(255,${Math.round(246-open*.2)},220,1),#f3e7d3)`;};
+ const t=open/100;
+ /* 叶片收起：关闭时均匀铺满窗面，打开时逐片向上堆叠到顶部，露出窗外景色 */
+ qa('.slats i').forEach((s,i)=>{
+  s.style.top=`calc(${lerp(10+i*20,7+i*3.6,t)}*var(--u))`;
+  s.style.transform=`rotateX(${lerp(38,0,t)}deg)`;});
+ /* 底轨随收起上移 */
+ q('.rail').style.top=`calc(${lerp(176,42,t)}*var(--u))`;
+ q('.sunrays').style.opacity=t*.9;};
 render();
 const drag=e=>{const r=win.getBoundingClientRect();
  open=Math.max(0,Math.min(100,(1-(e.clientY-r.top)/r.height)*100));render();};

@@ -32,7 +32,7 @@
 .add svg{width:calc(11*var(--u));height:calc(11*var(--u))}
 </style><div class="stage"><div class="card"><div class="inner">
 <div class="head"><div class="lab"><svg viewBox="0 0 24 24" fill="#0a6cff"><path d="M12 2.7 5.6 10a8 8 0 1 0 12.8 0z"/></svg>Hydration</div>
-<div class="amt">1.36 L</div><div class="goal">55% Goal</div></div>
+<div class="amt">1,375 ml</div><div class="goal">55% · Goal 2,500 ml</div></div>
 <div class="water"><svg viewBox="0 0 400 18" preserveAspectRatio="none"><path d="M0 12 Q50 2 100 12 T200 12 T300 12 T400 12 V18 H0 Z" fill="#4db8ff" opacity=".55"/><path d="M0 14 Q50 5 100 14 T200 14 T300 14 T400 14 V18 H0 Z" fill="#2ea8ff"/></svg>
 <div class="fill"></div>
 <span class="bub" style="left:22%;bottom:18%;width:calc(9*var(--u));height:calc(9*var(--u))"></span>
@@ -43,9 +43,9 @@
 </div></div>`;
       const q=s=>root.querySelector(s), qa=s=>[...root.querySelectorAll(s)];
 
-let ml=1360;const GOAL=2470;
-const render=()=>{q('.amt').textContent=(ml/1000).toFixed(2)+' L';
- q('.goal').textContent=Math.round(ml/GOAL*100)+'% Goal';
+let ml=1375;const GOAL=2500;
+const render=()=>{q('.amt').textContent=ml.toLocaleString('en-US')+' ml';
+ q('.goal').textContent=Math.round(ml/GOAL*100)+'% · Goal 2,500 ml';
  q('.water').style.height=Math.min(92,ml/GOAL*100*0.78)+'%';};
 render();
 this.on(q('.add'),'click',()=>{ml=Math.min(GOAL,ml+250);render();

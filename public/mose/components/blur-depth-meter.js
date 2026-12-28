@@ -20,8 +20,8 @@
 
 .cardL{position:absolute;left:calc(178*var(--u));top:calc(98*var(--u));width:calc(218*var(--u));height:calc(152*var(--u));border-radius:calc(22*var(--u));background:#fff;box-shadow:0 calc(18*var(--u)) calc(42*var(--u)) rgba(35,45,80,.14);overflow:hidden}
 .cardL i{position:absolute;left:calc(58*var(--u));top:calc(24*var(--u));width:calc(106*var(--u));height:calc(106*var(--u));border-radius:50%;background:radial-gradient(circle at 36% 32%,#4db2ff,#0a6cff 70%)}
-.cardR{position:absolute;left:calc(312*var(--u));top:calc(84*var(--u));width:calc(228*var(--u));height:calc(158*var(--u));border-radius:calc(22*var(--u));background:rgba(255,255,255,.62);backdrop-filter:blur(6px);box-shadow:0 calc(22*var(--u)) calc(48*var(--u)) rgba(35,45,80,.18),inset 0 1px 0 #fff;overflow:hidden}
-.shapes{position:absolute;inset:0;filter:blur(calc(9*var(--u))) saturate(1.25)}
+.cardR{position:absolute;left:calc(312*var(--u));top:calc(84*var(--u));width:calc(228*var(--u));height:calc(158*var(--u));border-radius:calc(22*var(--u));background:rgba(255,255,255,.62);backdrop-filter:blur(calc(13*var(--u)));box-shadow:0 calc(22*var(--u)) calc(48*var(--u)) rgba(35,45,80,.18),inset 0 1px 0 #fff;overflow:hidden}
+.shapes{position:absolute;inset:0;filter:blur(calc(13*var(--u))) saturate(1.25)}
 .shapes .g{position:absolute;left:calc(-16*var(--u));top:calc(16*var(--u));width:calc(168*var(--u));height:calc(42*var(--u));border-radius:99px;background:linear-gradient(90deg,#2fe07a,#7be495);transform:rotate(-14deg)}
 .shapes .t{position:absolute;right:calc(34*var(--u));bottom:calc(30*var(--u));width:0;height:0;border-left:calc(38*var(--u)) solid transparent;border-right:calc(38*var(--u)) solid transparent;border-bottom:calc(64*var(--u)) solid #ffc93d}
 .blab{position:absolute;left:0;right:0;bottom:calc(15*var(--u));text-align:center;font-size:calc(14*var(--u));font-weight:600;color:#3c4152;font-variant-numeric:tabular-nums}
@@ -37,11 +37,14 @@
       const q=s=>root.querySelector(s), qa=s=>[...root.querySelectorAll(s)];
 
 const shapes=q('.shapes'),range=q('input'),num=q('.blab b'),cardR=q('.cardR');
-this.on(range,'input',()=>{const v=+range.value,u=q('.stage').clientWidth/680;
- shapes.style.filter='blur('+(v*0.7*u)+'px) saturate(1.25)';
- cardR.style.backdropFilter='blur('+(v*0.45*u)+'px)';
+// applied blur is exactly the labelled value (scaled by --u like everything else)
+const apply=v=>{const u=q('.stage').clientWidth/680;
+ if(u>0){shapes.style.filter='blur('+(v*u)+'px) saturate(1.25)';
+ cardR.style.backdropFilter='blur('+(v*u)+'px)';} // else CSS calc(13*var(--u)) already matches
  range.style.background='linear-gradient(90deg,#0a84ff '+(v/24*100)+'%,rgba(140,148,170,.25) '+(v/24*100)+'%)';
- num.textContent=v+'px';
+ num.textContent=v+'px';};
+apply(+range.value);
+this.on(range,'input',()=>{const v=+range.value;apply(v);
  this.emit({value:v,label:'blur '+v+'px'});});
 
     }

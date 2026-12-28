@@ -19,6 +19,7 @@
 .knob{position:absolute;width:calc(34*var(--u));height:calc(34*var(--u));border-radius:50%;background:rgba(255,255,255,.92);border:calc(3*var(--u)) solid var(--c);box-shadow:0 calc(8*var(--u)) calc(20*var(--u)) rgba(30,50,110,.22),inset 0 1px 0 #fff;transform:translate(-50%,-50%);cursor:grab;touch-action:none;display:grid;place-items:center}
 .knob::after{content:'';width:calc(9*var(--u));height:calc(9*var(--u));border-radius:50%;background:var(--c)}
 .knob:active{cursor:grabbing}
+.db{position:absolute;transform:translate(-50%,-190%);background:rgba(28,30,38,.88);color:#fff;font-size:calc(11*var(--u));font-weight:700;font-variant-numeric:tabular-nums;padding:calc(3*var(--u)) calc(8*var(--u));border-radius:99px;pointer-events:none;white-space:nowrap}
 .seg{position:absolute;left:50%;bottom:calc(52*var(--u));transform:translateX(-50%);display:flex;background:rgba(120,125,145,.13);border-radius:99px;padding:calc(4*var(--u));gap:calc(2*var(--u))}
 .seg button{border:0;background:transparent;font:inherit;font-size:calc(13.5*var(--u));font-weight:560;color:#8a8e99;padding:calc(8*var(--u)) calc(24*var(--u));border-radius:99px;cursor:pointer;transition:all .35s cubic-bezier(.3,1.4,.4,1)}
 .seg button.on{background:#fff;color:#1c1e24;box-shadow:0 calc(4*var(--u)) calc(14*var(--u)) rgba(30,35,60,.15)}
@@ -39,7 +40,7 @@
       const W=512,H=210,base=196;
       const nodeX=[128,256,384];
       const nodeC=['#2f9df0','#5e7cf5','#c05df0'];
-      let gains=[0,0,0]; // -1..1, Flat initial
+      let gains=[0,0,0],target=[0,0,0]; // -1..1, Flat initial; gains ease toward target
       const barCount=44,bars=[];
       for(let i=0;i<barCount;i++){
         const r=document.createElementNS('http://www.w3.org/2000/svg','rect');
@@ -63,7 +64,11 @@
         k.className='knob';k.style.setProperty('--c',nodeC[i]);
         eq.appendChild(k);return k;
       });
+      const dbs=nodeX.map(()=>{const d=document.createElement('div');
+        d.className='db';eq.appendChild(d);return d;});
+      let t0=performance.now();
       const draw=()=>{
+        const t=(performance.now()-t0)/1000;
         let d='';
         for(let x=0;x<=W;x+=8){
           const y=86-gainAt(x)*52;
@@ -72,16 +77,30 @@
         curve.setAttribute('d',d);
         bars.forEach((r,i)=>{
           const x=8+i*(W-16)/(barCount-1);
-          const shape=.45+.55*Math.abs(Math.sin(i*.62));
-          const h=Math.max(10,(54+gainAt(x)*46)*shape+26);
+          // live spectrum: bars dance, amplitude scaled by band gain,
+          // so dragging a node grows/shrinks its bars in real time
+          const g=gainAt(x);
+          const dance=.55+.45*Math.sin(i*.62+t*3.1)*Math.sin(i*.23-t*1.7);
+          const h=Math.max(8,(46+g*58)*dance+30+g*22);
           r.setAttribute('y',base-h);r.setAttribute('height',h);
+          r.setAttribute('opacity',(.45+Math.max(0,g)*.5).toFixed(2));
         });
         knobs.forEach((k,i)=>{
           k.style.left=`calc(${nodeX[i]}*var(--u))`;
           k.style.top=`calc(${86-gains[i]*52}*var(--u))`;
+          dbs[i].style.left=k.style.left;dbs[i].style.top=k.style.top;
+          const db=gains[i]*12;
+          dbs[i].textContent=(db>0?'+':'')+db.toFixed(1)+' dB';
         });
       };
       draw();
+      // realtime loop: ease gains to target (presets glide) + redraw bars
+      this.every(50,()=>{
+        let moving=false;
+        gains=gains.map((g,i)=>{const d=target[i]-g;
+          if(Math.abs(d)>.002)moving=true;return g+d*.2;});
+        draw();
+      });
       knobs.forEach((k,i)=>{
         let drag=false;
         this.on(k,'pointerdown',e=>{drag=true;k.setPointerCapture(e.pointerId);});
@@ -89,7 +108,7 @@
           if(!drag)return;
           const r=eq.getBoundingClientRect(),u=r.width/W;
           const y=(e.clientY-r.top)/u;
-          gains[i]=Math.max(-1,Math.min(1,(86-y)/52));
+          gains[i]=target[i]=Math.max(-1,Math.min(1,(86-y)/52));
           qa('.seg button').forEach(b=>b.classList.remove('on'));
           draw();
         });
@@ -98,9 +117,8 @@
       const presets={Flat:[0,0,0],Warm:[.65,.18,-.3],Studio:[-.25,.4,.7]};
       qa('.seg button').forEach(btn=>this.on(btn,'click',()=>{
         qa('.seg button').forEach(b=>b.classList.toggle('on',b===btn));
-        gains=[...presets[btn.textContent]];
-        draw();
-        this.emit({value:gains[0],label:btn.textContent});
+        target=[...presets[btn.textContent]]; // bars glide via realtime loop
+        this.emit({value:target[0],label:btn.textContent});
       }));
     }
   }

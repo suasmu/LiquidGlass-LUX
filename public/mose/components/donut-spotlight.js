@@ -24,14 +24,19 @@
 .center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(124*var(--u));height:calc(124*var(--u));border-radius:50%;background:#fff;box-shadow:0 calc(12*var(--u)) calc(30*var(--u)) rgba(35,45,80,.14),inset 0 1px 0 #fff;display:grid;place-content:center;text-align:center}
 .center b{font-size:calc(36*var(--u));font-weight:780;letter-spacing:-.02em;line-height:1.05}
 .center span{font-size:calc(15*var(--u));font-weight:600;color:#af52de;transition:color .3s}
-</style><div class="stage"><div class="donut"><svg viewBox="0 0 228 228">
-<circle class="segarc" data-i="1" cx="114" cy="114" r="86" stroke="#8fc9fb" stroke-width="27" stroke-dasharray="188 353" transform="rotate(-58 114 114)"/>
-<circle class="segarc" data-i="2" cx="114" cy="114" r="86" stroke="#f7d98b" stroke-width="27" stroke-dasharray="84 457" transform="rotate(224 114 114)"/>
-<circle class="segarc" data-i="0" cx="114" cy="114" r="86" stroke="#b45ce8" stroke-width="27" stroke-dasharray="162 379" transform="rotate(98 114 114)"/>
-</svg><div class="center"><b>31%</b><span>Photos</span></div></div></div>`;
+</style><div class="stage"><div class="donut"><svg viewBox="0 0 228 228"></svg><div class="center"><b>31%</b><span>Photos</span></div></div></div>`;
       const q=s=>root.querySelector(s), qa=s=>[...root.querySelectorAll(s)];
 
-const parts=[['Photos',31,'#af52de'],['Videos',36,'#0a84ff'],['Audio',17,'#d9a514']];
+const parts=[['Photos',31,'#af52de','#b45ce8'],['Videos',36,'#0a84ff','#8fc9fb'],['Audio',33,'#d9a514','#f7d98b']]; // 31+36+33=100
+const svg=q('svg'),C=2*Math.PI*86,GAP=12;let acc=0;
+parts.forEach((p,i)=>{const el=document.createElementNS('http://www.w3.org/2000/svg','circle');
+ const len=p[1]/100*C-GAP;
+ el.setAttribute('class','segarc');el.dataset.i=i;
+ el.setAttribute('cx',114);el.setAttribute('cy',114);el.setAttribute('r',86);
+ el.setAttribute('stroke',p[3]);el.setAttribute('stroke-width',27);
+ el.setAttribute('stroke-dasharray',len+' '+(C-len));
+ el.setAttribute('transform','rotate('+(-90+acc*3.6+GAP/C*180)+' 114 114)');
+ svg.appendChild(el);acc+=p[1];});
 const center=q('.center');
 qa('.segarc').forEach(c=>this.on(c,'click',()=>{
  const p=parts[+c.dataset.i];
