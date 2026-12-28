@@ -11,40 +11,73 @@
     mount(){
       const root=this.shadowRoot;
       root.innerHTML=`<style>
-:host{display:block;width:min(680px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,'PingFang SC',sans-serif;color:#18191e;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/680)}
+:host{display:block;width:min(680px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,'PingFang SC',sans-serif;color:#1c1e24;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/680)}
 *{box-sizing:border-box}
-.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:linear-gradient(180deg,#f5f6fa,#eceef4);overflow:hidden;user-select:none}
-.card{position:absolute;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);box-shadow:0 calc(18*var(--u)) calc(40*var(--u)) rgba(35,40,70,.14),inset 0 1px 0 #fff;border-radius:calc(22*var(--u))}
-.btn{border:0;cursor:pointer;font:inherit;font-weight:600;background:#18191e;color:#fff;border-radius:99px;padding:calc(10*var(--u)) calc(20*var(--u));font-size:calc(15*var(--u));transition:transform .18s}
-.btn:active{transform:scale(.95)}
-.seg{display:flex;background:rgba(120,125,145,.16);border-radius:99px;padding:calc(4*var(--u));gap:calc(2*var(--u))}
-.seg button{border:0;background:transparent;font:inherit;font-size:calc(14*var(--u));font-weight:550;color:#555a68;padding:calc(8*var(--u)) calc(18*var(--u));border-radius:99px;cursor:pointer;transition:all .3s cubic-bezier(.3,1.4,.4,1)}
-.seg button.on{background:#fff;color:#0a6cff;box-shadow:0 2px 10px rgba(30,35,60,.16)}
-input[type=range]{-webkit-appearance:none;width:100%;height:calc(8*var(--u));border-radius:99px;background:rgba(120,125,145,.25);outline:none}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:calc(30*var(--u));height:calc(30*var(--u));border-radius:50%;background:rgba(255,255,255,.92);border:1px solid rgba(0,0,0,.06);box-shadow:0 3px 12px rgba(30,35,60,.25),inset 0 1px 0 #fff;cursor:grab}
-.lab{font-size:calc(13*var(--u));color:#7a7f8e;font-weight:550;letter-spacing:.04em}
-.big{font-size:calc(44*var(--u));font-weight:750;letter-spacing:-.02em}
-.phones{position:absolute;left:50%;top:calc(150*var(--u));transform:translateX(-50%);display:flex;align-items:center;gap:calc(34*var(--u))}
-.dev{width:calc(112*var(--u));height:calc(112*var(--u));border-radius:50%;background:linear-gradient(150deg,#5ac8fa,#0a84ff);color:#fff;display:grid;place-items:center;font-weight:750;font-size:calc(18*var(--u));box-shadow:0 calc(20*var(--u)) calc(42*var(--u)) rgba(10,110,255,.4)}
-.dev.right{background:linear-gradient(150deg,#ffb340,#ff6a3d)}
-.waves{position:relative;width:calc(90*var(--u));height:calc(90*var(--u))}
-.waves i{position:absolute;inset:0;border-radius:50%;border:calc(3*var(--u)) solid rgba(10,132,255,.5);opacity:0}
-.waves.go i{animation:wave2 1.5s ease-out infinite}
-.waves.go i:nth-child(2){animation-delay:.45s}.waves.go i:nth-child(3){animation-delay:.9s}
-@keyframes wave2{0%{transform:scale(.25);opacity:.9}100%{transform:scale(1.25);opacity:0}}
-.dropfile{position:absolute;left:calc(150*var(--u));top:calc(118*var(--u));background:#fff;border-radius:calc(14*var(--u));padding:calc(11*var(--u)) calc(16*var(--u));font-weight:650;box-shadow:0 calc(12*var(--u)) calc(28*var(--u)) rgba(35,45,80,.18);transition:all 1.15s cubic-bezier(.35,1.2,.4,1);z-index:3}
-.dropfile.fly{transform:translate(calc(310*var(--u)),calc(6*var(--u))) scale(.55) rotate(6deg);opacity:.25}
-.send2{position:absolute;left:50%;bottom:calc(52*var(--u));transform:translateX(-50%)}.send2:active{transform:translateX(-50%) scale(.95)}</style><div class="stage"><div class="phones"><div class="dev left">You</div><div class="waves"><i></i><i></i><i></i></div><div class="dev right">Mia</div></div>
-<div class="dropfile">📷 Photo.jpg</div><button class="btn send2">AirDrop</button></div>`;
-      const q=s=>root.querySelector(s), qa=s=>[...root.querySelectorAll(s)];
-      
-const waves=q('.waves'),file=q('.dropfile'),btn=q('.send2');let done=false;
-this.on(btn,'click',()=>{if(done){file.classList.remove('fly');waves.classList.remove('go');
-  btn.textContent='AirDrop';done=false;return;}
- waves.classList.add('go');file.classList.add('fly');btn.textContent='Sending…';
- setTimeout(()=>{btn.textContent='✓ Sent · tap to reset';done=true;
-  this.emit({value:'sent',label:'AirDrop'});},1250);});
-
+.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:#fbfbfc;overflow:hidden;user-select:none;cursor:pointer}
+.phone{position:absolute;top:50%;width:calc(128*var(--u));height:calc(216*var(--u));border-radius:calc(30*var(--u));background:linear-gradient(160deg,#ffffff,#eef0f4);border:1px solid #e3e6ec;box-shadow:0 calc(24*var(--u)) calc(48*var(--u)) rgba(30,40,75,.15),inset 0 1px 0 #fff;transition:transform .7s cubic-bezier(.28,1.35,.36,1)}
+.phone.left{left:calc(132*var(--u));transform:translateY(-54%)}
+.phone.right{right:calc(132*var(--u));transform:translateY(-54%)}
+.stage.sending .phone.left{transform:translateY(-54%) translateX(calc(14*var(--u)))}
+.stage.sending .phone.right{transform:translateY(-54%) translateX(calc(-14*var(--u)))}
+.notch{position:absolute;left:50%;top:calc(13*var(--u));transform:translateX(-50%);width:calc(40*var(--u));height:calc(9*var(--u));border-radius:99px;background:#2b2e38}
+.photo{position:absolute;left:50%;top:calc(74*var(--u));transform:translateX(-50%);width:calc(64*var(--u));height:calc(64*var(--u));border-radius:calc(17*var(--u));background:linear-gradient(150deg,#3f9bf0,#0a6cff);display:grid;place-items:center;box-shadow:0 calc(12*var(--u)) calc(24*var(--u)) rgba(10,108,255,.35);transition:all .7s cubic-bezier(.3,1.3,.36,1)}
+.stage.sent .photo{transform:translateX(-50%) scale(.86)}
+.photo svg{width:calc(36*var(--u));height:calc(36*var(--u))}
+.ringwrap{position:absolute;left:50%;top:calc(74*var(--u));transform:translateX(-50%);width:calc(64*var(--u));height:calc(64*var(--u))}
+.ringwrap svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ringwrap .track{fill:none;stroke:#e6e9f0;stroke-width:5;stroke-dasharray:4 7;stroke-linecap:round}
+.ringwrap .prog{fill:none;stroke:#0a84ff;stroke-width:5;stroke-linecap:round;stroke-dasharray:176;stroke-dashoffset:176;transition:stroke-dashoffset .1s linear}
+.check{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(28*var(--u));font-weight:800;color:#30a84f;opacity:0;transform:scale(.5);transition:all .5s cubic-bezier(.3,1.6,.4,1)}
+.stage.sent .check{opacity:1;transform:scale(1)}
+.name{position:absolute;left:0;right:0;bottom:calc(30*var(--u));text-align:center;font-size:calc(12.5*var(--u));font-weight:620;color:#8a8e99}
+.waves{position:absolute;left:50%;top:calc(172*var(--u));transform:translate(-50%,-50%);width:calc(120*var(--u));height:calc(120*var(--u))}
+.waves i{position:absolute;left:50%;top:50%;border:calc(2.5*var(--u)) solid rgba(10,132,255,.4);border-radius:50%;transform:translate(-50%,-50%)}
+.waves i:nth-child(1){width:calc(34*var(--u));height:calc(34*var(--u));opacity:.85}
+.waves i:nth-child(2){width:calc(66*var(--u));height:calc(66*var(--u));opacity:.5}
+.waves i:nth-child(3){width:calc(100*var(--u));height:calc(100*var(--u));opacity:.28}
+.stage.sending .waves i{animation:pulse 1.15s ease-out infinite}
+.stage.sending .waves i:nth-child(2){animation-delay:.2s}
+.stage.sending .waves i:nth-child(3){animation-delay:.4s}
+@keyframes pulse{0%{transform:translate(-50%,-50%) scale(.72);opacity:.9}100%{transform:translate(-50%,-50%) scale(1.18);opacity:.12}}
+.hint{position:absolute;left:50%;bottom:calc(42*var(--u));transform:translateX(-50%);color:#9a9eaa;font-size:calc(13.5*var(--u));font-weight:560}
+.stage.sent .hint{color:#30a84f;font-weight:700}
+</style><div class="stage">
+<div class="waves"><i></i><i></i><i></i></div>
+<div class="phone left"><div class="notch"></div>
+<div class="photo"><svg viewBox="0 0 24 24" fill="none"><circle cx="8.5" cy="8" r="2.4" fill="#fff"/><path d="M3 19l5.5-6 3.5 4L16 12l5 7z" fill="#fff"/></svg></div>
+<div class="name">iPhone</div></div>
+<div class="phone right"><div class="notch"></div>
+<div class="ringwrap"><svg viewBox="0 0 64 64"><circle class="track" cx="32" cy="32" r="28"/><circle class="prog" cx="32" cy="32" r="28"/></svg><div class="check">&#10003;</div></div>
+<div class="name">MacBook</div></div>
+<div class="hint">Tap to send</div>
+</div>`;
+      const q=s=>root.querySelector(s);
+      let busy=false,done=false,timer=null;
+      this.on(q('.stage'),'click',()=>{
+        if(busy)return;
+        if(done){
+          done=false;q('.stage').classList.remove('sent');
+          q('.prog').style.strokeDashoffset='176';
+          q('.hint').textContent='Tap to send';
+          this.emit({value:0,label:'Reset'});return;
+        }
+        busy=true;
+        const st=q('.stage');st.classList.add('sending');
+        let p=0;
+        timer=setInterval(()=>{
+          p=Math.min(100,p+3);
+          q('.prog').style.strokeDashoffset=String(176*(1-p/100));
+          q('.hint').textContent='Sending '+p+'%';
+          if(p>=100){
+            clearInterval(timer);timer=null;busy=false;done=true;
+            st.classList.remove('sending');st.classList.add('sent');
+            q('.hint').textContent='Sent \u00b7 tap to reset';
+            this.emit({value:100,label:'Sent'});
+          }
+        },42);
+        this._timers.push(timer);
+        this.emit({value:0,label:'Sending'});
+      });
     }
   }
   customElements.define(tag,El);

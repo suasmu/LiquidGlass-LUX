@@ -13,37 +13,44 @@
       root.innerHTML=`<style>
 :host{display:block;width:min(680px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,'PingFang SC',sans-serif;color:#18191e;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/680)}
 *{box-sizing:border-box}
-.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:linear-gradient(180deg,#f5f6fa,#eceef4);overflow:hidden;user-select:none}
-.card{position:absolute;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);box-shadow:0 calc(18*var(--u)) calc(40*var(--u)) rgba(35,40,70,.14),inset 0 1px 0 #fff;border-radius:calc(22*var(--u))}
-.btn{border:0;cursor:pointer;font:inherit;font-weight:600;background:#18191e;color:#fff;border-radius:99px;padding:calc(10*var(--u)) calc(20*var(--u));font-size:calc(15*var(--u));transition:transform .18s}
-.btn:active{transform:scale(.95)}
-.seg{display:flex;background:rgba(120,125,145,.16);border-radius:99px;padding:calc(4*var(--u));gap:calc(2*var(--u))}
-.seg button{border:0;background:transparent;font:inherit;font-size:calc(14*var(--u));font-weight:550;color:#555a68;padding:calc(8*var(--u)) calc(18*var(--u));border-radius:99px;cursor:pointer;transition:all .3s cubic-bezier(.3,1.4,.4,1)}
-.seg button.on{background:#fff;color:#0a6cff;box-shadow:0 2px 10px rgba(30,35,60,.16)}
-input[type=range]{-webkit-appearance:none;width:100%;height:calc(8*var(--u));border-radius:99px;background:rgba(120,125,145,.25);outline:none}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:calc(30*var(--u));height:calc(30*var(--u));border-radius:50%;background:rgba(255,255,255,.92);border:1px solid rgba(0,0,0,.06);box-shadow:0 3px 12px rgba(30,35,60,.25),inset 0 1px 0 #fff;cursor:grab}
-.lab{font-size:calc(13*var(--u));color:#7a7f8e;font-weight:550;letter-spacing:.04em}
-.big{font-size:calc(44*var(--u));font-weight:750;letter-spacing:-.02em}
-.grid{position:absolute;left:50%;top:calc(44*var(--u));transform:translateX(-50%);width:calc(448*var(--u));height:calc(280*var(--u));border-radius:calc(22*var(--u));background:rgba(255,255,255,.65);background-image:linear-gradient(rgba(90,100,130,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(90,100,130,.16) 1px,transparent 1px);background-size:calc(56*var(--u)) calc(56*var(--u));box-shadow:inset 0 0 0 1px rgba(90,100,130,.14)}
-.tile{position:absolute;width:calc(104*var(--u));height:calc(104*var(--u));border-radius:calc(24*var(--u));background:linear-gradient(145deg,#6fc3ff,#0a84ff);color:#fff;display:grid;place-items:center;font-size:calc(40*var(--u));box-shadow:0 calc(18*var(--u)) calc(36*var(--u)) rgba(10,110,255,.4);cursor:grab;touch-action:none;z-index:2;transition:box-shadow .2s}
-.tile.drag{cursor:grabbing;box-shadow:0 calc(30*var(--u)) calc(54*var(--u)) rgba(10,110,255,.5)}
-.ghost{position:absolute;width:calc(104*var(--u));height:calc(104*var(--u));border-radius:calc(24*var(--u));border:calc(2.5*var(--u)) dashed rgba(10,132,255,.55);background:rgba(10,132,255,.08);opacity:0;transition:opacity .2s}
-.tip{position:absolute;left:50%;bottom:calc(28*var(--u));transform:translateX(-50%)}</style><div class="stage"><div class="grid"><div class="tile">✦</div><div class="ghost"></div></div><div class="lab tip">Drag the tile — it snaps to the grid</div></div>`;
+.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:#fbfbfc;overflow:hidden;user-select:none}
+.seg{display:flex;background:rgba(150,155,175,.22);border-radius:99px;padding:calc(4*var(--u));gap:calc(2*var(--u))}
+.seg button{border:0;background:transparent;font:inherit;font-size:calc(15*var(--u));font-weight:550;color:#5a5f6e;padding:calc(9*var(--u)) calc(21*var(--u));border-radius:99px;cursor:pointer;transition:all .35s cubic-bezier(.3,1.4,.4,1)}
+.seg button.on{background:#fff;color:#0a6cff;box-shadow:0 calc(3*var(--u)) calc(12*var(--u)) rgba(30,35,60,.18)}
+
+.pad{position:absolute;left:50%;top:calc(64*var(--u));transform:translateX(-50%);width:calc(362*var(--u));height:calc(218*var(--u));border-radius:calc(24*var(--u));background:#fff;background-image:radial-gradient(rgba(120,130,155,.32) calc(1.8*var(--u)),transparent calc(2.2*var(--u)));background-size:calc(48*var(--u)) calc(42*var(--u));background-position:center;box-shadow:0 calc(18*var(--u)) calc(42*var(--u)) rgba(35,45,80,.14),inset 0 1px 0 #fff}
+.axis{position:absolute;background:rgba(10,132,255,.75);pointer-events:none;transition:left .45s cubic-bezier(.3,1.4,.4,1),top .45s cubic-bezier(.3,1.4,.4,1)}
+.axv{top:calc(12*var(--u));bottom:calc(12*var(--u));width:calc(2*var(--u));left:50%}
+.axh{left:calc(12*var(--u));right:calc(12*var(--u));height:calc(2*var(--u));top:50%}
+.tile{position:absolute;left:50%;top:50%;width:calc(80*var(--u));height:calc(80*var(--u));transform:translate(-50%,-50%);border-radius:calc(20*var(--u));background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(190,228,255,.55));backdrop-filter:blur(8px);border:calc(1.5*var(--u)) solid rgba(110,190,255,.85);box-shadow:0 calc(16*var(--u)) calc(34*var(--u)) rgba(10,110,255,.28),inset 0 1px 0 #fff;cursor:grab;touch-action:none;transition:left .45s cubic-bezier(.3,1.5,.4,1),top .45s cubic-bezier(.3,1.5,.4,1);z-index:2}
+.tile:before,.tile:after{content:'';position:absolute;background:rgba(10,132,255,.5)}
+.tile:before{left:50%;top:calc(8*var(--u));bottom:calc(8*var(--u));width:calc(1.6*var(--u))}
+.tile:after{top:50%;left:calc(8*var(--u));right:calc(8*var(--u));height:calc(1.6*var(--u))}
+.tile i{position:absolute;left:50%;top:50%;width:calc(11*var(--u));height:calc(11*var(--u));transform:translate(-50%,-50%);border-radius:50%;background:#0a84ff;box-shadow:0 0 0 calc(4*var(--u)) rgba(10,132,255,.22)}
+.tile.drag{cursor:grabbing;transition:none}
+.coord{position:absolute;left:50%;top:calc(304*var(--u));transform:translateX(-50%);background:#fff;border-radius:99px;padding:calc(9*var(--u)) calc(22*var(--u));font-size:calc(15*var(--u));font-weight:650;box-shadow:0 calc(10*var(--u)) calc(26*var(--u)) rgba(35,45,80,.15);font-variant-numeric:tabular-nums}
+.coord i{display:inline-block;width:calc(8*var(--u));height:calc(8*var(--u));border-radius:50%;background:#0a84ff;margin-right:calc(9*var(--u))}
+</style><div class="stage"><div class="pad"><i class="axis axv"></i><i class="axis axh"></i><div class="tile"><i></i></div></div>
+<div class="coord"><i></i><span>X 3 · Y 2</span></div></div>`;
       const q=s=>root.querySelector(s), qa=s=>[...root.querySelectorAll(s)];
-      
-const grid=q('.grid'),tile=q('.tile'),ghost=q('.ghost');let cell=[1,1];
-const place=(el,c)=>{const u=grid.clientWidth/448;el.style.left=(c[0]*56+4)*u+'px';el.style.top=(c[1]*56+4)*u+'px';};
-place(tile,cell);place(ghost,cell);
-this.on(tile,'pointerdown',e=>{tile.setPointerCapture(e.pointerId);tile.classList.add('drag');ghost.style.opacity=1;
- tile.style.transition='none';const u=grid.clientWidth/448,r=grid.getBoundingClientRect();
- const mv=ev=>{const x=(ev.clientX-r.left)/u-52,y=(ev.clientY-r.top)/u-52;
-  tile.style.left=x+'px';tile.style.top=y+'px';
-  cell=[Math.max(0,Math.min(6,Math.round((x-4)/56))),Math.max(0,Math.min(3,Math.round((y-4)/56)))];
-  place(ghost,cell);};
+
+const pad=q('.pad'),tile=q('.tile'),axv=q('.axv'),axh=q('.axh'),lab=q('.coord span');
+let cell=[3,2];
+const place=()=>{const x=50+(cell[0]-3)*13.26,y=50+(cell[1]-2)*19.27;
+ tile.style.left=x+'%';tile.style.top=y+'%';axv.style.left=x+'%';axh.style.top=y+'%';
+ lab.textContent='X '+cell[0]+' · Y '+cell[1];};
+place();
+this.on(tile,'pointerdown',e=>{tile.setPointerCapture(e.pointerId);tile.classList.add('drag');
+ const r=pad.getBoundingClientRect();
+ const mv=ev=>{const px=(ev.clientX-r.left)/r.width*100,py=(ev.clientY-r.top)/r.height*100;
+  tile.style.left=px+'%';tile.style.top=py+'%';
+  cell=[Math.max(0,Math.min(6,Math.round(3+(px-50)/13.26))),
+        Math.max(0,Math.min(4,Math.round(2+(py-50)/19.27)))];
+  axv.style.left=(50+(cell[0]-3)*13.26)+'%';axh.style.top=(50+(cell[1]-2)*19.27)+'%';
+  lab.textContent='X '+cell[0]+' · Y '+cell[1];};
  const up=()=>{tile.removeEventListener('pointermove',mv);tile.removeEventListener('pointerup',up);
-  tile.classList.remove('drag');ghost.style.opacity=0;
-  tile.style.transition='all .45s cubic-bezier(.3,1.5,.4,1)';place(tile,cell);
-  this.emit({value:cell.join(','),label:'cell '+cell.join('×')});};
+  tile.classList.remove('drag');place();
+  this.emit({value:cell.join(','),label:'X '+cell[0]+' · Y '+cell[1]});};
  tile.addEventListener('pointermove',mv);tile.addEventListener('pointerup',up);});
 
     }

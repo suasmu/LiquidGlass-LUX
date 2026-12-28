@@ -13,35 +13,32 @@
       root.innerHTML=`<style>
 :host{display:block;width:min(680px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,'PingFang SC',sans-serif;color:#18191e;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/680)}
 *{box-sizing:border-box}
-.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:linear-gradient(180deg,#f5f6fa,#eceef4);overflow:hidden;user-select:none}
-.card{position:absolute;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);box-shadow:0 calc(18*var(--u)) calc(40*var(--u)) rgba(35,40,70,.14),inset 0 1px 0 #fff;border-radius:calc(22*var(--u))}
-.btn{border:0;cursor:pointer;font:inherit;font-weight:600;background:#18191e;color:#fff;border-radius:99px;padding:calc(10*var(--u)) calc(20*var(--u));font-size:calc(15*var(--u));transition:transform .18s}
-.btn:active{transform:scale(.95)}
-.seg{display:flex;background:rgba(120,125,145,.16);border-radius:99px;padding:calc(4*var(--u));gap:calc(2*var(--u))}
-.seg button{border:0;background:transparent;font:inherit;font-size:calc(14*var(--u));font-weight:550;color:#555a68;padding:calc(8*var(--u)) calc(18*var(--u));border-radius:99px;cursor:pointer;transition:all .3s cubic-bezier(.3,1.4,.4,1)}
-.seg button.on{background:#fff;color:#0a6cff;box-shadow:0 2px 10px rgba(30,35,60,.16)}
-input[type=range]{-webkit-appearance:none;width:100%;height:calc(8*var(--u));border-radius:99px;background:rgba(120,125,145,.25);outline:none}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:calc(30*var(--u));height:calc(30*var(--u));border-radius:50%;background:rgba(255,255,255,.92);border:1px solid rgba(0,0,0,.06);box-shadow:0 3px 12px rgba(30,35,60,.25),inset 0 1px 0 #fff;cursor:grab}
-.lab{font-size:calc(13*var(--u));color:#7a7f8e;font-weight:550;letter-spacing:.04em}
-.big{font-size:calc(44*var(--u));font-weight:750;letter-spacing:-.02em}
-.flip{position:absolute;left:50%;top:calc(66*var(--u));transform:translateX(-50%);width:calc(400*var(--u));height:calc(210*var(--u));perspective:calc(900*var(--u));cursor:pointer}
-.face{position:absolute;inset:0;border-radius:calc(28*var(--u));display:grid;place-content:center;text-align:center;backface-visibility:hidden;transition:transform .75s cubic-bezier(.3,1.3,.4,1);box-shadow:0 calc(24*var(--u)) calc(50*var(--u)) rgba(35,45,80,.2)}
-.face b{font-size:calc(56*var(--u))}
-.front{background:linear-gradient(150deg,#34c759,#1d9e4b);color:#fff}.front .lab{color:rgba(255,255,255,.75)}
-.back{background:linear-gradient(150deg,#ff6a5e,#e63b2e);color:#fff;transform:rotateY(180deg)}.back .lab{color:rgba(255,255,255,.75)}
-.flip.on .front{transform:rotateY(-180deg)}.flip.on .back{transform:rotateY(0)}
-.bar{position:absolute;left:50%;bottom:calc(44*var(--u));transform:translateX(-50%)}</style><div class="stage"><div class="flip"><div class="face front"><span class="lab">USD</span><b>$100</b></div>
-<div class="face back"><span class="lab">CNY</span><b>¥718</b></div></div>
-<div class="seg bar"><button data-v="50">50</button><button data-v="100" class="on">100</button><button data-v="500">500</button></div></div>`;
+.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:radial-gradient(60% 70% at 50% 45%,#fff,#fbfbfd 70%,#f6f7fa);overflow:hidden;user-select:none}
+.w{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.card{background:#fff;border:1px solid rgba(20,30,60,.05);box-shadow:0 calc(24*var(--u)) calc(50*var(--u)) rgba(70,100,180,.16),0 calc(4*var(--u)) calc(14*var(--u)) rgba(70,100,180,.08);border-radius:calc(24*var(--u))}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.pill{display:inline-flex;align-items:center;gap:calc(6*var(--u));padding:calc(8*var(--u)) calc(16*var(--u));border-radius:99px;font-size:calc(14*var(--u));font-weight:600;color:#5b6070;background:#fff;box-shadow:0 calc(6*var(--u)) calc(18*var(--u)) rgba(70,100,180,.12);transition:all .3s cubic-bezier(.3,1.4,.4,1)}
+.pill.on{color:#0a6cff;box-shadow:0 0 0 calc(1.5*var(--u)) #7db8ff,0 calc(8*var(--u)) calc(20*var(--u)) rgba(10,108,255,.18)}
+.pill:active{transform:scale(.94)}
+
+.wrapc{width:calc(340*var(--u));display:grid;gap:calc(14*var(--u));perspective:calc(800*var(--u))}
+.row{display:flex;align-items:center;gap:calc(14*var(--u));padding:calc(18*var(--u)) calc(22*var(--u));border-radius:calc(22*var(--u));transition:transform .55s cubic-bezier(.3,1.3,.4,1),opacity .3s}
+.row .ic{width:calc(40*var(--u));height:calc(40*var(--u));border-radius:50%;background:#e3f0ff;color:#0a6cff;display:grid;place-content:center;font-weight:800;font-size:calc(18*var(--u))}
+.row b{display:block;font-size:calc(16*var(--u))}.row small{color:#9aa0ae;font-size:calc(11.5*var(--u));font-weight:600}
+.row .amt{margin-left:auto;text-align:right}.row .amt b{font-size:calc(23*var(--u))}
+.swap{position:absolute;left:calc(58*var(--u));top:50%;transform:translate(-50%,-50%);width:calc(46*var(--u));height:calc(46*var(--u));border-radius:50%;background:#fff;color:#0a6cff;font-size:calc(20*var(--u));font-weight:800;box-shadow:0 calc(10*var(--u)) calc(24*var(--u)) rgba(10,108,255,.25);z-index:2;transition:transform .5s cubic-bezier(.3,1.4,.4,1)}
+.swap:active{transform:translate(-50%,-50%) scale(.9)}
+.flip .row:first-child{transform:translateY(calc(92*var(--u))) rotateX(360deg)}
+.flip .row:last-child{transform:translateY(calc(-92*var(--u))) rotateX(-360deg)}
+</style><div class="stage"><div class="w wrapc"><div class="card row"><div class="ic">€</div><div><b>EUR</b><small>Euro</small></div><div class="amt"><b>€92.40</b><small>1 USD = 0.924 EUR</small></div></div>
+<div class="card row"><div class="ic">$</div><div><b>USD</b><small>US Dollar</small></div><div class="amt"><b>$100.00</b><small>Converted</small></div></div>
+<button class="swap" aria-label="swap">⇅</button></div></div>`;
       const q=s=>root.querySelector(s), qa=s=>[...root.querySelectorAll(s)];
-      
-let amt=100;const flip=q('.flip');
-const render=()=>{q('.front b').textContent='$'+amt;q('.back b').textContent='¥'+Math.round(amt*7.18);};
-render();
-this.on(flip,'click',()=>{flip.classList.toggle('on');
- this.emit({value:flip.classList.contains('on')?'CNY':'USD',label:'$'+amt});});
-qa('.bar button').forEach(b=>this.on(b,'click',e=>{e.stopPropagation();amt=+b.dataset.v;
- qa('.bar button').forEach(x=>x.classList.toggle('on',x===b));render();}));
+
+let on=false;const wrap=q('.wrapc'),swap=q('.swap');
+this.on(swap,'click',()=>{on=!on;wrap.classList.toggle('flip',on);
+ swap.style.transform=`translate(-50%,-50%) rotate(${on?180:0}deg)`;
+ this.emit({value:on?'USD':'EUR',label:'currency'});});
 
     }
   }

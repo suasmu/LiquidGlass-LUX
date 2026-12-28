@@ -11,34 +11,52 @@
     mount(){
       const root=this.shadowRoot;
       root.innerHTML=`<style>
-:host{display:block;width:min(680px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,'PingFang SC',sans-serif;color:#18191e;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/680)}
+:host{display:block;width:min(680px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,'PingFang SC',sans-serif;color:#1c1e24;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/680)}
 *{box-sizing:border-box}
-.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:linear-gradient(180deg,#f5f6fa,#eceef4);overflow:hidden;user-select:none}
-.card{position:absolute;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);box-shadow:0 calc(18*var(--u)) calc(40*var(--u)) rgba(35,40,70,.14),inset 0 1px 0 #fff;border-radius:calc(22*var(--u))}
-.btn{border:0;cursor:pointer;font:inherit;font-weight:600;background:#18191e;color:#fff;border-radius:99px;padding:calc(10*var(--u)) calc(20*var(--u));font-size:calc(15*var(--u));transition:transform .18s}
-.btn:active{transform:scale(.95)}
-.seg{display:flex;background:rgba(120,125,145,.16);border-radius:99px;padding:calc(4*var(--u));gap:calc(2*var(--u))}
-.seg button{border:0;background:transparent;font:inherit;font-size:calc(14*var(--u));font-weight:550;color:#555a68;padding:calc(8*var(--u)) calc(18*var(--u));border-radius:99px;cursor:pointer;transition:all .3s cubic-bezier(.3,1.4,.4,1)}
-.seg button.on{background:#fff;color:#0a6cff;box-shadow:0 2px 10px rgba(30,35,60,.16)}
-input[type=range]{-webkit-appearance:none;width:100%;height:calc(8*var(--u));border-radius:99px;background:rgba(120,125,145,.25);outline:none}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:calc(30*var(--u));height:calc(30*var(--u));border-radius:50%;background:rgba(255,255,255,.92);border:1px solid rgba(0,0,0,.06);box-shadow:0 3px 12px rgba(30,35,60,.25),inset 0 1px 0 #fff;cursor:grab}
-.lab{font-size:calc(13*var(--u));color:#7a7f8e;font-weight:550;letter-spacing:.04em}
-.big{font-size:calc(44*var(--u));font-weight:750;letter-spacing:-.02em}
-.flow{position:absolute;left:50%;top:calc(186*var(--u));width:0;height:0;perspective:calc(900*var(--u))}
-.cover{position:absolute;left:calc(-95*var(--u));top:calc(-95*var(--u));width:calc(190*var(--u));height:calc(190*var(--u));border:0;border-radius:calc(16*var(--u));overflow:hidden;cursor:pointer;padding:0;transition:transform .65s cubic-bezier(.3,1.25,.35,1),filter .4s;box-shadow:0 calc(24*var(--u)) calc(48*var(--u)) rgba(25,35,70,.35)}
-.cover img{width:100%;height:100%;object-fit:cover;display:block}
-.tip{position:absolute;left:50%;bottom:calc(40*var(--u));transform:translateX(-50%)}</style><div class="stage"><div class="flow"></div><div class="lab tip">Click a cover</div></div>`;
-      const q=s=>root.querySelector(s), qa=s=>[...root.querySelectorAll(s)];
-      
-const imgs=['amber','coast','flower','mono','pink'];const box=q('.flow');let sel=2;
-const btns=imgs.map((n,i)=>{const b=document.createElement('button');b.className='cover';
- b.innerHTML=`<img src="/mose/media/${n}.webp" alt="">`;box.appendChild(b);
- this.on(b,'click',()=>{sel=i;pose();this.emit({value:n,label:'cover'});});return b;});
-const pose=()=>btns.forEach((b,i)=>{const d=i-sel;
- b.style.transform=`translateX(${d*128}px) rotateY(${-d*46}deg) scale(${d===0?1.12:.88})`;
- b.style.zIndex=10-Math.abs(d);b.style.filter=d===0?'none':'brightness(.78)';});
-pose();
-
+.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:#fbfbfc;overflow:hidden;user-select:none}
+.flow{position:absolute;left:50%;top:calc(172*var(--u));width:0;height:0;perspective:calc(900*var(--u));transform-style:preserve-3d}
+.tile{position:absolute;left:calc(-84*var(--u));top:calc(-84*var(--u));width:calc(168*var(--u));height:calc(168*var(--u));border-radius:calc(30*var(--u));cursor:pointer;overflow:hidden;box-shadow:0 calc(24*var(--u)) calc(44*var(--u)) rgba(30,40,80,.2),inset 0 1px 0 rgba(255,255,255,.65);transition:transform .7s cubic-bezier(.28,1.25,.36,1),opacity .7s}
+.tile::before{content:'';position:absolute;border-radius:50%;background:rgba(255,255,255,.38)}
+.tile::after{content:'';position:absolute;inset:0;background:linear-gradient(130deg,rgba(255,255,255,.4),rgba(255,255,255,0) 48%)}
+.t-yellow{background:linear-gradient(150deg,#ffe066,#ffc93c)}
+.t-yellow::before{width:calc(110*var(--u));height:calc(110*var(--u));left:calc(-30*var(--u));bottom:calc(-36*var(--u))}
+.t-blue{background:linear-gradient(150deg,#6fd3f7,#2fa8f0)}
+.t-blue::before{width:calc(96*var(--u));height:calc(96*var(--u));right:calc(-24*var(--u));top:calc(-30*var(--u));background:rgba(255,255,255,.5)}
+.t-blue .bubble{position:absolute;left:calc(34*var(--u));top:calc(58*var(--u));width:calc(58*var(--u));height:calc(58*var(--u));border-radius:50%;background:rgba(255,255,255,.42)}
+.t-purple{background:linear-gradient(150deg,#c99bf5,#9b5de5)}
+.t-purple::before{width:calc(92*var(--u));height:calc(92*var(--u));left:50%;top:50%;transform:translate(-50%,-50%);background:transparent;border:calc(17*var(--u)) solid rgba(255,255,255,.4)}
+.t-pink{background:linear-gradient(150deg,#ffc2b8,#ff9d94)}
+.t-pink::before{width:calc(100*var(--u));height:calc(100*var(--u));right:calc(-36*var(--u));bottom:calc(-30*var(--u))}
+.dots{position:absolute;left:50%;bottom:calc(58*var(--u));transform:translateX(-50%);display:flex;gap:calc(9*var(--u));align-items:center}
+.dots i{width:calc(7*var(--u));height:calc(7*var(--u));border-radius:99px;background:#d4d7e0;cursor:pointer;transition:all .45s cubic-bezier(.3,1.4,.4,1)}
+.dots i.on{width:calc(26*var(--u));background:#2fa8f0}
+</style><div class="stage">
+<div class="flow">
+<div class="tile t-yellow"></div>
+<div class="tile t-blue"><span class="bubble"></span></div>
+<div class="tile t-purple"></div>
+<div class="tile t-pink"></div>
+</div>
+<div class="dots"><i></i><i></i><i></i><i></i></div>
+</div>`;
+      const qa=s=>[...root.querySelectorAll(s)];
+      const tiles=qa('.tile'),dots=qa('.dots i');
+      const names=['Yellow','Blue','Purple','Pink'];
+      let active=1;
+      const render=()=>{
+        tiles.forEach((t,i)=>{
+          const d=i-active,ad=Math.abs(d);
+          const x=d*128,ry=d===0?0:(d<0?42:-42),sc=d===0?1.14:Math.max(.78,1-ad*.13);
+          t.style.transform=`translateX(calc(${x}*var(--u))) rotateY(${ry}deg) scale(${sc})`;
+          t.style.zIndex=String(10-ad);
+          t.style.opacity=ad>2?'.55':'1';
+        });
+        dots.forEach((dot,i)=>dot.classList.toggle('on',i===active));
+      };
+      render();
+      const go=i=>{if(i===active)return;active=i;render();this.emit({value:active,label:names[active]});};
+      tiles.forEach((t,i)=>this.on(t,'click',()=>go(i)));
+      dots.forEach((dot,i)=>this.on(dot,'click',()=>go(i)));
     }
   }
   customElements.define(tag,El);

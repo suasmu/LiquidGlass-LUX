@@ -11,39 +11,51 @@
     mount(){
       const root=this.shadowRoot;
       root.innerHTML=`<style>
-:host{display:block;width:min(680px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,'PingFang SC',sans-serif;color:#18191e;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/680)}
+:host{display:block;width:min(680px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,'PingFang SC',sans-serif;color:#1c1e24;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/680)}
 *{box-sizing:border-box}
-.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:linear-gradient(180deg,#f5f6fa,#eceef4);overflow:hidden;user-select:none}
-.card{position:absolute;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);box-shadow:0 calc(18*var(--u)) calc(40*var(--u)) rgba(35,40,70,.14),inset 0 1px 0 #fff;border-radius:calc(22*var(--u))}
-.btn{border:0;cursor:pointer;font:inherit;font-weight:600;background:#18191e;color:#fff;border-radius:99px;padding:calc(10*var(--u)) calc(20*var(--u));font-size:calc(15*var(--u));transition:transform .18s}
-.btn:active{transform:scale(.95)}
-.seg{display:flex;background:rgba(120,125,145,.16);border-radius:99px;padding:calc(4*var(--u));gap:calc(2*var(--u))}
-.seg button{border:0;background:transparent;font:inherit;font-size:calc(14*var(--u));font-weight:550;color:#555a68;padding:calc(8*var(--u)) calc(18*var(--u));border-radius:99px;cursor:pointer;transition:all .3s cubic-bezier(.3,1.4,.4,1)}
-.seg button.on{background:#fff;color:#0a6cff;box-shadow:0 2px 10px rgba(30,35,60,.16)}
-input[type=range]{-webkit-appearance:none;width:100%;height:calc(8*var(--u));border-radius:99px;background:rgba(120,125,145,.25);outline:none}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:calc(30*var(--u));height:calc(30*var(--u));border-radius:50%;background:rgba(255,255,255,.92);border:1px solid rgba(0,0,0,.06);box-shadow:0 3px 12px rgba(30,35,60,.25),inset 0 1px 0 #fff;cursor:grab}
-.lab{font-size:calc(13*var(--u));color:#7a7f8e;font-weight:550;letter-spacing:.04em}
-.big{font-size:calc(44*var(--u));font-weight:750;letter-spacing:-.02em}
-.wallet{position:absolute;left:50%;top:calc(196*var(--u));width:0;height:0}
-.wcard{position:absolute;left:calc(-150*var(--u));top:calc(-95*var(--u));width:calc(300*var(--u));height:calc(190*var(--u));border-radius:calc(24*var(--u));padding:calc(24*var(--u));color:#fff;border:0;text-align:left;font:inherit;cursor:pointer;transform-origin:50% 130%;transition:transform .65s cubic-bezier(.3,1.35,.4,1);box-shadow:0 calc(24*var(--u)) calc(48*var(--u)) rgba(25,35,70,.35)}
-.wcard b{display:block;font-size:calc(19*var(--u))}.wcard span{opacity:.8;font-size:calc(13.5*var(--u))}
-.wcard .chip{position:absolute;left:calc(24*var(--u));bottom:calc(24*var(--u));width:calc(42*var(--u));height:calc(30*var(--u));border-radius:calc(7*var(--u));background:linear-gradient(145deg,#ffe9a8,#e6b93d)}
-.tip{position:absolute;left:50%;bottom:calc(36*var(--u));transform:translateX(-50%)}</style><div class="stage"><div class="wallet"></div><div class="lab tip">Tap a card, then tap again to pay</div></div>`;
-      const q=s=>root.querySelector(s), qa=s=>[...root.querySelectorAll(s)];
-      
-const cards=[['Apple Card','#2c2c34'],['Transit','#0a84ff'],['Rewards','#af52de']];
-const box=q('.wallet');let sel=-1;
-const btns=cards.map(([n,c],i)=>{const b=document.createElement('button');b.className='wcard';
- b.style.background=`linear-gradient(150deg,${c},${c}cc)`;
- b.innerHTML=`<b>${n}</b><span>•••• ${1000+i*111}</span><i class="chip"></i>`;box.appendChild(b);
- this.on(b,'click',()=>{if(sel===i){b.querySelector('span').textContent='✓ Paid';
-   this.emit({value:'paid',label:n});}
-  else{sel=i;pose();this.emit({value:n,label:'wallet'});}});return b;});
-const pose=()=>btns.forEach((b,i)=>{const a=(i-1)*9;
- b.style.transform=sel===i?'rotate(0deg) translateY(calc(-46*var(--u))) scale(1.06)':`rotate(${a}deg) translateY(${Math.abs(i-1)*10}px)`;
- b.style.zIndex=sel===i?5:i;});
-pose();
-
+.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:#fbfbfc;overflow:hidden;user-select:none;cursor:pointer}
+.wallet{position:absolute;left:50%;top:50%;width:calc(300*var(--u));height:calc(196*var(--u));transform:translate(-50%,-52%)}
+.card{position:absolute;inset:0;border-radius:calc(22*var(--u));box-shadow:0 calc(20*var(--u)) calc(40*var(--u)) rgba(20,30,60,.22),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .65s cubic-bezier(.28,1.35,.36,1);transform-origin:50% 115%;overflow:hidden}
+.card::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.34),rgba(255,255,255,0) 46%)}
+.c-back{background:linear-gradient(135deg,#2b2e3a,#14161e);transform:rotate(-9deg) translate(calc(-34*var(--u)),calc(-18*var(--u))) scale(.96)}
+.c-blue{background:linear-gradient(135deg,#3f8cff,#2456e6);transform:rotate(-4deg) translate(calc(-16*var(--u)),calc(-22*var(--u))) scale(.975)}
+.c-purple{background:linear-gradient(135deg,#c05df0,#7d3ff2 58%,#e5489b);transform:rotate(3deg) translate(calc(10*var(--u)),calc(-18*var(--u))) scale(.99)}
+.c-green{background:linear-gradient(140deg,#19c2a6,#0aa37e 55%,#07856a)}
+.stage.open .c-back{transform:rotate(-17deg) translate(calc(-52*var(--u)),calc(-16*var(--u)))}
+.stage.open .c-blue{transform:rotate(-6deg) translate(calc(-18*var(--u)),calc(-30*var(--u)))}
+.stage.open .c-purple{transform:rotate(6deg) translate(calc(18*var(--u)),calc(-30*var(--u)))}
+.stage.open .c-green{transform:rotate(16deg) translate(calc(54*var(--u)),calc(-12*var(--u)))}
+.chip{position:absolute;left:calc(26*var(--u));top:calc(28*var(--u));width:calc(34*var(--u));height:calc(25*var(--u));border-radius:calc(7*var(--u));background:rgba(255,255,255,.42)}
+.brand{position:absolute;left:calc(26*var(--u));bottom:calc(24*var(--u));color:rgba(255,255,255,.92);font-weight:700;font-size:calc(15*var(--u))}
+.dots{position:absolute;right:calc(24*var(--u));bottom:calc(22*var(--u));display:flex}
+.dots i{width:calc(24*var(--u));height:calc(24*var(--u));border-radius:50%;background:rgba(255,255,255,.5)}
+.dots i+i{margin-left:calc(-10*var(--u));background:rgba(255,255,255,.32)}
+.nfc{position:absolute;left:50%;top:calc(46*var(--u));transform:translateX(-50%);display:flex;opacity:0;transition:opacity .4s}
+.nfc i{display:block;width:calc(26*var(--u));height:calc(26*var(--u));border:calc(3.5*var(--u)) solid transparent;border-right-color:#0aa37e;border-radius:50%}
+.stage.pay .nfc{opacity:1}
+.stage.pay .nfc i{animation:wave 1s ease-out infinite}
+.stage.pay .nfc i:nth-child(2){animation-delay:.14s}.stage.pay .nfc i:nth-child(3){animation-delay:.28s}
+@keyframes wave{0%{opacity:.15;transform:translateX(calc(-6*var(--u)))}55%{opacity:1}100%{opacity:.15;transform:translateX(calc(6*var(--u)))}}
+.hint{position:absolute;left:50%;bottom:calc(42*var(--u));transform:translateX(-50%);color:#9a9eaa;font-size:calc(13.5*var(--u));font-weight:560}
+.stage.pay .hint{color:#07856a;font-weight:700}
+</style><div class="stage">
+<div class="nfc"><i></i><i></i><i></i></div>
+<div class="wallet">
+<div class="card c-back"></div><div class="card c-blue"></div><div class="card c-purple"></div>
+<div class="card c-green"><span class="chip"></span><span class="dots"><i></i><i></i></span></div>
+</div>
+<div class="hint">Tap to fan out</div>
+</div>`;
+      const q=s=>root.querySelector(s);
+      let state=0;
+      this.on(q('.stage'),'click',()=>{
+        state=(state+1)%3;
+        const st=q('.stage');
+        st.classList.toggle('open',state>=1);
+        st.classList.toggle('pay',state===2);
+        q('.hint').textContent=['Tap to fan out','Tap to pay','Done \u00b7 tap to stack'][state];
+        this.emit({value:state,label:['Stacked','Fan out','Tap to Pay'][state]});
+      });
     }
   }
   customElements.define(tag,El);

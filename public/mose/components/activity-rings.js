@@ -13,41 +13,42 @@
       root.innerHTML=`<style>
 :host{display:block;width:min(680px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,'PingFang SC',sans-serif;color:#18191e;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/680)}
 *{box-sizing:border-box}
-.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:linear-gradient(180deg,#f5f6fa,#eceef4);overflow:hidden;user-select:none}
-.card{position:absolute;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);box-shadow:0 calc(18*var(--u)) calc(40*var(--u)) rgba(35,40,70,.14),inset 0 1px 0 #fff;border-radius:calc(22*var(--u))}
-.btn{border:0;cursor:pointer;font:inherit;font-weight:600;background:#18191e;color:#fff;border-radius:99px;padding:calc(10*var(--u)) calc(20*var(--u));font-size:calc(15*var(--u));transition:transform .18s}
-.btn:active{transform:scale(.95)}
-.seg{display:flex;background:rgba(120,125,145,.16);border-radius:99px;padding:calc(4*var(--u));gap:calc(2*var(--u))}
-.seg button{border:0;background:transparent;font:inherit;font-size:calc(14*var(--u));font-weight:550;color:#555a68;padding:calc(8*var(--u)) calc(18*var(--u));border-radius:99px;cursor:pointer;transition:all .3s cubic-bezier(.3,1.4,.4,1)}
-.seg button.on{background:#fff;color:#0a6cff;box-shadow:0 2px 10px rgba(30,35,60,.16)}
-input[type=range]{-webkit-appearance:none;width:100%;height:calc(8*var(--u));border-radius:99px;background:rgba(120,125,145,.25);outline:none}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:calc(30*var(--u));height:calc(30*var(--u));border-radius:50%;background:rgba(255,255,255,.92);border:1px solid rgba(0,0,0,.06);box-shadow:0 3px 12px rgba(30,35,60,.25),inset 0 1px 0 #fff;cursor:grab}
-.lab{font-size:calc(13*var(--u));color:#7a7f8e;font-weight:550;letter-spacing:.04em}
-.big{font-size:calc(44*var(--u));font-weight:750;letter-spacing:-.02em}
-.rings{position:absolute;left:calc(110*var(--u));top:50%;transform:translateY(-50%);width:calc(280*var(--u));height:calc(280*var(--u))}
-.rings circle{fill:none;stroke-linecap:round;transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset 1s cubic-bezier(.3,1.2,.4,1)}
-.legend2{position:absolute;right:calc(100*var(--u));top:50%;transform:translateY(-50%);display:grid;gap:calc(16*var(--u))}
-.legend2 button{border:0;background:rgba(255,255,255,.85);border-radius:calc(16*var(--u));padding:calc(12*var(--u)) calc(18*var(--u));font:inherit;text-align:left;cursor:pointer;box-shadow:0 calc(8*var(--u)) calc(20*var(--u)) rgba(35,45,80,.1);transition:transform .3s}
-.legend2 button:active{transform:scale(.95)}
-.legend2 b{display:block;font-size:calc(15*var(--u))}.legend2 span{font-size:calc(13*var(--u));font-weight:650}</style><div class="stage"><svg class="rings" viewBox="0 0 300 300"></svg>
-<div class="legend2"></div></div>`;
+.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:radial-gradient(60% 70% at 50% 45%,#fff,#fbfbfd 70%,#f6f7fa);overflow:hidden;user-select:none}
+.w{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.card{background:#fff;border:1px solid rgba(20,30,60,.05);box-shadow:0 calc(24*var(--u)) calc(50*var(--u)) rgba(70,100,180,.16),0 calc(4*var(--u)) calc(14*var(--u)) rgba(70,100,180,.08);border-radius:calc(24*var(--u))}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.pill{display:inline-flex;align-items:center;gap:calc(6*var(--u));padding:calc(8*var(--u)) calc(16*var(--u));border-radius:99px;font-size:calc(14*var(--u));font-weight:600;color:#5b6070;background:#fff;box-shadow:0 calc(6*var(--u)) calc(18*var(--u)) rgba(70,100,180,.12);transition:all .3s cubic-bezier(.3,1.4,.4,1)}
+.pill.on{color:#0a6cff;box-shadow:0 0 0 calc(1.5*var(--u)) #7db8ff,0 calc(8*var(--u)) calc(20*var(--u)) rgba(10,108,255,.18)}
+.pill:active{transform:scale(.94)}
+
+.cact{width:calc(360*var(--u));padding:calc(24*var(--u)) calc(28*var(--u));display:flex;align-items:center;gap:calc(26*var(--u));border-radius:calc(28*var(--u))}
+.rings{width:calc(150*var(--u));height:calc(150*var(--u));flex:none}
+.rings circle{fill:none;stroke-linecap:round;transform:rotate(-90deg);transform-origin:center;cursor:pointer;transition:opacity .3s,stroke-width .3s}
+.stats{display:grid;gap:calc(15*var(--u))}
+.stat{cursor:pointer;transition:opacity .3s;text-align:left;padding:0}
+.stat small{display:block;font-size:calc(10.5*var(--u));font-weight:800;letter-spacing:.08em}
+.stat b{font-size:calc(21*var(--u))}.stat span{color:#9aa0ae;font-size:calc(12*var(--u));font-weight:650}
+.dim{opacity:.28}
+</style><div class="stage"><div class="w card cact"><svg class="rings" viewBox="0 0 160 160"></svg><div class="stats">
+<button class="stat"><small style="color:#fa114f">● MOVE</small><b>480</b><span>/600 KCAL</span></button>
+<button class="stat"><small style="color:#a6ff00;color:#7ed321">● EXERCISE</small><b>26</b><span>/30 MIN</span></button>
+<button class="stat"><small style="color:#04c7dd">● STAND</small><b>10</b><span>/12 HRS</span></button></div></div></div>`;
       const q=s=>root.querySelector(s), qa=s=>[...root.querySelectorAll(s)];
-      
-const labels=['Move','Exercise','Stand'],colors=['#fa114f','#a6ff00','#04c7dd'],vals=[78,54,90];
-const svg=q('.rings'),legend=q('.legend2');const circles=[];
-labels.forEach((lb,i)=>{const r=128-i*36,c=2*Math.PI*r;
- const bg=document.createElementNS('http://www.w3.org/2000/svg','circle');
- bg.setAttribute('cx',150);bg.setAttribute('cy',150);bg.setAttribute('r',r);
- bg.setAttribute('stroke',colors[i]+'33');bg.setAttribute('stroke-width',27);svg.appendChild(bg);
- const fg=bg.cloneNode();fg.setAttribute('stroke',colors[i]);
- fg.setAttribute('stroke-dasharray',c);fg.setAttribute('stroke-dashoffset',c);svg.appendChild(fg);
- circles.push([fg,c]);
- const b=document.createElement('button');
- b.innerHTML=`<b>${lb}</b><span style="color:${colors[i]}">${vals[i]} %</span>`;legend.appendChild(b);
- this.on(b,'click',()=>{vals[i]=Math.min(120,vals[i]+10);b.querySelector('span').textContent=vals[i]+' %';draw();
-  this.emit({value:vals[i],label:lb});});});
-const draw=()=>circles.forEach(([fg,c],i)=>fg.setAttribute('stroke-dashoffset',c*(1-Math.min(100,vals[i])/100)));
-requestAnimationFrame(()=>requestAnimationFrame(draw));
+
+const colors=['#fa114f','#a6e22e','#04c7dd'],fracs=[.8,.87,.83],labels=['MOVE','EXERCISE','STAND'];
+const svg=q('.rings'),rings=[];
+colors.forEach((c,i)=>{const r=66-i*19,circ=2*Math.PI*r;
+ const mk=(stroke,off)=>{const el=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  el.setAttribute('cx',80);el.setAttribute('cy',80);el.setAttribute('r',r);
+  el.setAttribute('stroke',stroke);el.setAttribute('stroke-width',15);
+  if(off!=null){el.setAttribute('stroke-dasharray',circ);el.setAttribute('stroke-dashoffset',off);}
+  svg.appendChild(el);return el;};
+ mk(c+'30');const fg=mk(c,circ*(1-fracs[i]));rings.push(fg);
+ this.on(fg,'click',()=>sel(i));});
+const sel=i=>{rings.forEach((r,j)=>r.classList.toggle('dim',j!==i));
+ qa('.stat').forEach((s,j)=>s.classList.toggle('dim',j!==i));
+ this.emit({value:labels[i],label:'activity'});};
+qa('.stat').forEach((s,i)=>this.on(s,'click',()=>sel(i)));
 
     }
   }

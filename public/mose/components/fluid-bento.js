@@ -10,34 +10,49 @@
     every(ms,fn){const id=setInterval(fn,ms);this._timers.push(id);return id;}
     mount(){
       const root=this.shadowRoot;
-      root.innerHTML=`<style>
-:host{display:block;width:min(680px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,'PingFang SC',sans-serif;color:#18191e;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/680)}
+      root.innerHTML=`<style>:host{display:block;width:min(680px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,'PingFang SC',sans-serif;color:#17181d;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/680)}
 *{box-sizing:border-box}
-.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:linear-gradient(180deg,#f5f6fa,#eceef4);overflow:hidden;user-select:none}
-.card{position:absolute;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);box-shadow:0 calc(18*var(--u)) calc(40*var(--u)) rgba(35,40,70,.14),inset 0 1px 0 #fff;border-radius:calc(22*var(--u))}
-.btn{border:0;cursor:pointer;font:inherit;font-weight:600;background:#18191e;color:#fff;border-radius:99px;padding:calc(10*var(--u)) calc(20*var(--u));font-size:calc(15*var(--u));transition:transform .18s}
-.btn:active{transform:scale(.95)}
-.seg{display:flex;background:rgba(120,125,145,.16);border-radius:99px;padding:calc(4*var(--u));gap:calc(2*var(--u))}
-.seg button{border:0;background:transparent;font:inherit;font-size:calc(14*var(--u));font-weight:550;color:#555a68;padding:calc(8*var(--u)) calc(18*var(--u));border-radius:99px;cursor:pointer;transition:all .3s cubic-bezier(.3,1.4,.4,1)}
-.seg button.on{background:#fff;color:#0a6cff;box-shadow:0 2px 10px rgba(30,35,60,.16)}
-input[type=range]{-webkit-appearance:none;width:100%;height:calc(8*var(--u));border-radius:99px;background:rgba(120,125,145,.25);outline:none}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:calc(30*var(--u));height:calc(30*var(--u));border-radius:50%;background:rgba(255,255,255,.92);border:1px solid rgba(0,0,0,.06);box-shadow:0 3px 12px rgba(30,35,60,.25),inset 0 1px 0 #fff;cursor:grab}
-.lab{font-size:calc(13*var(--u));color:#7a7f8e;font-weight:550;letter-spacing:.04em}
-.big{font-size:calc(44*var(--u));font-weight:750;letter-spacing:-.02em}
-.bento{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(520*var(--u));height:calc(300*var(--u));display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);gap:calc(14*var(--u))}
-.cell{border:0;border-radius:calc(22*var(--u));color:#fff;font:inherit;font-weight:700;font-size:calc(17*var(--u));cursor:pointer;display:grid;place-items:center;transition:all .6s cubic-bezier(.3,1.3,.4,1);box-shadow:0 calc(14*var(--u)) calc(30*var(--u)) rgba(35,45,80,.18)}
-.cell:active{transform:scale(.96)}</style><div class="stage"><div class="bento"></div></div>`;
+.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:#fdfdfe;overflow:hidden;user-select:none}
+.pill{background:#fff;border:1px solid rgba(20,25,50,.05);box-shadow:0 calc(14*var(--u)) calc(36*var(--u)) rgba(35,45,90,.13),0 calc(2*var(--u)) calc(8*var(--u)) rgba(35,45,90,.07),inset 0 1px 0 #fff}
+
+.wrap{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:calc(292*var(--u));height:calc(196*var(--u))}
+.tile{position:absolute;background:#fff;border:1px solid rgba(20,25,50,.04);border-radius:calc(22*var(--u));box-shadow:0 calc(12*var(--u)) calc(30*var(--u)) rgba(35,45,90,.11);padding:calc(16*var(--u)) calc(18*var(--u));transition:left .65s cubic-bezier(.3,1.25,.35,1),top .65s cubic-bezier(.3,1.25,.35,1),width .65s cubic-bezier(.3,1.25,.35,1),height .65s cubic-bezier(.3,1.25,.35,1);overflow:hidden}
+.sun{width:calc(13*var(--u));height:calc(13*var(--u));border-radius:50%;background:#ffb340;box-shadow:0 0 calc(12*var(--u)) rgba(255,179,64,.7)}
+.temp{font-size:calc(30*var(--u));font-weight:750;margin-top:calc(14*var(--u));letter-spacing:-.02em}
+.bars{position:absolute;left:calc(18*var(--u));bottom:calc(16*var(--u));display:flex;align-items:flex-end;gap:calc(7*var(--u))}
+.bars i{width:calc(11*var(--u));border-radius:99px;background:linear-gradient(180deg,#35a7ff,#0a6cff);display:block}
+.ringwrap{display:flex;align-items:center;gap:calc(12*var(--u));height:100%}
+.pct{font-size:calc(22*var(--u));font-weight:750}
+.dot{width:calc(9*var(--u));height:calc(9*var(--u));border-radius:50%;background:#a855f7}
+.clock{font-size:calc(21*var(--u));font-weight:700;margin-top:calc(10*var(--u));font-variant-numeric:tabular-nums}
+.switcher{position:absolute;left:50%;bottom:calc(52*var(--u));transform:translateX(-50%);display:flex;gap:calc(4*var(--u));background:#fff;border:1px solid rgba(20,25,50,.05);box-shadow:0 calc(6*var(--u)) calc(18*var(--u)) rgba(35,45,90,.10);border-radius:99px;padding:calc(5*var(--u))}
+.switcher button{border:0;background:transparent;width:calc(34*var(--u));height:calc(24*var(--u));border-radius:99px;cursor:pointer;display:grid;place-items:center;color:#9aa1b1;transition:all .25s}
+.switcher button.on{background:#eef2f8;color:#17181d}
+.switcher svg{width:calc(16*var(--u));height:calc(16*var(--u))}
+</style><div class="stage"><div class="wrap">
+<div class="tile t0"><div class="sun"></div><div class="temp">22&deg;</div><div class="bars"><i style="height:calc(20*var(--u))"></i><i style="height:calc(34*var(--u))"></i><i style="height:calc(26*var(--u))"></i><i style="height:calc(40*var(--u))"></i></div></div>
+<div class="tile t1"><div class="ringwrap"><svg width="52" height="52" viewBox="0 0 52 52" style="width:calc(52*var(--u));height:calc(52*var(--u))"><circle cx="26" cy="26" r="21" fill="none" stroke="#e6f4ec" stroke-width="6"/><circle cx="26" cy="26" r="21" fill="none" stroke="#22c55e" stroke-width="6" stroke-linecap="round" stroke-dasharray="132" stroke-dashoffset="8" transform="rotate(-90 26 26)"/></svg><div class="pct">94%</div></div></div>
+<div class="tile t2"><div class="dot"></div><div class="clock">12:40</div></div>
+</div>
+<div class="switcher">
+<button class="on" aria-label="layout 1"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="14" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg></button>
+<button aria-label="layout 2"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="14" rx="1.5"/></svg></button>
+<button aria-label="layout 3"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="14" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg></button>
+</div></div>`;
       const q=s=>root.querySelector(s), qa=s=>[...root.querySelectorAll(s)];
-      
-const cells=[['Music','#fa2d48','span 2'],['Photos','#ff9500',''],['Maps','#34c759',''],['Notes','#ffd60a',''],['Files','#0a84ff','span 2']];
-const box=q('.bento');let big=0;
-const render=()=>{box.innerHTML='';cells.forEach((c,i)=>{const b=document.createElement('button');
- b.className='cell';b.textContent=c[0];b.style.background=c[1];
- b.style.gridColumn=i===big?'span 2':'span 1';b.style.gridRow=i===big?'span 2':'span 1';
- b.style.fontSize=i===big?'calc(24*var(--u))':'calc(16*var(--u))';
- box.appendChild(b);
- this.on(b,'click',()=>{big=i;render();this.emit({value:c[0],label:'bento'});});});};
-render();
+
+const layouts=[
+ [[0,0,138,196],[150,0,142,92],[150,104,142,92]],
+ [[154,0,138,196],[0,0,142,92],[0,104,142,92]],
+ [[0,0,292,92],[0,104,140,92],[152,104,140,92]]
+];
+const tiles=qa('.tile');
+const apply=i=>{layouts[i].forEach((r,j)=>{const t=tiles[j];
+ t.style.left=`calc(${r[0]}*var(--u))`;t.style.top=`calc(${r[1]}*var(--u))`;
+ t.style.width=`calc(${r[2]}*var(--u))`;t.style.height=`calc(${r[3]}*var(--u))`;});
+ qa('.switcher button').forEach((b,j)=>b.classList.toggle('on',j===i));};
+apply(0);
+qa('.switcher button').forEach((b,i)=>this.on(b,'click',()=>{apply(i);this.emit({value:i+1,label:'layout'});}));
 
     }
   }

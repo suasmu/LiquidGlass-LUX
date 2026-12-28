@@ -13,32 +13,32 @@
       root.innerHTML=`<style>
 :host{display:block;width:min(680px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,'PingFang SC',sans-serif;color:#18191e;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/680)}
 *{box-sizing:border-box}
-.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:linear-gradient(180deg,#f5f6fa,#eceef4);overflow:hidden;user-select:none}
-.card{position:absolute;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);box-shadow:0 calc(18*var(--u)) calc(40*var(--u)) rgba(35,40,70,.14),inset 0 1px 0 #fff;border-radius:calc(22*var(--u))}
-.btn{border:0;cursor:pointer;font:inherit;font-weight:600;background:#18191e;color:#fff;border-radius:99px;padding:calc(10*var(--u)) calc(20*var(--u));font-size:calc(15*var(--u));transition:transform .18s}
-.btn:active{transform:scale(.95)}
-.seg{display:flex;background:rgba(120,125,145,.16);border-radius:99px;padding:calc(4*var(--u));gap:calc(2*var(--u))}
-.seg button{border:0;background:transparent;font:inherit;font-size:calc(14*var(--u));font-weight:550;color:#fff;padding:calc(8*var(--u)) calc(18*var(--u));border-radius:99px;cursor:pointer;transition:all .3s cubic-bezier(.3,1.4,.4,1)}
-.seg button.on{background:#fff;color:#0a6cff;box-shadow:0 2px 10px rgba(30,35,60,.16)}
-input[type=range]{-webkit-appearance:none;width:100%;height:calc(8*var(--u));border-radius:99px;background:rgba(120,125,145,.25);outline:none}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:calc(30*var(--u));height:calc(30*var(--u));border-radius:50%;background:rgba(255,255,255,.92);border:1px solid rgba(0,0,0,.06);box-shadow:0 3px 12px rgba(30,35,60,.25),inset 0 1px 0 #fff;cursor:grab}
-.lab{font-size:calc(13*var(--u));color:#7a7f8e;font-weight:550;letter-spacing:.04em}
-.big{font-size:calc(44*var(--u));font-weight:750;letter-spacing:-.02em}
-.capsule{position:absolute;left:50%;top:calc(52*var(--u));transform:translateX(-50%);width:calc(104*var(--u));height:calc(280*var(--u));border-radius:99px;background:rgba(120,125,145,.22);overflow:hidden;cursor:pointer;touch-action:none;box-shadow:inset 0 2px 12px rgba(35,45,80,.15)}
-.fill{position:absolute;left:0;right:0;bottom:0;height:60%;background:linear-gradient(180deg,#7cc4ff,#0a84ff);border-radius:99px;transition:height .18s}
-.icon{position:absolute;left:50%;bottom:calc(24*var(--u));transform:translateX(-50%);font-size:calc(30*var(--u));color:#fff}
-.val2{position:absolute;left:50%;bottom:calc(34*var(--u));transform:translateX(-50%);font-weight:750;font-size:calc(19*var(--u))}</style><div class="stage"><div class="capsule"><div class="fill"></div><span class="icon">♪</span></div><div class="val2">60%</div></div>`;
+.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:radial-gradient(60% 70% at 50% 45%,#fff,#fbfbfd 70%,#f6f7fa);overflow:hidden;user-select:none}
+.w{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.card{background:#fff;border:1px solid rgba(20,30,60,.05);box-shadow:0 calc(24*var(--u)) calc(50*var(--u)) rgba(70,100,180,.16),0 calc(4*var(--u)) calc(14*var(--u)) rgba(70,100,180,.08);border-radius:calc(24*var(--u))}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.pill{display:inline-flex;align-items:center;gap:calc(6*var(--u));padding:calc(8*var(--u)) calc(16*var(--u));border-radius:99px;font-size:calc(14*var(--u));font-weight:600;color:#5b6070;background:#fff;box-shadow:0 calc(6*var(--u)) calc(18*var(--u)) rgba(70,100,180,.12);transition:all .3s cubic-bezier(.3,1.4,.4,1)}
+.pill.on{color:#0a6cff;box-shadow:0 0 0 calc(1.5*var(--u)) #7db8ff,0 calc(8*var(--u)) calc(20*var(--u)) rgba(10,108,255,.18)}
+.pill:active{transform:scale(.94)}
+
+.vol{position:relative;width:calc(368*var(--u));height:calc(66*var(--u));border-radius:99px;background:#fff;box-shadow:0 calc(24*var(--u)) calc(48*var(--u)) rgba(10,110,255,.20),inset 0 0 0 1px rgba(20,30,60,.05);overflow:hidden;touch-action:none;cursor:ew-resize}
+.vfill{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#0a6cff,#35b6ff)}
+.spk{position:absolute;left:calc(22*var(--u));top:50%;transform:translateY(-50%);color:#fff;font-size:calc(22*var(--u));z-index:1}
+.pctv{position:absolute;right:calc(22*var(--u));top:50%;transform:translateY(-50%);font-size:calc(15*var(--u));font-weight:750;color:#3c4150;z-index:1}
+.ring{position:absolute;left:50%;top:50%;width:calc(430*var(--u));height:calc(150*var(--u));transform:translate(-50%,-50%);border:calc(1.5*var(--u)) solid rgba(80,160,255,.25);border-radius:50%;pointer-events:none}
+</style><div class="stage"><div class="w vol"><div class="vfill"></div><div class="spk">🔊</div><div class="pctv">77%</div></div></div>`;
       const q=s=>root.querySelector(s), qa=s=>[...root.querySelectorAll(s)];
-      
-const cap=q('.capsule'),fill=q('.fill'),val=q('.val2'),icon=q('.icon');
-const set=e=>{const r=cap.getBoundingClientRect();
- const p=Math.max(0,Math.min(1,1-(e.clientY-r.top)/r.height));
- fill.style.height=(p*100)+'%';val.textContent=Math.round(p*100)+'%';
- icon.textContent=p===0?'✕':p<.4?'♪':'♫';return p;};
-this.on(cap,'pointerdown',e=>{cap.setPointerCapture(e.pointerId);let p=set(e);
- const mv=ev=>p=set(ev),up=()=>{cap.removeEventListener('pointermove',mv);cap.removeEventListener('pointerup',up);
-  this.emit({value:Math.round(p*100),label:'volume'});};
- cap.addEventListener('pointermove',mv);cap.addEventListener('pointerup',up);});
+
+const vol=q('.vol');let v=77;
+const render=()=>{q('.vfill').style.width=v+'%';q('.pctv').textContent=Math.round(v)+'%';
+ q('.spk').textContent=v===0?'🔇':v<45?'🔉':'🔊';};
+render();
+const drag=e=>{const r=vol.getBoundingClientRect();
+ v=Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100));render();};
+this.on(vol,'pointerdown',e=>{vol.setPointerCapture(e.pointerId);drag(e);
+ const mv=ev=>drag(ev),up=()=>{vol.removeEventListener('pointermove',mv);vol.removeEventListener('pointerup',up);
+  this.emit({value:Math.round(v),label:'volume'});};
+ vol.addEventListener('pointermove',mv);vol.addEventListener('pointerup',up);});
 
     }
   }

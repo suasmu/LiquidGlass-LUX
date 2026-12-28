@@ -10,40 +10,57 @@
     every(ms,fn){const id=setInterval(fn,ms);this._timers.push(id);return id;}
     mount(){
       const root=this.shadowRoot;
+      const lines=`<div>Design is not just</div><div>what it looks like.</div><div>Design is <b>how it works.</b></div>`;
       root.innerHTML=`<style>
-:host{display:block;width:min(680px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,'PingFang SC',sans-serif;color:#18191e;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/680)}
+:host{display:block;width:min(680px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,'PingFang SC',sans-serif;color:#8a8e99;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/680)}
 *{box-sizing:border-box}
-.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:linear-gradient(180deg,#f5f6fa,#eceef4);overflow:hidden;user-select:none}
-.card{position:absolute;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);box-shadow:0 calc(18*var(--u)) calc(40*var(--u)) rgba(35,40,70,.14),inset 0 1px 0 #fff;border-radius:calc(22*var(--u))}
-.btn{border:0;cursor:pointer;font:inherit;font-weight:600;background:#18191e;color:#fff;border-radius:99px;padding:calc(10*var(--u)) calc(20*var(--u));font-size:calc(15*var(--u));transition:transform .18s}
-.btn:active{transform:scale(.95)}
-.seg{display:flex;background:rgba(120,125,145,.16);border-radius:99px;padding:calc(4*var(--u));gap:calc(2*var(--u))}
-.seg button{border:0;background:transparent;font:inherit;font-size:calc(14*var(--u));font-weight:550;color:#555a68;padding:calc(8*var(--u)) calc(18*var(--u));border-radius:99px;cursor:pointer;transition:all .3s cubic-bezier(.3,1.4,.4,1)}
-.seg button.on{background:#fff;color:#0a6cff;box-shadow:0 2px 10px rgba(30,35,60,.16)}
-input[type=range]{-webkit-appearance:none;width:100%;height:calc(8*var(--u));border-radius:99px;background:rgba(120,125,145,.25);outline:none}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:calc(30*var(--u));height:calc(30*var(--u));border-radius:50%;background:rgba(255,255,255,.92);border:1px solid rgba(0,0,0,.06);box-shadow:0 3px 12px rgba(30,35,60,.25),inset 0 1px 0 #fff;cursor:grab}
-.lab{font-size:calc(13*var(--u));color:#7a7f8e;font-weight:550;letter-spacing:.04em}
-.big{font-size:calc(44*var(--u));font-weight:750;letter-spacing:-.02em}
-.text{position:absolute;left:50%;top:calc(84*var(--u));transform:translateX(-50%);width:calc(470*var(--u));font-size:calc(25*var(--u));line-height:1.55;font-weight:550;cursor:text;user-select:none}
-.text mark{background:rgba(10,132,255,.24);border-radius:calc(6*var(--u));padding:0 calc(2*var(--u))}
-.loupe2{position:absolute;width:calc(150*var(--u));height:calc(96*var(--u));border-radius:calc(48*var(--u));background:rgba(255,255,255,.72);backdrop-filter:blur(4px);border:calc(2.5*var(--u)) solid rgba(255,255,255,.95);box-shadow:0 calc(18*var(--u)) calc(40*var(--u)) rgba(35,45,80,.28);display:grid;place-items:center;transform:translate(-50%,-130%);pointer-events:none;opacity:0;transition:opacity .25s}
-.loupe2 span{font-size:calc(30*var(--u));font-weight:700}
-.handles i{position:absolute;width:calc(20*var(--u));height:calc(20*var(--u));border-radius:50%;background:#0a84ff;border:calc(3*var(--u)) solid #fff;box-shadow:0 4px 12px rgba(10,110,255,.45);transform:translate(-50%,-50%);opacity:0}</style><div class="stage"><p class="text">Liquid glass bends light at the edge of every surface, so text underneath stays readable while the interface feels alive.</p>
-<div class="loupe2"><span></span></div><div class="handles"><i class="h-start"></i><i class="h-end"></i></div></div>`;
-      const q=s=>root.querySelector(s), qa=s=>[...root.querySelectorAll(s)];
-      
-const text=q('.text'),loupe=q('.loupe2'),word=loupe.querySelector('span');
-const words=text.textContent.split(' ');
-text.innerHTML=words.map(w=>`<span class="w">${w}</span>`).join(' ');
-qa('.w').forEach(w=>this.on(w,'click',e=>{
- qa('.w').forEach(x=>x.innerHTML=x.textContent);
- w.innerHTML=`<mark>${w.textContent}</mark>`;
- const stage=q('.stage'),sr=stage.getBoundingClientRect(),r=w.getBoundingClientRect();
- loupe.style.left=(r.left-sr.left+r.width/2)+'px';
- loupe.style.top=(r.top-sr.top)+'px';loupe.style.opacity=1;
- word.textContent=w.textContent.replace(/[^A-Za-z]/g,'');
- this.emit({value:word.textContent,label:'selected'});}));
-
+.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:#fbfbfc;overflow:hidden;user-select:none;touch-action:none;cursor:text}
+.text{position:absolute;left:calc(150*var(--u));top:50%;transform:translateY(-50%);font-size:calc(27*var(--u));line-height:1.5;font-weight:560;letter-spacing:-.01em;white-space:nowrap}
+.text b{color:#111318;font-weight:800}
+.sel{position:absolute;background:rgba(10,132,255,.22);border-radius:calc(4*var(--u));opacity:0;transition:opacity .25s;pointer-events:none}
+.handle{position:absolute;width:calc(11*var(--u));height:calc(11*var(--u));border-radius:50%;background:#0a84ff;border:2px solid #fff;box-shadow:0 2px 8px rgba(10,132,255,.5);opacity:0;transition:opacity .25s;pointer-events:none;transform:translate(-50%,-50%)}
+.stage.selecting .sel,.stage.selecting .handle{opacity:1}
+.loupe{position:absolute;width:calc(128*var(--u));height:calc(128*var(--u));border-radius:50%;background:#fff;border:1px solid rgba(20,25,50,.1);box-shadow:0 calc(22*var(--u)) calc(44*var(--u)) rgba(25,35,70,.24),inset 0 1px 0 #fff;overflow:hidden;opacity:0;transform:translate(-50%,-118%) scale(.7);transition:opacity .25s,transform .35s cubic-bezier(.3,1.45,.4,1);pointer-events:none;z-index:5}
+.stage.selecting .loupe{opacity:1;transform:translate(-50%,-118%) scale(1)}
+.loupe .text{transform-origin:0 0}
+.hint{position:absolute;left:50%;bottom:calc(40*var(--u));transform:translateX(-50%);color:#b3b7c2;font-size:calc(13*var(--u));font-weight:550}
+</style><div class="stage">
+<div class="sel"></div>
+<div class="text">${lines}</div>
+<div class="handle h1"></div><div class="handle h2"></div>
+<div class="loupe"><div class="text">${lines}</div></div>
+<div class="hint">Drag to select</div>
+</div>`;
+      const q=s=>root.querySelector(s);
+      const stage=q('.stage'),text=q('.text'),sel=q('.sel'),loupe=q('.loupe'),zoom=q('.loupe .text');
+      let start=null;
+      const pos=e=>{
+        const r=stage.getBoundingClientRect(),u=r.width/680;
+        return {x:(e.clientX-r.left)/u,y:(e.clientY-r.top)/u,u};
+      };
+      const update=e=>{
+        const p=pos(e);
+        const x1=Math.min(start.x,p.x),x2=Math.max(start.x,p.x);
+        const tr=text.getBoundingClientRect(),sr=stage.getBoundingClientRect();
+        const top=(tr.top-sr.top)/p.u,height=tr.height/p.u;
+        sel.style.left=`calc(${x1}*var(--u))`;sel.style.width=`calc(${Math.max(4,x2-x1)}*var(--u))`;
+        sel.style.top=`calc(${top}*var(--u))`;sel.style.height=`calc(${height}*var(--u))`;
+        q('.h1').style.left=`calc(${x1}*var(--u))`;q('.h1').style.top=`calc(${top}*var(--u))`;
+        q('.h2').style.left=`calc(${x2}*var(--u))`;q('.h2').style.top=`calc(${top+height}*var(--u))`;
+        loupe.style.left=`calc(${p.x}*var(--u))`;loupe.style.top=`calc(${p.y}*var(--u))`;
+        const scale=1.9,tx=150,ty=200-(27*1.5*1.5);
+        zoom.style.left='0';zoom.style.top='0';
+        zoom.style.transform=`translate(calc(${(64-(p.x-tx)*scale)}*var(--u)),calc(${(64-(p.y-ty)*scale)}*var(--u))) scale(${scale})`;
+      };
+      this.on(stage,'pointerdown',e=>{start=pos(e);stage.classList.add('selecting');stage.setPointerCapture(e.pointerId);update(e);});
+      this.on(stage,'pointermove',e=>{if(start)update(e);});
+      this.on(stage,'pointerup',e=>{
+        if(!start)return;
+        const p=pos(e),w=Math.abs(p.x-start.x);
+        start=null;
+        if(w<14)stage.classList.remove('selecting');
+        this.emit({value:Math.round(w),label:'Selection'});
+      });
     }
   }
   customElements.define(tag,El);

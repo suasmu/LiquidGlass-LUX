@@ -13,33 +13,39 @@
       root.innerHTML=`<style>
 :host{display:block;width:min(680px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,'PingFang SC',sans-serif;color:#18191e;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/680)}
 *{box-sizing:border-box}
-.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:linear-gradient(180deg,#f5f6fa,#eceef4);overflow:hidden;user-select:none}
-.card{position:absolute;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);box-shadow:0 calc(18*var(--u)) calc(40*var(--u)) rgba(35,40,70,.14),inset 0 1px 0 #fff;border-radius:calc(22*var(--u))}
-.btn{border:0;cursor:pointer;font:inherit;font-weight:600;background:#18191e;color:#fff;border-radius:99px;padding:calc(10*var(--u)) calc(20*var(--u));font-size:calc(15*var(--u));transition:transform .18s}
-.btn:active{transform:scale(.95)}
-.seg{display:flex;background:rgba(120,125,145,.16);border-radius:99px;padding:calc(4*var(--u));gap:calc(2*var(--u))}
-.seg button{border:0;background:transparent;font:inherit;font-size:calc(14*var(--u));font-weight:550;color:#555a68;padding:calc(8*var(--u)) calc(18*var(--u));border-radius:99px;cursor:pointer;transition:all .3s cubic-bezier(.3,1.4,.4,1)}
-.seg button.on{background:#fff;color:#0a6cff;box-shadow:0 2px 10px rgba(30,35,60,.16)}
-input[type=range]{-webkit-appearance:none;width:100%;height:calc(8*var(--u));border-radius:99px;background:rgba(120,125,145,.25);outline:none}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:calc(30*var(--u));height:calc(30*var(--u));border-radius:50%;background:rgba(255,255,255,.92);border:1px solid rgba(0,0,0,.06);box-shadow:0 3px 12px rgba(30,35,60,.25),inset 0 1px 0 #fff;cursor:grab}
-.lab{font-size:calc(13*var(--u));color:#7a7f8e;font-weight:550;letter-spacing:.04em}
-.big{font-size:calc(44*var(--u));font-weight:750;letter-spacing:-.02em}
-.gauge{position:absolute;left:50%;top:calc(36*var(--u));transform:translateX(-50%);width:calc(300*var(--u));height:calc(300*var(--u));border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#e7ebf3);box-shadow:0 calc(24*var(--u)) calc(48*var(--u)) rgba(35,45,80,.2)}
-.ticks i{position:absolute;left:50%;top:calc(14*var(--u));width:calc(3.5*var(--u));height:calc(16*var(--u));border-radius:99px;background:#9aa1b5;transform-origin:50% calc(136*var(--u))}
-.needle2{position:absolute;left:50%;bottom:50%;width:calc(6*var(--u));height:calc(112*var(--u));margin-left:calc(-3*var(--u));background:#ff3b30;border-radius:99px;transform-origin:50% 100%;transition:transform .35s cubic-bezier(.3,1.4,.4,1)}
-.hub2{position:absolute;left:50%;top:50%;width:calc(24*var(--u));height:calc(24*var(--u));transform:translate(-50%,-50%);border-radius:50%;background:#18191e}
-.read{position:absolute;left:50%;bottom:calc(52*var(--u));transform:translateX(-50%);text-align:center}
-.read b{display:block;font-size:calc(30*var(--u))}.read span{color:#7a7f8e;font-size:calc(13*var(--u));font-weight:600}
-.stage input{position:absolute;left:50%;bottom:calc(30*var(--u));transform:translateX(-50%);width:calc(400*var(--u))}</style><div class="stage"><div class="gauge"><div class="ticks"></div><div class="needle2"></div><div class="hub2"></div>
-<div class="read"><b>1,240</b><span>meters</span></div></div><input type="range" min="0" max="3000" value="1240"></div>`;
+.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:radial-gradient(60% 70% at 50% 45%,#fff,#fbfbfd 70%,#f6f7fa);overflow:hidden;user-select:none}
+.w{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.card{background:#fff;border:1px solid rgba(20,30,60,.05);box-shadow:0 calc(24*var(--u)) calc(50*var(--u)) rgba(70,100,180,.16),0 calc(4*var(--u)) calc(14*var(--u)) rgba(70,100,180,.08);border-radius:calc(24*var(--u))}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.pill{display:inline-flex;align-items:center;gap:calc(6*var(--u));padding:calc(8*var(--u)) calc(16*var(--u));border-radius:99px;font-size:calc(14*var(--u));font-weight:600;color:#5b6070;background:#fff;box-shadow:0 calc(6*var(--u)) calc(18*var(--u)) rgba(70,100,180,.12);transition:all .3s cubic-bezier(.3,1.4,.4,1)}
+.pill.on{color:#0a6cff;box-shadow:0 0 0 calc(1.5*var(--u)) #7db8ff,0 calc(8*var(--u)) calc(20*var(--u)) rgba(10,108,255,.18)}
+.pill:active{transform:scale(.94)}
+
+.carda{width:calc(400*var(--u));height:calc(200*var(--u));border-radius:calc(24*var(--u));overflow:hidden}
+.carda svg{width:100%;height:100%;display:block;touch-action:none;cursor:ew-resize}
+.tagpill{position:absolute;left:calc(88*var(--u));top:calc(34*var(--u));background:rgba(255,255,255,.94);border-radius:99px;padding:calc(7*var(--u)) calc(15*var(--u));font-size:calc(14*var(--u));font-weight:750;box-shadow:0 calc(8*var(--u)) calc(20*var(--u)) rgba(60,110,200,.18);pointer-events:none;white-space:nowrap}
+.tagpill span{color:#ff9500;margin-left:calc(7*var(--u));font-size:calc(12.5*var(--u))}
+.axis{position:absolute;right:calc(14*var(--u));top:calc(18*var(--u));bottom:calc(16*var(--u));display:flex;flex-direction:column;justify-content:space-between;color:#8aa3c4;font-size:calc(11*var(--u));font-weight:650;text-align:right;pointer-events:none}
+</style><div class="stage"><div class="w card carda"><svg viewBox="0 0 400 200" preserveAspectRatio="none"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7db8ff" stop-opacity=".55"/><stop offset="1" stop-color="#dbeeff" stop-opacity=".15"/></linearGradient></defs>
+<path d="M0 128 C60 118,90 78,140 84 S220 44,270 62 S360 108,400 92 L400 200 L0 200 Z" fill="url(#ag)"/>
+<path class="curve" d="M0 128 C60 118,90 78,140 84 S220 44,270 62 S360 108,400 92" fill="none" stroke="#3d8bff" stroke-width="3"/>
+<circle class="pt" r="7" fill="#fff" stroke="#ff9500" stroke-width="3.5"/></svg>
+<div class="tagpill">▲ <b class="v">1,746 m</b><span>+28 m Gain</span></div>
+<div class="axis"><span>2,500m</span><span>1,500m</span><span>500m</span></div></div></div>`;
       const q=s=>root.querySelector(s), qa=s=>[...root.querySelectorAll(s)];
-      
-const ticks=q('.ticks');for(let i=0;i<=12;i++){const t=document.createElement('i');
- t.style.transform=`translateX(-50%) rotate(${-120+i*20}deg)`;ticks.appendChild(t);}
-const range=q('input'),needle=q('.needle2'),read=q('.read b');
-const set=()=>{const v=+range.value;needle.style.transform=`rotate(${-120+v/3000*240}deg)`;
- read.textContent=v.toLocaleString();};
-set();this.on(range,'input',()=>{set();this.emit({value:+range.value,label:'altitude'});});
+
+const svg=q('svg'),curve=q('.curve'),pt=q('.pt'),tag=q('.tagpill'),L=curve.getTotalLength();
+const set=t=>{const p=curve.getPointAtLength(L*t);pt.setAttribute('cx',p.x);pt.setAttribute('cy',p.y);
+ const alt=Math.round(500+(150-p.y)/110*2000);
+ q('.v').textContent=alt.toLocaleString()+' m';
+ tag.style.left=Math.max(3,Math.min(54,(p.x-52)/4))+'%';return alt;};
+// initial point matching 1,746m pill position on left slope
+let cur=set(.24);q('.v').textContent='1,746 m';
+const drag=e=>{const r=svg.getBoundingClientRect();cur=set(Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)));};
+this.on(svg,'pointerdown',e=>{svg.setPointerCapture(e.pointerId);drag(e);
+ const mv=ev=>drag(ev),up=()=>{svg.removeEventListener('pointermove',mv);svg.removeEventListener('pointerup',up);
+  this.emit({value:cur,label:'altitude'});};
+ svg.addEventListener('pointermove',mv);svg.addEventListener('pointerup',up);});
 
     }
   }

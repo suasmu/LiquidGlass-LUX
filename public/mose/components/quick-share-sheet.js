@@ -10,44 +10,34 @@
     every(ms,fn){const id=setInterval(fn,ms);this._timers.push(id);return id;}
     mount(){
       const root=this.shadowRoot;
-      root.innerHTML=`<style>
-:host{display:block;width:min(680px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,'PingFang SC',sans-serif;color:#18191e;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/680)}
+      root.innerHTML=`<style>:host{display:block;width:min(680px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,'PingFang SC',sans-serif;color:#17181d;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/680)}
 *{box-sizing:border-box}
-.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:linear-gradient(180deg,#f5f6fa,#eceef4);overflow:hidden;user-select:none}
-.card{position:absolute;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);box-shadow:0 calc(18*var(--u)) calc(40*var(--u)) rgba(35,40,70,.14),inset 0 1px 0 #fff;border-radius:calc(22*var(--u))}
-.btn{border:0;cursor:pointer;font:inherit;font-weight:600;background:#18191e;color:#fff;border-radius:99px;padding:calc(10*var(--u)) calc(20*var(--u));font-size:calc(15*var(--u));transition:transform .18s}
-.btn:active{transform:scale(.95)}
-.seg{display:flex;background:rgba(120,125,145,.16);border-radius:99px;padding:calc(4*var(--u));gap:calc(2*var(--u))}
-.seg button{border:0;background:transparent;font:inherit;font-size:calc(14*var(--u));font-weight:550;color:#555a68;padding:calc(8*var(--u)) calc(18*var(--u));border-radius:99px;cursor:pointer;transition:all .3s cubic-bezier(.3,1.4,.4,1)}
-.seg button.on{background:#fff;color:#0a6cff;box-shadow:0 2px 10px rgba(30,35,60,.16)}
-input[type=range]{-webkit-appearance:none;width:100%;height:calc(8*var(--u));border-radius:99px;background:rgba(120,125,145,.25);outline:none}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:calc(30*var(--u));height:calc(30*var(--u));border-radius:50%;background:rgba(255,255,255,.92);border:1px solid rgba(0,0,0,.06);box-shadow:0 3px 12px rgba(30,35,60,.25),inset 0 1px 0 #fff;cursor:grab}
-.lab{font-size:calc(13*var(--u));color:#7a7f8e;font-weight:550;letter-spacing:.04em}
-.big{font-size:calc(44*var(--u));font-weight:750;letter-spacing:-.02em}
-.bg2{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.sheet{position:absolute;left:50%;bottom:calc(26*var(--u));transform:translateX(-50%);width:calc(470*var(--u));border-radius:calc(28*var(--u));background:rgba(255,255,255,.88);backdrop-filter:blur(20px);padding:calc(14*var(--u)) calc(24*var(--u)) calc(22*var(--u));box-shadow:0 calc(26*var(--u)) calc(54*var(--u)) rgba(30,35,70,.35);transition:transform .55s cubic-bezier(.3,1.3,.4,1)}
-.sheet.closed{transform:translateX(-50%) translateY(calc(240*var(--u)))}
-.grab{width:calc(52*var(--u));height:calc(6*var(--u));border-radius:99px;background:#c9cedb;margin:0 auto calc(18*var(--u));cursor:pointer}
-.people{display:flex;gap:calc(18*var(--u));justify-content:center}
-.person{display:grid;justify-items:center;gap:calc(7*var(--u));border:0;background:none;font:inherit;font-size:calc(13*var(--u));font-weight:600;cursor:pointer}
-.person i{width:calc(58*var(--u));height:calc(58*var(--u));border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-size:calc(21*var(--u));font-weight:750;transition:transform .3s cubic-bezier(.3,1.6,.4,1)}
-.person:hover i{transform:scale(1.14)}
-.rows{display:grid;gap:calc(2*var(--u));margin-top:calc(18*var(--u));background:rgba(255,255,255,.7);border-radius:calc(18*var(--u));overflow:hidden}
-.rows button{border:0;background:none;font:inherit;font-weight:600;text-align:left;padding:calc(14*var(--u)) calc(18*var(--u));cursor:pointer}
-.rows button:active{background:#eef2ff}</style><div class="stage"><img class="bg2" src="/mose/media/pink.webp" alt="">
-<div class="sheet"><div class="grab"></div><div class="people"></div>
-<div class="rows"><button>Copy Link</button><button>Save Image</button><button>Print</button></div></div></div>`;
+.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:#fdfdfe;overflow:hidden;user-select:none}
+.pill{background:#fff;border:1px solid rgba(20,25,50,.05);box-shadow:0 calc(14*var(--u)) calc(36*var(--u)) rgba(35,45,90,.13),0 calc(2*var(--u)) calc(8*var(--u)) rgba(35,45,90,.07),inset 0 1px 0 #fff}
+
+.wrap{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:calc(18*var(--u))}
+.sheet{border-radius:99px;display:flex;gap:calc(6*var(--u));padding:calc(12*var(--u)) calc(16*var(--u))}
+.item{border:0;background:transparent;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:calc(6*var(--u));width:calc(76*var(--u));padding:calc(8*var(--u)) 0 calc(6*var(--u));border-radius:calc(24*var(--u));color:#555a68;transition:all .3s cubic-bezier(.3,1.4,.4,1)}
+.item svg{width:calc(25*var(--u));height:calc(25*var(--u))}
+.item span{font-size:calc(12*var(--u));font-weight:600}
+.item.on{background:#eaf3ff;color:#0a6cff;transform:scale(1.06)}
+.ready{border-radius:99px;padding:calc(10*var(--u)) calc(22*var(--u));font-size:calc(14*var(--u));font-weight:650;display:flex;align-items:center;gap:calc(8*var(--u))}
+.ready i{width:calc(8*var(--u));height:calc(8*var(--u));border-radius:50%;background:#0a84ff;display:block;box-shadow:0 0 0 calc(4*var(--u)) rgba(10,132,255,.15)}
+</style><div class="stage"><div class="wrap">
+<div class="sheet pill">
+<button class="item" data-n="Copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.5 1.5M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.5-1.5"/></svg><span>Copy</span></button>
+<button class="item on" data-n="AirDrop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5.6 15.5a9 9 0 0 1 12.8 0M8.3 18.2a5.4 5.4 0 0 1 7.4 0"/><circle cx="12" cy="20.4" r="1.4" fill="currentColor" stroke="none"/><path d="M12 3v8M8.8 7.8 12 4.6l3.2 3.2" transform="translate(0,1.5)"/></svg><span>AirDrop</span></button>
+<button class="item" data-n="Messages"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.9 2 11.7c0 2.7 1.5 5.1 3.8 6.6-.2 1.2-.8 2.6-1.8 3.7 2.2-.2 4.3-1.1 5.7-2.1.7.2 1.5.3 2.3.3 5.5 0 10-3.9 10-8.7S17.5 3 12 3z"/></svg><span>Messages</span></button>
+<button class="item" data-n="Mail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg><span>Mail</span></button>
+</div>
+<div class="ready pill"><i></i><span class="rt">AirDrop Ready</span></div>
+</div></div>`;
       const q=s=>root.querySelector(s), qa=s=>[...root.querySelectorAll(s)];
-      
-const people=[['Mia','#ff9500'],['Leo','#0a84ff'],['Ava','#af52de'],['Noah','#34c759']];
-const box=q('.people'),sheet=q('.sheet');
-people.forEach(([n,c])=>{const b=document.createElement('button');b.className='person';
- b.innerHTML=`<i style="background:${c}">${n[0]}</i>${n}`;box.appendChild(b);
- this.on(b,'click',()=>{b.querySelector('i').textContent='✓';
-  this.emit({value:n,label:'share'});});});
-qa('.rows button').forEach(b=>this.on(b,'click',()=>this.emit({value:b.textContent,label:'share'})));
-this.on(q('.grab'),'click',()=>{sheet.classList.toggle('closed');
- setTimeout(()=>sheet.classList.remove('closed'),900);});
+
+qa('.item').forEach(b=>this.on(b,'click',()=>{
+ qa('.item').forEach(x=>x.classList.toggle('on',x===b));
+ q('.rt').textContent=b.dataset.n+' Ready';
+ this.emit({value:b.dataset.n,label:'share'});}));
 
     }
   }

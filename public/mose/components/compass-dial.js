@@ -10,45 +10,48 @@
     every(ms,fn){const id=setInterval(fn,ms);this._timers.push(id);return id;}
     mount(){
       const root=this.shadowRoot;
-      root.innerHTML=`<style>
-:host{display:block;width:min(680px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,'PingFang SC',sans-serif;color:#18191e;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/680)}
+      root.innerHTML=`<style>:host{display:block;width:min(680px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,'PingFang SC',sans-serif;color:#17181d;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/680)}
 *{box-sizing:border-box}
-.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:linear-gradient(180deg,#f5f6fa,#eceef4);overflow:hidden;user-select:none}
-.card{position:absolute;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);box-shadow:0 calc(18*var(--u)) calc(40*var(--u)) rgba(35,40,70,.14),inset 0 1px 0 #fff;border-radius:calc(22*var(--u))}
-.btn{border:0;cursor:pointer;font:inherit;font-weight:600;background:#18191e;color:#fff;border-radius:99px;padding:calc(10*var(--u)) calc(20*var(--u));font-size:calc(15*var(--u));transition:transform .18s}
-.btn:active{transform:scale(.95)}
-.seg{display:flex;background:rgba(120,125,145,.16);border-radius:99px;padding:calc(4*var(--u));gap:calc(2*var(--u))}
-.seg button{border:0;background:transparent;font:inherit;font-size:calc(14*var(--u));font-weight:550;color:#555a68;padding:calc(8*var(--u)) calc(18*var(--u));border-radius:99px;cursor:pointer;transition:all .3s cubic-bezier(.3,1.4,.4,1)}
-.seg button.on{background:#fff;color:#0a6cff;box-shadow:0 2px 10px rgba(30,35,60,.16)}
-input[type=range]{-webkit-appearance:none;width:100%;height:calc(8*var(--u));border-radius:99px;background:rgba(120,125,145,.25);outline:none}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:calc(30*var(--u));height:calc(30*var(--u));border-radius:50%;background:rgba(255,255,255,.92);border:1px solid rgba(0,0,0,.06);box-shadow:0 3px 12px rgba(30,35,60,.25),inset 0 1px 0 #fff;cursor:grab}
-.lab{font-size:calc(13*var(--u));color:#7a7f8e;font-weight:550;letter-spacing:.04em}
-.big{font-size:calc(44*var(--u));font-weight:750;letter-spacing:-.02em}
-.compass{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(310*var(--u));height:calc(310*var(--u));border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#e8ecf4);box-shadow:0 calc(26*var(--u)) calc(54*var(--u)) rgba(35,45,80,.22);touch-action:none;cursor:grab}
-.rose{position:absolute;inset:0;transition:transform .5s cubic-bezier(.3,1.3,.4,1)}
-.rose i{position:absolute;left:50%;top:calc(16*var(--u));transform:translateX(-50%);font-style:normal;font-weight:780;font-size:calc(19*var(--u))}
-.rose i.n{color:#ff3b30}
-.pin2{position:absolute;left:50%;top:calc(8*var(--u));transform:translateX(-50%);width:0;height:0;border-left:calc(9*var(--u)) solid transparent;border-right:calc(9*var(--u)) solid transparent;border-top:calc(16*var(--u)) solid #ff3b30;z-index:2}
-.read4{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
-.read4 b{font-size:calc(44*var(--u))}.read4 span{color:#7a7f8e;font-weight:700;letter-spacing:.14em}</style><div class="stage"><div class="compass"><div class="rose"></div><div class="pin2"></div><div class="read4"><b>42°</b><span>NE</span></div></div></div>`;
+.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:#fdfdfe;overflow:hidden;user-select:none}
+.pill{background:#fff;border:1px solid rgba(20,25,50,.05);box-shadow:0 calc(14*var(--u)) calc(36*var(--u)) rgba(35,45,90,.13),0 calc(2*var(--u)) calc(8*var(--u)) rgba(35,45,90,.07),inset 0 1px 0 #fff}
+
+.dial{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(238*var(--u));height:calc(238*var(--u));border-radius:50%;background:radial-gradient(circle at 50% 38%,#fff,#f4f6fa);border:1px solid rgba(20,25,50,.05);box-shadow:0 calc(22*var(--u)) calc(50*var(--u)) rgba(35,45,90,.16),inset 0 1px 0 #fff;cursor:grab;touch-action:none}
+.dial:active{cursor:grabbing}
+.dial svg{position:absolute;inset:0;width:100%;height:100%}
+.center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none}
+.deg{font-size:calc(27*var(--u));font-weight:780;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.deg sup{font-size:calc(15*var(--u));color:#ff3b30;font-weight:750}
+.needle{position:absolute;left:50%;top:calc(20*var(--u));transform:translateX(-50%);pointer-events:none}
+</style><div class="stage"><div class="dial">
+<svg class="face" viewBox="0 0 238 238"></svg>
+<svg class="needle" width="18" height="34" viewBox="0 0 18 34" style="width:calc(18*var(--u));height:calc(34*var(--u))"><path d="M9 0 14 20 9 15 4 20Z" fill="#ff3b30"/></svg>
+<div class="center"><div class="deg">350&deg;<sup> N</sup></div></div>
+</div></div>`;
       const q=s=>root.querySelector(s), qa=s=>[...root.querySelectorAll(s)];
-      
-const rose=q('.rose');['N','E','S','W'].forEach((d,i)=>{const el=document.createElement('i');
- el.textContent=d;if(d==='N')el.className='n';
- el.style.transform=`translateX(-50%) rotate(${i*90}deg)`;
- el.style.transformOrigin=`50% calc(139*var(--u))`;rose.appendChild(el);});
-let heading=42;const read=q('.read4 b'),dir=q('.read4 span');
+
+const face=q('.face'),dial=q('.dial');
+let rot=10; // N sits 10deg clockwise -> heading 350
+let ticks='';
+for(let i=0;i<72;i++){const a=i*5,major=i%6===0,mid=i%2===0;
+ const r1=major?96:mid?102:106,r2=112,rad=a*Math.PI/180;
+ ticks+=`<line x1="${119+r1*Math.sin(rad)}" y1="${119-r1*Math.cos(rad)}" x2="${119+r2*Math.sin(rad)}" y2="${119-r2*Math.cos(rad)}" stroke="${a===0?'#ff3b30':'#3c4150'}" stroke-width="${major?2.4:1.2}" opacity="${major?1:.45}"/>`;}
+const card=(t,a,color,op)=>{const rad=a*Math.PI/180;
+ return `<text x="${119+76*Math.sin(rad)}" y="${119-76*Math.cos(rad)+5}" text-anchor="middle" font-size="15" font-weight="700" fill="${color}" opacity="${op}">${t}</text>`;};
+face.innerHTML=`<g class="rotor">${ticks}${card('N',0,'#ff3b30',1)}${card('E',90,'#9aa1b1',.8)}${card('S',180,'#3c4150',1)}${card('W',270,'#3c4150',1)}</g>`;
+const rotor=q('.rotor');
 const dirs=['N','NE','E','SE','S','SW','W','NW'];
-const set=h=>{heading=((h%360)+360)%360;rose.style.transform=`rotate(${-heading}deg)`;
- read.textContent=Math.round(heading)+'°';dir.textContent=dirs[Math.round(heading/45)%8];};
-set(42);
-const comp=q('.compass');
-this.on(comp,'pointerdown',e=>{comp.setPointerCapture(e.pointerId);rose.style.transition='none';
- const r=comp.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
- const mv=ev=>set(Math.atan2(ev.clientX-cx,-(ev.clientY-cy))*180/Math.PI);
- const up=()=>{comp.removeEventListener('pointermove',mv);comp.removeEventListener('pointerup',up);
-  rose.style.transition='';this.emit({value:Math.round(heading),label:dir.textContent});};
- comp.addEventListener('pointermove',mv);comp.addEventListener('pointerup',up);mv(e);});
+const render=()=>{rotor.setAttribute('transform',`rotate(${rot} 119 119)`);
+ const heading=((360-rot)%360+360)%360;
+ q('.deg').innerHTML=Math.round(heading)+'&deg;<sup> '+dirs[Math.round(heading/45)%8]+'</sup>';};
+render();
+let drag=null,lastA=0;
+const ang=e=>{const r=dial.getBoundingClientRect();
+ return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI;};
+this.on(dial,'pointerdown',e=>{drag=true;lastA=ang(e);dial.setPointerCapture(e.pointerId);});
+this.on(dial,'pointermove',e=>{if(!drag)return;const a=ang(e);
+ let d=a-lastA;if(d>180)d-=360;if(d<-180)d+=360;lastA=a;rot+=d;render();});
+this.on(dial,'pointerup',()=>{drag=false;
+ this.emit({value:Math.round(((360-rot)%360+360)%360),label:'heading'});});
 
     }
   }

@@ -11,39 +11,97 @@
     mount(){
       const root=this.shadowRoot;
       root.innerHTML=`<style>
-:host{display:block;width:min(680px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,'PingFang SC',sans-serif;color:#18191e;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/680)}
+:host{display:block;width:min(680px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,'PingFang SC',sans-serif;color:#1c1e24;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/680)}
 *{box-sizing:border-box}
-.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:linear-gradient(180deg,#f5f6fa,#eceef4);overflow:hidden;user-select:none}
-.card{position:absolute;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);box-shadow:0 calc(18*var(--u)) calc(40*var(--u)) rgba(35,40,70,.14),inset 0 1px 0 #fff;border-radius:calc(22*var(--u))}
-.btn{border:0;cursor:pointer;font:inherit;font-weight:600;background:#18191e;color:#fff;border-radius:99px;padding:calc(10*var(--u)) calc(20*var(--u));font-size:calc(15*var(--u));transition:transform .18s}
-.btn:active{transform:scale(.95)}
-.seg{display:flex;background:rgba(120,125,145,.16);border-radius:99px;padding:calc(4*var(--u));gap:calc(2*var(--u))}
-.seg button{border:0;background:transparent;font:inherit;font-size:calc(14*var(--u));font-weight:550;color:#555a68;padding:calc(8*var(--u)) calc(18*var(--u));border-radius:99px;cursor:pointer;transition:all .3s cubic-bezier(.3,1.4,.4,1)}
-.seg button.on{background:#fff;color:#0a6cff;box-shadow:0 2px 10px rgba(30,35,60,.16)}
-input[type=range]{-webkit-appearance:none;width:100%;height:calc(8*var(--u));border-radius:99px;background:rgba(120,125,145,.25);outline:none}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:calc(30*var(--u));height:calc(30*var(--u));border-radius:50%;background:rgba(255,255,255,.92);border:1px solid rgba(0,0,0,.06);box-shadow:0 3px 12px rgba(30,35,60,.25),inset 0 1px 0 #fff;cursor:grab}
-.lab{font-size:calc(13*var(--u));color:#7a7f8e;font-weight:550;letter-spacing:.04em}
-.big{font-size:calc(44*var(--u));font-weight:750;letter-spacing:-.02em}
-.eq{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(540*var(--u));padding:calc(26*var(--u)) calc(30*var(--u));border-radius:calc(28*var(--u));background:#1c1e28;color:#fff;box-shadow:0 calc(26*var(--u)) calc(54*var(--u)) rgba(15,20,45,.45)}
-.eq svg{width:100%;display:block}
-.bands{display:grid;gap:calc(16*var(--u));margin-top:calc(18*var(--u))}
-.band{display:flex;align-items:center;gap:calc(16*var(--u))}
-.band span{width:calc(64*var(--u));font-weight:650;font-size:calc(13.5*var(--u));color:rgba(255,255,255,.7)}</style><div class="stage"><div class="eq"><svg viewBox="0 0 480 220"><path class="eqcurve" fill="none" stroke="#34c759" stroke-width="6" stroke-linecap="round"/></svg>
-<div class="bands"></div></div></div>`;
-      const q=s=>root.querySelector(s), qa=s=>[...root.querySelectorAll(s)];
-      
-const gains=[4,-2,6];const names=['Bass','Mid','Treble'];const colors=['#ff9500','#0a84ff','#af52de'];
-const curve=q('.eqcurve'),bands=q('.bands');
-const draw=()=>{const y=g=>110-g*9;
- curve.setAttribute('d',`M10 ${y(0)} C 90 ${y(gains[0])}, 150 ${y(gains[0])}, 240 ${y(gains[1])} S 390 ${y(gains[2])}, 470 ${y(0)}`);};
-names.forEach((n,i)=>{const row=document.createElement('div');row.className='band';
- row.innerHTML=`<span>${n}</span><input type="range" min="-12" max="12" value="${gains[i]}">`;
- bands.appendChild(row);const input=row.querySelector('input');
- input.style.accentColor=colors[i];
- this.on(input,'input',()=>{gains[i]=+input.value;draw();
-  this.emit({value:gains[i],label:n});});});
-draw();
-
+.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:#fbfbfc;overflow:hidden;user-select:none}
+.eq{position:absolute;left:50%;top:calc(196*var(--u));transform:translate(-50%,-50%);width:calc(512*var(--u));height:calc(210*var(--u))}
+.eq svg{width:100%;height:100%;display:block;overflow:visible}
+.knob{position:absolute;width:calc(34*var(--u));height:calc(34*var(--u));border-radius:50%;background:rgba(255,255,255,.92);border:calc(3*var(--u)) solid var(--c);box-shadow:0 calc(8*var(--u)) calc(20*var(--u)) rgba(30,50,110,.22),inset 0 1px 0 #fff;transform:translate(-50%,-50%);cursor:grab;touch-action:none;display:grid;place-items:center}
+.knob::after{content:'';width:calc(9*var(--u));height:calc(9*var(--u));border-radius:50%;background:var(--c)}
+.knob:active{cursor:grabbing}
+.seg{position:absolute;left:50%;bottom:calc(52*var(--u));transform:translateX(-50%);display:flex;background:rgba(120,125,145,.13);border-radius:99px;padding:calc(4*var(--u));gap:calc(2*var(--u))}
+.seg button{border:0;background:transparent;font:inherit;font-size:calc(13.5*var(--u));font-weight:560;color:#8a8e99;padding:calc(8*var(--u)) calc(24*var(--u));border-radius:99px;cursor:pointer;transition:all .35s cubic-bezier(.3,1.4,.4,1)}
+.seg button.on{background:#fff;color:#1c1e24;box-shadow:0 calc(4*var(--u)) calc(14*var(--u)) rgba(30,35,60,.15)}
+</style><div class="stage">
+<div class="eq">
+<svg viewBox="0 0 512 210">
+<defs><linearGradient id="eqg" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#2f9df0"/><stop offset=".55" stop-color="#5e7cf5"/><stop offset="1" stop-color="#c05df0"/>
+</linearGradient></defs>
+<g class="bars"></g>
+<path class="curve" fill="none" stroke="url(#eqg)" stroke-width="3.5" stroke-linecap="round"/>
+</svg>
+</div>
+<div class="seg"><button class="on">Flat</button><button>Warm</button><button>Studio</button></div>
+</div>`;
+      const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)];
+      const eq=q('.eq'),barsG=q('.bars'),curve=q('.curve');
+      const W=512,H=210,base=196;
+      const nodeX=[128,256,384];
+      const nodeC=['#2f9df0','#5e7cf5','#c05df0'];
+      let gains=[0,0,0]; // -1..1, Flat initial
+      const barCount=44,bars=[];
+      for(let i=0;i<barCount;i++){
+        const r=document.createElementNS('http://www.w3.org/2000/svg','rect');
+        const x=8+i*(W-16)/(barCount-1);
+        r.setAttribute('x',x-4);r.setAttribute('width',8);r.setAttribute('rx',4);
+        r.setAttribute('fill',i<barCount/2?'#7cc7f5':'#c99bf5');
+        r.setAttribute('opacity','.75');
+        barsG.appendChild(r);bars.push(r);
+      }
+      const gainAt=x=>{
+        // smooth interpolation through three nodes, flat at edges
+        const pts=[[0,0],[nodeX[0],gains[0]],[nodeX[1],gains[1]],[nodeX[2],gains[2]],[W,0]];
+        for(let i=0;i<pts.length-1;i++){
+          const [x1,g1]=pts[i],[x2,g2]=pts[i+1];
+          if(x>=x1&&x<=x2){const t=(x-x1)/(x2-x1),s=t*t*(3-2*t);return g1+(g2-g1)*s;}
+        }
+        return 0;
+      };
+      const knobs=nodeX.map((x,i)=>{
+        const k=document.createElement('div');
+        k.className='knob';k.style.setProperty('--c',nodeC[i]);
+        eq.appendChild(k);return k;
+      });
+      const draw=()=>{
+        let d='';
+        for(let x=0;x<=W;x+=8){
+          const y=86-gainAt(x)*52;
+          d+=(x===0?'M':'L')+x+' '+y.toFixed(1)+' ';
+        }
+        curve.setAttribute('d',d);
+        bars.forEach((r,i)=>{
+          const x=8+i*(W-16)/(barCount-1);
+          const shape=.45+.55*Math.abs(Math.sin(i*.62));
+          const h=Math.max(10,(54+gainAt(x)*46)*shape+26);
+          r.setAttribute('y',base-h);r.setAttribute('height',h);
+        });
+        knobs.forEach((k,i)=>{
+          k.style.left=`calc(${nodeX[i]}*var(--u))`;
+          k.style.top=`calc(${86-gains[i]*52}*var(--u))`;
+        });
+      };
+      draw();
+      knobs.forEach((k,i)=>{
+        let drag=false;
+        this.on(k,'pointerdown',e=>{drag=true;k.setPointerCapture(e.pointerId);});
+        this.on(k,'pointermove',e=>{
+          if(!drag)return;
+          const r=eq.getBoundingClientRect(),u=r.width/W;
+          const y=(e.clientY-r.top)/u;
+          gains[i]=Math.max(-1,Math.min(1,(86-y)/52));
+          qa('.seg button').forEach(b=>b.classList.remove('on'));
+          draw();
+        });
+        this.on(k,'pointerup',()=>{drag=false;this.emit({value:Math.round(gains[i]*12),label:'Band '+(i+1)});});
+      });
+      const presets={Flat:[0,0,0],Warm:[.65,.18,-.3],Studio:[-.25,.4,.7]};
+      qa('.seg button').forEach(btn=>this.on(btn,'click',()=>{
+        qa('.seg button').forEach(b=>b.classList.toggle('on',b===btn));
+        gains=[...presets[btn.textContent]];
+        draw();
+        this.emit({value:gains[0],label:btn.textContent});
+      }));
     }
   }
   customElements.define(tag,El);

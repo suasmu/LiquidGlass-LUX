@@ -10,41 +10,54 @@
     every(ms,fn){const id=setInterval(fn,ms);this._timers.push(id);return id;}
     mount(){
       const root=this.shadowRoot;
+      const waves=Array.from({length:16},(_,i)=>{
+        const y=248+i*8,amp=34-i*1.4;
+        return `<path d="M-10 ${y} C 90 ${y-amp}, 170 ${y+amp}, 300 ${y-amp*.6} S 470 ${y+10}, 560 ${y-16}" fill="none" stroke="rgba(64,156,255,${.5-i*.028})" stroke-width="1.3"/>`;
+      }).join('');
       root.innerHTML=`<style>
-:host{display:block;width:min(680px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,'PingFang SC',sans-serif;color:#18191e;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/680)}
+:host{display:block;width:min(680px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,'PingFang SC',sans-serif;color:#fff;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/680)}
 *{box-sizing:border-box}
-.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:linear-gradient(180deg,#f5f6fa,#eceef4);overflow:hidden;user-select:none}
-.card{position:absolute;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);box-shadow:0 calc(18*var(--u)) calc(40*var(--u)) rgba(35,40,70,.14),inset 0 1px 0 #fff;border-radius:calc(22*var(--u))}
-.btn{border:0;cursor:pointer;font:inherit;font-weight:600;background:#18191e;color:#fff;border-radius:99px;padding:calc(10*var(--u)) calc(20*var(--u));font-size:calc(15*var(--u));transition:transform .18s}
-.btn:active{transform:scale(.95)}
-.seg{display:flex;background:rgba(120,125,145,.16);border-radius:99px;padding:calc(4*var(--u));gap:calc(2*var(--u))}
-.seg button{border:0;background:transparent;font:inherit;font-size:calc(14*var(--u));font-weight:550;color:#555a68;padding:calc(8*var(--u)) calc(18*var(--u));border-radius:99px;cursor:pointer;transition:all .3s cubic-bezier(.3,1.4,.4,1)}
-.seg button.on{background:#fff;color:#0a6cff;box-shadow:0 2px 10px rgba(30,35,60,.16)}
-input[type=range]{-webkit-appearance:none;width:100%;height:calc(8*var(--u));border-radius:99px;background:rgba(120,125,145,.25);outline:none}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:calc(30*var(--u));height:calc(30*var(--u));border-radius:50%;background:rgba(255,255,255,.92);border:1px solid rgba(0,0,0,.06);box-shadow:0 3px 12px rgba(30,35,60,.25),inset 0 1px 0 #fff;cursor:grab}
-.lab{font-size:calc(13*var(--u));color:#7a7f8e;font-weight:550;letter-spacing:.04em}
-.big{font-size:calc(44*var(--u));font-weight:750;letter-spacing:-.02em}
-.site{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(580*var(--u));height:calc(330*var(--u));border-radius:calc(24*var(--u));overflow:hidden;box-shadow:0 calc(26*var(--u)) calc(56*var(--u)) rgba(25,30,60,.3);color:#fff}
-.site nav{display:flex;align-items:center;gap:calc(22*var(--u));padding:calc(18*var(--u)) calc(26*var(--u));font-size:calc(13.5*var(--u));font-weight:600}
-.site nav b{font-size:calc(17*var(--u));letter-spacing:.06em;margin-right:auto}
-.site nav span{opacity:.75;cursor:pointer}
-.cta{border:0;border-radius:99px;padding:calc(9*var(--u)) calc(18*var(--u));font:inherit;font-weight:700;cursor:pointer;color:#fff}
-.hero{display:flex;gap:calc(26*var(--u));align-items:center;padding:calc(16*var(--u)) calc(34*var(--u))}
-.hero h2{font-size:calc(40*var(--u));line-height:1.08;margin:0 0 calc(14*var(--u));letter-spacing:-.02em}
-.hero p{opacity:.78;line-height:1.55;margin:0 0 calc(22*var(--u));font-size:calc(14.5*var(--u))}
-.hero img{width:calc(210*var(--u));height:calc(190*var(--u));object-fit:cover;border-radius:calc(20*var(--u));box-shadow:0 calc(18*var(--u)) calc(40*var(--u)) rgba(0,0,0,.35)}
-.big-cta{font-size:calc(15*var(--u));padding:calc(12*var(--u)) calc(26*var(--u))}</style><div class="stage"><div class="site" style="background:linear-gradient(150deg,#33305e,#14122c)">
-<nav><b>AETHER</b><span>Work</span><span>Studio</span><span>Contact</span><button class="cta">Try Aether</button></nav>
-<div class="hero"><div><h2>Intelligence,<br>made ambient</h2><p>An assistant that thinks with you, not for you.</p><button class="cta big-cta">Try Aether</button></div>
-<img src="/mose/media/mono.webp" alt=""></div></div></div>`;
-      const q=s=>root.querySelector(s), qa=s=>[...root.querySelectorAll(s)];
-      
-qa('.cta').forEach(b=>{b.style.background='#7d6cff';
- this.on(b,'click',()=>{b.textContent='✓ Done';this.emit({value:'AETHER',label:'cta'});});});
-qa('.site nav span').forEach(s=>this.on(s,'click',()=>{
- qa('.site nav span').forEach(x=>x.style.opacity=.75);s.style.opacity=1;
- this.emit({value:s.textContent,label:'AETHER'});}));
-
+.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:radial-gradient(120% 130% at 18% 0%,#0b1e3a 0%,#050b18 52%,#02050d 100%);overflow:hidden;user-select:none}
+.waves{position:absolute;left:0;bottom:0;width:calc(560*var(--u));height:calc(400*var(--u));transition:transform 1.1s cubic-bezier(.3,1,.3,1)}
+.stage.live .waves{transform:translateX(calc(26*var(--u))) scale(1.04)}
+nav{position:relative;display:flex;align-items:center;padding:calc(18*var(--u)) calc(30*var(--u));font-size:calc(12*var(--u));color:rgba(255,255,255,.55)}
+nav .dots{display:flex;gap:calc(6*var(--u));margin-right:auto}
+nav .dots i{width:calc(8*var(--u));height:calc(8*var(--u));border-radius:50%;background:rgba(255,255,255,.22)}
+nav .addr{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);padding:calc(5*var(--u)) calc(16*var(--u));border-radius:99px;color:rgba(255,255,255,.75)}
+nav .sp{margin-left:auto;display:flex;gap:calc(22*var(--u))}
+.left{position:absolute;left:calc(44*var(--u));top:calc(88*var(--u));width:calc(300*var(--u))}
+.left h2{margin:0;font-size:calc(40*var(--u));line-height:1.06;font-weight:760;letter-spacing:-.03em}
+.left p{margin:calc(13*var(--u)) 0 0;color:rgba(255,255,255,.52);font-size:calc(13*var(--u));line-height:1.55}
+.play{position:absolute;left:calc(44*var(--u));bottom:calc(34*var(--u));border:0;background:rgba(255,255,255,.94);color:#071224;font:inherit;font-weight:650;font-size:calc(12.5*var(--u));padding:calc(9*var(--u)) calc(18*var(--u));border-radius:99px;cursor:pointer;transition:transform .18s}
+.play:active{transform:scale(.94)}
+.panel{position:absolute;right:calc(36*var(--u));top:calc(72*var(--u));width:calc(252*var(--u));background:rgba(10,24,48,.55);border:1px solid rgba(110,170,255,.18);border-radius:calc(18*var(--u));padding:calc(20*var(--u)) calc(22*var(--u));backdrop-filter:blur(10px)}
+.ms{font-size:calc(27*var(--u));font-weight:760;letter-spacing:-.02em}
+.ms small{font-size:calc(14*var(--u));color:rgba(255,255,255,.6);font-weight:600}
+.curve{width:100%;height:calc(52*var(--u));margin:calc(8*var(--u)) 0 calc(12*var(--u));display:block}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:calc(10.5*var(--u));line-height:1.75;color:rgba(160,200,255,.78);border-top:1px solid rgba(110,170,255,.14);padding-top:calc(11*var(--u));white-space:pre}
+.stats{display:flex;gap:calc(12*var(--u));margin-top:calc(14*var(--u))}
+.stat{flex:1;border:1px solid rgba(110,170,255,.2);border-radius:calc(12*var(--u));padding:calc(10*var(--u)) calc(13*var(--u));background:rgba(16,42,84,.45)}
+.stat b{font-size:calc(19*var(--u))}
+.stat span{display:block;color:rgba(255,255,255,.48);font-size:calc(10.5*var(--u));margin-top:calc(2*var(--u))}
+</style><div class="stage">
+<svg class="waves" viewBox="0 0 560 400" preserveAspectRatio="none">${waves}</svg>
+<nav><div class="dots"><i></i><i></i><i></i></div><span class="addr">aether.research</span><div class="sp"><span>Model</span><span>API</span><span>Docs</span></div></nav>
+<div class="left"><h2>Intelligence,<br>distilled.</h2><p>Aether-3 multimodal frontier model,<br>built for real-time reasoning.</p></div>
+<button class="play">Open Playground</button>
+<div class="panel"><div class="ms">18<small> ms</small></div>
+<svg class="curve" viewBox="0 0 208 52"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#409cff" stop-opacity=".45"/><stop offset="1" stop-color="#409cff" stop-opacity="0"/></linearGradient></defs>
+<path d="M0 40 C 40 38, 62 20, 104 24 S 172 12, 208 16 L208 52 L0 52 Z" fill="url(#g)"/>
+<path d="M0 40 C 40 38, 62 20, 104 24 S 172 12, 208 16" fill="none" stroke="#5ea9ff" stroke-width="2"/></svg>
+<div class="code">const aether = new Aether();
+await aether.reason({
+  input: stream, mode: "live"
+});</div>
+<div class="stats"><div class="stat"><b>94.2%</b><span>accuracy</span></div><div class="stat"><b>1M</b><span>context</span></div></div>
+</div></div>`;
+      const q=s=>root.querySelector(s);
+      let live=false;
+      this.on(q('.play'),'click',()=>{live=!live;q('.stage').classList.toggle('live',live);q('.play').textContent=live?'Playground Live':'Open Playground';this.emit({value:live?1:0,label:'Open Playground'});});
+      this.on(q('.panel'),'click',()=>this.emit({value:18,label:'18ms'}));
     }
   }
   customElements.define(tag,El);

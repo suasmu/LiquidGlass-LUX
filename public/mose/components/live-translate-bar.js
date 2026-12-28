@@ -13,37 +13,42 @@
       root.innerHTML=`<style>
 :host{display:block;width:min(680px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,'PingFang SC',sans-serif;color:#18191e;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/680)}
 *{box-sizing:border-box}
-.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:linear-gradient(180deg,#f5f6fa,#eceef4);overflow:hidden;user-select:none}
-.card{position:absolute;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);box-shadow:0 calc(18*var(--u)) calc(40*var(--u)) rgba(35,40,70,.14),inset 0 1px 0 #fff;border-radius:calc(22*var(--u))}
-.btn{border:0;cursor:pointer;font:inherit;font-weight:600;background:#18191e;color:#fff;border-radius:99px;padding:calc(10*var(--u)) calc(20*var(--u));font-size:calc(15*var(--u));transition:transform .18s}
-.btn:active{transform:scale(.95)}
-.seg{display:flex;background:rgba(120,125,145,.16);border-radius:99px;padding:calc(4*var(--u));gap:calc(2*var(--u))}
-.seg button{border:0;background:transparent;font:inherit;font-size:calc(14*var(--u));font-weight:550;color:#555a68;padding:calc(8*var(--u)) calc(18*var(--u));border-radius:99px;cursor:pointer;transition:all .3s cubic-bezier(.3,1.4,.4,1)}
-.seg button.on{background:#fff;color:#0a6cff;box-shadow:0 2px 10px rgba(30,35,60,.16)}
-input[type=range]{-webkit-appearance:none;width:100%;height:calc(8*var(--u));border-radius:99px;background:rgba(120,125,145,.25);outline:none}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:calc(30*var(--u));height:calc(30*var(--u));border-radius:50%;background:rgba(255,255,255,.92);border:1px solid rgba(0,0,0,.06);box-shadow:0 3px 12px rgba(30,35,60,.25),inset 0 1px 0 #fff;cursor:grab}
-.lab{font-size:calc(13*var(--u));color:#7a7f8e;font-weight:550;letter-spacing:.04em}
-.big{font-size:calc(44*var(--u));font-weight:750;letter-spacing:-.02em}
-.card2{position:absolute;left:50%;top:calc(64*var(--u));transform:translateX(-50%);width:calc(470*var(--u));padding:calc(26*var(--u)) calc(30*var(--u));border-radius:calc(26*var(--u));background:rgba(255,255,255,.9);box-shadow:0 calc(22*var(--u)) calc(48*var(--u)) rgba(35,45,80,.16)}
-.langs{display:flex;align-items:center;gap:calc(16*var(--u));font-size:calc(15*var(--u))}
-.swap{margin-left:auto;width:calc(40*var(--u));height:calc(40*var(--u));border-radius:50%;border:0;background:#eef2ff;color:#0a6cff;font-size:calc(18*var(--u));cursor:pointer;transition:transform .45s cubic-bezier(.3,1.5,.4,1)}
-.swap:active{transform:rotate(180deg)}
-.src{font-size:calc(24*var(--u));font-weight:650;margin:calc(22*var(--u)) 0 calc(8*var(--u))}
-.dst{font-size:calc(24*var(--u));font-weight:650;color:#0a6cff;margin:0}
-.bar{position:absolute;left:50%;bottom:calc(44*var(--u));transform:translateX(-50%)}</style><div class="stage"><div class="card2"><div class="langs"><b class="from">English</b><button class="swap">⇄</button><b class="to">中文</b></div>
-<p class="src">Where is the nearest station?</p><p class="dst">最近的车站在哪里？</p></div>
-<div class="seg bar"><button data-i="0" class="on">Station</button><button data-i="1">Coffee</button><button data-i="2">Thanks</button></div></div>`;
+.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:#fbfbfc;overflow:hidden;user-select:none}
+.seg{display:flex;background:rgba(150,155,175,.22);border-radius:99px;padding:calc(4*var(--u));gap:calc(2*var(--u))}
+.seg button{border:0;background:transparent;font:inherit;font-size:calc(15*var(--u));font-weight:550;color:#5a5f6e;padding:calc(9*var(--u)) calc(21*var(--u));border-radius:99px;cursor:pointer;transition:all .35s cubic-bezier(.3,1.4,.4,1)}
+.seg button.on{background:#fff;color:#0a6cff;box-shadow:0 calc(3*var(--u)) calc(12*var(--u)) rgba(30,35,60,.18)}
+
+.tcard{position:absolute;left:50%;transform:translateX(-50%);width:calc(364*var(--u));height:calc(98*var(--u));border-radius:calc(22*var(--u));background:#fff;box-shadow:0 calc(18*var(--u)) calc(42*var(--u)) rgba(35,45,80,.14),inset 0 1px 0 #fff;padding:calc(17*var(--u)) calc(25*var(--u))}
+.src-card{top:calc(64*var(--u))}.dst-card{top:calc(238*var(--u))}
+.head{display:flex;align-items:center;gap:calc(9*var(--u));font-size:calc(13*var(--u))}
+.head b{font-weight:750;letter-spacing:.05em}
+.head span{color:#8a8f9e;font-weight:550}
+.dst-card .head b{color:#0a6cff}
+.spk{margin-left:auto;border:0;background:transparent;cursor:pointer;padding:calc(4*var(--u));color:#a6abb9;transition:color .25s,transform .25s}
+.spk:hover{color:#0a6cff}.spk:active{transform:scale(.88)}
+.spk svg{width:calc(19*var(--u));height:calc(19*var(--u));fill:currentColor;display:block}
+.txt{margin-top:calc(11*var(--u));font-size:calc(25*var(--u));font-weight:650;letter-spacing:-.01em;transition:opacity .25s,transform .25s}
+.dst-card .txt{color:#0a6cff}
+.txt.swap{opacity:0;transform:translateY(calc(7*var(--u)))}
+.dots{position:absolute;left:50%;top:calc(200*var(--u));transform:translate(-50%,-50%);width:calc(300*var(--u));border-top:calc(3*var(--u)) dotted rgba(10,132,255,.35)}
+.mic{position:absolute;left:50%;top:calc(200*var(--u));transform:translate(-50%,-50%);width:calc(72*var(--u));height:calc(72*var(--u));border-radius:50%;border:calc(4*var(--u)) solid #fff;background:linear-gradient(150deg,#4db2ff,#0a6cff);box-shadow:0 calc(16*var(--u)) calc(36*var(--u)) rgba(10,110,255,.45);cursor:pointer;display:grid;place-items:center;z-index:2;padding:0;transition:transform .2s}
+.mic:active{transform:translate(-50%,-50%) scale(.92)}
+.mic svg{width:calc(30*var(--u));height:calc(30*var(--u));fill:#fff}
+.mic:before{content:'';position:absolute;inset:calc(-11*var(--u));border-radius:50%;border:calc(2.5*var(--u)) solid rgba(10,132,255,.4);animation:ripple 2.1s ease-out infinite}
+@keyframes ripple{0%{transform:scale(.85);opacity:.8}100%{transform:scale(1.35);opacity:0}}
+</style><div class="stage"><div class="tcard src-card"><div class="head"><b>EN</b><span>English</span><button class="spk" aria-label="speak english"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a3.5 3.5 0 0 0-2-3.15v6.3a3.5 3.5 0 0 0 2-3.15z"/></svg></button></div><div class="txt src">Hello, ready?</div></div><i class="dots"></i><button class="mic" aria-label="translate"><svg viewBox="0 0 24 24"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 1 0-7 0v5A3.5 3.5 0 0 0 12 15zm6-3.5a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.94V22h2v-2.56A8 8 0 0 0 20 11.5h-2z"/></svg></button><div class="tcard dst-card"><div class="head"><b>DE</b><span>German</span><button class="spk" aria-label="speak german"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a3.5 3.5 0 0 0-2-3.15v6.3a3.5 3.5 0 0 0 2-3.15z"/></svg></button></div><div class="txt dst">Hallo, bereit?</div></div></div>`;
       const q=s=>root.querySelector(s), qa=s=>[...root.querySelectorAll(s)];
-      
-const pairs=[['Where is the nearest station?','最近的车站在哪里？'],['One coffee, please.','请给我一杯咖啡。'],['Thank you so much!','非常感谢你！']];
-let idx=0,flipped=false;const src=q('.src'),dst=q('.dst');
-const render=()=>{src.textContent=flipped?pairs[idx][1]:pairs[idx][0];
- dst.textContent=flipped?pairs[idx][0]:pairs[idx][1];
- q('.from').textContent=flipped?'中文':'English';q('.to').textContent=flipped?'English':'中文';};
-qa('.bar button').forEach(b=>this.on(b,'click',()=>{idx=+b.dataset.i;
- qa('.bar button').forEach(x=>x.classList.toggle('on',x===b));render();
- this.emit({value:idx,label:b.textContent});}));
-this.on(q('.swap'),'click',()=>{flipped=!flipped;render();this.emit({value:flipped?'zh-en':'en-zh',label:'swap'});});
+
+const pairs=[['Hello, ready?','Hallo, bereit?'],['One coffee, please.','Einen Kaffee, bitte.'],['Thank you so much!','Vielen Dank!']];
+let idx=0;const src=q('.src'),dst=q('.dst');
+this.on(q('.mic'),'click',()=>{idx=(idx+1)%pairs.length;
+ src.classList.add('swap');dst.classList.add('swap');
+ setTimeout(()=>{src.textContent=pairs[idx][0];dst.textContent=pairs[idx][1];
+  src.classList.remove('swap');dst.classList.remove('swap');},240);
+ this.emit({value:idx,label:pairs[idx][1]});});
+qa('.spk').forEach((b,i)=>this.on(b,'click',()=>{
+ b.animate([{transform:'scale(1)'},{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:380,easing:'ease-out'});
+ this.emit({value:i===0?'en':'de',label:'speak'});}));
 
     }
   }

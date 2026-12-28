@@ -10,35 +10,45 @@
     every(ms,fn){const id=setInterval(fn,ms);this._timers.push(id);return id;}
     mount(){
       const root=this.shadowRoot;
-      root.innerHTML=`<style>
-:host{display:block;width:min(680px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,'PingFang SC',sans-serif;color:#18191e;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/680)}
+      root.innerHTML=`<style>:host{display:block;width:min(680px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,'PingFang SC',sans-serif;color:#17181d;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/680)}
 *{box-sizing:border-box}
-.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:linear-gradient(180deg,#f5f6fa,#eceef4);overflow:hidden;user-select:none}
-.card{position:absolute;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);box-shadow:0 calc(18*var(--u)) calc(40*var(--u)) rgba(35,40,70,.14),inset 0 1px 0 #fff;border-radius:calc(22*var(--u))}
-.btn{border:0;cursor:pointer;font:inherit;font-weight:600;background:#18191e;color:#fff;border-radius:99px;padding:calc(10*var(--u)) calc(20*var(--u));font-size:calc(15*var(--u));transition:transform .18s}
-.btn:active{transform:scale(.95)}
-.seg{display:flex;background:rgba(120,125,145,.16);border-radius:99px;padding:calc(4*var(--u));gap:calc(2*var(--u))}
-.seg button{border:0;background:transparent;font:inherit;font-size:calc(14*var(--u));font-weight:550;color:#555a68;padding:calc(8*var(--u)) calc(18*var(--u));border-radius:99px;cursor:pointer;transition:all .3s cubic-bezier(.3,1.4,.4,1)}
-.seg button.on{background:#fff;color:#0a6cff;box-shadow:0 2px 10px rgba(30,35,60,.16)}
-input[type=range]{-webkit-appearance:none;width:100%;height:calc(8*var(--u));border-radius:99px;background:rgba(120,125,145,.25);outline:none}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:calc(30*var(--u));height:calc(30*var(--u));border-radius:50%;background:rgba(255,255,255,.92);border:1px solid rgba(0,0,0,.06);box-shadow:0 3px 12px rgba(30,35,60,.25),inset 0 1px 0 #fff;cursor:grab}
-.lab{font-size:calc(13*var(--u));color:#7a7f8e;font-weight:550;letter-spacing:.04em}
-.big{font-size:calc(44*var(--u));font-weight:750;letter-spacing:-.02em}
-.glass2{position:absolute;left:calc(150*var(--u));top:50%;transform:translateY(-54%);width:calc(190*var(--u));height:calc(270*var(--u));border-radius:calc(18*var(--u)) calc(18*var(--u)) calc(34*var(--u)) calc(34*var(--u));background:rgba(255,255,255,.55);border:calc(3*var(--u)) solid rgba(255,255,255,.95);box-shadow:0 calc(22*var(--u)) calc(46*var(--u)) rgba(30,80,140,.25);overflow:hidden}
-.water{position:absolute;left:0;right:0;bottom:0;height:60%;background:linear-gradient(180deg,rgba(90,200,250,.75),rgba(10,132,255,.9));transition:height .8s cubic-bezier(.3,1.3,.4,1)}
-.water svg{position:absolute;left:0;top:calc(-18*var(--u));width:200%;height:calc(24*var(--u));animation:wave 2.6s linear infinite}
-@keyframes wave{to{transform:translateX(-50%)}}
-.read3{position:absolute;right:calc(130*var(--u));top:calc(130*var(--u));display:grid;gap:calc(6*var(--u))}
-.read3 b{font-size:calc(46*var(--u))}.read3 span{color:#7a7f8e;font-weight:600}
-.add{position:absolute;right:calc(130*var(--u));bottom:calc(96*var(--u))}</style><div class="stage"><div class="glass2"><div class="water"><svg viewBox="0 0 200 40" preserveAspectRatio="none"><path d="M0 22 Q 25 8 50 22 T 100 22 T 150 22 T 200 22 V40 H0 Z" fill="rgba(90,200,250,.85)"/></svg></div></div>
-<div class="read3"><b>1.2 L</b><span>of 2.0 L goal</span></div><button class="btn add">+ 250 ml</button></div>`;
+.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:#fdfdfe;overflow:hidden;user-select:none}
+.pill{background:#fff;border:1px solid rgba(20,25,50,.05);box-shadow:0 calc(14*var(--u)) calc(36*var(--u)) rgba(35,45,90,.13),0 calc(2*var(--u)) calc(8*var(--u)) rgba(35,45,90,.07),inset 0 1px 0 #fff}
+
+.card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(196*var(--u));height:calc(268*var(--u));border-radius:calc(28*var(--u));background:#fff;border:1px solid rgba(20,25,50,.04);box-shadow:0 calc(20*var(--u)) calc(46*var(--u)) rgba(35,45,90,.14);overflow:visible}
+.inner{position:absolute;inset:0;border-radius:calc(28*var(--u));overflow:hidden}
+.head{position:absolute;left:calc(22*var(--u));top:calc(20*var(--u));z-index:2}
+.lab{font-size:calc(12.5*var(--u));font-weight:650;color:#0a6cff;display:flex;align-items:center;gap:calc(5*var(--u))}
+.lab svg{width:calc(11*var(--u));height:calc(11*var(--u))}
+.amt{font-size:calc(33*var(--u));font-weight:780;letter-spacing:-.02em;margin-top:calc(6*var(--u));font-variant-numeric:tabular-nums}
+.goal{font-size:calc(13*var(--u));font-weight:600;color:#35a7ff;margin-top:calc(3*var(--u))}
+.water{position:absolute;left:0;right:0;bottom:0;height:42%;transition:height .8s cubic-bezier(.3,1.2,.35,1)}
+.water svg{position:absolute;left:0;top:calc(-16*var(--u));width:200%;height:calc(18*var(--u));animation:drift 4s linear infinite}
+@keyframes drift{to{transform:translateX(-50%)}}
+.fill{position:absolute;inset:0;background:linear-gradient(180deg,#4db8ff,#0a6cff)}
+.bub{position:absolute;border-radius:50%;background:rgba(255,255,255,.45)}
+.add{position:absolute;right:calc(-16*var(--u));bottom:calc(26*var(--u));z-index:3;border:0;cursor:pointer;font:inherit;font-size:calc(13.5*var(--u));font-weight:700;color:#0a6cff;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-radius:99px;padding:calc(9*var(--u)) calc(16*var(--u));box-shadow:0 calc(10*var(--u)) calc(24*var(--u)) rgba(10,108,255,.28);display:flex;align-items:center;gap:calc(5*var(--u));transition:transform .18s}
+.add:active{transform:scale(.92)}
+.add svg{width:calc(11*var(--u));height:calc(11*var(--u))}
+</style><div class="stage"><div class="card"><div class="inner">
+<div class="head"><div class="lab"><svg viewBox="0 0 24 24" fill="#0a6cff"><path d="M12 2.7 5.6 10a8 8 0 1 0 12.8 0z"/></svg>Hydration</div>
+<div class="amt">1.36 L</div><div class="goal">55% Goal</div></div>
+<div class="water"><svg viewBox="0 0 400 18" preserveAspectRatio="none"><path d="M0 12 Q50 2 100 12 T200 12 T300 12 T400 12 V18 H0 Z" fill="#4db8ff" opacity=".55"/><path d="M0 14 Q50 5 100 14 T200 14 T300 14 T400 14 V18 H0 Z" fill="#2ea8ff"/></svg>
+<div class="fill"></div>
+<span class="bub" style="left:22%;bottom:18%;width:calc(9*var(--u));height:calc(9*var(--u))"></span>
+<span class="bub" style="left:58%;bottom:34%;width:calc(6*var(--u));height:calc(6*var(--u))"></span>
+<span class="bub" style="left:78%;bottom:12%;width:calc(11*var(--u));height:calc(11*var(--u))"></span>
+</div></div>
+<button class="add"><svg viewBox="0 0 24 24" fill="#0a6cff"><path d="M12 2.7 5.6 10a8 8 0 1 0 12.8 0z"/></svg>+250ml</button>
+</div></div>`;
       const q=s=>root.querySelector(s), qa=s=>[...root.querySelectorAll(s)];
-      
-let ml=1200;const water=q('.water'),read=q('.read3 b');
-const set=()=>{water.style.height=Math.min(100,ml/2000*100)+'%';
- read.textContent=(ml/1000).toFixed(2).replace(/0$/,'')+' L';};
-set();
-this.on(q('.add'),'click',()=>{ml=Math.min(2000,ml+250);set();
+
+let ml=1360;const GOAL=2470;
+const render=()=>{q('.amt').textContent=(ml/1000).toFixed(2)+' L';
+ q('.goal').textContent=Math.round(ml/GOAL*100)+'% Goal';
+ q('.water').style.height=Math.min(92,ml/GOAL*100*0.78)+'%';};
+render();
+this.on(q('.add'),'click',()=>{ml=Math.min(GOAL,ml+250);render();
  this.emit({value:ml,label:'hydration'});});
 
     }

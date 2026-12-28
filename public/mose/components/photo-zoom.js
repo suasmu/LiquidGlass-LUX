@@ -10,32 +10,33 @@
     every(ms,fn){const id=setInterval(fn,ms);this._timers.push(id);return id;}
     mount(){
       const root=this.shadowRoot;
-      root.innerHTML=`<style>
-:host{display:block;width:min(680px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,'PingFang SC',sans-serif;color:#18191e;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/680)}
+      root.innerHTML=`<style>:host{display:block;width:min(680px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,'PingFang SC',sans-serif;color:#17181d;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/680)}
 *{box-sizing:border-box}
-.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:linear-gradient(180deg,#f5f6fa,#eceef4);overflow:hidden;user-select:none}
-.card{position:absolute;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);box-shadow:0 calc(18*var(--u)) calc(40*var(--u)) rgba(35,40,70,.14),inset 0 1px 0 #fff;border-radius:calc(22*var(--u))}
-.btn{border:0;cursor:pointer;font:inherit;font-weight:600;background:#18191e;color:#fff;border-radius:99px;padding:calc(10*var(--u)) calc(20*var(--u));font-size:calc(15*var(--u));transition:transform .18s}
-.btn:active{transform:scale(.95)}
-.seg{display:flex;background:rgba(120,125,145,.16);border-radius:99px;padding:calc(4*var(--u));gap:calc(2*var(--u))}
-.seg button{border:0;background:transparent;font:inherit;font-size:calc(14*var(--u));font-weight:550;color:#555a68;padding:calc(8*var(--u)) calc(18*var(--u));border-radius:99px;cursor:pointer;transition:all .3s cubic-bezier(.3,1.4,.4,1)}
-.seg button.on{background:#fff;color:#0a6cff;box-shadow:0 2px 10px rgba(30,35,60,.16)}
-input[type=range]{-webkit-appearance:none;width:100%;height:calc(8*var(--u));border-radius:99px;background:rgba(120,125,145,.25);outline:none}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:calc(30*var(--u));height:calc(30*var(--u));border-radius:50%;background:rgba(255,255,255,.92);border:1px solid rgba(0,0,0,.06);box-shadow:0 3px 12px rgba(30,35,60,.25),inset 0 1px 0 #fff;cursor:grab}
-.lab{font-size:calc(13*var(--u));color:#7a7f8e;font-weight:550;letter-spacing:.04em}
-.big{font-size:calc(44*var(--u));font-weight:750;letter-spacing:-.02em}
-.frame{position:absolute;left:50%;top:calc(42*var(--u));transform:translateX(-50%);width:calc(470*var(--u));height:calc(252*var(--u));border-radius:calc(22*var(--u));overflow:hidden;box-shadow:0 calc(22*var(--u)) calc(48*var(--u)) rgba(30,40,80,.28)}
-.frame img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.3,1.25,.35,1)}
-.bar{position:absolute;left:50%;bottom:calc(40*var(--u));transform:translateX(-50%);background:rgba(28,30,38,.88)}
-.bar button{color:rgba(255,255,255,.75)}.bar button.on{background:#fff;color:#18191e}</style><div class="stage"><div class="frame"><img src="/mose/media/cover.webp" alt=""></div>
-<div class="seg bar"><button data-z="0.5">0.5×</button><button data-z="1" class="on">1×</button><button data-z="2">2×</button></div></div>`;
+.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:#fdfdfe;overflow:hidden;user-select:none}
+.pill{background:#fff;border:1px solid rgba(20,25,50,.05);box-shadow:0 calc(14*var(--u)) calc(36*var(--u)) rgba(35,45,90,.13),0 calc(2*var(--u)) calc(8*var(--u)) rgba(35,45,90,.07),inset 0 1px 0 #fff}
+
+.wrap{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:calc(360*var(--u))}
+.frame{height:calc(198*var(--u));border-radius:calc(18*var(--u));overflow:hidden;box-shadow:0 calc(18*var(--u)) calc(40*var(--u)) rgba(35,45,90,.20)}
+.frame img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .7s cubic-bezier(.3,1.2,.35,1)}
+.ruler{position:relative;margin-top:calc(20*var(--u));height:calc(44*var(--u))}
+.ticks{position:absolute;left:calc(28*var(--u));right:calc(28*var(--u));top:0;height:calc(10*var(--u));background:repeating-linear-gradient(90deg,#cfd5e2 0 1.5px,transparent 1.5px calc(18*var(--u)))}
+.zoom{position:absolute;top:calc(12*var(--u));transform:translateX(-50%);border:0;background:transparent;font:inherit;font-size:calc(14*var(--u));font-weight:600;color:#9aa1b1;cursor:pointer;padding:calc(7*var(--u)) calc(15*var(--u));border-radius:99px;transition:all .3s cubic-bezier(.3,1.4,.4,1)}
+.zoom.on{background:#fff;color:#17181d;box-shadow:0 calc(6*var(--u)) calc(18*var(--u)) rgba(35,45,90,.16)}
+</style><div class="stage"><div class="wrap">
+<div class="frame"><img src="/mose/media/coast.webp" alt=""></div>
+<div class="ruler"><div class="ticks"></div>
+<button class="zoom on" data-z="0.5" style="left:12%">0.5x</button>
+<button class="zoom" data-z="1" style="left:38%">1x</button>
+<button class="zoom" data-z="2" style="left:64%">2x</button>
+<button class="zoom" data-z="5" style="left:88%">5x</button>
+</div></div></div>`;
       const q=s=>root.querySelector(s), qa=s=>[...root.querySelectorAll(s)];
-      
-const img=q('.frame img');
-qa('.bar button').forEach(b=>this.on(b,'click',()=>{
- qa('.bar button').forEach(x=>x.classList.toggle('on',x===b));
- img.style.transform=`scale(${b.dataset.z==='0.5'?0.72:b.dataset.z==='2'?1.9:1})`;
- this.emit({value:b.dataset.z,label:b.textContent});}));
+
+const img=q('img'),scale={'0.5':1,'1':1.7,'2':2.6,'5':3.8};
+qa('.zoom').forEach(b=>this.on(b,'click',()=>{
+ qa('.zoom').forEach(x=>x.classList.toggle('on',x===b));
+ img.style.transform=`scale(${scale[b.dataset.z]})`;
+ this.emit({value:b.dataset.z+'x',label:'zoom'});}));
 
     }
   }

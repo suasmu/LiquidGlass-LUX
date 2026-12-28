@@ -13,43 +13,53 @@
       root.innerHTML=`<style>
 :host{display:block;width:min(680px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,'PingFang SC',sans-serif;color:#18191e;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/680)}
 *{box-sizing:border-box}
-.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:linear-gradient(180deg,#f5f6fa,#eceef4);overflow:hidden;user-select:none}
-.card{position:absolute;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);box-shadow:0 calc(18*var(--u)) calc(40*var(--u)) rgba(35,40,70,.14),inset 0 1px 0 #fff;border-radius:calc(22*var(--u))}
-.btn{border:0;cursor:pointer;font:inherit;font-weight:600;background:#18191e;color:#fff;border-radius:99px;padding:calc(10*var(--u)) calc(20*var(--u));font-size:calc(15*var(--u));transition:transform .18s}
-.btn:active{transform:scale(.95)}
-.seg{display:flex;background:rgba(120,125,145,.16);border-radius:99px;padding:calc(4*var(--u));gap:calc(2*var(--u))}
-.seg button{border:0;background:transparent;font:inherit;font-size:calc(14*var(--u));font-weight:550;color:#555a68;padding:calc(8*var(--u)) calc(18*var(--u));border-radius:99px;cursor:pointer;transition:all .3s cubic-bezier(.3,1.4,.4,1)}
-.seg button.on{background:#fff;color:#0a6cff;box-shadow:0 2px 10px rgba(30,35,60,.16)}
-input[type=range]{-webkit-appearance:none;width:100%;height:calc(8*var(--u));border-radius:99px;background:rgba(120,125,145,.25);outline:none}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:calc(30*var(--u));height:calc(30*var(--u));border-radius:50%;background:rgba(255,255,255,.92);border:1px solid rgba(0,0,0,.06);box-shadow:0 3px 12px rgba(30,35,60,.25),inset 0 1px 0 #fff;cursor:grab}
-.lab{font-size:calc(13*var(--u));color:#7a7f8e;font-weight:550;letter-spacing:.04em}
-.big{font-size:calc(44*var(--u));font-weight:750;letter-spacing:-.02em}
-.thermo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(310*var(--u));height:calc(310*var(--u));border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#e9edf5);box-shadow:0 calc(26*var(--u)) calc(54*var(--u)) rgba(35,45,80,.22);touch-action:none;cursor:grab}
-.thermo svg{position:absolute;inset:0;width:100%;height:100%}
-.arc{transform:rotate(135deg);transform-origin:center;transition:stroke-dashoffset .2s,stroke .3s}
-.read2{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
-.read2 b{font-size:calc(66*var(--u));letter-spacing:-.03em}.read2 span{color:#7a7f8e;font-weight:650}
-.knob{position:absolute;width:calc(34*var(--u));height:calc(34*var(--u));border-radius:50%;background:#fff;box-shadow:0 5px 16px rgba(0,0,0,.25);transform:translate(-50%,-50%)}</style><div class="stage"><div class="thermo"><svg viewBox="0 0 300 300"><circle cx="150" cy="150" r="128" fill="none" stroke="#e3e7f0" stroke-width="17"/><circle class="arc" cx="150" cy="150" r="128" fill="none" stroke="#ff9500" stroke-width="17" stroke-linecap="round"/></svg>
-<div class="read2"><b>22°</b><span>Heating</span></div><div class="knob"></div></div></div>`;
+.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:radial-gradient(60% 70% at 50% 45%,#fff,#fbfbfd 70%,#f6f7fa);overflow:hidden;user-select:none}
+.w{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.card{background:#fff;border:1px solid rgba(20,30,60,.05);box-shadow:0 calc(24*var(--u)) calc(50*var(--u)) rgba(70,100,180,.16),0 calc(4*var(--u)) calc(14*var(--u)) rgba(70,100,180,.08);border-radius:calc(24*var(--u))}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.pill{display:inline-flex;align-items:center;gap:calc(6*var(--u));padding:calc(8*var(--u)) calc(16*var(--u));border-radius:99px;font-size:calc(14*var(--u));font-weight:600;color:#5b6070;background:#fff;box-shadow:0 calc(6*var(--u)) calc(18*var(--u)) rgba(70,100,180,.12);transition:all .3s cubic-bezier(.3,1.4,.4,1)}
+.pill.on{color:#0a6cff;box-shadow:0 0 0 calc(1.5*var(--u)) #7db8ff,0 calc(8*var(--u)) calc(20*var(--u)) rgba(10,108,255,.18)}
+.pill:active{transform:scale(.94)}
+
+.wrapt{display:flex;align-items:center;gap:calc(22*var(--u))}
+.pm{width:calc(48*var(--u));height:calc(48*var(--u));border-radius:50%;background:#fff;font-size:calc(24*var(--u));font-weight:600;color:#3c4150;box-shadow:0 calc(12*var(--u)) calc(28*var(--u)) rgba(70,100,180,.16);transition:transform .2s}
+.pm:active{transform:scale(.9)}
+.cth{width:calc(330*var(--u));padding:calc(24*var(--u)) calc(30*var(--u)) calc(22*var(--u));text-align:center;border-radius:calc(28*var(--u))}
+.mode{color:#0a84ff;font-size:calc(14*var(--u));font-weight:700}
+.temp{font-size:calc(72*var(--u));font-weight:750;letter-spacing:-.03em;line-height:1.12}
+.temp sup{font-size:calc(30*var(--u));color:#0a84ff}
+.slider{position:relative;height:calc(5*var(--u));border-radius:99px;background:#e6ebf5;margin:calc(10*var(--u)) calc(38*var(--u)) calc(22*var(--u));touch-action:none;cursor:ew-resize}
+.fill{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:#0a84ff}
+.sknob{position:absolute;top:50%;width:calc(17*var(--u));height:calc(17*var(--u));border-radius:50%;background:#0a84ff;border:calc(3*var(--u)) solid #fff;transform:translate(-50%,-50%);box-shadow:0 calc(4*var(--u)) calc(12*var(--u)) rgba(10,132,255,.45)}
+.seg{display:flex;background:#f1f4fa;border-radius:99px;padding:calc(4*var(--u))}
+.seg button{flex:1;padding:calc(9*var(--u)) 0;border-radius:99px;font-size:calc(14*var(--u));font-weight:650;color:#8a8f9d;transition:all .3s}
+.seg button.on{background:#fff;color:#0a6cff;box-shadow:0 calc(5*var(--u)) calc(14*var(--u)) rgba(70,100,180,.18)}
+</style><div class="stage"><div class="w wrapt"><button class="pm" data-d="-1">−</button>
+<div class="card cth"><div class="mode">❄ Cool · <span class="mt">22°</span></div><div class="temp"><span class="tv">22</span><sup>°</sup></div>
+<div class="slider"><div class="fill"></div><div class="sknob"></div></div>
+<div class="seg"><button class="on" data-m="Cool">Cool</button><button data-m="Heat">Heat</button><button data-m="Auto">Auto</button></div></div>
+<button class="pm" data-d="1">+</button></div></div>`;
       const q=s=>root.querySelector(s), qa=s=>[...root.querySelectorAll(s)];
-      
-const thermo=q('.thermo'),arc=q('.arc'),read=q('.read2 b'),sub=q('.read2 span'),knob=q('.knob');
-const C=2*Math.PI*128;arc.setAttribute('stroke-dasharray',C*0.75+' '+C);
-let temp=22;
-const set=t=>{temp=Math.max(10,Math.min(32,t));const p=(temp-10)/22;
- arc.setAttribute('stroke-dashoffset',C*0.75*(1-p));
- arc.setAttribute('stroke',temp<18?'#0a84ff':temp<25?'#ff9500':'#ff3b30');
- read.textContent=Math.round(temp)+'°';sub.textContent=temp<18?'Cooling':temp<25?'Heating':'Hot';
- const a=(135+p*270)*Math.PI/180,u=thermo.clientWidth/310;
- knob.style.left=(155+128*Math.cos(a))*u+'px';knob.style.top=(155+128*Math.sin(a))*u+'px';};
-set(22);
-const drag=e=>{const r=thermo.getBoundingClientRect();
- let a=Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI;
- let p=((a-135+360)%360)/270;if(p>1)p=a>90?0:1;set(10+p*22);};
-this.on(thermo,'pointerdown',e=>{thermo.setPointerCapture(e.pointerId);drag(e);
- const mv=ev=>drag(ev),up=()=>{thermo.removeEventListener('pointermove',mv);thermo.removeEventListener('pointerup',up);
-  this.emit({value:Math.round(temp),label:sub.textContent});};
- thermo.addEventListener('pointermove',mv);thermo.addEventListener('pointerup',up);});
+
+let temp=22,mode='Cool';const slider=q('.slider');
+const cols={Cool:'#0a84ff',Heat:'#ff6a3d',Auto:'#30b158'},icons={Cool:'❄',Heat:'☀',Auto:'◐'};
+const render=()=>{q('.tv').textContent=temp;q('.mt').textContent=temp+'°';
+ const p=(temp-16)/14*100;q('.fill').style.width=p+'%';q('.sknob').style.left=p+'%';
+ q('.fill').style.background=cols[mode];q('.sknob').style.background=cols[mode];
+ q('.mode').style.color=cols[mode];q('.mode').firstChild.textContent=icons[mode]+' '+mode+' · ';
+ q('.temp sup').style.color=cols[mode];};
+render();
+qa('.pm').forEach(b=>this.on(b,'click',()=>{temp=Math.max(16,Math.min(30,temp+ +b.dataset.d));render();
+ this.emit({value:temp,label:mode});}));
+qa('.seg button').forEach(b=>this.on(b,'click',()=>{mode=b.dataset.m;
+ qa('.seg button').forEach(x=>x.classList.toggle('on',x===b));render();
+ this.emit({value:temp,label:mode});}));
+const drag=e=>{const r=slider.getBoundingClientRect();
+ temp=Math.round(16+Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*14);render();};
+this.on(slider,'pointerdown',e=>{slider.setPointerCapture(e.pointerId);drag(e);
+ const mv=ev=>drag(ev),up=()=>{slider.removeEventListener('pointermove',mv);slider.removeEventListener('pointerup',up);
+  this.emit({value:temp,label:mode});};
+ slider.addEventListener('pointermove',mv);slider.addEventListener('pointerup',up);});
 
     }
   }

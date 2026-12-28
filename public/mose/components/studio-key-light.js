@@ -11,32 +11,63 @@
     mount(){
       const root=this.shadowRoot;
       root.innerHTML=`<style>
-:host{display:block;width:min(680px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,'PingFang SC',sans-serif;color:#18191e;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/680)}
+:host{display:block;width:min(680px,100%);container-type:inline-size;font-family:Inter,system-ui,-apple-system,'PingFang SC',sans-serif;color:#2b2620;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/680)}
 *{box-sizing:border-box}
-.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:linear-gradient(180deg,#f5f6fa,#eceef4);overflow:hidden;user-select:none}
-.card{position:absolute;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);box-shadow:0 calc(18*var(--u)) calc(40*var(--u)) rgba(35,40,70,.14),inset 0 1px 0 #fff;border-radius:calc(22*var(--u))}
-.btn{border:0;cursor:pointer;font:inherit;font-weight:600;background:#18191e;color:#fff;border-radius:99px;padding:calc(10*var(--u)) calc(20*var(--u));font-size:calc(15*var(--u));transition:transform .18s}
-.btn:active{transform:scale(.95)}
-.seg{display:flex;background:rgba(120,125,145,.16);border-radius:99px;padding:calc(4*var(--u));gap:calc(2*var(--u))}
-.seg button{border:0;background:transparent;font:inherit;font-size:calc(14*var(--u));font-weight:550;color:#555a68;padding:calc(8*var(--u)) calc(18*var(--u));border-radius:99px;cursor:pointer;transition:all .3s cubic-bezier(.3,1.4,.4,1)}
-.seg button.on{background:#fff;color:#0a6cff;box-shadow:0 2px 10px rgba(30,35,60,.16)}
-input[type=range]{-webkit-appearance:none;width:100%;height:calc(8*var(--u));border-radius:99px;background:rgba(120,125,145,.25);outline:none}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:calc(30*var(--u));height:calc(30*var(--u));border-radius:50%;background:rgba(255,255,255,.92);border:1px solid rgba(0,0,0,.06);box-shadow:0 3px 12px rgba(30,35,60,.25),inset 0 1px 0 #fff;cursor:grab}
-.lab{font-size:calc(13*var(--u));color:#7a7f8e;font-weight:550;letter-spacing:.04em}
-.big{font-size:calc(44*var(--u));font-weight:750;letter-spacing:-.02em}
-.stage.dark2{background:radial-gradient(circle at 50% 40%,#3a3f52,#171923 75%)}
-.orb3{position:absolute;left:50%;top:calc(170*var(--u));transform:translate(-50%,-50%);width:calc(230*var(--u));height:calc(230*var(--u));border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff,#cfd6e4 45%,#7d8699 78%,#4a5164);box-shadow:0 calc(34*var(--u)) calc(60*var(--u)) rgba(0,0,0,.55);overflow:hidden}
-.shade{position:absolute;inset:0;background:radial-gradient(circle at 32% 28%,transparent 40%,rgba(10,14,30,.55) 88%)}
-.ctl4{position:absolute;left:50%;bottom:calc(46*var(--u));transform:translateX(-50%);width:calc(430*var(--u));display:flex;align-items:center;gap:calc(16*var(--u))}</style><div class="stage dark2"><div class="orb3"><div class="shade"></div></div>
-<div class="ctl4"><span class="lab" style="color:rgba(255,255,255,.6)">Key light</span><input type="range" min="-90" max="90" value="-35"></div></div>`;
-      const q=s=>root.querySelector(s), qa=s=>[...root.querySelectorAll(s)];
-      
-const orb=q('.orb3'),shade=q('.shade'),range=q('input');
-const set=()=>{const a=+range.value,x=50+Math.sin(a*Math.PI/180)*38,y=30-Math.cos(a*Math.PI/180)*8;
- orb.style.background=`radial-gradient(circle at ${x}% ${y}%,#fff,#cfd6e4 45%,#7d8699 78%,#4a5164)`;
- shade.style.background=`radial-gradient(circle at ${x}% ${y}%,transparent 40%,rgba(10,14,30,.55) 88%)`;};
-set();this.on(range,'input',()=>{set();this.emit({value:+range.value,label:'key light'});});
-
+.stage{position:relative;height:calc(400*var(--u));border-radius:calc(24*var(--u));background:#fbfbfc;overflow:hidden;user-select:none}
+.scene{position:absolute;left:50%;top:calc(24*var(--u));transform:translateX(-50%);width:calc(392*var(--u));height:calc(272*var(--u));border-radius:calc(18*var(--u));overflow:hidden;background:linear-gradient(180deg,#efe9e0 0%,#e6ded2 68%,#d9cfc0 100%);box-shadow:0 calc(22*var(--u)) calc(44*var(--u)) rgba(90,75,55,.18);transition:background .7s}
+.scene::after{content:'';position:absolute;left:0;right:0;bottom:0;height:calc(52*var(--u));background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(120,100,75,.16));border-top:1px solid rgba(255,255,255,.5)}
+.glow{position:absolute;width:calc(300*var(--u));height:calc(300*var(--u));border-radius:50%;background:radial-gradient(circle,rgba(255,252,240,.95),rgba(255,252,240,0) 65%);transform:translate(-50%,-50%);transition:left .7s cubic-bezier(.3,1,.3,1),top .7s cubic-bezier(.3,1,.3,1);pointer-events:none}
+.arc{position:absolute;inset:0;width:100%;height:100%}
+.knob{position:absolute;width:calc(34*var(--u));height:calc(34*var(--u));border-radius:50%;background:#fff;box-shadow:0 calc(6*var(--u)) calc(18*var(--u)) rgba(90,75,55,.3);transform:translate(-50%,-50%);cursor:grab;touch-action:none;z-index:3;transition:left .7s cubic-bezier(.3,1,.3,1),top .7s cubic-bezier(.3,1,.3,1)}
+.knob.drag{transition:none}
+.pedestal{position:absolute;left:50%;bottom:calc(36*var(--u));transform:translateX(-50%);width:calc(104*var(--u));height:calc(20*var(--u));border-radius:50%;background:linear-gradient(180deg,#f4ede1,#cfc2ae);box-shadow:0 calc(8*var(--u)) calc(16*var(--u)) rgba(90,75,55,.25)}
+.vase{position:absolute;left:50%;bottom:calc(50*var(--u));transform:translateX(-50%);width:calc(52*var(--u));height:calc(84*var(--u));border-radius:calc(14*var(--u)) calc(14*var(--u)) calc(20*var(--u)) calc(20*var(--u))/calc(8*var(--u)) calc(8*var(--u)) calc(24*var(--u)) calc(24*var(--u));background:repeating-linear-gradient(180deg,#c99b7d 0 calc(9*var(--u)),#e8d9c8 calc(9*var(--u)) calc(15*var(--u)));box-shadow:inset calc(-10*var(--u)) 0 calc(16*var(--u)) rgba(110,70,45,.35),inset calc(8*var(--u)) 0 calc(12*var(--u)) rgba(255,255,255,.55)}
+.vase::before{content:'';position:absolute;left:50%;top:calc(-7*var(--u));transform:translateX(-50%);width:calc(26*var(--u));height:calc(12*var(--u));border-radius:50%;background:#a97c5f}
+.stems{position:absolute;left:50%;bottom:calc(126*var(--u));transform:translateX(-50%);width:calc(120*var(--u));height:calc(120*var(--u))}
+.seg{position:absolute;left:50%;bottom:calc(38*var(--u));transform:translateX(-50%);display:flex;gap:calc(6*var(--u))}
+.seg button{border:0;background:transparent;font:inherit;font-size:calc(13.5*var(--u));font-weight:560;color:#8a8e99;padding:calc(8*var(--u)) calc(18*var(--u));border-radius:99px;cursor:pointer;transition:all .35s cubic-bezier(.3,1.4,.4,1)}
+.seg button.on{background:#fff;color:#1c1e24;box-shadow:0 calc(4*var(--u)) calc(16*var(--u)) rgba(30,35,60,.16)}
+</style><div class="stage"><div class="scene">
+<div class="glow"></div>
+<svg class="arc" viewBox="0 0 392 272"><path d="M44 100 A 190 190 0 0 1 348 100" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="1.6"/></svg>
+<svg class="stems" viewBox="0 0 120 120">
+<path d="M60 120 C 56 84, 48 52, 34 22" fill="none" stroke="#8b9a86" stroke-width="2"/>
+<path d="M60 120 C 62 82, 70 48, 86 18" fill="none" stroke="#7d8f78" stroke-width="2"/>
+<path d="M60 120 C 60 88, 60 56, 60 28" fill="none" stroke="#93a48c" stroke-width="2"/>
+<g fill="#a7b8a0"><ellipse cx="34" cy="20" rx="9" ry="5" transform="rotate(-38 34 20)"/><ellipse cx="44" cy="42" rx="9" ry="5" transform="rotate(-30 44 42)"/><ellipse cx="86" cy="16" rx="9" ry="5" transform="rotate(34 86 16)"/><ellipse cx="76" cy="40" rx="9" ry="5" transform="rotate(28 76 40)"/><ellipse cx="60" cy="24" rx="8" ry="5"/><ellipse cx="52" cy="58" rx="8" ry="4.5" transform="rotate(-24 52 58)"/><ellipse cx="69" cy="62" rx="8" ry="4.5" transform="rotate(22 69 62)"/></g></svg>
+<div class="pedestal"></div><div class="vase"></div><div class="knob"></div>
+</div>
+<div class="seg"><button class="on">Daylight</button><button>Golden</button><button>Studio</button></div>
+</div>`;
+      const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)];
+      const scene=q('.scene'),knob=q('.knob'),glow=q('.glow');
+      let ang=-118;
+      const place=()=>{
+        const a=ang*Math.PI/180,x=196+190*Math.cos(a),y=196+190*Math.sin(a);
+        knob.style.left=`calc(${x}*var(--u))`;knob.style.top=`calc(${y}*var(--u))`;
+        glow.style.left=`calc(${x}*var(--u))`;glow.style.top=`calc(${y}*var(--u))`;
+      };
+      place();
+      const presets={
+        Daylight:{bg:'linear-gradient(180deg,#efe9e0 0%,#e6ded2 68%,#d9cfc0 100%)',ang:-118,glow:'radial-gradient(circle,rgba(255,252,240,.95),rgba(255,252,240,0) 65%)'},
+        Golden:{bg:'linear-gradient(180deg,#f3dfc2 0%,#eacfa8 68%,#d9b98c 100%)',ang:-70,glow:'radial-gradient(circle,rgba(255,196,110,.95),rgba(255,196,110,0) 65%)'},
+        Studio:{bg:'linear-gradient(180deg,#e8e8ec 0%,#d7d7de 68%,#bcbcc6 100%)',ang:-90,glow:'radial-gradient(circle,rgba(255,255,255,1),rgba(255,255,255,0) 60%)'},
+      };
+      qa('.seg button').forEach(btn=>this.on(btn,'click',()=>{
+        qa('.seg button').forEach(b=>b.classList.toggle('on',b===btn));
+        const p=presets[btn.textContent];
+        scene.style.background=p.bg;glow.style.background=p.glow;ang=p.ang;place();
+        this.emit({value:ang,label:btn.textContent});
+      }));
+      let drag=false;
+      this.on(knob,'pointerdown',e=>{drag=true;knob.classList.add('drag');knob.setPointerCapture(e.pointerId);});
+      this.on(knob,'pointermove',e=>{
+        if(!drag)return;
+        const r=scene.getBoundingClientRect(),u=r.width/392;
+        const x=(e.clientX-r.left)/u-196,y=(e.clientY-r.top)/u-196;
+        ang=Math.max(-132,Math.min(-48,Math.atan2(y,x)*180/Math.PI));place();
+      });
+      this.on(knob,'pointerup',()=>{drag=false;knob.classList.remove('drag');this.emit({value:Math.round(ang),label:'Key light'});});
     }
   }
   customElements.define(tag,El);
