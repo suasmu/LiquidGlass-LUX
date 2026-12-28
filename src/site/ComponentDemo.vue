@@ -3,7 +3,7 @@ import { t } from './locale'
 import { defineAsyncComponent, nextTick, ref } from 'vue'
 import { ArrowUpRight, AudioLines, BookOpen, Box, Ellipsis, Sparkles } from 'lucide-vue-next'
 import {
-  GlassAccordion, GlassAppleControls, GlassThinkingOrbs, GlassActionButton, GlassButton, GlassButtonGroup,
+  GlassAccordion, GlassThinkingOrbs, GlassActionButton, GlassButton, GlassButtonGroup,
   GlassCheckbox, GlassCounter, GlassRadioGroup, GlassDateReel, GlassDialog, GlassInput, GlassMenu,
   GlassMenuContent, GlassMenuItem, GlassMenuSeparator, GlassMenuTrigger,
   GlassPopover, GlassSearch, GlassSelect, GlassSlider, GlassSlideToConfirm, GlassSwitch,
@@ -158,7 +158,6 @@ function sweep(event: MouseEvent) {
       <strong class="text-3xl" aria-live="polite"><GlassCounter :value="count" :format="{ minimumFractionDigits: 1, maximumFractionDigits: 1 }" follow /> km</strong>
       <GlassButton @click="count = count < 100 ? 2480 : 52.1">{{ t('切换距离', 'Switch distance') }}</GlassButton>
     </div>
-    <GlassAppleControls v-else-if="slug === 'apple-controls'" />
     <GlassSurfaceExample v-else-if="slug === 'glass-surface'" />
     <HeroSceneExample v-else-if="slug === 'hero-scene'" />
     <SonnerExample v-else-if="slug === 'sonner'" />

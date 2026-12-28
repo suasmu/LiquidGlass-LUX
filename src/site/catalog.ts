@@ -41,7 +41,6 @@ export const catalog = [
   { slug: 'hero-scene', englishName: 'Rotating Landscapes', name: '旋转风景', component: 'HeroScene', category: '展示', description: '风景照片自动轮换，玻璃控件实时采样背景。', descriptionEn: 'Landscape photos rotate while glass controls sample the live background.' },
   { slug: 'sonner', englishName: 'Sonner', name: '消息弹窗', component: 'GlassSonner', category: '反馈', description: '堆叠的消息通知，自动收起，也可手动关闭。', descriptionEn: 'Stacked notifications that dismiss automatically or manually.' },
   { slug: 'floating-ui', englishName: 'Floating UI', name: '悬停提示', component: 'GlassFloatingTip', category: '展示', description: '悬停或聚焦时贴合触发按钮的气泡提示。', descriptionEn: 'A tooltip that stays attached to its trigger on hover or focus.' },
-  { slug: 'apple-controls', englishName: 'Apple Controls', name: '苹果控件六格', component: 'GlassAppleControls', category: '展示', description: '纯白与苹果灰交替的六格，每格只放一个 iOS 控件，开关、分段、滑块、按钮和搜索都能直接操作。', descriptionEn: 'Six alternating white and Apple-gray cells, each holding one working iOS control.' },
 ] as const satisfies readonly Entry[]
 
 export type ComponentSlug = (typeof catalog)[number]['slug']
