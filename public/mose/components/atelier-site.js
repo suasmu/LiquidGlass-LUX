@@ -103,6 +103,16 @@ background:radial-gradient(ellipse at 50% 30%,#c9cbce 0%,#b4b6ba 48%,#83868c 82%
 box-shadow:inset 0 calc(-3*var(--u)) calc(5*var(--u)) rgba(0,0,0,.30)}
 .klabel{position:absolute;right:calc(15*var(--u));bottom:calc(12*var(--u));font-size:calc(9.5*var(--u));color:#a39a86;font-weight:600;z-index:2}
 
+.lamp-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 68%;
+filter:brightness(calc(.78 + var(--bright)*.3)) var(--tf,saturate(1.02));transition:filter .45s}
+.right .glow{z-index:2}
+.mini-img{position:relative;z-index:1;height:calc(140*var(--u));width:calc(118*var(--u));object-fit:cover;object-position:50% 40%;border-radius:calc(14*var(--u));margin-bottom:calc(6*var(--u));
+filter:brightness(calc(.82 + var(--bright,.9)*.24)) var(--tf,saturate(1.02));transition:filter .45s}
+.site[data-mode="Warm"]{--tf:sepia(.38) saturate(1.12)}
+.site[data-mode="Cool"]{--tf:hue-rotate(-16deg) saturate(.72) brightness(1.05)}
+.site[data-mode="Off"]{--tf:grayscale(.45) brightness(.82)}
+.site.night .lamp-img{filter:brightness(calc(.42 + var(--bright)*.5)) var(--tf,saturate(1.05))}
+.site.night .mini-img{filter:brightness(calc(.5 + var(--bright,.9)*.45)) var(--tf,saturate(1.05))}
 /* ---------- objects screen ---------- */
 .objects{padding:calc(68*var(--u)) calc(54*var(--u)) calc(22*var(--u));display:flex;flex-direction:column}
 .obj-head{display:flex;align-items:center;margin-bottom:calc(15*var(--u))}
@@ -197,14 +207,13 @@ filter:brightness(calc(.84 + var(--bright)*.26))}
 <div class="sliderow"><div class="sliderwrap"><span class="sun">&#9728;</span><input type="range" min="0" max="100" value="90" aria-label="Brightness"></div><span class="pctv">90%</span></div>
 <div class="buyrow"><button class="buy">Add to Bag</button><span class="price">$640</span></div>
 </div>
-<div class="right"><div class="glow"></div><div class="floor"></div>
-<div class="lamp"><div class="shade"></div><div class="collar"></div><div class="stem"></div></div><span class="klabel">3600K</span>
+<div class="right"><img class="lamp-img" src="/mose/media/atelier-lamp.webp" alt="" draggable="false"><div class="glow"></div><span class="klabel">3600K</span>
 </div></section>
 <section class="sec objects" data-sec="1">
 <div class="obj-head rv"><div><h3>Objects</h3><p>Three sculptural pieces, one quiet light.</p></div>
 <div class="night-toggle"><span>Night</span><button class="sw" role="switch" aria-checked="false" aria-label="Night mode"><i>&#9790;</i></button></div></div>
 <div class="obj-grid">
-<div class="obj rv d1"><div class="obj-stage"><div class="obj-glow"></div><div class="mini-lamp"><div class="mini-shade"></div><div class="mini-stem"></div></div><div class="plinth"></div></div>
+<div class="obj rv d1"><div class="obj-stage"><div class="obj-glow"></div><img class="mini-img" src="/mose/media/atelier-lamp.webp" alt="" draggable="false"><div class="plinth"></div></div>
 <h4>Lamp 01</h4><small>Opal glass dome</small><div class="obj-row"><b>$640</b><button class="obj-add" data-name="Lamp 01">Add</button></div></div>
 <div class="obj rv d2"><div class="obj-stage"><div class="vessel"><div class="neck"></div><div class="belly"></div></div><div class="plinth"></div></div>
 <h4>Vessel 02</h4><small>Cast stone, hand-finished</small><div class="obj-row"><b>$380</b><button class="obj-add" data-name="Vessel 02">Add</button></div></div>
@@ -229,7 +238,7 @@ let mode='Natural';
 const render=()=>{const v=+range.value,t=tints[mode];
  q('.pctv').textContent=v+'%';
  range.style.background=`linear-gradient(90deg,#16171a ${v}%,#eae7e0 ${v}%)`;
- site.style.setProperty('--tint',t.tint);
+ site.dataset.mode=mode;site.style.setProperty('--tint',t.tint);
  site.style.setProperty('--shade-hi',t.hi);
  site.style.setProperty('--shade',t.mid);
  site.style.setProperty('--shade-lo',t.lo);

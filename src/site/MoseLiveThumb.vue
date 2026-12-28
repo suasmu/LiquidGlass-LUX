@@ -137,7 +137,7 @@ onBeforeUnmount(() => {
 
 <template>
   <span ref="root" class="mose-live" :class="{ on: live }" @pointerdown="onPointerDown" @pointerup="onPointerUp" @click.capture="onClickCapture" @wheel.capture.stop @dragstart.prevent>
-    <img class="mose-live-poster" :src="'/mose/thumbs/' + slug + '.webp?v=20261228h'" alt="" aria-hidden="true" decoding="async" draggable="false" @error="posterRetry" />
+    <img class="mose-live-poster" :src="'/mose/thumbs/' + slug + '.webp?v=20261228i'" alt="" aria-hidden="true" decoding="async" draggable="false" @error="posterRetry" />
     <span ref="stage" class="mose-live-stage" :style="{ transform: `translate(-50%, -50%) scale(${scale})` }" aria-hidden="true" />
   </span>
 </template>
