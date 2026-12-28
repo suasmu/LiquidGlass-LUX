@@ -2273,5 +2273,1461 @@
     "slug": "iris-lock-v2",
     "group": "按钮与控件",
     "icon": "LockKeyhole"
+  },
+  {
+    "title": "Photographic Styles Wipe",
+    "zh": "摄影风格擦拭",
+    "addedDate": "2026-12-28",
+    "desc": "照片上切换 Natural/Amber/Cool/Film，一道光线从左向右擦过换色。",
+    "hint": "点击下方风格",
+    "example": "<motion-photo-styles-wipe></motion-photo-styles-wipe>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Photographic Styles Wipe",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-photo-styles-wipe>，用 Shadow DOM 隔离样式。照片上切换 Natural/Amber/Cool/Film，一道光线从左向右擦过换色。点击下方风格。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "photo-styles-wipe",
+    "group": "卡片与媒体",
+    "icon": "Camera"
+  },
+  {
+    "title": "Map Cluster SDF Split",
+    "zh": "地图聚合分裂",
+    "addedDate": "2026-12-28",
+    "desc": "蓝色数字 4 聚合气泡点击后带液态桥分裂成四个彩色地图标记，再点合回。",
+    "hint": "点击蓝色 4",
+    "example": "<motion-map-cluster-split></motion-map-cluster-split>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Map Cluster SDF Split",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-map-cluster-split>，用 Shadow DOM 隔离样式。蓝色数字 4 聚合气泡点击后带液态桥分裂成四个彩色地图标记，再点合回。点击蓝色 4。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "map-cluster-split",
+    "group": "动效与交互",
+    "icon": "MapPin"
+  },
+  {
+    "title": "Node-Graph Patch Cable",
+    "zh": "节点连线脉冲",
+    "addedDate": "2026-12-28",
+    "desc": "Source 与 Render 两个玻璃节点可拖动，连线贝塞尔跟随，能量脉冲沿线流动。",
+    "hint": "拖动两个节点",
+    "example": "<motion-node-patch-cable></motion-node-patch-cable>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Node-Graph Patch Cable",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-node-patch-cable>，用 Shadow DOM 隔离样式。Source 与 Render 两个玻璃节点可拖动，连线贝塞尔跟随，能量脉冲沿线流动。拖动两个节点。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "node-patch-cable",
+    "group": "工具与面板",
+    "icon": "Workflow"
+  },
+  {
+    "title": "Stage Manager",
+    "zh": "台前调度三窗",
+    "addedDate": "2026-12-28",
+    "desc": "左侧三张窗口缩略图，点击后主窗口滑入切换并换主题色。",
+    "hint": "点击左侧窗口",
+    "example": "<motion-stage-manager></motion-stage-manager>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Stage Manager",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-stage-manager>，用 Shadow DOM 隔离样式。左侧三张窗口缩略图，点击后主窗口滑入切换并换主题色。点击左侧窗口。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "stage-manager",
+    "group": "工具与面板",
+    "icon": "AppWindow"
+  },
+  {
+    "title": "Leaderboard FLIP",
+    "zh": "排行榜交叉重排",
+    "addedDate": "2026-12-28",
+    "desc": "五名选手分数变化后，行以 FLIP 动画交叉滑动重新排名。",
+    "hint": "点击 Shuffle scores",
+    "example": "<motion-leaderboard-flip></motion-leaderboard-flip>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Leaderboard FLIP",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-leaderboard-flip>，用 Shadow DOM 隔离样式。五名选手分数变化后，行以 FLIP 动画交叉滑动重新排名。点击 Shuffle scores。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "leaderboard-flip",
+    "group": "工具与面板",
+    "icon": "Trophy"
+  },
+  {
+    "title": "Horizon Straighten Dial",
+    "zh": "地平线校准盘",
+    "addedDate": "2026-12-28",
+    "desc": "拖动圆盘倾斜地平线，接近水平时自动吸附到 0° 变绿。",
+    "hint": "拖动圆盘",
+    "example": "<motion-horizon-dial></motion-horizon-dial>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Horizon Straighten Dial",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-horizon-dial>，用 Shadow DOM 隔离样式。拖动圆盘倾斜地平线，接近水平时自动吸附到 0° 变绿。拖动圆盘。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "horizon-dial",
+    "group": "工具与面板",
+    "icon": "Compass"
+  },
+  {
+    "title": "Donut Spotlight",
+    "zh": "环形图聚光",
+    "addedDate": "2026-12-28",
+    "desc": "点击图例，环形图旋转把该段转到顶部聚光，中心读数同步。",
+    "hint": "点击右侧图例",
+    "example": "<motion-donut-spotlight></motion-donut-spotlight>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Donut Spotlight",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-donut-spotlight>，用 Shadow DOM 隔离样式。点击图例，环形图旋转把该段转到顶部聚光，中心读数同步。点击右侧图例。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "donut-spotlight",
+    "group": "工具与面板",
+    "icon": "PieChart"
+  },
+  {
+    "title": "Folder Ingest",
+    "zh": "文件夹收纳",
+    "addedDate": "2026-12-28",
+    "desc": "点击文件飞入蓝色文件夹，文件夹鼓起一下并计数。",
+    "hint": "点击左侧文件",
+    "example": "<motion-folder-ingest></motion-folder-ingest>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Folder Ingest",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-folder-ingest>，用 Shadow DOM 隔离样式。点击文件飞入蓝色文件夹，文件夹鼓起一下并计数。点击左侧文件。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "folder-ingest",
+    "group": "工具与面板",
+    "icon": "FolderInput"
+  },
+  {
+    "title": "Spatial Grid Snap Pad",
+    "zh": "空间磁吸网格",
+    "addedDate": "2026-12-28",
+    "desc": "拖动玻璃瓷砖，虚线幽灵预览落点，松手磁吸到网格。",
+    "hint": "拖动蓝色瓷砖",
+    "example": "<motion-spatial-grid-snap></motion-spatial-grid-snap>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Spatial Grid Snap Pad",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-spatial-grid-snap>，用 Shadow DOM 隔离样式。拖动玻璃瓷砖，虚线幽灵预览落点，松手磁吸到网格。拖动蓝色瓷砖。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "spatial-grid-snap",
+    "group": "动效与交互",
+    "icon": "Grid3x3"
+  },
+  {
+    "title": "Variable Font Weight Scrubber",
+    "zh": "可变字重滑杆",
+    "addedDate": "2026-12-28",
+    "desc": "拖动滑杆，大字字重从 100 细到 900 粗连续变化。",
+    "hint": "拖动滑杆",
+    "example": "<motion-variable-font-scrubber></motion-variable-font-scrubber>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Variable Font Weight Scrubber",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-variable-font-scrubber>，用 Shadow DOM 隔离样式。拖动滑杆，大字字重从 100 细到 900 粗连续变化。拖动滑杆。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "variable-font-scrubber",
+    "group": "文字与排版",
+    "icon": "Type"
+  },
+  {
+    "title": "Specular Light Trackpad",
+    "zh": "光源投影触控盘",
+    "addedDate": "2026-12-28",
+    "desc": "在深色玻璃盘上移动，高光与光环跟随指尖，点击扩散。",
+    "hint": "在盘上移动点击",
+    "example": "<motion-specular-trackpad></motion-specular-trackpad>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Specular Light Trackpad",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-specular-trackpad>，用 Shadow DOM 隔离样式。在深色玻璃盘上移动，高光与光环跟随指尖，点击扩散。在盘上移动点击。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "specular-trackpad",
+    "group": "动效与交互",
+    "icon": "MousePointer2"
+  },
+  {
+    "title": "Blur Depth Meter",
+    "zh": "模糊深度滑杆",
+    "addedDate": "2026-12-28",
+    "desc": "拖动滑杆，背景照片模糊深度实时变化，读数同步。",
+    "hint": "拖动滑杆",
+    "example": "<motion-blur-depth-meter></motion-blur-depth-meter>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Blur Depth Meter",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-blur-depth-meter>，用 Shadow DOM 隔离样式。拖动滑杆，背景照片模糊深度实时变化，读数同步。拖动滑杆。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "blur-depth-meter",
+    "group": "按钮与控件",
+    "icon": "Layers"
+  },
+  {
+    "title": "Incoming Call Pill",
+    "zh": "来电接听胶囊",
+    "addedDate": "2026-12-28",
+    "desc": "黑色来电胶囊抖动响铃，点绿接听开始计时，点红挂断飞走。",
+    "hint": "点绿色接听",
+    "example": "<motion-incoming-call-pill></motion-incoming-call-pill>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Incoming Call Pill",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-incoming-call-pill>，用 Shadow DOM 隔离样式。黑色来电胶囊抖动响铃，点绿接听开始计时，点红挂断飞走。点绿色接听。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "incoming-call-pill",
+    "group": "按钮与控件",
+    "icon": "PhoneIncoming"
+  },
+  {
+    "title": "Live Translate Bar",
+    "zh": "双语实时翻译卡",
+    "addedDate": "2026-12-28",
+    "desc": "切换短语实时翻译，点交换按钮中英互换方向。",
+    "hint": "切换短语或交换",
+    "example": "<motion-live-translate-bar></motion-live-translate-bar>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Live Translate Bar",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-live-translate-bar>，用 Shadow DOM 隔离样式。切换短语实时翻译，点交换按钮中英互换方向。切换短语或交换。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "live-translate-bar",
+    "group": "文字与排版",
+    "icon": "Languages"
+  },
+  {
+    "title": "Typing Bubble",
+    "zh": "输入态气泡",
+    "addedDate": "2026-12-28",
+    "desc": "三点输入气泡弹跳，发送后对方继续输入并回复。",
+    "hint": "点击 Send reply",
+    "example": "<motion-typing-bubble></motion-typing-bubble>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Typing Bubble",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-typing-bubble>，用 Shadow DOM 隔离样式。三点输入气泡弹跳，发送后对方继续输入并回复。点击 Send reply。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "typing-bubble",
+    "group": "动效与交互",
+    "icon": "MessageCircle"
+  },
+  {
+    "title": "Live ETA Route Pill",
+    "zh": "实时路线胶囊",
+    "addedDate": "2026-12-28",
+    "desc": "点击 Start，小车沿蓝色路线行驶，ETA 分钟与公里实时减少。",
+    "hint": "点击 Start",
+    "example": "<motion-live-eta-pill></motion-live-eta-pill>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Live ETA Route Pill",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-live-eta-pill>，用 Shadow DOM 隔离样式。点击 Start，小车沿蓝色路线行驶，ETA 分钟与公里实时减少。点击 Start。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "live-eta-pill",
+    "group": "工具与面板",
+    "icon": "Navigation"
+  },
+  {
+    "title": "Weather Hourly Loupe",
+    "zh": "逐时温度放大镜",
+    "addedDate": "2026-12-28",
+    "desc": "拖动温度曲线，玻璃放大镜跟随显示该时刻温度。",
+    "hint": "拖动曲线",
+    "example": "<motion-weather-hourly-loupe></motion-weather-hourly-loupe>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Weather Hourly Loupe",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-weather-hourly-loupe>，用 Shadow DOM 隔离样式。拖动温度曲线，玻璃放大镜跟随显示该时刻温度。拖动曲线。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "weather-hourly-loupe",
+    "group": "工具与面板",
+    "icon": "CloudSun"
+  },
+  {
+    "title": "UV Index Spectrum Meter",
+    "zh": "紫外线光谱仪",
+    "addedDate": "2026-12-28",
+    "desc": "拖动滑杆，标记沿彩虹光谱移动，UV 等级实时变化。",
+    "hint": "拖动滑杆",
+    "example": "<motion-uv-spectrum-meter></motion-uv-spectrum-meter>",
+    "props": [
+      [
+        "label",
+        "string",
+        "UV Index Spectrum Meter",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-uv-spectrum-meter>，用 Shadow DOM 隔离样式。拖动滑杆，标记沿彩虹光谱移动，UV 等级实时变化。拖动滑杆。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "uv-spectrum-meter",
+    "group": "工具与面板",
+    "icon": "Sun"
+  },
+  {
+    "title": "Altitude Gauge",
+    "zh": "海拔高度计",
+    "addedDate": "2026-12-28",
+    "desc": "拖动滑杆，红色指针扫过表盘，海拔读数同步。",
+    "hint": "拖动滑杆",
+    "example": "<motion-altitude-gauge></motion-altitude-gauge>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Altitude Gauge",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-altitude-gauge>，用 Shadow DOM 隔离样式。拖动滑杆，红色指针扫过表盘，海拔读数同步。拖动滑杆。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "altitude-gauge",
+    "group": "工具与面板",
+    "icon": "Mountain"
+  },
+  {
+    "title": "Currency Flip",
+    "zh": "双币翻转汇率卡",
+    "addedDate": "2026-12-28",
+    "desc": "点击卡片 3D 翻转美元人民币，金额档位可切换。",
+    "hint": "点击卡片翻转",
+    "example": "<motion-currency-flip></motion-currency-flip>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Currency Flip",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-currency-flip>，用 Shadow DOM 隔离样式。点击卡片 3D 翻转美元人民币，金额档位可切换。点击卡片翻转。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "currency-flip",
+    "group": "卡片与媒体",
+    "icon": "Coins"
+  },
+  {
+    "title": "Budget Rings",
+    "zh": "月度预算三环",
+    "addedDate": "2026-12-28",
+    "desc": "三环预算进度入场动画，点击分类增加支出环前进。",
+    "hint": "点击右侧分类",
+    "example": "<motion-budget-rings></motion-budget-rings>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Budget Rings",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-budget-rings>，用 Shadow DOM 隔离样式。三环预算进度入场动画，点击分类增加支出环前进。点击右侧分类。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "budget-rings",
+    "group": "工具与面板",
+    "icon": "Wallet"
+  },
+  {
+    "title": "Activity Rings",
+    "zh": "健身三环",
+    "addedDate": "2026-12-28",
+    "desc": "红绿蓝三环闭合动画，点击项目增加进度。",
+    "hint": "点击右侧项目",
+    "example": "<motion-activity-rings></motion-activity-rings>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Activity Rings",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-activity-rings>，用 Shadow DOM 隔离样式。红绿蓝三环闭合动画，点击项目增加进度。点击右侧项目。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "activity-rings",
+    "group": "工具与面板",
+    "icon": "Activity"
+  },
+  {
+    "title": "Breathe Lotus",
+    "zh": "正念呼吸莲花",
+    "addedDate": "2026-12-28",
+    "desc": "六瓣莲花随呼吸开合，文字同步提示吸气呼气，可暂停。",
+    "hint": "点击 Pause",
+    "example": "<motion-breathe-lotus></motion-breathe-lotus>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Breathe Lotus",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-breathe-lotus>，用 Shadow DOM 隔离样式。六瓣莲花随呼吸开合，文字同步提示吸气呼气，可暂停。点击 Pause。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "breathe-lotus",
+    "group": "动效与交互",
+    "icon": "Flower2"
+  },
+  {
+    "title": "Thermostat",
+    "zh": "智能温控卡",
+    "addedDate": "2026-12-28",
+    "desc": "拖动圆环调节温度，弧线变色，旋钮跟随。",
+    "hint": "拖动圆环",
+    "example": "<motion-thermostat-dial></motion-thermostat-dial>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Thermostat",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-thermostat-dial>，用 Shadow DOM 隔离样式。拖动圆环调节温度，弧线变色，旋钮跟随。拖动圆环。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "thermostat-dial",
+    "group": "工具与面板",
+    "icon": "Thermometer"
+  },
+  {
+    "title": "Smart Blinds",
+    "zh": "智能百叶窗",
+    "addedDate": "2026-12-28",
+    "desc": "拖动滑杆，百叶叶片逐片收起露出窗外风景。",
+    "hint": "拖动滑杆",
+    "example": "<motion-smart-blinds></motion-smart-blinds>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Smart Blinds",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-smart-blinds>，用 Shadow DOM 隔离样式。拖动滑杆，百叶叶片逐片收起露出窗外风景。拖动滑杆。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "smart-blinds",
+    "group": "工具与面板",
+    "icon": "Blinds"
+  },
+  {
+    "title": "Design Library Sidebar",
+    "zh": "设计库侧栏",
+    "addedDate": "2026-12-28",
+    "desc": "左侧分类栏带数量，点击切换右侧卡片网格。",
+    "hint": "点击左侧分类",
+    "example": "<motion-library-sidebar></motion-library-sidebar>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Design Library Sidebar",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-library-sidebar>，用 Shadow DOM 隔离样式。左侧分类栏带数量，点击切换右侧卡片网格。点击左侧分类。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "library-sidebar",
+    "group": "工具与面板",
+    "icon": "PanelLeft"
+  },
+  {
+    "title": "Spatial Tilt Pass",
+    "zh": "空间倾斜通行卡",
+    "addedDate": "2026-12-28",
+    "desc": "移动指针，通行卡 3D 倾斜且高光跟随。",
+    "hint": "移动指针",
+    "example": "<motion-spatial-tilt-pass></motion-spatial-tilt-pass>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Spatial Tilt Pass",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-spatial-tilt-pass>，用 Shadow DOM 隔离样式。移动指针，通行卡 3D 倾斜且高光跟随。移动指针。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "spatial-tilt-pass",
+    "group": "卡片与媒体",
+    "icon": "Ticket"
+  },
+  {
+    "title": "Volume Capsule",
+    "zh": "弹性音量胶囊",
+    "addedDate": "2026-12-28",
+    "desc": "在竖胶囊里上下拖动，白色填充弹性跟随音量。",
+    "hint": "上下拖动胶囊",
+    "example": "<motion-volume-capsule></motion-volume-capsule>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Volume Capsule",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-volume-capsule>，用 Shadow DOM 隔离样式。在竖胶囊里上下拖动，白色填充弹性跟随音量。上下拖动胶囊。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "volume-capsule",
+    "group": "按钮与控件",
+    "icon": "Volume2"
+  },
+  {
+    "title": "3D Time Wheel & Daylight Arc",
+    "zh": "时间滚轮昼夜弧",
+    "addedDate": "2026-12-28",
+    "desc": "拖动时间，太阳沿天弧移动，背景昼夜渐变。",
+    "hint": "拖动滑杆",
+    "example": "<motion-time-wheel-arc></motion-time-wheel-arc>",
+    "props": [
+      [
+        "label",
+        "string",
+        "3D Time Wheel & Daylight Arc",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-time-wheel-arc>，用 Shadow DOM 隔离样式。拖动时间，太阳沿天弧移动，背景昼夜渐变。拖动滑杆。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "time-wheel-arc",
+    "group": "工具与面板",
+    "icon": "SunMoon"
+  },
+  {
+    "title": "Fluid Bento Morph",
+    "zh": "流体便当盒重排",
+    "addedDate": "2026-12-28",
+    "desc": "点击任意格子放大占两行两列，其余流体重排。",
+    "hint": "点击格子",
+    "example": "<motion-fluid-bento></motion-fluid-bento>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Fluid Bento Morph",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-fluid-bento>，用 Shadow DOM 隔离样式。点击任意格子放大占两行两列，其余流体重排。点击格子。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "fluid-bento",
+    "group": "动效与交互",
+    "icon": "LayoutGrid"
+  },
+  {
+    "title": "Mail Swipe",
+    "zh": "邮件磁吸左滑",
+    "addedDate": "2026-12-28",
+    "desc": "左滑邮件露出归档删除，磁吸停靠，点动作滑走。",
+    "hint": "左滑邮件行",
+    "example": "<motion-mail-swipe></motion-mail-swipe>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Mail Swipe",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-mail-swipe>，用 Shadow DOM 隔离样式。左滑邮件露出归档删除，磁吸停靠，点动作滑走。左滑邮件行。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "mail-swipe",
+    "group": "动效与交互",
+    "icon": "Mail"
+  },
+  {
+    "title": "Magnetic Passcode Focus Lens",
+    "zh": "磁性密码聚焦镜",
+    "addedDate": "2026-12-28",
+    "desc": "悬停数字键放大聚焦，输入四位圆点逐个点亮。",
+    "hint": "点击数字键",
+    "example": "<motion-magnetic-passcode></motion-magnetic-passcode>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Magnetic Passcode Focus Lens",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-magnetic-passcode>，用 Shadow DOM 隔离样式。悬停数字键放大聚焦，输入四位圆点逐个点亮。点击数字键。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "magnetic-passcode",
+    "group": "按钮与控件",
+    "icon": "KeyRound"
+  },
+  {
+    "title": "Bezier Curve Editor",
+    "zh": "贝塞尔曲线编辑器",
+    "addedDate": "2026-12-28",
+    "desc": "拖动两个控制点，曲线与 cubic-bezier 数值实时更新。",
+    "hint": "拖动橙紫控制点",
+    "example": "<motion-bezier-editor></motion-bezier-editor>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Bezier Curve Editor",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-bezier-editor>，用 Shadow DOM 隔离样式。拖动两个控制点，曲线与 cubic-bezier 数值实时更新。拖动橙紫控制点。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "bezier-editor",
+    "group": "工具与面板",
+    "icon": "Spline"
+  },
+  {
+    "title": "Liquid Glass Dock",
+    "zh": "液态玻璃 Dock",
+    "addedDate": "2026-12-28",
+    "desc": "指针扫过图标逐个放大，点击弹跳。",
+    "hint": "在 Dock 上移动",
+    "example": "<motion-glass-dock></motion-glass-dock>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Liquid Glass Dock",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-glass-dock>，用 Shadow DOM 隔离样式。指针扫过图标逐个放大，点击弹跳。在 Dock 上移动。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "glass-dock",
+    "group": "按钮与控件",
+    "icon": "LayoutDashboard"
+  },
+  {
+    "title": "Photo Zoom",
+    "zh": "照片变焦",
+    "addedDate": "2026-12-28",
+    "desc": "0.5×/1×/2× 分段切换，照片弹性缩放。",
+    "hint": "切换倍率",
+    "example": "<motion-photo-zoom></motion-photo-zoom>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Photo Zoom",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-photo-zoom>，用 Shadow DOM 隔离样式。0.5×/1×/2× 分段切换，照片弹性缩放。切换倍率。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "photo-zoom",
+    "group": "卡片与媒体",
+    "icon": "ZoomIn"
+  },
+  {
+    "title": "Apple Intelligence Liquid Orb",
+    "zh": "智能液态共鸣球",
+    "addedDate": "2026-12-28",
+    "desc": "彩色流体球呼吸旋转，点击切换聆听思考状态。",
+    "hint": "点击光球",
+    "example": "<motion-ai-liquid-orb></motion-ai-liquid-orb>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Apple Intelligence Liquid Orb",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-ai-liquid-orb>，用 Shadow DOM 隔离样式。彩色流体球呼吸旋转，点击切换聆听思考状态。点击光球。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "ai-liquid-orb",
+    "group": "动效与交互",
+    "icon": "Sparkles"
+  },
+  {
+    "title": "Quick Share Sheet",
+    "zh": "快捷分享栏",
+    "addedDate": "2026-12-28",
+    "desc": "照片上浮起分享面板，联系人头像悬停放大，点选打勾。",
+    "hint": "点击联系人",
+    "example": "<motion-quick-share-sheet></motion-quick-share-sheet>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Quick Share Sheet",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-quick-share-sheet>，用 Shadow DOM 隔离样式。照片上浮起分享面板，联系人头像悬停放大，点选打勾。点击联系人。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "quick-share-sheet",
+    "group": "动效与交互",
+    "icon": "Share"
+  },
+  {
+    "title": "Squircle Radius Inspector",
+    "zh": "超椭圆圆角检视器",
+    "addedDate": "2026-12-28",
+    "desc": "拖动滑杆实时改变图标圆角半径并读数。",
+    "hint": "拖动滑杆",
+    "example": "<motion-squircle-inspector></motion-squircle-inspector>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Squircle Radius Inspector",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-squircle-inspector>，用 Shadow DOM 隔离样式。拖动滑杆实时改变图标圆角半径并读数。拖动滑杆。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "squircle-inspector",
+    "group": "工具与面板",
+    "icon": "SquareRoundCorner"
+  },
+  {
+    "title": "Hydration Counter",
+    "zh": "每日饮水波浪卡",
+    "addedDate": "2026-12-28",
+    "desc": "点击加水，水杯波浪水位上涨，读数同步到目标。",
+    "hint": "点击 +250 ml",
+    "example": "<motion-hydration-counter></motion-hydration-counter>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Hydration Counter",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-hydration-counter>，用 Shadow DOM 隔离样式。点击加水，水杯波浪水位上涨，读数同步到目标。点击 +250 ml。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "hydration-counter",
+    "group": "工具与面板",
+    "icon": "Droplets"
+  },
+  {
+    "title": "Compass Bearing Dial",
+    "zh": "光学罗盘方位盘",
+    "addedDate": "2026-12-28",
+    "desc": "拖动罗盘旋转，方位角与方向实时读数。",
+    "hint": "拖动罗盘",
+    "example": "<motion-compass-dial></motion-compass-dial>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Compass Bearing Dial",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-compass-dial>，用 Shadow DOM 隔离样式。拖动罗盘旋转，方位角与方向实时读数。拖动罗盘。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "compass-dial",
+    "group": "工具与面板",
+    "icon": "Compass"
+  },
+  {
+    "title": "Atelier Spatial Objects",
+    "zh": "Atelier 空间物件站",
+    "addedDate": "2026-12-28",
+    "desc": "整站落地页组件：导航、主标题、物件图与 CTA。",
+    "hint": "点击导航与按钮",
+    "example": "<motion-atelier-site></motion-atelier-site>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Atelier Spatial Objects",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-atelier-site>，用 Shadow DOM 隔离样式。整站落地页组件：导航、主标题、物件图与 CTA。点击导航与按钮。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "atelier-site",
+    "group": "卡片与媒体",
+    "icon": "Globe"
+  },
+  {
+    "title": "VEKTOR Electric GT",
+    "zh": "VEKTOR 电动 GT 站",
+    "addedDate": "2026-12-28",
+    "desc": "整站落地页组件：电动 GT 主视觉与预约按钮。",
+    "hint": "点击导航与按钮",
+    "example": "<motion-vektor-site></motion-vektor-site>",
+    "props": [
+      [
+        "label",
+        "string",
+        "VEKTOR Electric GT",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-vektor-site>，用 Shadow DOM 隔离样式。整站落地页组件：电动 GT 主视觉与预约按钮。点击导航与按钮。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "vektor-site",
+    "group": "卡片与媒体",
+    "icon": "Globe"
+  },
+  {
+    "title": "Forma Local-First",
+    "zh": "Forma 本地优先站",
+    "addedDate": "2026-12-28",
+    "desc": "整站落地页组件：本地优先软件介绍与下载按钮。",
+    "hint": "点击导航与按钮",
+    "example": "<motion-forma-site></motion-forma-site>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Forma Local-First",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-forma-site>，用 Shadow DOM 隔离样式。整站落地页组件：本地优先软件介绍与下载按钮。点击导航与按钮。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "forma-site",
+    "group": "卡片与媒体",
+    "icon": "Globe"
+  },
+  {
+    "title": "Aether Intelligence",
+    "zh": "Aether 智能站",
+    "addedDate": "2026-12-28",
+    "desc": "整站落地页组件：AI 产品主标题与体验按钮。",
+    "hint": "点击导航与按钮",
+    "example": "<motion-aether-site></motion-aether-site>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Aether Intelligence",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-aether-site>，用 Shadow DOM 隔离样式。整站落地页组件：AI 产品主标题与体验按钮。点击导航与按钮。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "aether-site",
+    "group": "卡片与媒体",
+    "icon": "Globe"
+  },
+  {
+    "title": "3D Studio Key-Light Orb",
+    "zh": "影棚主光重打光球",
+    "addedDate": "2026-12-28",
+    "desc": "拖动滑杆移动主光，球体高光与阴影实时重打光。",
+    "hint": "拖动滑杆",
+    "example": "<motion-studio-key-light></motion-studio-key-light>",
+    "props": [
+      [
+        "label",
+        "string",
+        "3D Studio Key-Light Orb",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-studio-key-light>，用 Shadow DOM 隔离样式。拖动滑杆移动主光，球体高光与阴影实时重打光。拖动滑杆。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "studio-key-light",
+    "group": "动效与交互",
+    "icon": "Lightbulb"
+  },
+  {
+    "title": "Apple Wallet 3-Card Fan",
+    "zh": "Wallet 三卡扇形",
+    "addedDate": "2026-12-28",
+    "desc": "三张卡扇形展开，点击抽出，再点感应支付。",
+    "hint": "点击卡片",
+    "example": "<motion-wallet-card-fan></motion-wallet-card-fan>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Apple Wallet 3-Card Fan",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-wallet-card-fan>，用 Shadow DOM 隔离样式。三张卡扇形展开，点击抽出，再点感应支付。点击卡片。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "wallet-card-fan",
+    "group": "卡片与媒体",
+    "icon": "WalletCards"
+  },
+  {
+    "title": "iOS Weather Cloud-to-Sun",
+    "zh": "天气云日变形",
+    "addedDate": "2026-12-28",
+    "desc": "点击后云朵飘走缩小，太阳放大，天空变晴升温。",
+    "hint": "点击 Clear sky",
+    "example": "<motion-weather-cloud-sun></motion-weather-cloud-sun>",
+    "props": [
+      [
+        "label",
+        "string",
+        "iOS Weather Cloud-to-Sun",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-weather-cloud-sun>，用 Shadow DOM 隔离样式。点击后云朵飘走缩小，太阳放大，天空变晴升温。点击 Clear sky。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "weather-cloud-sun",
+    "group": "动效与交互",
+    "icon": "CloudSun"
+  },
+  {
+    "title": "3D Cover-Flow Carousel",
+    "zh": "3D 封面流轮播",
+    "addedDate": "2026-12-28",
+    "desc": "五张封面 3D 排列，点击任意一张转到中心。",
+    "hint": "点击封面",
+    "example": "<motion-cover-flow></motion-cover-flow>",
+    "props": [
+      [
+        "label",
+        "string",
+        "3D Cover-Flow Carousel",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-cover-flow>，用 Shadow DOM 隔离样式。五张封面 3D 排列，点击任意一张转到中心。点击封面。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "cover-flow",
+    "group": "卡片与媒体",
+    "icon": "GalleryHorizontal"
+  },
+  {
+    "title": "Text Selection Loupe",
+    "zh": "文本放大镜选词",
+    "addedDate": "2026-12-28",
+    "desc": "点击任意单词高亮选中，玻璃放大镜浮起放大该词。",
+    "hint": "点击单词",
+    "example": "<motion-text-selection-loupe></motion-text-selection-loupe>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Text Selection Loupe",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-text-selection-loupe>，用 Shadow DOM 隔离样式。点击任意单词高亮选中，玻璃放大镜浮起放大该词。点击单词。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "text-selection-loupe",
+    "group": "文字与排版",
+    "icon": "TextCursorInput"
+  },
+  {
+    "title": "MagSafe Snap & Charge Ring",
+    "zh": "MagSafe 磁吸充电环",
+    "addedDate": "2026-12-28",
+    "desc": "点击吸附充电环放大变绿，电量百分比上涨。",
+    "hint": "点击 Snap charger",
+    "example": "<motion-magsafe-ring></motion-magsafe-ring>",
+    "props": [
+      [
+        "label",
+        "string",
+        "MagSafe Snap & Charge Ring",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-magsafe-ring>，用 Shadow DOM 隔离样式。点击吸附充电环放大变绿，电量百分比上涨。点击 Snap charger。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "magsafe-ring",
+    "group": "按钮与控件",
+    "icon": "Magnet"
+  },
+  {
+    "title": "Spatial Depth Lock Screen",
+    "zh": "空间景深锁屏",
+    "addedDate": "2026-12-28",
+    "desc": "移动指针，壁纸与时钟反向视差，景深立体。",
+    "hint": "在锁屏上移动",
+    "example": "<motion-spatial-lock-screen></motion-spatial-lock-screen>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Spatial Depth Lock Screen",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-spatial-lock-screen>，用 Shadow DOM 隔离样式。移动指针，壁纸与时钟反向视差，景深立体。在锁屏上移动。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "spatial-lock-screen",
+    "group": "卡片与媒体",
+    "icon": "LockKeyhole"
+  },
+  {
+    "title": "AirDrop Proximity Wave",
+    "zh": "AirDrop 贴近传输",
+    "addedDate": "2026-12-28",
+    "desc": "点击后光波扩散，文件飞向对方头像。",
+    "hint": "点击 AirDrop",
+    "example": "<motion-airdrop-proximity></motion-airdrop-proximity>",
+    "props": [
+      [
+        "label",
+        "string",
+        "AirDrop Proximity Wave",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-airdrop-proximity>，用 Shadow DOM 隔离样式。点击后光波扩散，文件飞向对方头像。点击 AirDrop。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "airdrop-proximity",
+    "group": "动效与交互",
+    "icon": "Radio"
+  },
+  {
+    "title": "Magnetic Timeline Trim",
+    "zh": "磁性时间线修剪",
+    "addedDate": "2026-12-28",
+    "desc": "拖动黄色播放头，靠近剪辑点自动磁吸。",
+    "hint": "拖动时间线",
+    "example": "<motion-magnetic-timeline></motion-magnetic-timeline>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Magnetic Timeline Trim",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-magnetic-timeline>，用 Shadow DOM 隔离样式。拖动黄色播放头，靠近剪辑点自动磁吸。拖动时间线。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "magnetic-timeline",
+    "group": "工具与面板",
+    "icon": "Scissors"
+  },
+  {
+    "title": "Pencil Squeeze Palette",
+    "zh": "手写笔调色盘",
+    "addedDate": "2026-12-28",
+    "desc": "选颜色后在画布上自由涂画，墨迹实时跟随。",
+    "hint": "选色后涂画",
+    "example": "<motion-pencil-palette></motion-pencil-palette>",
+    "props": [
+      [
+        "label",
+        "string",
+        "Pencil Squeeze Palette",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-pencil-palette>，用 Shadow DOM 隔离样式。选颜色后在画布上自由涂画，墨迹实时跟随。选色后涂画。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "pencil-palette",
+    "group": "工具与面板",
+    "icon": "Palette"
+  },
+  {
+    "title": "App Folder 2x2 to 3x3",
+    "zh": "应用文件夹变形",
+    "addedDate": "2026-12-28",
+    "desc": "点击文件夹从 2×2 展开成 3×3 九宫格。",
+    "hint": "点击文件夹",
+    "example": "<motion-app-folder-morph></motion-app-folder-morph>",
+    "props": [
+      [
+        "label",
+        "string",
+        "App Folder 2x2 to 3x3",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-app-folder-morph>，用 Shadow DOM 隔离样式。点击文件夹从 2×2 展开成 3×3 九宫格。点击文件夹。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "app-folder-morph",
+    "group": "动效与交互",
+    "icon": "FolderGrid"
+  },
+  {
+    "title": "3-Band Parametric EQ",
+    "zh": "三段参数均衡器",
+    "addedDate": "2026-12-28",
+    "desc": "拖动低中高三段增益，EQ 曲线实时弯曲。",
+    "hint": "拖动三段滑杆",
+    "example": "<motion-parametric-eq></motion-parametric-eq>",
+    "props": [
+      [
+        "label",
+        "string",
+        "3-Band Parametric EQ",
+        "组件标题"
+      ]
+    ],
+    "events": [
+      [
+        "motion-change",
+        "detail 含 value 与 label"
+      ]
+    ],
+    "prompt": "编写原生独立 Web Component <motion-parametric-eq>，用 Shadow DOM 隔离样式。拖动低中高三段增益，EQ 曲线实时弯曲。拖动三段滑杆。动画与点击按实测时序实现，状态变化派发冒泡且 composed 的 motion-change 事件。",
+    "slug": "parametric-eq",
+    "group": "工具与面板",
+    "icon": "AudioLines"
   }
 ]
