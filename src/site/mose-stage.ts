@@ -51,6 +51,13 @@ export function fitStageZoom(host: HTMLElement | null | undefined, stage: HTMLEl
   const availW = Math.max(200, stage.clientWidth - padX)
   const availH = Math.max(160, stage.clientHeight - padTop - Math.max(padBottom, 44))
   if (slug === 'scene-lens') { const w = Math.min(1020, availW, availH * 1.6); host.style.width = Math.floor(w) + 'px'; host.style.height = Math.floor(w / 1.6) + 'px'; host.style.zoom = '1'; return }
+  // 三个整站组件展开不拉满 1040 舞台：按 800×500 设计尺寸显示，
+  // 圆角与留白都更像一张站点卡片；点放大预览时才放宽到 1040。
+  if (['atelier-site', 'vektor-site', 'aether-site'].includes(slug)) {
+    const full = stage.classList.contains('full') || !!stage.closest('.full')
+    const w = Math.min(full ? 1040 : 800, availW, availH * 1.6)
+    host.style.width = Math.floor(w) + 'px'; host.style.height = Math.floor(w / 1.6) + 'px'; host.style.zoom = '1'; return
+  }
   host.style.height = ''
   const key = slug + '\n' + example
   const cached = slug ? naturalCache.get(key) : undefined

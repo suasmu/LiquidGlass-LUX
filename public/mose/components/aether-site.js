@@ -21,7 +21,7 @@
       root.innerHTML=`<style>
 :host{display:block;width:100%;container-type:inline-size;font-family:Inter,system-ui,-apple-system,'PingFang SC',sans-serif;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/800);color:#fff}
 *{box-sizing:border-box}
-.stage{position:relative;width:100%;height:calc(500*var(--u));background:#01030a;overflow:hidden;user-select:none;display:flex;flex-direction:column}
+.stage{position:relative;width:100%;height:calc(500*var(--u));border-radius:calc(28*var(--u));background:#01030a;overflow:hidden;user-select:none;display:flex;flex-direction:column}
 .chrome{flex:none;height:calc(36*var(--u));display:flex;align-items:center;padding:0 calc(20*var(--u));background:#050a14;border-bottom:1px solid rgba(255,255,255,.07);position:relative;z-index:7}
 .chrome i{width:calc(11*var(--u));height:calc(11*var(--u));border-radius:50%;background:rgba(255,255,255,.22);margin-right:calc(8*var(--u))}
 .chrome .url{position:absolute;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.09);color:rgba(255,255,255,.78);font-size:calc(12.5*var(--u));padding:calc(5*var(--u)) calc(44*var(--u));border-radius:99px;font-family:ui-monospace,Menlo,monospace}

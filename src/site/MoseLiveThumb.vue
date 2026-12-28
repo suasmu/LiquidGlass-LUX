@@ -107,6 +107,14 @@ function onClickCapture(e: MouseEvent) {
   e.stopPropagation()
   e.preventDefault()
 }
+// 三个整站组件缩略图里的按钮/导航/滑杆要能直接点：点击先在组件内部
+// 生效，再在这里拦住冒泡，避免外层卡片链接把展开弹窗打开并重置状态。
+const SITE_SLUGS = new Set(['atelier-site', 'vektor-site', 'aether-site'])
+function onClickBubble(e: MouseEvent) {
+  if (!SITE_SLUGS.has(props.slug)) return
+  const hit = e.composedPath().some(node => node instanceof Element && node.matches('button,input,select,textarea,a,[data-go],.task,.sw'))
+  if (hit) { e.stopPropagation(); e.preventDefault() }
+}
 
 onMounted(() => {
   fit()
@@ -136,14 +144,16 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <span ref="root" class="mose-live" :class="{ on: live }" @pointerdown="onPointerDown" @pointerup="onPointerUp" @click.capture="onClickCapture" @wheel.capture.stop @dragstart.prevent>
-    <img class="mose-live-poster" :src="'/mose/thumbs/' + slug + '.webp?v=20261228i'" alt="" aria-hidden="true" decoding="async" draggable="false" @error="posterRetry" />
+  <span ref="root" class="mose-live" :class="{ on: live, 'site-thumb': SITE_SLUGS.has(slug) }" @pointerdown="onPointerDown" @pointerup="onPointerUp" @click.capture="onClickCapture" @click="onClickBubble" @wheel.capture.stop @dragstart.prevent>
+    <img class="mose-live-poster" :src="'/mose/thumbs/' + slug + '.webp?v=20261228j'" alt="" aria-hidden="true" decoding="async" draggable="false" @error="posterRetry" />
     <span ref="stage" class="mose-live-stage" :style="{ transform: `translate(-50%, -50%) scale(${scale})` }" aria-hidden="true" />
   </span>
 </template>
 
 <style scoped>
 .mose-live{position:relative;display:block;width:100%;height:100%;overflow:hidden;touch-action:pan-y}
+.mose-live.site-thumb{border-radius:17px}
+.mose-live.site-thumb .mose-live-poster{border-radius:17px}
 .mose-live-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;transition:opacity .35s ease}
 .mose-live.on .mose-live-poster{opacity:0}
 .mose-live-stage{position:absolute;left:50%;top:50%;width:800px;height:500px;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .35s ease;pointer-events:none}

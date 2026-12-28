@@ -13,7 +13,7 @@
       root.innerHTML = `<style>
 :host{display:block;width:100%;container-type:inline-size;font-family:Inter,system-ui,-apple-system,'PingFang SC',sans-serif;color:#f4f5f7;-webkit-tap-highlight-color:transparent;--u:calc(100cqw/800)}
 *{box-sizing:border-box}
-.stage{position:relative;width:100%;height:calc(500*var(--u));background:#030304;overflow:hidden;user-select:none}
+.stage{position:relative;width:100%;height:calc(500*var(--u));border-radius:calc(28*var(--u));background:#030304;overflow:hidden;user-select:none}
 .site{position:absolute;inset:0;overflow:hidden;display:flex;flex-direction:column;color:#f4f5f7;background:radial-gradient(90% 62% at 50% 58%,#171a20 0%,#0a0b0e 46%,#030304 78%)}
 .head{flex:none;height:calc(46*var(--u));position:relative;z-index:6;transition:background .35s,box-shadow .35s}
 .head.scrolled{background:rgba(6,7,9,.82);backdrop-filter:blur(14px);box-shadow:0 1px 0 rgba(255,255,255,.07)}
@@ -34,7 +34,7 @@
 .hero p{font-size:calc(12.5*var(--u));color:#8a90a0;margin:calc(7*var(--u)) 0 0;font-weight:500}
 .car{position:absolute;inset:0;z-index:1}
 .car-img{position:absolute;left:50%;top:calc(118*var(--u));transform:translateX(-50%);width:calc(742*var(--u));max-width:none;display:block;mix-blend-mode:screen;
--webkit-mask-image:radial-gradient(ellipse 64% 80% at 50% 54%,#000 50%,transparent 97%);mask-image:radial-gradient(ellipse 64% 80% at 50% 54%,#000 50%,transparent 97%)}
+-webkit-mask-image:radial-gradient(ellipse 58% 72% at 50% 48%,#000 46%,transparent 94%);mask-image:radial-gradient(ellipse 58% 72% at 50% 48%,#000 46%,transparent 94%)}
 .foot{position:absolute;left:calc(54*var(--u));right:calc(54*var(--u));bottom:0;height:calc(74*var(--u));z-index:3;display:flex;align-items:center;border-top:1px solid rgba(255,255,255,.09)}
 .stats{display:flex;gap:calc(44*var(--u));margin-right:auto}
 .stat b{font-size:calc(21*var(--u));font-weight:720;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
