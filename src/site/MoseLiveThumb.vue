@@ -163,7 +163,7 @@ onBeforeUnmount(() => {
 
 <template>
   <span ref="root" class="mose-live" :class="{ on: live, 'site-thumb': SITE_SLUGS.has(slug) }" @pointerdown="onPointerDown" @pointerup="onPointerUp" @click.capture="onClickCapture" @click="onClickBubble" @wheel.capture.stop @dragstart.prevent>
-    <img class="mose-live-poster" :src="'/mose/thumbs/' + slug + '.webp?v=20261228l'" alt="" aria-hidden="true" width="800" height="500" loading="lazy" decoding="async" fetchpriority="low" draggable="false" @error="posterRetry" />
+    <img class="mose-live-poster" :src="'/mose/thumbs/' + slug + '.webp?v=20261229a'" alt="" aria-hidden="true" width="800" height="500" loading="lazy" decoding="async" fetchpriority="low" draggable="false" @error="posterRetry" />
     <span ref="stage" class="mose-live-stage" :style="{ transform: `translate(-50%, -50%) scale(${scale})` }" aria-hidden="true" />
   </span>
 </template>

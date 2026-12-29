@@ -56,7 +56,7 @@ export function fitStageZoom(host: HTMLElement | null | undefined, stage: HTMLEl
   if (['atelier-site', 'vektor-site', 'aether-site'].includes(slug)) {
     const full = stage.classList.contains('full') || !!stage.closest('.full')
     const w = Math.min(full ? 880 : 680, availW, availH * 1.6)
-    host.style.width = Math.floor(w) + 'px'; host.style.height = Math.floor(w / 1.6) + 'px'; host.style.zoom = '1'; host.style.borderRadius = Math.round(w * 0.033) + 'px'; host.style.overflow = 'hidden'; return
+    host.style.width = Math.floor(w) + 'px'; host.style.height = Math.floor(w / 1.6) + 'px'; host.style.zoom = '1'; host.style.borderRadius = Math.round(w * 24 / 680) + 'px'; host.style.overflow = 'hidden'; return
   }
   host.style.borderRadius = ''; host.style.overflow = ''
   host.style.height = ''
