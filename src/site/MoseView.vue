@@ -455,7 +455,7 @@ onMounted(async () => {
     const res = await fetch('/mose/catalog.json?v=20261229a'); if (!res.ok) throw new Error(String(res.status))
     items.value = await res.json(); void mount()
     window.addEventListener('keydown', onKeydown); document.addEventListener('pointerdown', closeMenus)
-    if (!current.value) { try { const back = JSON.parse(sessionStorage.getItem('suasm:mose-return') || 'null'); if (back) requestAnimationFrame(() => scrollTo(0, back.y || 0)) } catch {} }
+    if (!current.value) { try { const raw = sessionStorage.getItem('suasm:mose-return'); sessionStorage.removeItem('suasm:mose-return'); const back = JSON.parse(raw || 'null'); if (back) requestAnimationFrame(() => scrollTo(0, back.y || 0)) } catch {} }
   } catch { loadError.value = '组件目录加载失败，请刷新重试。' }
 })
 </script>

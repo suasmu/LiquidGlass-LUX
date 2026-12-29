@@ -122,6 +122,7 @@ function explore() {
   const slider = sliderElement()
   const change = async () => {
     if (router.currentRoute.value.path !== '/' || (slider && !slider.isConnected)) return
+    sessionStorage.removeItem('suasm:mose-return')
     await router.push('/interaction')
     await nextTick()
     document.getElementById('main')?.focus({ preventScroll: true })
