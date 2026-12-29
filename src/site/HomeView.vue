@@ -197,7 +197,7 @@ function explore() {
               <li v-for="item in row" :key="item.slug">
                 <button type="button" class="home-interaction-card" :tabindex="copy === 2 ? -1 : undefined"
                   :aria-label="t('展开 ' + item.name, 'Expand ' + item.nameEn)" @click="openMose(item.slug, $event)">
-                  <img :src="'/mose/thumbs/' + item.slug + '.webp?v=20261229a'" :data-mose-thumb="item.slug" alt="" aria-hidden="true" decoding="async" draggable="false" @error="thumbRetry">
+                  <img :src="'/mose/thumbs/' + item.slug + '.webp?v=20261229b'" :data-mose-thumb="item.slug" alt="" aria-hidden="true" decoding="async" draggable="false" @error="thumbRetry">
                   <span>{{ t(item.name, item.nameEn) }}</span>
                 </button>
               </li>
