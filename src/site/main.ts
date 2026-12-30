@@ -31,6 +31,7 @@ const router = createRouter({
     { path: '/interaction', component: () => import('./MoseView.vue'), meta: { title: '交互组件', titleEn: 'Interactive Components', section: 'interaction' } },
     { path: '/interaction/:slug', component: () => import('./MoseView.vue'), meta: { title: '交互组件', titleEn: 'Interactive Components', section: 'interaction' } },
     { path: '/components/interaction/:slug', redirect: to => '/interaction/' + String(to.params.slug) },
+    { path: '/jelly', component: () => import('./JellyView.vue'), meta: { title: 'Jelly React 组件', titleEn: 'Jelly React Components', section: 'jelly' } },
     { path: '/components', component: () => import('./ComponentsView.vue'), meta: { title: '组件', titleEn: 'Components', section: 'components' } },
     { path: '/perf', component: () => import('./PerfView.vue'), meta: { title: '测试', titleEn: 'Tests', section: 'perf' } },
     {

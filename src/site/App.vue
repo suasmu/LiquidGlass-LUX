@@ -22,6 +22,7 @@ const navItems = [
   { section: 'home', to: '/', label: '首页', labelEn: 'Home' },
   { section: 'components', to: '/components', label: '组件', labelEn: 'Components' },
   { section: 'interaction', to: '/interaction', label: '交互', labelEn: 'Interaction' },
+  { section: 'jelly', to: '/jelly', label: 'Jelly', labelEn: 'Jelly' },
   { section: 'guide', to: '/guide', label: '快速开始', labelEn: 'Quick start' },
   { section: 'playground', to: '/playground', label: '实验室', labelEn: 'Playground' },
 ]
@@ -34,6 +35,7 @@ function preloadRoute(section: string) {
     void import('./MoseView.vue')
     void fetch('/mose/catalog.json?v=20261229a').catch(() => preloaded.delete(section))
   }
+  else if (section === 'jelly') void import('./JellyView.vue')
   else if (section === 'guide') { void import('./DocsLayout.vue'); void import('./GuideView.vue') }
   else if (section === 'playground') void import('./PlaygroundView.vue')
 }
@@ -239,7 +241,7 @@ onUnmounted(() => {
     </div>
   </header>
 
-  <SiteLight v-if="activeNav === 'home' || activeNav === 'components' || activeNav === 'interaction' || activeNav === 'guide'"
+  <SiteLight v-if="activeNav === 'home' || activeNav === 'components' || activeNav === 'interaction' || activeNav === 'jelly' || activeNav === 'guide'"
     :class="{ 'site-light-still': activeNav !== 'home' }" />
   <main id="main" tabindex="-1"><RouterView /></main>
 
