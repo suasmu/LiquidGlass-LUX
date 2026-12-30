@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { Check, CodeXml, Copy, Download, Link2, Paintbrush, Pause, Play, RotateCcw, Search, Settings, X } from 'lucide-vue-next'
+import { Check, CodeXml, Download, Link2, Paintbrush, Pause, Play, RotateCcw, Settings, X } from 'lucide-vue-next'
 import ReactHost from './ReactHost.vue'
 import { jellyIconNames, jellySounds, jellyUiNames } from './jelly-catalog'
 import { fetchJellySource, jellySlugOf } from './jelly-react'
@@ -11,8 +11,14 @@ import { fetchJellySource, jellySlugOf } from './jelly-react'
 // 图标 293（Vue 版原样）、组件 102（React 原件挂载）、声音 24，MIT 署名保留。
 type Tab = 'icons' | 'components' | 'sounds'
 const tab = ref<Tab>('icons')
-const cats = ['All', 'AI', 'Controls', 'Workspace', 'Everyday'] as const
-const cat = ref<(typeof cats)[number]>('All')
+const catsByTab: Record<Tab, string[]> = {
+  icons: ['All', 'AI', 'Controls', 'Workspace', 'Everyday'],
+  components: ['All', 'AI', 'Controls', 'Workspace'],
+  sounds: ['All', 'Tap', 'Jelly', 'Toggle', 'Feedback', 'Motion', 'AI'],
+}
+const cats = computed(() => catsByTab[tab.value])
+const cat = ref('All')
+watch(tab, () => { if (!catsByTab[tab.value].includes(cat.value)) cat.value = 'All' })
 const query = ref('')
 
 const AI = new Set('Agent Sparkles Model Sources Context Connect Workflow Approval Knowledge Memory Reasoning Plan Queue RunLog Checkpoint Restore Diff Prompt Voice ThumbsUp ThumbsDown NewChat Thread Typing Summarize Rewrite ReadAloud DeepResearch Quote Handoff Guardrails TokenUsage TemporaryChat PromptLibrary Brain BotTeam CodeReview Sandbox ToolCall StructuredOutput Variable Trigger Parallel Evaluation Trace Temperature Vector Stream Citation Incognito ImageGenerate Canvas Transcribe ScanText Translate Wand AIRewriteToolbar AgentActivity AgentCanvas AgentHandoff AgentQueue ContextAttachment ContextMeter GenerationHistory InlineCitation LiveCollaboration MemorySaved MessageBranch ModelComparison ModelSelector PromptInput PromptVariables ReasoningTree SpeechInput StreamingResponse Suggestion ThinkingIndicator ToolApproval ToolCall Transcription UsageCredits VoiceOrb Artifact WebPreview Question'.split(' '))
@@ -22,18 +28,26 @@ const catOf = (name: string) => AI.has(name) ? 'AI' : CONTROLS.has(name) ? 'Cont
 const spaced = (n: string) => n.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/\bAI\b/g, 'AI').replace('Otp', 'OTP')
 
 interface Card { key: string; name: string; label: string; cat: string; importCode: string; sourcePath?: string; sourceName?: string }
-const iconCards = computed<Card[]>(() => jellyIconNames.map(name => ({
+const iconOrder = ['Home', 'Search', 'Settings', 'Folder', 'Download', 'Trash', 'Calendar', 'Location', 'Star', 'Cart', 'Wallet', 'Gift', 'Play', 'Volume', 'Mic']
+const orderedIconNames = [...iconOrder.filter(n => (jellyIconNames as readonly string[]).includes(n)), ...jellyIconNames.filter(n => !iconOrder.includes(n))]
+const iconCards = computed<Card[]>(() => orderedIconNames.map(name => ({
   key: 'icon-' + name, name, label: spaced(name), cat: catOf(name),
   importCode: `import { Jelly${name} } from 'madeofjelly/vue'`,
   sourcePath: `/jelly-src/icons/Jelly${name}.jsx`, sourceName: `Jelly${name}.jsx`,
 })))
 const uiCards = computed<Card[]>(() => jellyUiNames.map(name => ({
-  key: 'ui-' + name, name, label: spaced(name), cat: catOf(name),
+  key: 'ui-' + name, name, label: spaced(name), cat: catOf(name) === 'Everyday' ? 'Controls' : catOf(name),
   importCode: `import { ${name} } from 'madeofjelly/ui/${name}'`,
   sourcePath: `/jelly-src/ui/${name}.tsx`, sourceName: `${name}.tsx`,
 })))
+const soundCat = (path: string) =>
+  ['soft-tap', 'press', 'release', 'tick'].includes(path) ? 'Tap'
+  : ['pop', 'squish', 'bounce', 'plop'].includes(path) ? 'Jelly'
+  : ['on', 'off', 'snap', 'switch'].includes(path) ? 'Toggle'
+  : ['success', 'error', 'warning', 'complete'].includes(path) ? 'Feedback'
+  : ['swipe', 'slide', 'expand', 'collapse'].includes(path) ? 'Motion' : 'AI'
 const soundCards = computed<Card[]>(() => jellySounds.map(s => ({
-  key: 'sound-' + s.path, name: s.fn, label: s.label, cat: 'Controls',
+  key: 'sound-' + s.path, name: s.fn, label: s.label, cat: soundCat(s.path),
   importCode: `import { ${s.fn} } from 'madeofjelly/sounds/${s.path}'`,
 })))
 const allCards = computed(() => tab.value === 'icons' ? iconCards.value : tab.value === 'components' ? uiCards.value : soundCards.value)
@@ -144,7 +158,10 @@ function closeDetail() {
     history.replaceState(null, '', location.pathname)
   }, 190)
 }
-function onKey(e: KeyboardEvent) { if (e.key === 'Escape') closeDetail() }
+function onKey(e: KeyboardEvent) {
+  if (e.key === 'Escape') closeDetail()
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); searchInput.value?.focus(); searchInput.value?.select() }
+}
 onMounted(() => {
   window.addEventListener('keydown', onKey)
   const q = new URLSearchParams(location.search)
@@ -242,6 +259,47 @@ async function copyForAi() {
   await copy(`把这个 madeofjelly ${detailKind.value === 'icons' ? '图标' : detailKind.value === 'components' ? '组件' : '声音'}「${card.label}」加进我的项目。\n先安装：npm install madeofjelly\n${detailKind.value === 'components' ? `把下面源码粘贴到 ${card.name}.tsx，再引入使用。` : '按下面代码引入使用。'}\n保留 MIT 许可证署名（作者 Minwook Shin）。\n\n${code}`, 'ai')
 }
 function copyLink() { void copy(location.href, 'link') }
+// 切换 pill 滑动：量按钮位置，pill 平移+变宽（原站 jt-pill）
+const segEl = ref<HTMLElement>()
+const pillStyle = ref({ transform: 'translateX(0px)', width: '96px' })
+function measurePill() {
+  const btn = segEl.value?.querySelector<HTMLElement>('button[aria-selected="true"]')
+  if (btn) pillStyle.value = { transform: `translateX(${btn.offsetLeft - 4}px)`, width: btn.offsetWidth + 'px' }
+}
+watch(tab, () => void nextTick(measurePill))
+onMounted(() => { measurePill(); window.addEventListener('resize', measurePill) })
+onBeforeUnmount(() => window.removeEventListener('resize', measurePill))
+const bounceKey = ref(0)
+// 鼠标彩色拖尾：固定画布，彩色圆点沿轨迹淡出缩小
+const trailCanvas = ref<HTMLCanvasElement>()
+let trailDots: { x: number; y: number; r: number; c: string; a: number }[] = []
+let trailRaf = 0; let trailColor = 0; let lastTrail = 0
+const trailColors = ['#399fff', '#ff4769', '#ffb323', '#1dc48a', '#9571ff', '#ff673c']
+function onTrailMove(e: PointerEvent) {
+  if (e.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const now = performance.now(); if (now - lastTrail < 24) return; lastTrail = now
+  trailDots.push({ x: e.clientX, y: e.clientY, r: 7, c: trailColors[trailColor++ % trailColors.length], a: 0.75 })
+  if (trailDots.length > 90) trailDots.splice(0, trailDots.length - 90)
+  if (!trailRaf) trailRaf = requestAnimationFrame(drawTrail)
+}
+function drawTrail() {
+  trailRaf = 0
+  const cv = trailCanvas.value; if (!cv) return
+  if (cv.width !== innerWidth || cv.height !== innerHeight) { cv.width = innerWidth; cv.height = innerHeight }
+  const ctx = cv.getContext('2d'); if (!ctx) return
+  ctx.clearRect(0, 0, cv.width, cv.height)
+  trailDots = trailDots.filter(d => d.a > 0.02)
+  for (const d of trailDots) {
+    ctx.globalAlpha = d.a; ctx.fillStyle = d.c
+    ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill()
+    d.a *= 0.92; d.r *= 0.94; d.y -= 0.35
+  }
+  ctx.globalAlpha = 1
+  if (trailDots.length) trailRaf = requestAnimationFrame(drawTrail)
+  else ctx.clearRect(0, 0, cv.width, cv.height)
+}
+onBeforeUnmount(() => cancelAnimationFrame(trailRaf))
+const searchInput = ref<HTMLInputElement>()
 const detailInstall = computed(() => {
   const card = detail.value; if (!card) return ''
   if (installMode.value === 'npx') return detailKind.value === 'components' ? `npx madeofjelly add ui ${card.name}` : `npx madeofjelly add ${card.name.toLowerCase()}`
@@ -250,30 +308,34 @@ const detailInstall = computed(() => {
 </script>
 
 <template>
-  <div class="jelly-page">
+  <div class="jelly-page" @pointermove="onTrailMove">
+    <canvas ref="trailCanvas" class="jelly-trail" aria-hidden="true" />
+    <div class="jelly-topbar">
+      <label class="jelly-search">
+        <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="#977aff"/><circle cx="8.6" cy="8.6" r="2.2" fill="#c9b8ff"/><path d="M15.5 15.5 21 21" stroke="#977aff" stroke-width="4.4" stroke-linecap="round"/></svg>
+        <input ref="searchInput" v-model="query" type="search" placeholder="Search" aria-label="Search" />
+        <kbd>⌘ K</kbd>
+      </label>
+    </div>
     <section class="jelly-hero">
-      <h1>{{ tab === 'icons' ? 'Icons' : tab === 'components' ? 'UI' : 'Sounds' }} with a little
-        <span class="jelly-bounce" aria-label="bounce"><i>b</i><i>o</i><i>u</i><i>n</i><i>c</i><i>e</i></span></h1>
-      <p v-if="tab === 'icons'">293 个动画图标，悬停或点击就会弹跳，源码按 MIT 许可证下载。</p>
-      <p v-else-if="tab === 'components'">102 个免费 React 动画组件，点开就能玩，源码按 MIT 许可证下载。</p>
-      <p v-else>24 个交互声音，点卡片试听，引入后在用户手势里调用。</p>
+      <h1><span class="jelly-subject"><span :aria-hidden="tab !== 'icons'">Icons</span><span :aria-hidden="tab !== 'components'">UI</span><span :aria-hidden="tab !== 'sounds'">Sounds</span></span> with <span class="jelly-phrase">a little <button :key="bounceKey" type="button" class="jelly-bounce-word" aria-label="bounce." @click="bounceKey++"><svg viewBox="0 0 334 86" aria-hidden="true" fill="none" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(27 55) rotate(-7)"><g stroke="#399fff" style="--delay:0ms"><path d="M-17 -40V17"/><path d="M19 0A18 18.5 0 1 1-17 0A18 18.5 0 1 1 19 0Z"/></g></g><g transform="translate(86 51) rotate(7)"><g style="--delay:92ms"><path fill="#ff4769" d="M-27 1C-27-17-16-28 0-28S27-18 27 0C27 18 16 27 0 27S-27 18-27 1Z"/><path stroke="#511732" stroke-width="5.4" d="M-7-5v6M7-5v6"/></g></g><g transform="translate(144 57) rotate(-5)"><g stroke="#ffb323" style="--delay:184ms"><path d="M-17-18V2C-17 24 11 24 17 7"/><path d="M17-18V18"/></g></g><g transform="translate(200 53) rotate(5)"><g stroke="#1dc48a" style="--delay:276ms"><path d="M-17 18V-18"/><path d="M-17-4C-10-25 17-23 17-2V18"/></g></g><g transform="translate(253 56) rotate(-9)"><g stroke="#9571ff" style="--delay:368ms"><path d="M13-14C1-24-17-17-17 0S1 24 13 14"/></g></g><g transform="translate(304 53) rotate(-6)"><g stroke="#ff673c" style="--delay:460ms"><path stroke-width="14.5" d="M-17-1H18C18-25-18-25-18 0C-18 19-1 24 14 16"/></g></g></svg></button></span></h1>
       <div class="jelly-managers" role="tablist" aria-label="包管理器">
         <button v-for="m in managers" :key="m.id" role="tab" :aria-selected="manager.id === m.id" :class="{ on: manager.id === m.id }" @click="manager = m">{{ m.id }}</button>
       </div>
       <div class="jelly-install">
         <code>{{ manager.cmd }}</code>
-        <button aria-label="复制安装命令" @click="copy(manager.cmd, 'install')"><Check v-if="copied === 'install'" :size="16" /><Copy v-else :size="16" /></button>
+        <button class="jelly-install-copybtn" aria-label="复制安装命令" @click="copy(manager.cmd, 'install')"><Check v-if="copied === 'install'" :size="16" /><svg class="jelly-copy-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="3.5" fill="#9571ff"/><rect x="4" y="4" width="12" height="12" rx="3.5" fill="#c4a8ff"/></svg><span>{{ copied === 'install' ? 'Copied' : 'Copy' }}</span></button>
       </div>
-      <div class="jelly-seg" role="tablist" aria-label="果冻内容">
-        <button role="tab" :aria-selected="tab === 'icons'" :class="{ on: tab === 'icons' }" @click="tab = 'icons'"><span class="jelly-dot" aria-hidden="true" />Icons</button>
-        <button role="tab" :aria-selected="tab === 'components'" :class="{ on: tab === 'components' }" @click="tab = 'components'">Components</button>
-        <button role="tab" :aria-selected="tab === 'sounds'" :class="{ on: tab === 'sounds' }" @click="tab = 'sounds'">Sounds</button>
+      <div ref="segEl" class="jelly-seg" role="tablist" aria-label="果冻内容">
+        <span class="jelly-pill" aria-hidden="true" :style="pillStyle" />
+        <button role="tab" :aria-selected="tab === 'icons'" :class="{ on: tab === 'icons' }" @click="tab = 'icons'"><svg class="jelly-buddy" aria-hidden="true" viewBox="0 0 40 40"><path fill="#ff4769" d="M3 25C4 11 9 5 20 5S36 12 37 25C38 34 31 37 26 33Q24 31 22 34Q19 37 15 34Q13 31 10 33C4 36 1 31 3 25Z"/><path class="jelly-eyes" stroke="#441633" stroke-width="3.5" stroke-linecap="round" d="M15 18v3m10-3v3"/></svg><span>Icons</span></button>
+        <button role="tab" :aria-selected="tab === 'components'" :class="{ on: tab === 'components' }" @click="tab = 'components'"><svg class="jelly-buddy" aria-hidden="true" viewBox="0 0 40 40"><path fill="#ff4769" d="M3 25C4 11 9 5 20 5S36 12 37 25C38 34 31 37 26 33Q24 31 22 34Q19 37 15 34Q13 31 10 33C4 36 1 31 3 25Z"/><path class="jelly-eyes" stroke="#441633" stroke-width="3.5" stroke-linecap="round" d="M15 18v3m10-3v3"/></svg><span>Components</span></button>
+        <button role="tab" :aria-selected="tab === 'sounds'" :class="{ on: tab === 'sounds' }" @click="tab = 'sounds'"><svg class="jelly-buddy" aria-hidden="true" viewBox="0 0 40 40"><path fill="#ff4769" d="M3 25C4 11 9 5 20 5S36 12 37 25C38 34 31 37 26 33Q24 31 22 34Q19 37 15 34Q13 31 10 33C4 36 1 31 3 25Z"/><path class="jelly-eyes" stroke="#441633" stroke-width="3.5" stroke-linecap="round" d="M15 18v3m10-3v3"/></svg><span>Sounds</span></button>
       </div>
       <div class="jelly-filters">
         <div class="jelly-cats" role="tablist" aria-label="分类">
           <button v-for="c in cats" :key="c" role="tab" :aria-selected="cat === c" :class="{ on: cat === c }" @click="cat = c">{{ c }}</button>
         </div>
-        <label class="jelly-search"><Search :size="15" /><input v-model="query" type="search" placeholder="按名称筛选" aria-label="按名称筛选" /></label>
       </div>
     </section>
 
@@ -357,8 +419,8 @@ const detailInstall = computed(() => {
                 :class="{ on: format === f }" @click="format = f"><i :class="'fmt-' + f.toLowerCase()" aria-hidden="true" />{{ f }}</button>
             </div>
             <div class="jelly-detail-actions">
-              <button class="jelly-ai-btn" @click="copyForAi"><span class="jelly-dot" aria-hidden="true" />{{ copied === 'ai' ? 'Copied' : 'Copy for AI' }}</button>
-              <button class="jelly-copy-btn" @click="copyFormat">{{ copied === 'format' ? 'Copied' : 'Copy' }}<CodeXml :size="16" /></button>
+              <button class="jelly-ai-btn" @click="copyForAi"><svg class="jelly-ai-ico" viewBox="0 0 40 40" width="20" height="20" aria-hidden="true"><path fill="#ff4769" d="M3 25C4 11 9 5 20 5S36 12 37 25C38 34 31 37 26 33Q24 31 22 34Q19 37 15 34Q13 31 10 33C4 36 1 31 3 25Z"/><path stroke="#441633" stroke-width="3.5" stroke-linecap="round" d="M15 18v3m10-3v3"/></svg><span>{{ copied === 'ai' ? 'Copied' : 'Copy for AI' }}</span></button>
+              <button class="jelly-copy-btn" @click="copyFormat"><svg class="jelly-copy-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="3.5" fill="#9571ff"/><rect x="4" y="4" width="12" height="12" rx="3.5" fill="#c4a8ff"/></svg><span>{{ copied === 'format' ? 'Copied' : 'Copy' }}</span></button>
               <button class="jelly-round jelly-dl" aria-label="下载" title="下载" @click="downloadFormat"><Download :size="16" /></button>
             </div>
           </template>
@@ -367,14 +429,13 @@ const detailInstall = computed(() => {
             <div class="jelly-step"><span>1</span><strong>Install once</strong></div>
             <div class="jelly-install jelly-detail-install">
               <code>{{ detailInstall }}</code>
-              <button aria-label="复制安装命令" @click="copy(detailInstall, 'dinstall')"><Check v-if="copied === 'dinstall'" :size="15" /><Copy v-else :size="15" /></button>
-              <span class="jelly-install-copy">{{ copied === 'dinstall' ? 'Copied' : 'Copy' }}</span>
+              <button class="jelly-install-copybtn" aria-label="复制安装命令" @click="copy(detailInstall, 'dinstall')"><Check v-if="copied === 'dinstall'" :size="15" /><svg class="jelly-copy-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="3.5" fill="#9571ff"/><rect x="4" y="4" width="12" height="12" rx="3.5" fill="#c4a8ff"/></svg><span>{{ copied === 'dinstall' ? 'Copied' : 'Copy' }}</span></button>
             </div>
             <div class="jelly-step"><span>2</span><strong>Paste into {{ detailKind === 'components' ? detail.name + '.tsx' : 'your code' }}</strong></div>
             <pre v-if="showCode" class="jelly-source jelly-detail-source">{{ sourceText }}</pre>
             <div class="jelly-detail-actions">
-              <button class="jelly-ai-btn" @click="copyForAi"><span class="jelly-dot" aria-hidden="true" />{{ copied === 'ai' ? 'Copied' : 'Copy for AI' }}</button>
-              <button class="jelly-copy-btn" @click="copy(sourceText, 'source')">{{ copied === 'source' ? 'Copied' : 'Copy code' }}<CodeXml :size="16" /></button>
+              <button class="jelly-ai-btn" @click="copyForAi"><svg class="jelly-ai-ico" viewBox="0 0 40 40" width="20" height="20" aria-hidden="true"><path fill="#ff4769" d="M3 25C4 11 9 5 20 5S36 12 37 25C38 34 31 37 26 33Q24 31 22 34Q19 37 15 34Q13 31 10 33C4 36 1 31 3 25Z"/><path stroke="#441633" stroke-width="3.5" stroke-linecap="round" d="M15 18v3m10-3v3"/></svg><span>{{ copied === 'ai' ? 'Copied' : 'Copy for AI' }}</span></button>
+              <button class="jelly-copy-btn" @click="copy(sourceText, 'source')"><svg class="jelly-copy-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="3.5" fill="#9571ff"/><rect x="4" y="4" width="12" height="12" rx="3.5" fill="#c4a8ff"/></svg><span>{{ copied === 'source' ? 'Copied' : 'Copy code' }}</span></button>
             </div>
             <div class="jelly-detail-foot">
               <button @click="showCode = !showCode">{{ showCode ? 'Hide code' : 'Show code' }}</button>
@@ -385,7 +446,6 @@ const detailInstall = computed(() => {
               <button v-else @click="downloadText(detail.name + '.js', sourceText)"><Download :size="15" />JS</button>
             </div>
           </template>
-          <p class="jelly-detail-credit">Jelly © 2026 Minwook Shin · <a href="/jelly-src/LICENSE-madeofjelly.txt">MIT</a></p>
         </div>
       </div>
     </div>
@@ -393,32 +453,48 @@ const detailInstall = computed(() => {
 </template>
 
 <style scoped>
-.jelly-page{width:min(1452px,calc(100vw - 44px));margin-inline:auto;padding:28px 0 56px}
-.jelly-hero{display:grid;justify-items:center;text-align:center;padding:44px 0 30px}
-.jelly-hero h1{font-size:clamp(42px,6vw,86px);line-height:1.05;font-weight:640;letter-spacing:-.035em;color:var(--ink)}
-.jelly-bounce{white-space:nowrap}.jelly-bounce i{font-style:normal;display:inline-block}
-.jelly-bounce i:nth-child(1){color:#3d9bff}.jelly-bounce i:nth-child(2){color:#f2496b}
-.jelly-bounce i:nth-child(3){color:#ffb02e}.jelly-bounce i:nth-child(4){color:#20c47c}
-.jelly-bounce i:nth-child(5){color:#9b6bff}.jelly-bounce i:nth-child(6){color:#ff6a3d}
-.jelly-hero p{margin-top:18px;max-width:620px;font-size:15.5px;line-height:1.65;color:var(--quiet)}
-.jelly-managers{display:flex;gap:6px;margin-top:34px;flex-wrap:wrap;justify-content:center}
-.jelly-managers button{border:0;background:transparent;color:var(--quiet);font-size:14px;font-weight:560;padding:7px 15px;border-radius:999px;cursor:pointer}
+.jelly-page{width:min(1452px,calc(100vw - 44px));margin-inline:auto;padding:14px 0 56px}
+.jelly-trail{position:fixed;inset:0;z-index:60;pointer-events:none}
+.jelly-topbar{display:flex;justify-content:center}
+.jelly-search{display:flex;align-items:center;gap:9px;width:clamp(255px,25vw,358px);height:42px;padding:0 15px;border:0;border-radius:999px;background:var(--surface);color:var(--quiet);transition:box-shadow .25s,background .25s,scale .34s cubic-bezier(.22,1.35,.29,1)}
+.jelly-search:focus-within{scale:1.025;box-shadow:0 0 0 2px var(--line);background:var(--panel)}
+.jelly-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font-size:14px;font-weight:520}
+.jelly-search input::placeholder{color:var(--quiet)}
+.jelly-search kbd{font:12px var(--mono);color:var(--quiet);border:0;background:none;padding:0;transition:opacity .2s}
+.jelly-search:focus-within kbd{opacity:0}
+.jelly-hero{display:grid;justify-items:center;text-align:center;padding:88px 0 0}
+.jelly-hero h1{font-size:clamp(45px,5.95vw,92px);line-height:1.07;font-weight:615;letter-spacing:-.043em;word-spacing:.018em;color:var(--ink);white-space:nowrap}
+.jelly-subject{display:inline-grid;vertical-align:baseline;text-align:right}
+.jelly-subject span{grid-area:1/1;justify-self:end;transform-origin:55% 82%;transition:opacity .2s .105s,filter .27s .095s,transform .49s .075s cubic-bezier(.2,1.48,.34,1)}
+.jelly-subject span[aria-hidden=true]{opacity:0;filter:blur(.115em);transform:translateY(.075em) scale(1.07,.68);transition:opacity .15s ease-in,filter .18s,transform .19s cubic-bezier(.45,0,.67,.4)}
+.jelly-phrase{white-space:nowrap}
+.jelly-bounce-word{display:inline-block;position:relative;padding:0;width:3.16em;height:.813em;margin-left:.025em;vertical-align:baseline;top:.083em;border:0;background:none;cursor:pointer;border-radius:14px}
+.jelly-bounce-word svg{width:100%;height:100%;overflow:visible;pointer-events:none}
+.jelly-bounce-word svg>g>g{transform-origin:0 0;animation:jelly-idle 3.1s ease-in-out var(--delay,0ms) infinite}
+.jelly-bounce-word:hover svg>g>g{animation-play-state:paused}
+@keyframes jelly-idle{0%,26%,100%{translate:0 0;scale:1}4%{translate:0 1.6px;scale:1.035 .95}11%{translate:0 -8px;scale:.975 1.045}17%{translate:0 1.3px;scale:1.035 .95}21%{translate:0 -1.4px;scale:.99 1.012}}
+@media(prefers-reduced-motion:reduce){.jelly-bounce-word svg>g>g{animation:none}}
+.jelly-managers{display:flex;gap:31px;margin-top:42px;flex-wrap:wrap;justify-content:center}
+.jelly-managers button{border:0;background:transparent;color:var(--quiet);font-size:13px;font-weight:620;height:32px;padding:0 14px;border-radius:999px;cursor:pointer}
 .jelly-managers button.on{background:var(--surface);color:var(--ink)}
-.jelly-install{display:flex;align-items:center;gap:14px;margin-top:10px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 10px 8px 22px;max-width:94vw}
-.jelly-install code{font:14px var(--mono);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.jelly-install button{flex:none;width:34px;height:34px;border:0;border-radius:50%;background:var(--panel);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 4px rgb(20 20 30/.08)}
-.jelly-seg{display:flex;gap:4px;margin-top:44px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px}
-.jelly-seg button{display:inline-flex;align-items:center;gap:7px;border:0;background:transparent;padding:9px 26px;border-radius:999px;font-size:15px;font-weight:560;color:var(--quiet);cursor:pointer}
-.jelly-seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 2px 10px rgb(20 20 30/.10)}
-.jelly-dot{width:15px;height:15px;border-radius:46% 54% 52% 48%/58% 58% 42% 42%;background:#f2496b;display:inline-block}
-.jelly-filters{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center;margin-top:22px}
-.jelly-cats{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
-.jelly-cats button{border:0;background:transparent;color:var(--quiet);font-size:14.5px;font-weight:560;padding:8px 16px;border-radius:999px;cursor:pointer}
-.jelly-cats button.on{background:color-mix(in srgb,#f2496b 13%,var(--panel));color:#d92c52}
+.jelly-install{display:flex;align-items:center;gap:14px;width:388px;max-width:94vw;height:50px;margin-top:15px;background:var(--surface);border:0;border-radius:999px;padding:0 18px 0 22px}
+.jelly-install code{flex:1;min-width:0;text-align:left;font:14px var(--mono);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jelly-install-copybtn{flex:none;display:inline-flex;align-items:center;gap:7px;border:0;background:none;color:var(--ink);font-size:14px;font-weight:560;cursor:pointer;padding:6px 2px}
+.jelly-seg{position:relative;isolation:isolate;display:grid;grid-template-columns:96px 150px 112px;margin-top:67px;background:var(--surface);border:0;border-radius:100px;padding:4px;user-select:none}
+.jelly-pill{position:absolute;top:4px;left:4px;height:38px;border-radius:99px;background:var(--panel);box-shadow:0 1px 2px rgb(20 20 36/.05),0 2px 6px rgb(20 20 36/.07);pointer-events:none;transition:transform .45s cubic-bezier(.22,1.35,.29,1),width .45s cubic-bezier(.22,1.35,.29,1)}
+.jelly-seg button{position:relative;height:38px;display:grid;place-items:center;border:0;background:transparent;padding:0;border-radius:99px;font-size:14.5px;font-weight:570;letter-spacing:-.025em;color:var(--quiet);cursor:pointer;transition:color .22s}
+.jelly-seg button span{transition:transform .45s cubic-bezier(.22,1.35,.29,1)}
+.jelly-seg button.on span{transform:translateX(12px)}
+.jelly-buddy{position:absolute;left:16px;width:20px;height:20px;opacity:0;transform-origin:50% 82%;transform:translateY(2px) scale(.3,.12) rotate(14deg);transition:opacity .095s,transform .15s ease-in}
+.jelly-seg button.on .jelly-buddy{opacity:1;transform:none;transition:opacity .14s .1s,transform .45s .08s cubic-bezier(.22,1.72,.32,1)}
+.jelly-eyes{transition:transform .18s}
+.jelly-seg button.on,.jelly-seg button:hover{color:var(--ink)}
+.jelly-filters{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;margin-top:20px}
+.jelly-cats{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.jelly-cats button{border:0;background:transparent;color:var(--ink);font-size:14px;font-weight:580;height:34px;padding:0 13px;border-radius:99px;cursor:pointer}
+.jelly-cats button.on{background:rgb(255 71 105/.086);color:#e8355a}
 :root.dark .jelly-cats button.on{color:#ff8fab}
-.jelly-search{display:flex;align-items:center;gap:7px;height:38px;padding:0 15px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--quiet)}
-.jelly-search input{border:0;outline:0;background:transparent;color:var(--ink);font-size:14.5px;width:150px}
-.jelly-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.jelly-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
 .jelly-stage{position:relative;display:grid;place-items:center;height:clamp(252px,21vw,362px);padding:12px;border-radius:28px;background:var(--stage);--jelly-fill:var(--panel);--jelly-ink:var(--ink);overflow:hidden}
 .jelly-stage>*{max-width:100%}
 .jelly-stage.is-sound{cursor:pointer}
@@ -437,21 +513,23 @@ const detailInstall = computed(() => {
 .jelly-empty button{border:0;background:none;color:var(--accent);cursor:pointer;font-size:15px}
 .jelly-credit{text-align:center;opacity:.6;font-size:13px;margin-top:40px;color:var(--ink)}
 .jelly-credit a{color:inherit;text-decoration:underline}
-.jelly-overlay{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;background:rgb(238 240 247/.52);backdrop-filter:blur(18px) saturate(1.25);animation:jelly-defocus .24s ease-out;transition:opacity .18s ease-out}
+.jelly-overlay{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;overflow:hidden;background:rgb(238 240 247/.52);backdrop-filter:blur(18px) saturate(1.25);animation:jelly-defocus .24s ease-out;transition:opacity .18s ease-out}
 .jelly-overlay.closing{opacity:0}
 @keyframes jelly-defocus{from{opacity:0;backdrop-filter:blur(0)}to{opacity:1;backdrop-filter:blur(18px) saturate(1.25)}}
-.jelly-dialog{position:relative;width:min(640px,94vw);max-height:92svh;overflow:auto;border-radius:28px;background:var(--panel);color:var(--ink);padding:26px;box-shadow:0 24px 80px rgb(0 0 0/.22)}
+.jelly-dialog{position:relative;width:min(640px,94vw);max-height:92svh;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none;border-radius:28px;background:var(--panel);color:var(--ink);padding:26px;box-shadow:0 24px 80px rgb(0 0 0/.22)}
 .jelly-dialog h2{font-size:24px;font-weight:640;letter-spacing:-.03em}
 .jelly-dialog h2 small{font-size:14px;font-weight:520;color:var(--quiet)}
 .jelly-dialog>p{margin-top:10px;font-size:15px;line-height:1.6;color:var(--quiet)}
 .jelly-x{position:absolute;top:16px;right:16px;width:34px;height:34px;border:0;border-radius:50%;background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer}
 .jelly-dialog-install{margin-top:18px;border-radius:17px}
-.jelly-source{margin-top:14px;padding:16px;background:var(--surface);border-radius:17px;font:12.5px/1.6 var(--mono);max-height:42svh;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.jelly-source{margin-top:14px;padding:16px;background:var(--surface);border-radius:17px;font:12.5px/1.6 var(--mono);max-height:42svh;min-width:0;max-width:100%;overflow:auto;white-space:pre-wrap;word-break:break-word;scrollbar-width:none;-ms-overflow-style:none}
+.jelly-source::-webkit-scrollbar{display:none;width:0;height:0}
 .jelly-dialog-foot{display:flex;gap:8px;margin-top:16px}
 .jelly-dialog-foot a,.jelly-dialog-foot button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:14px;font-weight:560;padding:9px 16px;border-radius:999px;cursor:pointer}
 
 .jelly-stage.is-clickable{cursor:pointer}
-.jelly-detail{display:grid;grid-template-columns:520px 478px;gap:16px;width:min(1014px,96vw);height:min(520px,94svh);transition:width .34s cubic-bezier(.29,.08,.18,1);animation:jelly-pop .31s cubic-bezier(.19,.88,.32,1.08)}
+.jelly-detail{display:grid;grid-template-columns:minmax(0,520px) minmax(0,478px);gap:16px;width:min(1014px,96vw);height:min(520px,94svh);min-width:0;max-width:100%;transition:width .34s cubic-bezier(.29,.08,.18,1);animation:jelly-pop .31s cubic-bezier(.19,.88,.32,1.08)}
+.jelly-detail>*{min-width:0;max-width:100%}
 .jelly-overlay.closing .jelly-detail{transform:scale(.96) translateY(12px);opacity:0;transition:opacity .18s ease-out,transform .19s ease-in}
 @keyframes jelly-pop{from{opacity:0;transform:scale(.96) translateY(12px)}to{opacity:1;transform:none}}
 .jelly-detail-stage{position:relative;display:grid;place-items:center;min-height:0;border-radius:28px;background:var(--stage);--jelly-fill:var(--panel);--jelly-ink:var(--ink);overflow:hidden;padding:24px 24px 110px}
@@ -464,7 +542,9 @@ const detailInstall = computed(() => {
 .jelly-custom{background:conic-gradient(#f2496b,#ffb02e,#20c47c,#38b6ff,#9b6bff,#f2496b);position:relative;overflow:hidden}
 .jelly-custom input{position:absolute;inset:-8px;opacity:0;cursor:pointer}
 .jelly-sound-play{border:0;background:transparent;cursor:pointer;padding:30px}
-.jelly-detail-panel{display:flex;flex-direction:column;gap:14px;min-height:0;overflow:auto;border-radius:28px;background:var(--panel);color:var(--ink);padding:20px 22px;box-shadow:0 24px 80px rgb(0 0 0/.16)}
+.jelly-detail-panel{display:flex;flex-direction:column;gap:14px;min-width:0;min-height:0;overflow-x:hidden;overflow-y:auto;border-radius:28px;background:var(--panel);color:var(--ink);padding:20px 22px;box-shadow:0 24px 80px rgb(0 0 0/.16);scrollbar-width:none;-ms-overflow-style:none}
+.jelly-detail-panel::-webkit-scrollbar{display:none;width:0;height:0}
+.jelly-detail-panel>*{min-width:0;max-width:100%}
 .jelly-detail-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .jelly-detail-head h2{font-size:25px;font-weight:660;letter-spacing:-.03em}
 .jelly-detail-tools{display:flex;gap:8px}
@@ -490,18 +570,17 @@ const detailInstall = computed(() => {
 .jelly-formats button.on{background:var(--panel);color:var(--ink);box-shadow:0 2px 10px rgb(20 20 30/.10)}
 .jelly-formats i{width:13px;height:13px;border-radius:4px;display:inline-block}
 .fmt-react{background:#38b6ff;border-radius:50%!important}.fmt-html{background:#ff5a2e}.fmt-svg{background:#ffb02e}.fmt-lottie{background:#0fb5ae}
-.jelly-detail-actions{display:flex;gap:10px}
-.jelly-ai-btn,.jelly-copy-btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:15px 10px;font-size:15px;font-weight:620;cursor:pointer}
+.jelly-detail-actions{display:flex;gap:10px;min-width:0;max-width:100%}
+.jelly-ai-btn,.jelly-copy-btn{flex:1;min-width:0;height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:0 10px;font-size:14.5px;font-weight:600;cursor:pointer;white-space:nowrap}
 .jelly-ai-btn{background:var(--surface);color:var(--ink)}
 .jelly-copy-btn{background:#17171d;color:#fff}
-.jelly-copy-btn svg{color:#9b6bff}
 .jelly-dl{width:auto;height:auto;border-radius:999px;padding:0 18px;color:#2e7bff;background:var(--surface)}
 .jelly-step{display:flex;align-items:center;gap:10px;font-size:15px}
 .jelly-step span{width:24px;height:24px;border-radius:50%;background:var(--surface);color:var(--quiet);display:grid;place-items:center;font-size:13px;font-weight:620}
-.jelly-detail-install{margin-top:0;border-radius:17px;justify-content:flex-start}
-.jelly-detail-install code{flex:1}
+.jelly-detail-install{margin-top:0;width:auto;height:44px;border-radius:17px;justify-content:flex-start;min-width:0;max-width:100%;padding:0 14px 0 16px}
+.jelly-detail-install code{flex:1;min-width:0}
 .jelly-install-copy{font-size:14px;font-weight:560;padding-right:8px}
-.jelly-detail-source{margin-top:0;flex:1;min-height:140px;max-height:none;white-space:pre;word-break:normal}
+.jelly-detail-source{margin-top:0;flex:1 1 auto;align-self:stretch;width:100%;min-width:0;max-width:100%;min-height:140px;max-height:none;overflow-x:auto;overflow-y:auto;white-space:pre;word-break:normal}
 .jelly-detail-foot{display:flex;align-items:center;gap:6px;color:var(--quiet);font-size:14px}
 .jelly-detail-foot button,.jelly-detail-foot a{display:inline-flex;align-items:center;gap:5px;border:0;background:none;color:var(--quiet);font-size:14px;font-weight:540;cursor:pointer;padding:4px}
 .jelly-detail-foot button.on{color:var(--ink)}
@@ -509,7 +588,7 @@ const detailInstall = computed(() => {
 .jelly-detail-credit{font-size:12.5px;color:var(--quiet);opacity:.75}
 .jelly-detail-credit a{color:inherit}
 @media(max-width:1060px){.jelly-detail{grid-template-columns:minmax(0,1.09fr) minmax(0,1fr)}}
-@media(max-width:820px){.jelly-page{width:calc(100vw - 32px)}.jelly-detail{grid-template-columns:1fr;overflow:auto;height:94svh}.jelly-detail-stage{min-height:460px}.jelly-palette{grid-template-columns:repeat(8,30px);gap:7px;padding:12px}.jelly-swatch{width:30px;height:30px}}
+@media(max-width:820px){.jelly-page{width:calc(100vw - 32px)}.jelly-overlay{padding:12px}.jelly-detail{grid-template-columns:minmax(0,1fr);grid-template-rows:max-content max-content;align-content:start;width:100%;overflow-x:hidden;overflow-y:auto;height:94svh;scrollbar-width:none;-ms-overflow-style:none}.jelly-detail::-webkit-scrollbar{display:none;width:0;height:0}.jelly-detail-stage{min-height:460px}.jelly-detail-panel{overflow:visible;height:auto}.jelly-detail-source{flex:none;height:300px}.jelly-detail-install{padding-left:14px;gap:8px}.jelly-detail-install code{font-size:12.5px}.jelly-palette{grid-template-columns:repeat(8,30px);gap:7px;padding:12px}.jelly-swatch{width:30px;height:30px}}
 @media(max-width:640px){.jelly-page{width:calc(100vw - 24px)}.jelly-grid{gap:9px}}
-@media(max-width:860px){.jelly-hero h1{font-size:clamp(34px,10.5vw,52px)}.jelly-grid{grid-template-columns:1fr}.jelly-hero{padding-top:30px}.jelly-seg button{padding:8px 18px}}
+@media(max-width:860px){.jelly-hero{padding-top:44px}.jelly-hero h1{font-size:clamp(35px,10.4vw,57px);white-space:normal}.jelly-bounce-word{display:block;font-size:1.38em;margin:0 auto .16em;top:.03em}.jelly-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.jelly-cats{gap:2px;flex-wrap:nowrap}.jelly-cats button{font-size:13.5px;padding:0 10px}.jelly-managers{width:100%;justify-content:space-between;gap:4px}.jelly-install{width:100%}.jelly-seg{width:100%;max-width:350px;grid-template-columns:26fr 43fr 31fr;margin-top:44px}.jelly-seg button{font-size:13px}.jelly-seg button.on span{transform:translateX(9px)}.jelly-buddy{left:calc(50% - 40px);width:16px;height:16px}.jelly-search{width:min(358px,86vw)}}
 </style>
