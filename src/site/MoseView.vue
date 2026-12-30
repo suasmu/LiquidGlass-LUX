@@ -5,6 +5,7 @@ import { ArrowDownToLine, ArrowLeft, ArrowUp, BookOpen, Bookmark, Braces, Check,
 import { moseDefaultIcons, moseIconPaths } from './mose-icons'
 import { GlassSearch, GlassTabs } from '../components'
 import MoseLiveThumb from './MoseLiveThumb.vue'
+import SectionTabs from './SectionTabs.vue'
 import { fitStageZoom } from './mose-stage'
 import { fetchMoseComponentSource, loadMoseComponent } from './mose-live'
 
@@ -465,6 +466,7 @@ onMounted(async () => {
     <!-- 列表：嵌在本站框架内的组件专区 -->
     <template v-if="!current">
       <header v-if="!props.embedded" class="mose-page-head">
+        <SectionTabs active="interaction" />
         <h1>交互组件</h1>
         <p>在这里体验液态玻璃交互，点开任意组件查看演示、AI 提示词与 MCP 用法。</p>
       </header>

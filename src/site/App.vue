@@ -22,7 +22,6 @@ const navItems = [
   { section: 'home', to: '/', label: '首页', labelEn: 'Home' },
   { section: 'components', to: '/components', label: '组件', labelEn: 'Components' },
   { section: 'interaction', to: '/interaction', label: '交互', labelEn: 'Interaction' },
-  { section: 'jelly', to: '/jelly', label: 'Jelly', labelEn: 'Jelly' },
   { section: 'guide', to: '/guide', label: '快速开始', labelEn: 'Quick start' },
   { section: 'playground', to: '/playground', label: '实验室', labelEn: 'Playground' },
 ]
@@ -241,7 +240,7 @@ onUnmounted(() => {
     </div>
   </header>
 
-  <SiteLight v-if="activeNav === 'home' || activeNav === 'components' || activeNav === 'interaction' || activeNav === 'jelly' || activeNav === 'guide'"
+  <SiteLight v-if="activeNav === 'home' || activeNav === 'components' || activeNav === 'interaction' || route.meta.section === 'jelly' || activeNav === 'guide'"
     :class="{ 'site-light-still': activeNav !== 'home' }" />
   <main id="main" tabindex="-1"><RouterView /></main>
 
