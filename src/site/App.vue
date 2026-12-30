@@ -22,6 +22,7 @@ const navItems = [
   { section: 'home', to: '/', label: '首页', labelEn: 'Home' },
   { section: 'components', to: '/components', label: '组件', labelEn: 'Components' },
   { section: 'interaction', to: '/interaction', label: '交互', labelEn: 'Interaction' },
+  { section: 'jelly', to: '/jelly', label: '果冻', labelEn: 'Bounce' },
   { section: 'guide', to: '/guide', label: '快速开始', labelEn: 'Quick start' },
   { section: 'playground', to: '/playground', label: '实验室', labelEn: 'Playground' },
 ]
@@ -56,7 +57,7 @@ watch([activeNav, locale], () => void nextTick(syncNavIndicator), { flush: 'post
 const mobileOpen = ref(false)
 const compactNav = ref(false)
 watch(locale, (lang, _, cleanup) => {
-  const narrow = window.matchMedia(lang === 'en' ? '(max-width: 1080px)' : '(max-width: 994px)')
+  const narrow = window.matchMedia(lang === 'en' ? '(max-width: 1160px)' : '(max-width: 1074px)')
   const sync = () => { compactNav.value = narrow.matches; mobileOpen.value = false }
   sync()
   narrow.addEventListener('change', sync)

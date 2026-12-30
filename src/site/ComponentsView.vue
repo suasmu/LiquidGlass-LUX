@@ -6,7 +6,6 @@ import { Box, Search } from 'lucide-vue-next'
 import { GlassSearch, GlassTabs } from '../components'
 import { catalog, categories, categoryLabel } from './catalog'
 import ShowcaseCard from './ShowcaseCard.vue'
-import SectionTabs from './SectionTabs.vue'
 const route = useRoute(); const router = useRouter()
 const GlassExpand = defineAsyncComponent(() => import('./GlassExpand.vue'))
 const expandState = ref<{ slug: string; origin: { x: number; y: number; w: number; h: number } | null } | null>(null)
@@ -169,7 +168,6 @@ if (enteringWithSweep) {
   <section ref="catalogElement" class="listing component-catalog" aria-labelledby="catalog-title" data-glass-scroll="settled">
     <div class="page-wrap">
       <header class="page-head catalog-head">
-        <SectionTabs active="components" />
         <h1 id="catalog-title">{{ t('组件', 'Components') }}</h1>
         <p>{{ t('在这里体验液态玻璃组件，打开组件文档查看 LUX 3.7 用法。', 'Try the liquid glass components here, then open their docs for LUX 3.7 examples.') }}</p>
       </header>

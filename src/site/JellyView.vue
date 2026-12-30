@@ -2,7 +2,6 @@
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Check, CodeXml, Copy, Download, Link2, Paintbrush, Pause, Play, RotateCcw, Search, Settings, X } from 'lucide-vue-next'
 import ReactHost from './ReactHost.vue'
-import SectionTabs from './SectionTabs.vue'
 import { jellyIconNames, jellySounds, jellyUiNames } from './jelly-catalog'
 import { fetchJellySource, jellySlugOf } from './jelly-react'
 
@@ -93,6 +92,7 @@ onBeforeUnmount(() => observer?.disconnect())
 // 图标：涂色 Paint parts/Whole icon、播放进度、React/HTML/SVG/Lottie 切换、Copy for AI。
 // 组件：左演示右安装+源码、Copy for AI / Copy code、Hide code、npm/npx、下载 TSX。
 const detail = ref<Card>()
+const closing = ref(false)
 const detailKind = ref<Tab>('icons')
 const sourceText = ref('')
 const showCode = ref(true)
@@ -137,8 +137,12 @@ async function openDetail(card: Card, kind: Tab = tab.value) {
   try { sourceText.value = await fetchJellySource(card.sourcePath) } catch { sourceText.value = '源码加载失败，请刷新重试。' }
 }
 function closeDetail() {
-  detail.value = undefined; document.body.style.overflow = ''; stopProgress()
-  history.replaceState(null, '', location.pathname)
+  if (!detail.value || closing.value) return
+  closing.value = true
+  setTimeout(() => {
+    detail.value = undefined; closing.value = false; document.body.style.overflow = ''; stopProgress()
+    history.replaceState(null, '', location.pathname)
+  }, 190)
 }
 function onKey(e: KeyboardEvent) { if (e.key === 'Escape') closeDetail() }
 onMounted(() => {
@@ -247,7 +251,6 @@ const detailInstall = computed(() => {
 
 <template>
   <div class="jelly-page">
-    <div class="jelly-switch"><SectionTabs active="jelly" /></div>
     <section class="jelly-hero">
       <h1>{{ tab === 'icons' ? 'Icons' : tab === 'components' ? 'UI' : 'Sounds' }} with a little
         <span class="jelly-bounce" aria-label="bounce"><i>b</i><i>o</i><i>u</i><i>n</i><i>c</i><i>e</i></span></h1>
@@ -261,7 +264,7 @@ const detailInstall = computed(() => {
         <code>{{ manager.cmd }}</code>
         <button aria-label="复制安装命令" @click="copy(manager.cmd, 'install')"><Check v-if="copied === 'install'" :size="16" /><Copy v-else :size="16" /></button>
       </div>
-      <div class="jelly-seg" role="tablist" aria-label="Jelly 内容">
+      <div class="jelly-seg" role="tablist" aria-label="果冻内容">
         <button role="tab" :aria-selected="tab === 'icons'" :class="{ on: tab === 'icons' }" @click="tab = 'icons'"><span class="jelly-dot" aria-hidden="true" />Icons</button>
         <button role="tab" :aria-selected="tab === 'components'" :class="{ on: tab === 'components' }" @click="tab = 'components'">Components</button>
         <button role="tab" :aria-selected="tab === 'sounds'" :class="{ on: tab === 'sounds' }" @click="tab = 'sounds'">Sounds</button>
@@ -274,7 +277,7 @@ const detailInstall = computed(() => {
       </div>
     </section>
 
-    <section class="jelly-grid" :aria-label="tab === 'icons' ? 'Jelly 图标' : tab === 'components' ? 'Jelly 组件' : 'Jelly 声音'">
+    <section class="jelly-grid" :aria-label="tab === 'icons' ? '果冻图标' : tab === 'components' ? '果冻组件' : '果冻声音'">
       <article v-for="card in filtered" :key="card.key" class="jelly-card" :data-key="card.key">
         <div class="jelly-stage is-clickable" @click="openDetail(card)">
           <template v-if="shown.has(card.key)">
@@ -298,7 +301,7 @@ const detailInstall = computed(() => {
 
     <p class="jelly-credit">Jelly © 2026 Minwook Shin（madeofjelly），<a href="/jelly-src/LICENSE-madeofjelly.txt">MIT 许可证</a> · 图标 293 个 · 组件 102 个 · 声音 24 个</p>
 
-    <div v-if="detail" class="jelly-overlay" role="dialog" aria-modal="true" :aria-label="detail.label + ' 详情'" @click.self="closeDetail">
+    <div v-if="detail" class="jelly-overlay" :class="{ closing }" role="dialog" aria-modal="true" :aria-label="detail.label + ' 详情'" @click.self="closeDetail">
       <div class="jelly-detail">
         <!-- 左：演示舞台 -->
         <div ref="detailStage" class="jelly-detail-stage"
@@ -390,8 +393,7 @@ const detailInstall = computed(() => {
 </template>
 
 <style scoped>
-.jelly-page{width:min(1452px,93vw);margin-inline:auto;padding:28px 0 56px}
-.jelly-switch{display:flex;justify-content:center}
+.jelly-page{width:min(1452px,calc(100vw - 44px));margin-inline:auto;padding:28px 0 56px}
 .jelly-hero{display:grid;justify-items:center;text-align:center;padding:44px 0 30px}
 .jelly-hero h1{font-size:clamp(42px,6vw,86px);line-height:1.05;font-weight:640;letter-spacing:-.035em;color:var(--ink)}
 .jelly-bounce{white-space:nowrap}.jelly-bounce i{font-style:normal;display:inline-block}
@@ -422,10 +424,10 @@ const detailInstall = computed(() => {
 .jelly-stage.is-sound{cursor:pointer}
 .jelly-wait{width:76px;height:76px;border-radius:24px;background:color-mix(in srgb,var(--ink) 7%,transparent)}
 .jelly-card-name{position:absolute;left:20px;bottom:16px;font-size:14px;font-weight:540;color:var(--quiet);pointer-events:none}
-.jelly-float{position:absolute;right:14px;bottom:12px;display:flex;gap:8px;opacity:0;transform:translateY(4px);transition:opacity .18s ease,transform .18s ease}
+.jelly-float{position:absolute;right:13px;bottom:13px;display:flex;gap:8px;opacity:0;transform:translateY(4px);transition:opacity .18s ease,transform .18s ease}
 .jelly-card:hover .jelly-float,.jelly-card:focus-within .jelly-float{opacity:1;transform:none}
 @media(hover:none){.jelly-float{opacity:1;transform:none}}
-.jelly-float-btn{width:38px;height:38px;border:0;border-radius:50%;background:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 10px rgb(20 20 30/.14);transition:transform .15s ease}
+.jelly-float-btn{width:39px;height:39px;border:0;border-radius:50%;background:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 10px rgb(20 20 30/.14);transition:transform .15s ease}
 .jelly-float-btn:hover{transform:scale(1.08)}
 .jelly-float-btn.is-code{color:#9b6bff}
 .jelly-float-btn.is-jelly{color:#f2496b}
@@ -435,7 +437,9 @@ const detailInstall = computed(() => {
 .jelly-empty button{border:0;background:none;color:var(--accent);cursor:pointer;font-size:15px}
 .jelly-credit{text-align:center;opacity:.6;font-size:13px;margin-top:40px;color:var(--ink)}
 .jelly-credit a{color:inherit;text-decoration:underline}
-.jelly-overlay{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;background:rgb(20 20 30/.38);backdrop-filter:blur(6px)}
+.jelly-overlay{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;background:rgb(238 240 247/.52);backdrop-filter:blur(18px) saturate(1.25);animation:jelly-defocus .24s ease-out;transition:opacity .18s ease-out}
+.jelly-overlay.closing{opacity:0}
+@keyframes jelly-defocus{from{opacity:0;backdrop-filter:blur(0)}to{opacity:1;backdrop-filter:blur(18px) saturate(1.25)}}
 .jelly-dialog{position:relative;width:min(640px,94vw);max-height:92svh;overflow:auto;border-radius:28px;background:var(--panel);color:var(--ink);padding:26px;box-shadow:0 24px 80px rgb(0 0 0/.22)}
 .jelly-dialog h2{font-size:24px;font-weight:640;letter-spacing:-.03em}
 .jelly-dialog h2 small{font-size:14px;font-weight:520;color:var(--quiet)}
@@ -447,7 +451,9 @@ const detailInstall = computed(() => {
 .jelly-dialog-foot a,.jelly-dialog-foot button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:14px;font-weight:560;padding:9px 16px;border-radius:999px;cursor:pointer}
 
 .jelly-stage.is-clickable{cursor:pointer}
-.jelly-detail{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:14px;width:min(1060px,96vw);height:min(720px,94svh)}
+.jelly-detail{display:grid;grid-template-columns:520px 478px;gap:16px;width:min(1014px,96vw);height:min(520px,94svh);transition:width .34s cubic-bezier(.29,.08,.18,1);animation:jelly-pop .31s cubic-bezier(.19,.88,.32,1.08)}
+.jelly-overlay.closing .jelly-detail{transform:scale(.96) translateY(12px);opacity:0;transition:opacity .18s ease-out,transform .19s ease-in}
+@keyframes jelly-pop{from{opacity:0;transform:scale(.96) translateY(12px)}to{opacity:1;transform:none}}
 .jelly-detail-stage{position:relative;display:grid;place-items:center;min-height:0;border-radius:28px;background:var(--stage);--jelly-fill:var(--panel);--jelly-ink:var(--ink);overflow:hidden;padding:24px 24px 110px}
 .jelly-detail-stage>*{max-width:100%}
 .jelly-back{position:absolute;top:16px;left:16px;color:#f2496b}
@@ -458,7 +464,7 @@ const detailInstall = computed(() => {
 .jelly-custom{background:conic-gradient(#f2496b,#ffb02e,#20c47c,#38b6ff,#9b6bff,#f2496b);position:relative;overflow:hidden}
 .jelly-custom input{position:absolute;inset:-8px;opacity:0;cursor:pointer}
 .jelly-sound-play{border:0;background:transparent;cursor:pointer;padding:30px}
-.jelly-detail-panel{display:flex;flex-direction:column;gap:14px;min-height:0;overflow:auto;border-radius:28px;background:var(--panel);color:var(--ink);padding:24px;box-shadow:0 24px 80px rgb(0 0 0/.16)}
+.jelly-detail-panel{display:flex;flex-direction:column;gap:14px;min-height:0;overflow:auto;border-radius:28px;background:var(--panel);color:var(--ink);padding:20px 22px;box-shadow:0 24px 80px rgb(0 0 0/.16)}
 .jelly-detail-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .jelly-detail-head h2{font-size:25px;font-weight:660;letter-spacing:-.03em}
 .jelly-detail-tools{display:flex;gap:8px}
@@ -502,6 +508,8 @@ const detailInstall = computed(() => {
 .jelly-detail-foot a{color:#2e7bff}
 .jelly-detail-credit{font-size:12.5px;color:var(--quiet);opacity:.75}
 .jelly-detail-credit a{color:inherit}
-@media(max-width:820px){.jelly-detail{grid-template-columns:1fr;overflow:auto;height:94svh}.jelly-detail-stage{min-height:460px}.jelly-palette{grid-template-columns:repeat(8,30px);gap:7px;padding:12px}.jelly-swatch{width:30px;height:30px}}
-@media(max-width:900px){.jelly-hero h1{font-size:clamp(34px,10.5vw,52px)}.jelly-grid{grid-template-columns:1fr}.jelly-hero{padding-top:30px}.jelly-seg button{padding:8px 18px}}
+@media(max-width:1060px){.jelly-detail{grid-template-columns:minmax(0,1.09fr) minmax(0,1fr)}}
+@media(max-width:820px){.jelly-page{width:calc(100vw - 32px)}.jelly-detail{grid-template-columns:1fr;overflow:auto;height:94svh}.jelly-detail-stage{min-height:460px}.jelly-palette{grid-template-columns:repeat(8,30px);gap:7px;padding:12px}.jelly-swatch{width:30px;height:30px}}
+@media(max-width:640px){.jelly-page{width:calc(100vw - 24px)}.jelly-grid{gap:9px}}
+@media(max-width:860px){.jelly-hero h1{font-size:clamp(34px,10.5vw,52px)}.jelly-grid{grid-template-columns:1fr}.jelly-hero{padding-top:30px}.jelly-seg button{padding:8px 18px}}
 </style>
