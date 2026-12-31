@@ -23,6 +23,15 @@ function accordionItems(changes: typeof componentUpdates) {
 
 const updates = [
   {
+    date: '2026-12-31',
+    title: ['更新到 v0.11.0 · 触摸响应与轻量渲染', 'Updated to v0.11.0 · Touch response and light rendering'],
+    description: [
+      '滑块触摸拖动提前绘制，选择框弹层提前准备，共享渲染器减少重复绘制；弱设备自动使用轻量折射，触屏滚动时静态卡片保留画面。选择框与搜索框新增大中小三档尺寸，弹窗支持异步提交，底部导航新增面板组件。现有页面外观与定版动画不变。',
+      'Sliders paint earlier while touch-dragging, select panels prepare ahead, and the shared renderer avoids duplicate work. Weaker devices switch to light refraction and static cards keep their frame while touch-scrolling. Select and Search gain three sizes, dialogs support async submit, and Tab Bar gains a panel component. Existing pages and settled animations are unchanged.',
+    ],
+    links: [{ path: '/components', label: ['查看全部组件', 'View components'] }],
+  },
+  {
     date: '2026-12-26',
     title: ['LUX 3.7 · 组件精简与展开修复', 'LUX 3.7 · Catalog trim and expand fixes'],
     description: [

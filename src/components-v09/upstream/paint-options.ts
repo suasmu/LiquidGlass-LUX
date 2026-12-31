@@ -1,11 +1,25 @@
 // Liquid Glass UI, MIT. Shared label painting from glass-lens.tsx.
 const svgCache = new WeakMap<Element, Map<string, HTMLImageElement>>()
+const dynamicIcons = new WeakSet<HTMLImageElement>()
+
+// Compare the actual drawing inputs, including layout and interpolated CSS
+// values. DOM mutation records alone miss hover, transitions and font changes.
+type Inputs = (string | number | HTMLImageElement)[]
+export type OptionPaint = { back: Inputs; front: Inputs }
+
+export function changedLayers(previous: OptionPaint | undefined, next: OptionPaint): boolean | 'back' | 'front' {
+  if (!previous) return true
+  const same = (a: Inputs, b: Inputs) => a.length === b.length && a.every((value, i) => value === b[i])
+  const back = !same(previous.back, next.back)
+  const front = !same(previous.front, next.front)
+  return back && front ? true : back ? 'back' : front ? 'front' : false
+}
 
 export function invalidateIcon(node: Node) {
   if (node instanceof SVGElement) svgCache.delete(node.ownerSVGElement ?? node)
 }
 
-function drawSvg(ctx: CanvasRenderingContext2D, el: SVGSVGElement, color: string, x: number, y: number, w: number, h: number, redraw: () => void) {
+function drawSvg(ctx: CanvasRenderingContext2D, el: SVGSVGElement, color: string, x: number, y: number, w: number, h: number, redraw: () => void, inputs?: Inputs) {
   let byColor = svgCache.get(el)
   if (!byColor) svgCache.set(el, (byColor = new Map()))
   let img = byColor.get(color)
@@ -17,11 +31,22 @@ function drawSvg(ctx: CanvasRenderingContext2D, el: SVGSVGElement, color: string
     clone.setAttribute('height', String(h))
     clone.style.color = color
     img = new Image()
-    img.onload = redraw
+    if (clone.querySelector('animate,animateMotion,animateTransform,set,style,[style*="animation"]')) dynamicIcons.add(img)
+    // A cached image can outlive its lens when the glass material changes.
+    const icon = img
+    const detach = () => { icon.onload = icon.onerror = null }
+    icon.onerror = detach
+    icon.onload = () => {
+      detach()
+      redraw()
+    }
     img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(clone))}`
     byColor.set(color, img)
   }
-  if (img.complete && img.naturalWidth) ctx.drawImage(img, x, y, w, h)
+  if (img.complete && img.naturalWidth) {
+    ctx.drawImage(img, x, y, w, h)
+    inputs?.push('svg', dynamicIcons.has(img) ? NaN : img, x, y, w, h)
+  }
 }
 
 const visible = (c: string) => !!c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c) && !/\/\s*0\)$/.test(c)
@@ -38,6 +63,7 @@ export function paintOptions(
   through: (own: string) => string,
   redraw: () => void,
   separateLabels = false,
+  inputs?: OptionPaint,
 ) {
   const o = root.getBoundingClientRect()
   const z = root.offsetWidth ? o.width / root.offsetWidth : 1
@@ -59,8 +85,8 @@ export function paintOptions(
     const rh = r.height / z
     if (el instanceof SVGSVGElement) {
       if (r.width < 1 || r.height < 1) return
-      if (!separateLabels) drawSvg(back, el, through(st.color), x, y, rw, rh, redraw)
-      drawSvg(front, el, selectedColor, x, y, rw, rh, redraw)
+      if (!separateLabels) drawSvg(back, el, through(st.color), x, y, rw, rh, redraw, inputs?.back)
+      drawSvg(front, el, selectedColor, x, y, rw, rh, redraw, inputs?.front)
       return
     }
     if (!separateLabels && st.display !== 'contents' && r.width > 1 && r.height > 1) {
@@ -70,6 +96,7 @@ export function paintOptions(
         back.roundRect(x, y, rw, rh, radius)
         back.fillStyle = st.backgroundColor
         back.fill()
+        inputs?.back.push('fill', x, y, rw, rh, radius, st.backgroundColor)
       }
       const bw = parseFloat(st.borderTopWidth) || 0
       if (bw > 0 && st.borderTopStyle !== 'none' && visible(st.borderTopColor)) {
@@ -78,6 +105,7 @@ export function paintOptions(
         back.lineWidth = bw
         back.strokeStyle = st.borderTopColor
         back.stroke()
+        inputs?.back.push('stroke', x, y, rw, rh, radius, bw, st.borderTopColor)
       }
     }
     for (const n of el.childNodes) {
@@ -90,18 +118,24 @@ export function paintOptions(
         // Labels are drawn as the page shows them (`uppercase` tabs).
         const raw = n.textContent.trim()
         const text = st.textTransform === 'uppercase' ? raw.toLocaleUpperCase(lang) : st.textTransform === 'lowercase' ? raw.toLocaleLowerCase(lang) : raw
-        const layers = separateLabels ? [[front, selectedColor]] as const
-          : [[back, through(st.color)], [front, selectedColor]] as const
-        for (const [ctx, color] of layers) {
-          ctx.font = `${st.fontStyle} ${st.fontWeight} ${st.fontSize} ${st.fontFamily}`
-          ctx.letterSpacing = st.letterSpacing === 'normal' ? '0px' : st.letterSpacing
+        const font = `${st.fontStyle} ${st.fontWeight} ${st.fontSize} ${st.fontFamily}`
+        const spacing = st.letterSpacing === 'normal' ? '0px' : st.letterSpacing
+        const opacity = Number(st.opacity)
+        const layers = separateLabels ? [[front, selectedColor, inputs?.front]] as const
+          : [[back, through(st.color), inputs?.back], [front, selectedColor, inputs?.front]] as const
+        for (const [ctx, color, ops] of layers) {
+          ctx.font = font
+          ctx.letterSpacing = spacing
           ctx.textAlign = 'left'
           ctx.textBaseline = 'alphabetic'
           const mt = ctx.measureText(text)
           ctx.fillStyle = color
           const alpha = ctx.globalAlpha
-          ctx.globalAlpha = alpha * Number(st.opacity)
-          ctx.fillText(text, (m.left - o.left) / z, (m.top - o.top) / z + (m.height / z - mt.fontBoundingBoxAscent - mt.fontBoundingBoxDescent) / 2 + mt.fontBoundingBoxAscent)
+          ctx.globalAlpha = alpha * opacity
+          const left = (m.left - o.left) / z
+          const baseline = (m.top - o.top) / z + (m.height / z - mt.fontBoundingBoxAscent - mt.fontBoundingBoxDescent) / 2 + mt.fontBoundingBoxAscent
+          ops?.push('text', text, left, baseline, font, spacing, color, opacity, mt.width)
+          ctx.fillText(text, left, baseline)
           ctx.globalAlpha = alpha
         }
       }
