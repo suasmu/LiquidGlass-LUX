@@ -20,11 +20,19 @@ function distToCenter(el?: HTMLElement) {
   const r = el.getBoundingClientRect()
   return Math.abs(r.top + r.height / 2 - innerHeight / 2)
 }
-function inViewport(el?: HTMLElement) {
-  if (!el) return false
+// 淘汰迟滞：视口外 800px 内的活卡不淘汰。旧写法只要出视口就能被更近的
+// 等待者顶掉，上下滑动时边缘卡反复淘汰/重挂（实测单张一轮滑 8 次切换），
+// 每次切换海报↔活演示交叉淡化就是一闪。现在近处卡保住名额，没名额的
+// 等待者排队，等持有者真滚远（>800px 可淘汰、>1500px 强制释放）再补位；
+// 上限不顶爆，远处卡也占不久——滚远立刻释放给队列最前面的近处卡。
+function evictableGap(el?: HTMLElement) {
+  if (!el) return true
   const r = el.getBoundingClientRect()
-  return r.bottom > 0 && r.top < innerHeight
+  return r.bottom < -800 || r.top > innerHeight + 800
 }
+// pieceScale 缓存（按 slug）：重挂复用同一缩放值，不再每次重新量、重新缩，
+// 消掉海报与活演示大小不一致造成的来回缩放感。
+export const pieceScaleCache = new Map<string, number>()
 // 挂载错峰：一次只挂一张，等浏览器空闲再挂下一张，避免滚动时 9 张扎堆
 // 解析脚本/建 Shadow DOM 造成长任务卡顿（海报打底，晚几帧活过来无感）
 const mountQueue: LiveSlot[] = []
@@ -60,7 +68,7 @@ function pump() {
     .sort((a, b) => distOf(a) - distOf(b))
   for (const w of waiting) {
     if (liveSlots.length < liveCap()) { w.live = true; liveSlots.push(w); queueMount(w); continue }
-    const evictable = liveSlots.filter(s => !inViewport(s.el()))
+    const evictable = liveSlots.filter(s => evictableGap(s.el()))
       .sort((a, b) => distOf(b) - distOf(a))[0]
     if (!evictable || distOf(evictable) <= distOf(w)) break
     evictable.live = false; evictable.unmount()
@@ -77,6 +85,18 @@ if (typeof window !== 'undefined') window.addEventListener('resize', () => {
   if (resizeQueued) return
   resizeQueued = true
   requestAnimationFrame(() => { resizeQueued = false; pump() })
+}, { passive: true })
+// 滚动中持有者跨过 800px 淘汰线时没人触发 pump，等待者会一直排队到
+// 持有者滚出 1500px 才补位。滚动时若有等待者，rAF 合并重排一次；
+// 无等待者直接跳过，正常滚动零开销。
+let scrollQueued = false
+if (typeof window !== 'undefined') window.addEventListener('scroll', () => {
+  if (scrollQueued) return
+  let hasWaiting = false
+  for (const s of slots) if (s.want && !s.live) { hasWaiting = true; break }
+  if (!hasWaiting) return
+  scrollQueued = true
+  requestAnimationFrame(() => { scrollQueued = false; pump() })
 }, { passive: true })
 
 export function registerLiveSlot(slot: LiveSlot) { slots.add(slot) }

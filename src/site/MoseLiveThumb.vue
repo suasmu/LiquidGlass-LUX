@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { loadMoseComponent, registerLiveSlot, releaseLive, unregisterLiveSlot, wantLive, type LiveSlot } from './mose-live'
+import { loadMoseComponent, pieceScaleCache, registerLiveSlot, releaseLive, unregisterLiveSlot, wantLive, type LiveSlot } from './mose-live'
 
 // 列表活演示（全部 85 个，与 mose.lol 同构）：静态缩略图作海报打底，卡片接近视口时
 // 才挂载真组件、滚远卸载；全局同一时刻最多活 9 张（调度器按离视口中心距离排队，
@@ -53,11 +53,18 @@ function fit() {
   if (Math.abs(next - scale.value) > 0.0005) scale.value = next
   const leaf = stage.value?.firstElementChild as HTMLElement | null
   if (leaf && leaf.offsetWidth && leaf.offsetHeight) {
-    const ps = pieceScale(props.slug, leaf.offsetWidth, leaf.offsetHeight)
-    // 活演示显示后冻结小幅缩放：组件内部动画/异步布局改自然尺寸时，
-    // ResizeObserver 反复重算 piece scale，画面会一边滑一边缩放一下。
-    // 只有尺寸大变（>8%，如图片迟到撑开）才跟随，防溢出裁切。
-    if (live.value && lastPieceScale && Math.abs(ps - lastPieceScale) / lastPieceScale < 0.08) return
+    // 缩放缓存+冻结：同一组件首次算出的 pieceScale 存缓存，重挂直接复用，
+    // 活演示显示后完全冻结不再跟随自然尺寸变化，消掉来回缩放。
+    // 唯一例外是防溢出：异步撑开后缩放后尺寸超出 800×500 舞台时，
+    // 只往小缩到刚好装下并更新缓存，防裁切。
+    let ps = pieceScaleCache.get(props.slug)
+    if (ps === undefined) {
+      ps = pieceScale(props.slug, leaf.offsetWidth, leaf.offsetHeight)
+      pieceScaleCache.set(props.slug, ps)
+    } else if (leaf.offsetWidth * ps > 800 || leaf.offsetHeight * ps > 500) {
+      ps = Math.min(ps, 800 / leaf.offsetWidth, 500 / leaf.offsetHeight)
+      pieceScaleCache.set(props.slug, ps)
+    }
     if (Math.abs(ps - lastPieceScale) < 0.0005) return
     lastPieceScale = ps
     leaf.style.transformOrigin = '50% 50%'
@@ -145,10 +152,10 @@ onMounted(() => {
   mountObserver = new IntersectionObserver(entries => {
     if (entries.some(e => e.isIntersecting)) wantLive(slot)
   }, { rootMargin: '500px' })
-  // 迟滞卸载：滚到 1500px 外才拆，避免来回滚动反复挂载；拆后把名额给排队者
+  // 迟滞卸载：滚到 3000px 外才拆（名额紧张时 800px 外即可被淘汰腾位，见调度器），避免来回滚动反复挂载；拆后把名额给排队者
   unmountObserver = new IntersectionObserver(entries => {
     if (entries.some(e => !e.isIntersecting)) releaseLive(slot)
-  }, { rootMargin: '1500px' })
+  }, { rootMargin: '3000px' })
   if (root.value) { mountObserver.observe(root.value); unmountObserver.observe(root.value) }
 })
 
@@ -172,10 +179,13 @@ onBeforeUnmount(() => {
 .mose-live{position:relative;display:block;width:100%;height:100%;overflow:hidden;touch-action:pan-y}
 .mose-live.site-thumb{border-radius:17px}
 .mose-live.site-thumb .mose-live-poster{border-radius:17px}
-.mose-live-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;transition:opacity .35s ease}
-.mose-live.on .mose-live-poster{opacity:0}
-.mose-live-stage{position:absolute;left:50%;top:50%;width:800px;height:500px;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .35s ease;pointer-events:none}
-.mose-live.on .mose-live-stage{opacity:1;pointer-events:auto}
+/* 切换去闪：挂载时活演示先在海报上淡入（.2s），海报等活演示就绪后
+   直接隐藏（延迟 .2s 的瞬时切换），不再两边同时交叉淡化出重影；
+   卸载时两者都无过渡，海报瞬间回来、舞台瞬间消失，不闪白。 */
+.mose-live-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.mose-live.on .mose-live-poster{opacity:0;transition:opacity .01s linear .2s}
+.mose-live-stage{position:absolute;left:50%;top:50%;width:800px;height:500px;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none}
+.mose-live.on .mose-live-stage{opacity:1;pointer-events:auto;transition:opacity .2s ease}
 /* flex:none 防组件被 800 舞台压窄回流（标签重排成与海报/展开不同的版式），
    自然尺寸量测才准，超出部分由 pieceScale 等比缩进 ratio 框不裁切 */
 .mose-live-stage>*{margin-inline:auto;flex:none;max-width:none}
